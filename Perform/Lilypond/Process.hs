@@ -178,13 +178,13 @@ collectChunks = go
                         <> " overlaps first voice " <> pretty e2
         pure (without, remain)
 
--- | Span events until they don't have a 'Constants.v_voice' val.
+-- | Span events until they don't have a 'Constants.vVoice' val.
 --
 -- Previously I tried to only split voices where necessary by only spanning
 -- overlapping notes, or notes with differing voices.  But even when it worked
 -- as intended, joining voices this aggressively led to oddities because it
 -- would turn any two voices with the same duration notes into a chord.  So now
--- I simplify voices only at the measure level, in 'simplify_voices'.
+-- I simplify voices only at the measure level, in 'simplifyVoices'.
 collectVoices :: [Event] -> Either Text (VoiceMap Event, [Event])
 collectVoices events = do
     let (voice, remain) = Lists.spanWhile (\e -> (,e) <$> eventVoice e) events
@@ -401,7 +401,7 @@ zeroDur = (==0) . eventDuration
 
 -- ** convert_tuplet
 
--- | Collect the notes inside the duration, run a special 'convert_chunk' on
+-- | Collect the notes inside the duration, run a special 'convertChunk' on
 -- them where the meter is ok with any duration, then wrap that in \tuplet,
 -- and increment time by duration * 3/2.
 convertTuplet :: Time
@@ -487,7 +487,7 @@ stretch factor start event
 -- | Get just pitch and code from in_tremolo notes, force them to 32nd note
 -- duration, wrap in (), and wrap the whole thing in \repeat tremolo { ... }.
 --
--- TODO This is sort of an ad-hoc reimplementation of 'convert_chord', which is
+-- TODO This is sort of an ad-hoc reimplementation of 'convertChord', which is
 -- grody.  But the rules are different in a tremolo, duration-wise it's like
 -- a chord, but code always has to go on the notes inside, not after the whole
 -- thing.
@@ -630,7 +630,7 @@ consumeSubdivisions events = mapM_ update subdivisions >> pure normal
         State.modify' $ \state -> state { stateSubdivision = Just meter }
 
 makeNote :: Types.Config -> Time -> Attrs.Attributes
-    -- ^ Previous note's Attributes, to track 'modal_articulations'.
+    -- ^ Previous note's Attributes, to track 'modalArticulations'.
     -> Maybe Meter.Meter
     -> NonEmpty Event -- ^ Events that occur at the same time.
     -> Maybe Time -- ^ start of the next note
@@ -782,7 +782,7 @@ attrsToCode prev current =
 
 -- ** voices_to_ly
 
--- | Like 'convert_chunk', but converts within a voice, which means no nested
+-- | Like 'convertChunk', but converts within a voice, which means no nested
 -- voices are expected.
 voicesToLy :: VoiceMap Event -> ConvertM (VoiceMap Ly)
 voicesToLy [] = pure []
@@ -805,7 +805,7 @@ voicesToLy voices = do
 -- | If a whole measure of a voice is empty, omit the voice for that measure.
 --
 -- Previously, I tried a more fine-grained approach, documented in
--- 'span_voices'.  This way is more complicated because it has to operate on
+-- 'spanVoices'.  This way is more complicated because it has to operate on
 -- Lys since it needs to know where the measure boundaries are, but gives much
 -- better results.
 simplifyVoices :: VoiceMap Ly -> [Either Voices Ly]
@@ -971,7 +971,7 @@ data State = State
     -- Changes on each note:
     -- | Current position in time, aka the end of the previous note.
     , stateTime :: Time
-        -- | Used in conjunction with 'modal_articulations'.
+        -- | Used in conjunction with 'modalArticulations'.
     , statePrevAttrs :: ~Attrs.Attributes
     , stateKey :: Key
 
@@ -1022,10 +1022,10 @@ lookupVal key parse deflt event = prefix $ do
 -- * types
 
 -- | Ultimately, the contants of Ly is just a bit of lilypond code.  They are
--- all converted to text via 'to_lily' and concatenated to form the full score.
+-- all converted to text via 'toLily' and concatenated to form the full score.
 -- But I encode a fair amount of structure into the data type, which is
 -- convenient for debugging.  It could also could theoretically be further
--- modified, though I don't think I ever do that.  However, 'ly_duration' at
+-- modified, though I don't think I ever do that.  However, 'lyDuration' at
 -- least is used to merge 'FreeCode' into a Ly stream.
 data Ly
     = LyNote Note
@@ -1095,7 +1095,7 @@ data NotePitch = NotePitch
 data Tie = NoTie | TieNeutral | TieUp | TieDown deriving (Show)
 
 -- | Arbitrary bit of lilypond code.  This type isn't used for non-arbitrary
--- chunks, like 'note_pitches'.
+-- chunks, like 'notePitches'.
 type Code = Text
 
 instance ToLily Note where

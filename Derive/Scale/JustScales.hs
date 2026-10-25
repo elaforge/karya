@@ -46,7 +46,7 @@ data ScaleMap = ScaleMap
     , smapKeys :: Keys
     , smapDefaultKey :: Key
     -- | Use this Tuning if there is no EnvKey.tuning.  If Nothing, don't even
-    -- look for EnvKey.tuning, and use "" for 'key_ratios'.
+    -- look for EnvKey.tuning, and use "" for 'keyRatios'.
     , smapDefaultTuning :: Maybe Tuning
     -- | Previously I would default to the 12TET of the tonic when just-base
     -- isn't set, but that doesn't work when the scale doesn't use 12TET names.
@@ -54,7 +54,7 @@ data ScaleMap = ScaleMap
     , smapNamedIntervals :: ScaleDegree.NamedIntervals
     -- | Sharps multiply by this, flats divide by this.
     --
-    -- While these scales recognize sharps and flats, and 'input_to_note' will
+    -- While these scales recognize sharps and flats, and 'inputToNote' will
     -- create them, they are still considered diatonic scales, and the
     -- accidentals are not considered part of the scale.  So chromatic
     -- transposition is treated the same as diatonic transposition, and you
@@ -122,12 +122,12 @@ makeScale scaleId smap doc docFields = Scale.Scale
         ScaleDegree.scaleDegreeJust scale (smapNamedIntervals smap) 0
     fmt = smapFmt smap
 
--- | Call doc that assumes I'm using 'default_named_intervals'.
+-- | Call doc that assumes I'm using 'defaultNamedIntervals'.
 defaultCallDoc :: Derive.DocumentedCall
 defaultCallDoc = Scales.scaleDegreeDoc $ \scale ->
     ScaleDegree.scaleDegreeJust scale defaultNamedIntervals 0
 
--- | Group keys and format them into fields suitable to pass to 'make_scale'.
+-- | Group keys and format them into fields suitable to pass to 'makeScale'.
 -- The 'Key's are expected to be relative, so their 'key_tonic's are ignored.
 groupRelativeKeys :: [(Pitch.Key, Key)] -> [(Doc.Doc, Doc.Doc)]
 groupRelativeKeys = mapMaybe fmt . Lists.groupStable snd
@@ -303,7 +303,7 @@ makeKeys degrees keyTuningRatios = Map.fromList
 
 -- * format
 
-makeRelativeFmt :: Keys -> Key -- ^ only 'key_tonic' is used
+makeRelativeFmt :: Keys -> Key -- ^ only 'keyTonic' is used
     -> TheoryFormat.RelativeFormat TheoryFormat.Tonic
 makeRelativeFmt keys defaultKey = TheoryFormat.RelativeFormat
     { relConfig = TheoryFormat.defaultConfig

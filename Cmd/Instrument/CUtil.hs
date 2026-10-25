@@ -74,7 +74,7 @@ strokesToCalls strokes =
     ]
 
 -- | Select the flavor of thru to use when inserting an expression.  This
--- selects either 'expr_midi_thru' or 'expr_im_thru'.
+-- selects either 'exprMidiThru' or 'exprImThru'.
 --
 -- Choosing manually is silly because the valid kind of thru depends on the
 -- patch type.  It's just that due to history and wanting to avoid duplicated
@@ -193,7 +193,7 @@ exprMidiThru kstate expr = case kstate of
                 ]
         mapM_ (uncurry Cmd.midi) noteOns
     UiMsg.KeyUp -> do
-        -- This runs relies on 'expr_to_midi' producing exactly the same thing
+        -- This runs relies on 'exprToMidi' producing exactly the same thing
         -- as the call above, so the NoteOffs will cancel out the NoteOns.  If
         -- this seems too unreliable, I could keep a Map from exprs to the note
         -- offs.  Keeping state around is also a bit unreliable, but maybe less
@@ -268,8 +268,8 @@ simpleDrum thru tuningControl strokeKeys patch =
 drumCode :: Thru -> [(Drums.Stroke, CallConfig)] -> MidiInst.Code
 drumCode = drumCodeCmd []
 
--- | 'drum_code', but with the opportunity to insert extra keys for
--- 'insert_call'.  This is because 'insert_expr' can't be stacked, since it
+-- | 'drumCode', but with the opportunity to insert extra keys for
+-- 'insertCall'.  This is because 'insertExpr' can't be stacked, since it
 -- consumes kbd entry keys it doesn't map, since it's confusing if it doesn't.
 drumCodeCmd :: [(Char, Expr.Symbol)] -> Thru -> [(Drums.Stroke, CallConfig)]
     -> MidiInst.Code
@@ -287,7 +287,7 @@ drumCmd extras thru = insertCall thru . (extras++) . strokesToCalls
 -- ** patch
 
 -- | Create a MIDI patch for the traditional kind of drum instrument where
--- each different stroke is mapped to a single MIDI keys.  'pitched_drum_patch'
+-- each different stroke is mapped to a single MIDI keys.  'pitchedDrumPatch'
 -- is the variant where each stroke has a range of keys.
 drumPatch :: [(Drums.Stroke, Midi.Key)] -> MidiInst.Patch -> MidiInst.Patch
 drumPatch strokeKeys =
@@ -299,13 +299,13 @@ drumPatch strokeKeys =
         [(Drums._attributes stroke, key) | (stroke, key) <- strokeKeys]
 
 -- | im is much simpler than MIDI and doesn't need all the keymap garbage.
--- However, like 'drum_patch', this just sets patch config, the cmd and deriver
--- code has to be added separately, see 'drum_code' or 'drum_calls' for that.
+-- However, like 'drumPatch', this just sets patch config, the cmd and deriver
+-- code has to be added separately, see 'drumCode' or 'drumCalls' for that.
 imDrumPatch :: [Drums.Stroke] -> ImInst.Patch -> ImInst.Patch
 imDrumPatch strokes =
     ImInst.triggered . (ImInst.common#Common.callMap #= makeCallMap strokes)
 
--- | Used with 'pitched_attribute_map' for MIDI instruments that do the
+-- | Used with 'pitchedAttributeMap' for MIDI instruments that do the
 -- strategy of assigning pitch ranges to each drum stroke.
 type PitchedStrokes = [(Drums.Stroke, KeyswitchRange)]
 
@@ -327,7 +327,7 @@ makeKeymap baseKeyswitch baseKey range rootPitch groups = Map.fromList $ do
         (\base -> map ((:[]) . Patch.Keyswitch) [base..]) baseKeyswitch
     pure (attrs, (ks, low, low + (range-1), rootPitch))
 
--- | This is like 'make_keymap', except with the arguments rearranged to more
+-- | This is like 'makeKeymap', except with the arguments rearranged to more
 -- closely match the sample utils I use.
 makeKeymap2 :: Maybe Midi.Key -> Midi.Key -> Midi.Key -> Midi.Key
     -> Midi.Key -> [[Attrs.Attributes]]
@@ -336,7 +336,7 @@ makeKeymap2 baseKeyswitch baseKey naturalKey range naturalNn =
     makeKeymap baseKeyswitch baseKey range
         (naturalNn - Midi.fromKey naturalKey)
 
--- | This is like 'make_keymap', except that attributes are differentiated by
+-- | This is like 'makeKeymap', except that attributes are differentiated by
 -- a 'Patch.ControlSwitch'.  CCs start at 102, and only groups of size >1
 -- get a CC.  Since each group is controlled by its own CC number, you can then
 -- select each variation independently.  This means any set of variations can
@@ -396,7 +396,7 @@ drumPitchedStrokes strokes keymap = (found, (notFound, unused))
     find n = maybe (Left n) (Right . (,) n)
         (Map.lookup (Drums._attributes n) keymap)
 
--- | Create a 'drum_call' for each Drums.Stroke.
+-- | Create a 'drumCall' for each Drums.Stroke.
 --
 -- This should probably go in DUtil, but that would make it depend on
 -- "Cmd.Instrument.Drums".
@@ -409,7 +409,7 @@ drumCalls = map $ \(stroke, config) ->
         (Drums._name stroke) (Drums._attributes stroke)
     )
 
--- | For 'drum_calls'.  If Just, only strokes which are a superset of one of
+-- | For 'drumCalls'.  If Just, only strokes which are a superset of one of
 -- these move with the pitch, otherwise the stay at the given NoteNumber.  If
 -- Nothing, all strokes move with the pitch.
 pitchedStrokes :: [Attrs.Attributes] -> Pitch.NoteNumber

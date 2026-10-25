@@ -51,7 +51,7 @@ import           Types
 
 -- * dynamic
 
--- | Unlike 'Derive.pitch_at', the transposition has already been applied.
+-- | Unlike 'Derive.pitchAt', the transposition has already been applied.
 transposed :: RealTime -> Derive.Deriver (Maybe PSignal.Transposed)
 transposed pos =
     justm (Derive.pitchAt pos) $ fmap Just . Derive.resolvePitch pos
@@ -72,9 +72,9 @@ getPitchHere = getPitch <=< Args.realStart
 
 -- | Get the symbolic version of the transposed pitch.  Since it's transposed,
 -- if you turn it back to a 'PSignal.Pitch', you should use
--- 'with_transposed_pitch'.
+-- 'withTransposedPitch'.
 getParsedPitch :: (Pitch.Note -> Maybe Pitch.Pitch)
-    -- ^ Parse pitch function, as returned by 'get_pitch_functions'.
+    -- ^ Parse pitch function, as returned by 'getPitchFunctions'.
     -- It's passed separately to avoid the overhead of calling
     -- get_pitch_functions multiple times.
     -> RealTime -> Derive.Deriver Pitch.Pitch
@@ -219,7 +219,7 @@ evalPitch_ start pitch = do
     evalPitch showPitch start pitch
 
 -- | Evaluate a 'Pitch.Pitch'.  It returns a transposed pitch since
--- a 'Pitch.Pitch' is assumed to have been transposed (e.g. 'get_parsed_pitch'
+-- a 'Pitch.Pitch' is assumed to have been transposed (e.g. 'getParsedPitch'
 -- uses a transposed pitch so range calculation works).
 evalPitch :: (Pitch.Pitch -> Maybe Pitch.Note) -> ScoreTime -> Pitch.Pitch
     -> Derive.Deriver PSignal.Transposed
@@ -228,7 +228,7 @@ evalPitch showPitch start pitch = do
         (showPitch pitch)
     evalNote start note
 
--- | Evaluate a symbolic pitch.  Like 'eval_pitch', I assume the Note was
+-- | Evaluate a symbolic pitch.  Like 'evalPitch', I assume the Note was
 -- Transposed, or at least should be an absolute pitch.
 evalNote :: ScoreTime -> Pitch.Note -> Derive.Deriver PSignal.Transposed
 evalNote pos note = Eval.evalPitch pos $
@@ -243,7 +243,7 @@ note = Eval.evalOneCall True $ Expr.call0 Symbols.nullNote
 -- inversion.
 --
 -- This is appropriate when adding a wrapper around the default note call, but
--- not if you don't want to be overridden by sub-tracks.  See 'placed_note'
+-- not if you don't want to be overridden by sub-tracks.  See 'placedNote'
 -- if you want to inherit the time, but not the rest.
 reapplyNote :: Derive.NoteArgs -> Derive.NoteDeriver
 reapplyNote args = Eval.reapplyCall (Args.context args) Symbols.nullNote []
@@ -359,7 +359,7 @@ pickWeighted weights rnd_ = go 0 weights
             | collect + weight > rnd -> a
             | otherwise -> go (collect + weight) (w :| ws)
 
--- | Like 'pick_weighted' when all the weights are equal.
+-- | Like 'pickWeighted' when all the weights are equal.
 pick :: NonEmpty a -> Double -> a
 pick (x :| xs) rnd = (x:xs) !! i
     where i = round (rnd * fromIntegral (length xs))
@@ -429,7 +429,7 @@ realDuration start dur = case Derive.toDuration dur of
             end <- Derive.real $ scoreStart + t
             pure $ end - realStart
 
--- | Like 'real_duration', but get the duration in ScoreTime.  If you are
+-- | Like 'realDuration', but get the duration in ScoreTime.  If you are
 -- manipulating deriver abstractly instead of directly emitting events then you
 -- will place them via 'Derive.at' and family, which are in ScoreTime.
 scoreDuration :: (Derive.Time t1, Derive.Time t2) => t1 -> t2
@@ -455,7 +455,7 @@ durationFromStart args t = do
     dur <- realDuration start t
     pure (start, start + dur)
 
--- | Like 'duration_from_start', but subtract a duration from the end.
+-- | Like 'durationFromStart', but subtract a duration from the end.
 durationFromEnd :: Derive.Time t => Derive.PassedArgs d -> t
     -> Derive.Deriver (RealTime, RealTime) -- ^ (end-dur, end)
 durationFromEnd args t = do
@@ -463,7 +463,7 @@ durationFromEnd args t = do
     dur <- realDuration end t
     pure (end - dur, end)
 
--- | This is 'real_duration', but takes a ScoreT.Typed Signal.Y.
+-- | This is 'realDuration', but takes a ScoreT.Typed Signal.Y.
 typedRealDuration :: Derive.Time t => ScoreT.TimeT -> t
     -> ScoreT.Typed Signal.Y -> Derive.Deriver RealTime
 typedRealDuration defaultType from (ScoreT.Typed typ val)

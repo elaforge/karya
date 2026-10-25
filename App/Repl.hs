@@ -264,7 +264,7 @@ editMultiple edits_ = withFiles (map ReplProtocol._file edits) $ \fnames ->
             , "-c", "source vim-functions.vim"
             -- Put the swp file in the log/ directory.  Otherwise it's in a tmp
             -- dir and dies when it does.  This is just paranoia, if vim happens
-            -- to get killed with unsaved data (say due to 'watch_for_quit'),
+            -- to get killed with unsaved data (say due to 'watchForQuit'),
             -- then it can be recovered.
             , "-c", ":set directory=log"
             ]

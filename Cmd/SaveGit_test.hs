@@ -96,7 +96,7 @@ test_ruler_checkpoint = Git.initialize $ do
             Ui.destroyRuler UiTest.defaultRulerId
         ]
     -- Mostly just verify that when a ruler is modified and deleted the update
-    -- will be cancelled by 'Ui.Diff.cancel_updates' and won't crash or log
+    -- will be cancelled by 'Ui.Diff.cancelUpdates' and won't crash or log
     -- here.  Of course I can't test for the log :/
     equal (length states) 2
 

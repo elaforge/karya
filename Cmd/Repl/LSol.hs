@@ -146,7 +146,7 @@ strokesToEvents strokes =
 
 -- * integrate
 
--- | Find the korvai, do 'integrate_track' for it, and open an editor on the
+-- | Find the korvai, do 'integrateTrack' for it, and open an editor on the
 -- source file.  The editor has bindings to 'reintegrate' after an edit.
 editNew :: Cmd.M m => Korvai.Korvai -> SectionIndex -> Text
     -> m ReplProtocol.Result

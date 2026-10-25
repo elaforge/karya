@@ -51,7 +51,7 @@ import           Types
 -- * inversion
 
 {- | Cause this transformer to apply only after inversion.
-    'Derive.Call.Tags.under_invert' documents this, also see
+    'Derive.Call.Tags.underInvert' documents this, also see
     NOTE [under-invert].
 
     Normally when a call is inverted, the transformers run outside the
@@ -157,7 +157,7 @@ invert subs event nextStart eventsAround = do
     slice trackId =
         map (Slice.slice False (Event.start event) nextStart
             (Just (insert trackId))) subs
-    -- Use 'next_start' instead of track_end because in the absence of a next
+    -- Use 'nextStart' instead of track_end because in the absence of a next
     -- note, the track end becomes next note and clips controls.
     insert trackId = Slice.InsertEvent
         { eventDuration = Event.duration event
@@ -194,11 +194,11 @@ nonBottomNoteTrack tree = Lists.head (concatMap go tree)
 subEvents :: Derive.PassedArgs d -> Derive.Deriver [[SubT.Event]]
 subEvents = subEvents_ False
 
--- | TODO maybe this should replace 'sub_events'
+-- | TODO maybe this should replace 'subEvents'
 subTracks :: Derive.PassedArgs d -> Derive.Deriver [SubT.Track]
 subTracks = subTracks_ False
 
--- | Like 'sub_events', but exclude events at the start time, and include
+-- | Like 'subEvents', but exclude events at the start time, and include
 -- events at the end time.  Presumably suitable for 'Event.Negative' calls.
 subEventsNegative :: Derive.PassedArgs d -> Derive.Deriver [[SubT.Event]]
 subEventsNegative = subEvents_ True
@@ -233,12 +233,12 @@ subTracks_ includeEnd args =
             ]
     where
     mktrack (Slice.Track trackId notes) = Just $
-        -- 'TrackTree.track_id' can be Nothing.  Presumably this happens for
+        -- 'TrackTree.trackId' can be Nothing.  Presumably this happens for
         -- a constructed block.
         SubT.Track (maybe (Left "no-track-id") Right trackId)
             (map mkevent notes)
     (start, end) = Args.range args
-    -- The events have been shifted back to 0 by 'Slice.checked_slice_notes',
+    -- The events have been shifted back to 0 by 'Slice.checkedSliceNotes',
     -- but are still their original lengths.  Stretch them back to 1 so Events
     -- are normalized.
     mkevent (shift, stretch, tree) = SubT.EventT
@@ -316,7 +316,7 @@ fit (fromStart, fromEnd) (toStart, toEnd) events =
 -- | A Nothing represents a rest.
 type RestEvent = SubT.EventT (Maybe Derive.NoteDeriver)
 
--- | This is like 'sub_events', but gaps between the events are returned as
+-- | This is like 'subEvents', but gaps between the events are returned as
 -- explicit rests.
 subRestEvents :: Bool -- ^ end bias
     -> Bool -- ^ if True, include the trailing gap as a rest
@@ -354,9 +354,9 @@ stripRests events = [SubT.EventT s d n | SubT.EventT s d (Just n) <- events]
 
 -- | Call a note parent with sub-events.  While you can easily call other
 -- kinds of calls with 'Eval.reapply', note parents are more tricky
--- because they expect a track structure in 'Derive.ctx_sub_tracks'.  This
+-- because they expect a track structure in 'Derive.ctxSubTracks'.  This
 -- bypasses that and directly passes 'SubT.EventT's to the note parent,
--- courtesy of 'Derive.ctx_sub_events'.
+-- courtesy of 'Derive.ctxSubEvents'.
 reapply :: Derive.Context Score.Event -> DeriveT.Expr -> [[SubT.Event]]
     -> Derive.NoteDeriver
 reapply ctx expr notes = Eval.reapply subs expr

@@ -2,7 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
--- | Calls that use 'EnvKey.track_voice' to infer things about the track.
+-- | Calls that use 'EnvKey.trackVoice' to infer things about the track.
 -- For example, you can automatically have the first and second tracks get
 -- @hand=l@ and @hand=r@, respectively.  If you use the local definitions
 -- file to bind @>pno = infer-hands@, then every @>pno@ track will both set the

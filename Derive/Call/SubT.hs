@@ -14,7 +14,7 @@ import           Types
 
 data Track = Track
     -- | Usually this comes from a sliced track with a TrackId, but sometimes
-    -- from 'Derive.ctx_sub_events', or an unnamed track.
+    -- from 'Derive.ctxSubEvents', or an unnamed track.
     { _source :: !(Either Text TrackId)
     , _events :: ![Event]
     }

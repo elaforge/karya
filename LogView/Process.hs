@@ -81,8 +81,8 @@ stateMsgs = Foldable.toList . stateCachedMsgs
 -- | Transform the status line based on each msg.
 type Catch = Log.Msg -> Status -> Status
 
--- | Extract text from a log msg and put it in 'state_status', via
--- 'catch_regexes'.
+-- | Extract text from a log msg and put it in 'stateStatus', via
+-- 'catchRegexes'.
 type CatchPattern = (Text, Regex.Regex)
 
 -- ** status
@@ -177,7 +177,7 @@ catchStart msg status
     | Log.msgText msg == "app starting" = Map.empty
     | otherwise = status
 
--- | This catches msgs emitted by 'Cmd.Cmd.set_global_status'.
+-- | This catches msgs emitted by 'Cmd.Cmd.setGlobalStatus'.
 globalStatusPattern :: CatchPattern
 globalStatusPattern =
     ("_", Regex.compileUnsafe "^global status: (.*?) -- (.*)")
@@ -192,13 +192,13 @@ matchPattern (title, reg) = Map.fromList . map extract . Regex.groups reg
 
 -- ** filter
 
--- | Filter language, created by 'compile_filter'.
+-- | Filter language, created by 'compileFilter'.
 data Filter = Filter Text (Log.Msg -> Text -> Bool)
 instance Show Filter where
     show (Filter src _) = "Process.compile_filter " ++ show src
 
 -- | Compile a simple filter language.  A log msg matches if all of the words
--- in the filter occur within its 'Log.msg_text', and none of the words
+-- in the filter occur within its 'Log.msgText', and none of the words
 -- prefixed by @-@ occur.
 compileFilter :: Text -> Filter
 compileFilter s = Filter s pred

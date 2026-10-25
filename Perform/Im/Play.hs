@@ -90,7 +90,7 @@ encodeText text = [Midi.PitchBendInt (ord c1) (ord c2) | (c1, c2) <- name]
     pairs [x] = [(x, ' ')]
     pairs [] = []
 
--- | Just to test 'encode_time'.  play_cache does this internally.
+-- | Just to test 'encodeTime'.  play_cache does this internally.
 decodeTime :: [Midi.ChannelMessage] -> Int
 decodeTime = foldr go 0
     where

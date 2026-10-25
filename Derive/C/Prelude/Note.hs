@@ -83,7 +83,7 @@ transformedNote :: Doc.Doc -> Tags.Tags
     -> Derive.Generator Derive.Note
 transformedNote = transformedNoteName "note"
 
--- | 'transformed_note' but set the name.  Since 'note_call' doesn't take any
+-- | 'transformedNote' but set the name.  Since 'noteCall' doesn't take any
 -- args, this is just for documentation in the stack.
 transformedNoteName :: Derive.CallName -> Doc.Doc -> Tags.Tags
     -> (Derive.NoteArgs -> Derive.NoteDeriver -> Derive.NoteDeriver)
@@ -125,7 +125,7 @@ noteCall name prependDoc tags generate =
     -- wanting to scope transformations per-instrument.  But maybe some day
     -- I'll bring back >inst syntax as a lookup call.
 
--- | Apply the 'Instrument.Common.config_controls' field.  It happens in the
+-- | Apply the 'Instrument.Common.configControls' field.  It happens in the
 -- note call to make sure it happens only once per note.
 applyInstrumentControls :: Derive.Deriver a -> Derive.Deriver a
 applyInstrumentControls deriver = Call.lookupInstrument >>= \case
@@ -179,7 +179,7 @@ data Config = Config
     -- | Note duration is affected by 'Attrs.staccato'.
     { configStaccato :: !Bool
     -- | Note duration can depend on 'Controls.sustain' and
-    -- 'Controls.sustain_abs'.
+    -- 'Controls.sustainAbs'.
     , configSustain :: !Bool
     } deriving (Show)
 
@@ -205,7 +205,7 @@ defaultNote config args = defaultNoteIntegrate integrate config args
     -- multiple notes could possible be correct.
     integrate = ""
 
--- | Like 'default_note', except allow to set 'Derive.Score.event_integrate'.
+-- | Like 'defaultNote', except allow to set 'Derive.Score.eventIntegrate'.
 {-# SCC defaultNoteIntegrate #-}
 defaultNoteIntegrate :: Text -> Config -> GenerateNote
 defaultNoteIntegrate integrate config args = do
@@ -270,7 +270,7 @@ minDuration = 1 / 64
 
     - Staccato notes divide their duration by 2.
 
-    - Normal notes multiply 'Controls.sustain' and add 'Controls.duration_abs',
+    - Normal notes multiply 'Controls.sustain' and add 'Controls.durationAbs',
     which could be negative.  They clip at a minimum duration to keep from
     going negative.
 -}

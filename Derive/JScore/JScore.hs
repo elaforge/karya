@@ -236,7 +236,7 @@ resolveBlocks blocks
         ++ checkDuplicates (map snd resolved)
 
 -- | Check for blocks given the same name but have different tracks.
--- 'disambiguate_names' should have prevented this!
+-- 'disambiguateNames' should have prevented this!
 checkDuplicates :: [Block] -> [(Error, [T.Pos])]
 checkDuplicates blocks =
     map make $ filter ((>1) . length . snd) $ Map.toList byName

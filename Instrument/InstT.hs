@@ -29,11 +29,11 @@ instance Serialize.Serialize Qualified where
     get = Qualified <$> Serialize.get <*> Serialize.get
 
 -- | Short but unabbreviated lowercase name with no spaces.  It should
--- follow 'Ui.Id.valid_symbol'.
+-- follow 'Ui.Id.validSymbol'.
 type SynthName = Text
 
 -- | A name uniquely addresses this instrument within a synth.  It should also
--- follow 'Ui.Id.valid_symbol'.
+-- follow 'Ui.Id.validSymbol'.
 type Name = Text
 
 parseQualified :: Text -> Qualified

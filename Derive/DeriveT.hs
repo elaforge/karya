@@ -280,9 +280,9 @@ data Scale = Scale
     -- pitches in the same scale as an existing pitch.
     { pscaleScaleId :: Pitch.ScaleId
     -- | The set of transposer signals for this scale, as documented in
-    -- 'Derive.Scale.scale_transposers'.
+    -- 'Derive.Scale.scaleTransposers'.
     --
-    -- They are stored here because they're needed by 'to_nn'.  I could
+    -- They are stored here because they're needed by 'toNn'.  I could
     -- store them separately, e.g. in the 'Score.Event' alongside the
     -- event_pitch, but the scale at event creation time is not guaranteed to
     -- be the same as the one when the pitch was created, so the safest thing
@@ -353,9 +353,9 @@ data PitchError
     the environment, in case it was out of range because of a transposition.
 
     Some scales have a restricted range, in which case they should throw
-    'out_of_range', which 'pitch_nn' and 'pitch_note' will annotate with the
+    'outOfRange', which 'pitchNn' and 'pitchNote' will annotate with the
     transposition signals.  Other scales have unlimited range, in which case
-    they're limited by the backend.  In this case 'pitch_nn' checks 0--127,
+    they're limited by the backend.  In this case 'pitchNn' checks 0--127,
     which happens to be MIDI's limitation.
 -}
 data OutOfRange = OutOfRange
@@ -510,7 +510,7 @@ data Val
     | VNotePitch Pitch.Pitch
 
     -- | A string.  There is an unquoted and a quoted form, parsed at
-    -- 'Derive.Parse.p_unquoted_str' and 'Derive.Parse.p_str'.
+    -- 'Derive.Parse.pUnquotedStr' and 'Derive.Parse.pStr'.
     --
     -- Literal: @func@, @\'hello\'@, @\'quinn\'\'s hat\'@
     | VStr Expr.Str
@@ -865,7 +865,7 @@ data CFunction = CFunction
         takes. There is special hackery in Env.put_val to merge a signal into a
         CFunction if present.  The signal should start at const 0 by
         convention, since many functions make sense against 0 too, and it would
-        be annoying to plumb out an error from 'call_cfunction'.
+        be annoying to plumb out an error from 'callCfunction'.
     -}
     , cfFunction :: Dynamic -> Signal.Control -> RealTime -> Signal.Y
     }
@@ -899,7 +899,7 @@ callCfunction cfDyn cf = ScoreT.Typed typ (cfFunction cf cfDyn signal)
 data Dynamic = Dynamic
     { dynPitch :: PSignal
     , dynEnviron :: Environ
-    -- | This is from 'Derive.Deriver.Monad.state_event_serial'.
+    -- | This is from 'Derive.Deriver.Monad.stateEventSerial'.
     , dynEventSerial :: Int
     , dynWarp :: Warp.Warp
     , dynRuler :: ~Ruler.Marklists -- intentionally lazy

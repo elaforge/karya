@@ -46,7 +46,7 @@ data Selection = Selection
     -- be symmetrical, but the c++ layer only supports half-open pos ranges.
     -- I don't think there's much I can do about this.
     --
-    -- Unlike 'start_track', this should be a valid TrackNum, because cmds want
+    -- Unlike 'startTrack', this should be a valid TrackNum, because cmds want
     -- to use it as the focused track.
     , curTrack :: !TrackNum
     , curPos :: !TrackTime

@@ -70,7 +70,7 @@ library = mconcat
 --
 -- Formerly, control tracks used a slightly different parser to enable the same
 -- thing, but that turned out to be awkward when I wanted to implement
--- 'Derive.Eval.eval_event'.
+-- 'Derive.Eval.evalEvent'.
 patternGenerator :: Derive.PatternCall (Derive.Generator Derive.Control)
 patternGenerator = patternCall $ \val -> generator1 "set" mempty
     "Emit a sample with no interpolation. This accepts either decimal\

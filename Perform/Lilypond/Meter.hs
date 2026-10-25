@@ -156,7 +156,7 @@ abstractLength T = 1
 
     - A binary meter is one whose numerator is a power of 2.
 
-    - First, restrict the maximum 'allowed_time'.  For binary meters, this is
+    - First, restrict the maximum 'allowedTime'.  For binary meters, this is
     up to the rank of the start point - 2, which means that if you start on
     an 8th note, you can span until the next half note.  Compound meters are
     different because the rank divisions don't correspond to binary note
@@ -195,7 +195,7 @@ allowedDuration useDot meter start_ dur =
     start = start_ `mod` measureTime meter
     toTime dur = start + Types.noteDurToTime dur
 
--- | See 'allowed_duration'.
+-- | See 'allowedDuration'.
 allowedTime :: Meter -> Time -> Time
 allowedTime meter start = fromMaybe (measureTime meter) $ if isBinary meter
     -- TODO is_binary in this part of the meter

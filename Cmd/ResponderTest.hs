@@ -5,7 +5,7 @@
 -- | This is similar in intent to "Cmd.CmdTest", but it simulates the entire
 -- respond loop.  So it's more accurate and can test more, but is less
 -- convenient in that you can't run Cmds directly (you have to use
--- 'respond_cmd').  In addition, you can't run the tests from ghci since it
+-- 'respondCmd').  In addition, you can't run the tests from ghci since it
 -- winds up linking in the GUI libs, even though there's no GUI.
 --
 -- TODO shouldn't it be possible to lift this restriction?
@@ -150,7 +150,7 @@ resultUiState = CmdTest.resultUiState . resultCmd
 -- | Wait for a DeriveComplete and get the performance from it.
 --
 -- This is error-prone because if you call this on a Result that didn't
--- regenerate the performance this will hang until 'read_msg' gives up.
+-- regenerate the performance this will hang until 'readMsg' gives up.
 resultPerf :: Result -> IO (BlockId, Cmd.Performance)
 resultPerf = getPerf . resultLoopback
 
@@ -180,7 +180,7 @@ respondAll blocksGone timeout states cmd = do
     result <- respondCmd states cmd
     (result:) <$> continueAll blocksGone timeout result
 
--- | Like 'respond_all', continue until all expected derivations are seen.
+-- | Like 'respondAll', continue until all expected derivations are seen.
 continueAll :: [BlockId] -- ^ subtract from the expected derivation set
     -> Thread.Seconds -> Result -> IO [Result]
 continueAll blocksGone timeout prevResult =

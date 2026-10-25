@@ -26,8 +26,8 @@
 
     Dynamic configuration starts with 'Ui.StateConfig.Allocation' and is also
     divided into 'Ui.StateConfig.Backend' specific and 'Common.Config'.  When
-    a new allocation is created, the 'Midi.Patch.patch_defaults' are copied
-    to 'Midi.Patch.config_settings'.
+    a new allocation is created, the 'Midi.Patch.patchDefaults' are copied
+    to 'Midi.Patch.configSettings'.
 -}
 module Instrument.Inst (
     -- * Inst

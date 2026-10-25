@@ -388,7 +388,7 @@ tremoloStarts hold (Typecheck.RealTimeFunctionT ttype speed) (start, end) = do
             starts <- Speed.scoreStarts speed (start + hold) end
             pure $ fullNotes end starts
 
--- | This is like 'tremolo_starts', but takes a start and end speed instead
+-- | This is like 'tremoloStarts', but takes a start and end speed instead
 -- of a speed signal.  In exchange, it can have start and end be different
 -- time types, which a signal can't express.  Of course I could make the
 -- signal into duration and then do the reciprocal in the score as a val call,
@@ -447,7 +447,7 @@ simpleTremolo starts notes = Sub.derive
     ]
 
 -- | Given start times, return only ones whose full duration fits before the
--- end time.  This is the tremolo analog to 'full_cycles'.  Unlike a trill, it
+-- end time.  This is the tremolo analog to 'fullCycles'.  Unlike a trill, it
 -- emits both the starts and ends, and therefore the last sample will be at the
 -- end time, rather than before it.  It should always emit an even number of
 -- elements.
@@ -632,7 +632,7 @@ cXcutControl hold = Derive.generator1 Module.prelude "xcut" mempty
         transitions <- Speed.starts speed (Args.rangeOrNext args) False
         pure $ xcutControl hold xcut1 xcut2 transitions
 
--- TODO(polymorphic-signals) This is the same as 'xcut_pitch'
+-- TODO(polymorphic-signals) This is the same as 'xcutPitch'
 xcutControl :: Bool -> Signal.Control -> Signal.Control -> [RealTime]
     -> Signal.Control
 xcutControl hold val1 val2 = mconcat . map slice . zip (cycle [val1, val2])
@@ -772,7 +772,7 @@ getTrillControl config (start, end) neighbor = do
             Neighbor -> (neighbor, const 0)
     pure $ trillFromTransitions val1 val2 realStart transitions
 
--- | Like 'get_trill_control', but for a curved trill.
+-- | Like 'getTrillControl', but for a curved trill.
 getTrillControlSmooth :: Config
     -> ControlUtil.Curve -> (ScoreTime, ScoreTime) -> ScoreT.Function
     -> Derive.Deriver Signal.Control

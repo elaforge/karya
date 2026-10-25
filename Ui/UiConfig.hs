@@ -90,7 +90,7 @@ data Config = Config
     , configDefault :: Default
     , configSavedViews :: SavedViews
     -- | Locally defined code in the ky language, as parsed by
-    -- 'Derive.Parse.parse_ky'.  If the ky defines a note transformer called
+    -- 'Derive.Parse.parseKy'.  If the ky defines a note transformer called
     -- @GLOBAL@, it will be implicitly wrapped around every derivation.
     , configKy :: Text
     , configTscore :: Text
@@ -190,8 +190,8 @@ unallocations (Allocations m) = m
 makeAllocations :: [(ScoreT.Instrument, Allocation)] -> Allocations
 makeAllocations = Allocations . Map.fromList
 
--- | This is 'make_allocations' specialized for MIDI instruments.  Like
--- 'make_allocations', it also does no verification.
+-- | This is 'makeAllocations' specialized for MIDI instruments.  Like
+-- 'makeAllocations', it also does no verification.
 midiAllocations :: [(ScoreT.Instrument, (InstT.Qualified, Patch.Config))]
     -> Allocations
 midiAllocations allocs = Allocations $ Map.fromList
@@ -237,8 +237,8 @@ modifyAllocation instrument modify (Allocations allocs) = do
     Both the Patch and Allocation have Backends and they should match, but this
     can't be statically ensured because Patch is statically declared in the
     source while Allocation is dynamic data which is saved to and loaded from
-    the score files.  'verify_backends_match' will check on allocation and
-    'Cmd.Cmd.resolve_instrument' will crash if it notices mismatched backends
+    the score files.  'verifyBackendsMatch' will check on allocation and
+    'Cmd.Cmd.resolveInstrument' will crash if it notices mismatched backends
     don't match.
 
     There is an additional Dummy backend.  This is for instruments which are
@@ -298,7 +298,7 @@ isScAllocation alloc = case allocBackend alloc of
     _ -> False
 
 -- | Backend-specific config.  This should match the 'Inst.Backend' of the
--- instrument in question, ensured by 'verify_allocation'.
+-- instrument in question, ensured by 'verifyAllocation'.
 --
 -- I can't think of a way to ensure this statically, since the instrument and
 -- config are saved in instrument db and score respectively, and only come
@@ -322,7 +322,7 @@ instance Pretty Backend where
         Sc -> "Sc"
         Dummy msg -> "Dummy \"" <> Pretty.text msg <> "\""
 
--- | Local 'Backend' version of 'Inst.backend_name', keep them consistent.
+-- | Local 'Backend' version of 'Inst.backendName', keep them consistent.
 backendName :: Backend -> Text
 backendName = \case
     Midi {} -> "midi"

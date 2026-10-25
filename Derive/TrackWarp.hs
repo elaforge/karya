@@ -45,14 +45,14 @@ instance DeepSeq.NFData Track where
 
 -- | Each 'Track' is collected at the Stack of the track it represents.
 -- A Track is only saved when the warp changes, which is likely a tempo
--- track.  'collect_warps' then fills in the rest of the tracks.
+-- track.  'collectWarps' then fills in the rest of the tracks.
 type WarpMap = Map Stack.Stack Track
 
 -- | Each track warp is a warp indexed by the block and tracks it covers.
 -- These are used by the play monitor to figure out where the play position
 -- indicator is at a given point in real time.
 data TrackWarp = TrackWarp
-    -- | The range over which this warp's 'tw_warp' can be used.
+    -- | The range over which this warp's 'twWarp' can be used.
     { twStart :: !RealTime
     , twEnd :: !RealTime
     , twBlock :: !BlockId
@@ -88,7 +88,7 @@ collectTrackWarps :: [(BlockId, [Tree.Tree TrackId])] -> WarpMap
     -> [TrackWarp]
 collectTrackWarps blocks =
     filter (not . Set.null . twTracks) . map convert . collectWarps blocks
-    -- There will be a TrackWarp with a null 'tw_tracks' if there are multiple
+    -- There will be a TrackWarp with a null 'twTracks' if there are multiple
     -- tempo tracks at the top level.
 
 getTrackTrees :: Ui.M m => m [(BlockId, [Tree.Tree TrackId])]

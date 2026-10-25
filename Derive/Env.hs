@@ -156,12 +156,12 @@ getVal key environ = case lookup key environ of
         Nothing -> Left (WrongType (ValType.generalTypeOf val))
         Just a -> Right a
 
--- | Like 'get_val', except that type errors and not found both turn into
+-- | Like 'getVal', except that type errors and not found both turn into
 -- Nothing.
 maybeVal :: Typecheck.Typecheck a => Key -> Environ -> Maybe a
 maybeVal key = Typecheck.fromValSimple <=< lookup key
 
--- | Like 'get_val' but format a WrongType nicely.
+-- | Like 'getVal' but format a WrongType nicely.
 checkedVal :: forall a. Typecheck.Typecheck a => Key -> Environ
     -> Either Text (Maybe a)
 checkedVal key environ = case getVal key environ of
@@ -172,7 +172,7 @@ checkedVal key environ = case getVal key environ of
     Right a -> pure (Just a)
     where returnType = Typecheck.toType (Proxy :: Proxy a)
 
--- | Like 'checked_val', but juggle the return type around so NotFound is just
+-- | Like 'checkedVal', but juggle the return type around so NotFound is just
 -- Nothing, which is more convenient in some cases.
 checkedVal2 :: Typecheck.Typecheck a => Key -> Environ
     -> Maybe (Either Text a)

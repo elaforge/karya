@@ -73,7 +73,7 @@ import           Types
 -- Signal imported from DeriveT.
 
 -- | Set of transposers for the signal.  Transposers are documented in
--- 'pscale_transposers'.
+-- 'pscaleTransposers'.
 --
 -- A Signal can contain pitches from multiple scales, though I don't think this
 -- should ever happen.  But if it does, the first pitch wins.
@@ -183,7 +183,7 @@ shift x = modify (Segment.shift x)
 
 type ControlMap = Map ScoreT.Control (ScoreT.Typed Signal.Control)
 
--- | Resample the signal according to the 'sig_transposers' and apply the given
+-- | Resample the signal according to the 'sigTransposers' and apply the given
 -- controls to the signal.
 --
 -- Controls are /added/ so if this is not correct for a given control then
@@ -202,7 +202,7 @@ applyControls cmap psig = case Lists.head (toPairs psig) of
         -- Discard transpose samples before the pitch starts.  The
         -- Signal.at_after below should ensure there is at most one of these,
         -- plus one for the transition from zero added by
-        -- 'Segment.add_zero_transition'.
+        -- 'Segment.addZeroTransition'.
         make (_, Nothing, _) = Nothing
         make (x, Just pitch, controls) =
             Just $ (x,) $ coerce $ apply cmap2 pitch
@@ -252,13 +252,13 @@ unzipControls psig cmap =
 controlsAt :: RealTime -> ControlMap -> Map ScoreT.Control Signal.Y
 controlsAt t = Map.map ((`Signal.at` t) . ScoreT.valOf)
 
--- | 'apply_controls' specialized for a single control.
+-- | 'applyControls' specialized for a single control.
 applyControl :: ScoreT.Control -> ScoreT.Typed Signal.Control
     -> PSignal -> PSignal
 applyControl cont sig = applyControls (Map.singleton cont sig)
 
 -- | Apply an environ to all the pitches in the signal.  Unlike
--- 'apply_controls', this doesn't have to resample the signal.
+-- 'applyControls', this doesn't have to resample the signal.
 {-# SCC applyEnviron #-}
 applyEnviron :: DeriveT.Environ -> PSignal -> PSignal
 applyEnviron env =
@@ -311,7 +311,7 @@ constantPitch :: Pitch.ScaleId -> Pitch.Note -> Pitch.NoteNumber -> Pitch
 constantPitch scaleId note nn =
     pitch (Scale scaleId mempty) (const (Right nn)) (const (Right note)) mempty
 
--- | Like 'constant_pitch', but easier to use, but uses no_scale, which means
+-- | Like 'constantPitch', but easier to use, but uses no_scale, which means
 -- the result will be unparseable.
 nnPitch :: Pitch.NoteNumber -> Pitch
 nnPitch nn =

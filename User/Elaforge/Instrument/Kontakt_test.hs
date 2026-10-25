@@ -23,7 +23,7 @@ import Util.Test
 
 test_pasang_thru :: Test
 test_pasang_thru = do
-    -- This is also a test for 'Bali.pasang_thru'.
+    -- This is also a test for 'Bali.pasangThru'.
     let noteOn = CmdTest.noteOn 1
     result <- runPasang (noteOn (Pitch.pitch 4 0))
     equal (CmdTest.eLogs result) []

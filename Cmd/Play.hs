@@ -15,18 +15,18 @@
 
     - Create a 'Transport.PlayControl' to tell players when to stop, and a
     'Transport.ActivePlayers' to track the number of players still running.
-    Start players for each kind of backend: 'Perform.Midi.Play.player_thread'
+    Start players for each kind of backend: 'Perform.Midi.Play.playerThread'
     for MIDI and im-via-MIDI, one for SC if appropriate, and an audio streaming
     thread if play_im_direct is enabled.
 
     - The ActivePlayers and tempo map are passed to
-    'Cmd.PlayC.play_monitor_thread', which uses the tempo map to display the
+    'Cmd.PlayC.playMonitorThread', which uses the tempo map to display the
     play position in the various blocks.  It stops when it runs out of tempo
     map (which corresponds with running off the end of the score), or when
     the PlayControl goes to Stop.  It's not synchronized to the play threads in
     any way, but of course they are both working from the same score.
 
-    - A stop from the user sets 'Transport.stop_player'.  All the players
+    - A stop from the user sets 'Transport.stopPlayer'.  All the players
     and the play_monitor_thread are polling it and will quit.
 
     - Another thread is watching the ActivePlayers.  It sent Transport.Playing
@@ -173,7 +173,7 @@ localSelection = do
     fromScore blockId (Just trackId) pos repeatAt
 
 -- | Play the current block's performance from the previous
--- 'Cmd.state_play_step'.
+-- 'Cmd.statePlayStep'.
 localPrevious :: Cmd.M m => m Cmd.PlayArgs
 localPrevious = do
     step <- gets Cmd.statePlayStep
@@ -205,7 +205,7 @@ rootFromRootSelection = do
     (blockId, _, trackId, pos) <- Selection.getRootInsert
     fromScore blockId (Just trackId) pos Nothing
 
--- | The same as 'local_selection', but use the root performance.
+-- | The same as 'localSelection', but use the root performance.
 rootSelection :: Cmd.M m => m Cmd.PlayArgs
 rootSelection = do
     (blockId, _, trackId, _) <- Selection.getInsert
@@ -224,7 +224,7 @@ rootSelection = do
 
 -- | Find the previous step on the focused block, get its RealTime, and play
 -- from the root at that RealTime.  If this block isn't linked from the root,
--- then fall back on 'local_previous'.
+-- then fall back on 'localPrevious'.
 rootPrevious :: Cmd.M m => m Cmd.PlayArgs
 rootPrevious = do
     (blockId, tracknum, trackId, pos) <- Selection.getInsert
@@ -232,7 +232,7 @@ rootPrevious = do
     prev <- fromMaybe pos <$> TimeStep.rewind step blockId tracknum pos
     rootFrom blockId trackId prev
 
--- | Like 'root_previous', but play from the top of the selected block.
+-- | Like 'rootPrevious', but play from the top of the selected block.
 rootTop :: Cmd.M m => m Cmd.PlayArgs
 rootTop = do
     (blockId, trackId, top) <- topOfBlock
@@ -314,10 +314,10 @@ writeLogs blockId perf = unless (Cmd.perfLogsWritten perf) $ do
 --
 -- This means that 34 blocks were cached, totally 6742 events.  104 blocks
 -- were not cached due to control damage, and 1 more due to track block damage.
--- The reasons are from 'Derive.Cache.find_generator_cache'.  They keys are
+-- The reasons are from 'Derive.Cache.findGeneratorCache'.  They keys are
 -- prefixed with a tilde to make them sort last in the logview status line.
 --
--- 'Cmd.Repl.LPerf.cache_stats' gives a more complete summary.
+-- 'Cmd.Repl.LPerf.cacheStats' gives a more complete summary.
 recordCacheStats :: Cmd.M m => [Log.Msg] -> m ()
 recordCacheStats logs = do
     let (rederived, cached) = extractCacheStats getBlockId logs
@@ -373,7 +373,7 @@ fromRealtime :: Cmd.M m => BlockId -> Maybe RealTime -> RealTime
 fromRealtime blockId repeatAt start_ = do
     -- Since 0 is considered "the beginning", even if that happens to be before
     -- 0, there's no point asking for something before 0, and will just cause
-    -- play to seem to wedge for a moment.  'PlayUtil.perform_from' has
+    -- play to seem to wedge for a moment.  'PlayUtil.performFrom' has
     -- a special hack to notice and include notes < 0.
     let start = max 0 start_
     perf <- Perf.getCurrent blockId
@@ -492,7 +492,7 @@ imPlayMsgs scorePath blockId muted start (wdev, chan) =
         ]
     where
     msg t = LEvent.Event . Midi.WriteMessage wdev t . Midi.ChannelMessage chan
-    -- 'encode_time' includes the bit position so it doesn't depend on order,
+    -- 'encodeTime' includes the bit position so it doesn't depend on order,
     -- but encode_play_config has to transmit text, so it does depend on order.
     -- With CoreMIDI it seems msgs stay in order even when they have the same
     -- timestamp, I'll put on a timestamp just in case.  They're all in the
@@ -545,11 +545,11 @@ gets f = Cmd.gets (f . Cmd.statePlay)
     sound files.  Those sound files will be played by the PlayCache VST, which
     just streams them into whatever VST host is in use.
 
-    When it's time to play, and 'lookup_im_config' notices im events, it adds
+    When it's time to play, and 'lookupImConfig' notices im events, it adds
     a specially formatted MIDI msgs to tell PlayCache where to start playing.
     Since the play_monitor_thread can't get any signals from the vst, it
     assumes PlayCache is playing until time passes the last im event, or
-    there is a stop request via 'Transport.stop_player'.  TODO Come to think of
+    there is a stop request via 'Transport.stopPlayer'.  TODO Come to think of
     it, this would probably work for MIDI events too, so maybe I could simplify
     things by getting rid of all the monitor and player communication.
 

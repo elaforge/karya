@@ -14,7 +14,7 @@ import qualified Util.Test.Testing as Testing
 test_misc :: Test
 test_misc = Git.initialize $ do
     repo <- newRepo
-    ioEqual (Git.init repo) True -- created by 'new_repo'
+    ioEqual (Git.init repo) True -- created by 'newRepo'
     blob <- Git.writeBlob repo "abc"
     ioEqual (Git.readBlob repo blob) "abc"
 

@@ -19,7 +19,7 @@
     multiple modifiers.
 
     If you bind to a shifted key, it will be converted to Shift + unshifted by
-    'KeyLayouts.to_unshifted'.  But if you want to bind to the same physical
+    'KeyLayouts.toUnshifted'.  But if you want to bind to the same physical
     key with and without shift, then you should bind to the unshifted version
     and add Shift yourself.
 -}
@@ -73,13 +73,13 @@ bindKeyStatus :: [SimpleMod] -> Key.Key -> Text -> m Cmd.Status -> [Binding m]
 bindKeyStatus smods key desc cmd =
     bindStatus smods (Cmd.Key False key) desc (const cmd)
 
--- | Like 'bind_key', but the binding will be retriggered on key repeat.
+-- | Like 'bindKey', but the binding will be retriggered on key repeat.
 bindRepeatable :: Cmd.M m => [SimpleMod] -> Key.Key -> Text -> m ()
     -> [Binding m]
 bindRepeatable smods key desc cmd =
     bind smods (Cmd.Key True key) desc (const cmd)
 
--- | 'bind_click' passes the Msg to the cmd, since mouse cmds are more likely
+-- | 'bindClick' passes the Msg to the cmd, since mouse cmds are more likely
 -- to want the msg to find out where the click was.  @clicks@ is 1 for a single
 -- click, 2 for a double click, etc.
 bindClick :: Cmd.M m => [SimpleMod] -> Types.MouseButton -> Cmd.MouseOn -> Int
@@ -87,7 +87,7 @@ bindClick :: Cmd.M m => [SimpleMod] -> Types.MouseButton -> Cmd.MouseOn -> Int
 bindClick smods btn on clicks desc cmd =
     bind smods (Cmd.Click btn on (clicks-1)) desc cmd
 
--- | A 'bind_drag' binds both the click and the drag.  It's conceivable to have
+-- | A 'bindDrag' binds both the click and the drag.  It's conceivable to have
 -- click and drag bound to different commands, but I don't have any yet.
 bindDrag :: Cmd.M m => [SimpleMod] -> Types.MouseButton -> Cmd.MouseOn
     -> Text -> (Msg.Msg -> m ()) -> [Binding m]
@@ -99,7 +99,7 @@ bindRelease :: Cmd.M m => [SimpleMod] -> Types.MouseButton -> Cmd.MouseOn
     -> Text -> (Msg.Msg -> m ()) -> [Binding m]
 bindRelease smods btn on = bind smods (Cmd.Release btn on)
 
--- | Like 'bind_status' but the Cmd is expected to return (), which will become
+-- | Like 'bindStatus' but the Cmd is expected to return (), which will become
 -- 'Cmd.Done'.  Since the cmd has already been matched on the bound key this is
 -- likely what it would have done anyway.
 bind :: Cmd.M m => [SimpleMod] -> Cmd.Bindable -> Text
@@ -124,7 +124,7 @@ bindStatus smods_ bindable_ name cmd =
         Cmd.Key repeat (Key.Char c) ->
             case KeyLayouts.toUnshifted Local.KeyLayout.layout c of
                 Just unshifted ->
-                    -- Don't worry about a duplicate Shift, 'key_spec' makes
+                    -- Don't worry about a duplicate Shift, 'keySpec' makes
                     -- this a Set.
                     (Shift : smods_, Cmd.Key repeat (Key.Char unshifted))
                 Nothing -> (smods_, bindable_)

@@ -86,7 +86,7 @@ instance Pretty Msg where
 data DeriveStatus
     -- | The current derivation is out of date, but work has not yet started
     -- on a replacement.  The new Performance is already in
-    -- 'Cmd.state_current_performance' but not in 'Cmd.state_performance' yet.
+    -- 'Cmd.stateCurrentPerformance' but not in 'Cmd.statePerformance' yet.
     = OutOfDate
     | Deriving
     | DeriveComplete Performance ImStarted
@@ -139,7 +139,7 @@ instance Pretty ImStatus where
     Unlike other records, the fields here are all lazy.  This is because I need
     to put an unevaluated Performance into Cmd.state_current_performances, and
     then force the fields in a separate thread.  Also I need to modify
-    'perf_damage' without forcing any of the others.
+    'perfDamage' without forcing any of the others.
 -}
 data Performance = Performance
     { perfDeriveCache :: ~Derive.Cache
@@ -149,7 +149,7 @@ data Performance = Performance
     , perfLogs :: ~[Log.Msg]
     -- | The logs are only written on the first play, to minimize error spam.
     -- So there's a flag which says whether these logs have been written or
-    -- not.  I don't clear the logs, so 'Cmd.Repl.LPerf.cache_stats' can
+    -- not.  I don't clear the logs, so 'Cmd.Repl.LPerf.cacheStats' can
     -- inspect them.
     , perfLogsWritten :: ~Bool
     , perfTrackDynamic :: ~Derive.TrackDynamic
@@ -164,8 +164,8 @@ data Performance = Performance
     -- since it's only used by muted_im_instruments.
     , perfTrackInstruments :: ~(Map TrackId (Set ScoreT.Instrument))
     -- | This is the score state at the time of the performance.  It's needed
-    -- to interpret 'perf_track_signals', because at the time signals are sent
-    -- (in 'Cmd.PlayC.cmd_play_msg'), the Ui.State may have unsynced changes.
+    -- to interpret 'perfTrackSignals', because at the time signals are sent
+    -- (in 'Cmd.PlayC.cmdPlayMsg'), the Ui.State may have unsynced changes.
     , perfUiState :: ~Ui.State
     }
 

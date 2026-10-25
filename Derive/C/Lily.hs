@@ -402,7 +402,7 @@ emitStart :: Derive.CallName -> Doc.Doc -> Sig.Parser a
 emitStart name doc sig getCode = emitTransform id True name doc sig $
     \val (start, _) -> (:[]) . (start,) <$> getCode val
 
--- | Like 'emit_start', but also set the instrument to 'Constants.ly_global'.
+-- | Like 'emitStart', but also set the instrument to 'Constants.lyGlobal'.
 emitGlobal :: Derive.CallName -> Doc.Doc -> Sig.Parser a
     -> (a -> Derive.Deriver Ly.FreeCode) -> Library.Calls Derive.Note
 emitGlobal name doc sig getCode = emitTransform Ly.global True name doc sig $
@@ -435,7 +435,7 @@ emit0 name doc code =
     emit name (doc <> "\nLilypond code: " <> Doc.Doc (pretty code))
     Sig.noArgs $ \() (start, _) -> pure [(start, code)]
 
--- | Like 'emit_start', except that the call can emit 2 Codes.  The second
+-- | Like 'emitStart', except that the call can emit 2 Codes.  The second
 -- will be used at the end of the event if it has non-zero duration.
 emitPair :: Derive.CallName -> Doc.Doc -> Sig.Parser a
     -> (a -> (Ly.FreeCode, Ly.FreeCode)) -> Library.Calls Derive.Note

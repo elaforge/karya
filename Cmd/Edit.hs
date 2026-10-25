@@ -193,7 +193,7 @@ insertEvent text dur = do
     (blockId, _, trackId, pos) <- Selection.getInsert
     Ui.insertBlockEvents blockId trackId [Event.event pos dur text]
 
--- | Different from 'cmd_insert_time' and 'cmd_delete_time' since it only
+-- | Different from 'cmdInsertTime' and 'cmdDeleteTime' since it only
 -- moves some events.  Move back the next event, or move forward the previous
 -- event.  Move the next or previous event for a point selection, or the
 -- selected events.
@@ -277,7 +277,7 @@ modifyNeighbor modify ctx
     selection range = ModifyEvents.ctxSelectionVisible
         (ModifyEvents.events $ pure . map (modify range)) ctx
 
--- | Like 'Selection.events_around', but if a point selection is on an event
+-- | Like 'Selection.eventsAround', but if a point selection is on an event
 -- start, find a neighbor instead of matching that event.
 avoidExactMatch :: Ui.M m => Selection.Context -> m [(TrackId, Event.Event)]
 avoidExactMatch ctx =
@@ -299,7 +299,7 @@ avoidExactMatch ctx =
     a timestep.
 
     Also I previously used the same event selection strategy as
-    'cmd_set_duration', which avoided the awkward point selection on zero-dur
+    'cmdSetDuration', which avoided the awkward point selection on zero-dur
     event case, but it turned out to be unintuitive to use in practice, because
     to toggle an event I'd have to put the selection on the next event.
 -}
@@ -339,11 +339,11 @@ toggleZeroTimestep blockId tracknum start end event
 -- end, so let's not do that.  So it's like set_duration backwards: at does
 -- nothing, otherwise get next positive or prev negative.
 --
--- Unlike 'cmd_set_duration', I can't think of a way for this to make sense
+-- Unlike 'cmdSetDuration', I can't think of a way for this to make sense
 -- with a non-point selection, so it uses the point position.
 --
 -- TODO for zero duration events, this is equivalent to
--- 'cmd_move_event_backward'.  I'm not totally happy about the overlap, is
+-- 'cmdMoveEventBackward'.  I'm not totally happy about the overlap, is
 -- there a more orthogonal organization?
 cmdSetStart :: Cmd.M m => m ()
 cmdSetStart = do
@@ -424,7 +424,7 @@ cmdSplitEvents = do
             , Event.place p (Event.end event - p) event
             ]
 
--- | The same as 'Event.set_duration' except don't modify a zero dur event.
+-- | The same as 'Event.setDuration' except don't modify a zero dur event.
 setDur :: TrackTime -> Event.Event -> Event.Event
 setDur dur evt
     | Event.duration evt == 0 = evt
@@ -500,7 +500,7 @@ deleteTime blockId trackId start dur = do
 -- the event's duration, or removing it entirely if its 'Event.start' was
 -- deleted.
 --
--- This is more complicated than 'insert_event_time' because it can delete
+-- This is more complicated than 'insertEventTime' because it can delete
 -- events, and because the event may only be partially shortened if the range
 -- overlaps its end.
 deleteEventTime :: TrackTime -> TrackTime -> Event.Event -> Maybe Event.Event
@@ -619,7 +619,7 @@ setCallDuration blockId trackId event =
     maybe event (\d -> Event.duration_ #= d $ event) <$>
         lookupCallDuration blockId trackId event
 
--- | Evaluate the given event to find its 'Derive.get_call_duration'.
+-- | Evaluate the given event to find its 'Derive.getCallDuration'.
 lookupCallDuration :: Cmd.M m => BlockId -> TrackId -> Event.Event
     -> m (Maybe TrackTime)
 lookupCallDuration blockId trackId event =

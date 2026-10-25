@@ -132,7 +132,7 @@ cCancel = Derive.transformer module_ "cancel" Tags.postproc
 type Cancel = [Score.Event] -> Either Text [Score.Event]
 
 -- | The key identifies another event which is in the same voice.  This could
--- be 'Post.hand_key', but it could also match polos to sangsih, since they
+-- be 'Post.handKey', but it could also match polos to sangsih, since they
 -- form a composite part.
 type Key key = Score.Event -> key
 
@@ -170,11 +170,11 @@ cancelStrongWeak merge events = case partition events of
     partition = Lists.partition2 (Score.hasFlags Flags.strong)
         (Score.hasFlags Flags.weak)
 
--- | Handle 'Flags.infer_duration' for notes merged together.  This is the case
+-- | Handle 'Flags.inferDuration' for notes merged together.  This is the case
 -- where a final note replaces a coincident initial note.  The strong note gets
 -- the duration of the longest weak notes, if there are any.  If there are no
 -- weaks, then there are no coincedent notes to merge, so return the event
--- unchanged so 'infer_duration_single' can handle it.
+-- unchanged so 'inferDurationSingle' can handle it.
 inferDurationMerged :: Score.Event -> [Score.Event] -> Score.Event
 inferDurationMerged strong weaks =
     case Lists.maximum (map Score.eventEnd weaks) of
@@ -185,7 +185,7 @@ inferDurationMerged strong weaks =
             Score.setDuration (end - Score.eventStart strong) strong
         _ -> strong
 
--- | Handle 'Flags.infer_duration' for a note by itself.  When there is no
+-- | Handle 'Flags.inferDuration' for a note by itself.  When there is no
 -- coincident note to replace, the duration extends to the start of the next
 -- matching event, according to the 'Key'.
 --
@@ -236,7 +236,7 @@ groupCoincident key = go . Stream.toList
         groups = map Right (Lists.groupSort key (e : during))
     sameStart e1 e2 = Score.eventStart e1 RealTime.== Score.eventStart e2
 
--- | Filter out events that fall at and before the 'EnvKey.suppress_until'
+-- | Filter out events that fall at and before the 'EnvKey.suppressUntil'
 -- range of an event with the same (instrument, hand).  Only events that don't
 -- have a suppress_until are suppressed.
 --

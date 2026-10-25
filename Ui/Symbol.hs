@@ -67,7 +67,7 @@ data Glyph = Glyph
     , glyphSize :: Int
     -- | This is scaled by the font size and added to the position of the
     -- glyph.  In a symbol with only one glyph, automatic y placement will
-    -- defeat a y value here unless you set 'sym_absolute_y'.
+    -- defeat a y value here unless you set 'symAbsoluteY'.
     , glyphAlign :: (Double, Double)
     -- | Rotate the glyph in degrees.
     , glyphRotate :: Int

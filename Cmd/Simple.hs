@@ -65,8 +65,8 @@ type PerfEvent = (String, Double, Double, Pitch.NoteNumber)
 --
 -- [] chans means it's UiConfig.Dummy.
 --
--- This doesn't include 'Patch.config_settings', so it's assumed they're the
--- same as 'Patch.patch_defaults'.
+-- This doesn't include 'Patch.configSettings', so it's assumed they're the
+-- same as 'Patch.patchDefaults'.
 type Allocations = [(Instrument, (Qualified, Allocation))]
 type Instrument = Text
 type Qualified = Text

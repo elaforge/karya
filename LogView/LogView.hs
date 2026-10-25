@@ -13,11 +13,11 @@
     The top line is the status bar, which extracts and remembers bits of
     specially formatted log msgs.  This effectively functions as the app's
     global status bar, since otherwise it has no place for this kind of
-    information.  The configuration is 'default_catch_patterns'.
+    information.  The configuration is 'defaultCatchPatterns'.
 
     This also maintains a filter.  The filter is a little language that will
     filter out messages that don't match, documented by
-    'Process.compile_filter'.
+    'Process.compileFilter'.
 
     In addition, there is a concept of 'Process.CatchPattern's.  These are
     regexes which are matched against msg text.  When one matches, the matched
@@ -74,7 +74,7 @@ initialSize = (900, 300)
 --
 -- I wound up having the app emit catch patterns explicitly instead of putting
 -- the smarts in logview, so now the only CatchPattern is
--- 'Process.global_status_pattern'.  But it still seems conceivable that
+-- 'Process.globalStatusPattern'.  But it still seems conceivable that
 -- someday I may want logview to catch things the app didn't explicitly mean to
 -- be caught, so I'll leave this functionality in for now.
 defaultCatchPatterns :: [Process.CatchPattern]
@@ -85,7 +85,7 @@ defaultHistory :: Int
 defaultHistory = 1000
 
 -- | UI will remember this many bytes.  This is not the same as
--- 'default_history' because the history will remember filtered out msgs, and
+-- 'defaultHistory' because the history will remember filtered out msgs, and
 -- the UI doesn't bother to preserve msg boundaries so it uses bytes.
 defaultMaxBytes :: Int
 defaultMaxBytes = defaultHistory * 100

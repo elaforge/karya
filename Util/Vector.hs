@@ -97,7 +97,7 @@ highestIndex key x vec
         where mid = (low + high) `div` 2
 
 -- | Partition on a key.  This is the vector version of
--- 'Util.Seq.keyed_group_stable'.
+-- 'Util.Seq.keyedGroupStable'.
 partitionOn :: (Eq key, Generic.Vector v a) => (a -> key) -> v a
     -> [(key, v a)]
 partitionOn key = go

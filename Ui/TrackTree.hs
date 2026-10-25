@@ -56,7 +56,7 @@ parentsChildrenOf blockId trackId = do
         Just (track, parents, children) ->
             pure $ Just (parents, track : children)
 
--- | This is like 'parents_children_of', but only the children, and it doesn't
+-- | This is like 'parentsChildrenOf', but only the children, and it doesn't
 -- include the given TrackId.
 getChildrenOf :: Ui.M m => BlockId -> TrackId -> m [Ui.TrackInfo]
 getChildrenOf blockId trackId =
@@ -124,7 +124,7 @@ type EventsNode = Tree.Tree Track
 data Track = Track
     { trackTitle :: !Text
     -- | Events on this track.  These are shifted by
-    -- 'Derive.Slice.slice_notes', so they are in ScoreTime, not TrackTime.
+    -- 'Derive.Slice.sliceNotes', so they are in ScoreTime, not TrackTime.
     , trackEvents :: !Events.Events
     -- | This goes into the stack when the track is evaluated.  Inverted tracks
     -- will carry the TrackId of the track they were inverted from, so they'll
@@ -137,7 +137,7 @@ data Track = Track
     , trackBlockId :: !(Maybe BlockId)
 
     -- | The relative start and end of this slice of track.  Like
-    -- 'track_events', this is in ScoreTime, not TrackTime.
+    -- 'trackEvents', this is in ScoreTime, not TrackTime.
     , trackStart :: !ScoreTime
     , trackEnd :: !ScoreTime
 
@@ -145,15 +145,15 @@ data Track = Track
     -- a track and certain track-level things should be skipped.
     , trackSliced :: !Sliced
     -- | These events are not evaluated, but go in
-    -- 'Derive.Derive.ctx_prev_events' and ctx_next_events.  This is so that
+    -- 'Derive.Derive.ctxPrevEvents' and ctx_next_events.  This is so that
     -- sliced calls (such as inverting calls) can see previous and following
-    -- events.  Shifted along with 'track_events'.
+    -- events.  Shifted along with 'trackEvents'.
     , trackAround :: !([Event.Event], [Event.Event])
 
     -- | If the events have been shifted from their original positions on the
     -- track, add this to them to put them back in TrackTime.
     , trackShifted :: !TrackTime
-    -- | This is the track's track voice, as defined in 'Environ.track_voices'.
+    -- | This is the track's track voice, as defined in 'Environ.trackVoices'.
     -- Originally I tried to keep it all within "Derive.Call.BlockUtil", but
     -- it gets complicated with child tracks and slicing.  Putting it in
     -- 'Track' ensures it can't get lost.
@@ -252,7 +252,7 @@ trackChildren = foldl' (flip Set.insert) Set.empty
     . mapMaybe trackId . Tree.flatten
 
 -- | Each note track with an instrument gets a count and maximum count, so they
--- can go in 'Environ.track_voice' and 'Environ.track_voices'.
+-- can go in 'Environ.trackVoice' and 'Environ.trackVoices'.
 trackVoices :: [Tree.Tree Ui.TrackInfo]
     -> [Tree.Tree (Ui.TrackInfo, Maybe Int)]
 trackVoices tracks = map (fmap onlyInst) $ countOccurrences instOf tracks

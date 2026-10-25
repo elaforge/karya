@@ -68,7 +68,7 @@ evalQuoted :: Derive.CallableExpr d => Derive.Context d -> DeriveT.Quoted
     -> Derive.Deriver (Stream.Stream d)
 evalQuoted ctx (DeriveT.Quoted expr) = evalToplevel ctx expr
 
--- | This is like 'eval_quoted', except that the 'Derive.ctx_event' is set to
+-- | This is like 'evalQuoted', except that the 'Derive.ctxEvent' is set to
 -- (0, 1) normalized time.  This is important if you want to place the
 -- resulting deriver.  Otherwise, you can use eval_quoted and the event's
 -- position will fall through to the callee.
@@ -107,7 +107,7 @@ evalGenerator ctx (Expr.Call sym args) = do
     call <- getGenerator sym
     applyGenerator ctx call vals
 
--- | Like 'eval_generator', but for when the args are already parsed and
+-- | Like 'evalGenerator', but for when the args are already parsed and
 -- evaluated.  This is useful when one generator wants to dispatch to another.
 {-# SCC applyGenerator #-}
 applyGenerator :: Derive.Context d -> Derive.Generator d -> [DeriveT.Val]
@@ -173,7 +173,7 @@ evalTransformExpr name exprStr deriver
         let ctx = Derive.dummyContext 0 1 name
         evalTransformers ctx (NonEmpty.toList expr) deriver
 
--- | The same as 'eval_transformers', but get them out of a Quoted.
+-- | The same as 'evalTransformers', but get them out of a Quoted.
 evalQuotedTransformers ::
     (Derive.Callable (Derive.Transformer d), Derive.Taggable d)
     => Derive.Context d -> DeriveT.Quoted -> Derive.Deriver (Stream.Stream d)
@@ -181,7 +181,7 @@ evalQuotedTransformers ::
 evalQuotedTransformers ctx (DeriveT.Quoted expr) =
     evalTransformers ctx (NonEmpty.toList expr)
 
--- | The transformer version of 'apply_generator'.  Like 'eval_transformers',
+-- | The transformer version of 'applyGenerator'.  Like 'evalTransformers',
 -- but apply only one, and apply to already evaluated 'DeriveT.Val's.  This
 -- is useful when you want to re-apply an already parsed set of vals.
 {-# SCC applyTransformer #-}
@@ -197,7 +197,7 @@ applyTransformer ctx call args deriver =
         , passedCtx = ctx
         }
 
--- | A list version of 'apply_transformer'.
+-- | A list version of 'applyTransformer'.
 applyTransformers :: Derive.Context d
     -> [(Derive.Transformer d, [DeriveT.Val])]
     -> Derive.Deriver (Stream.Stream d) -> Derive.Deriver (Stream.Stream d)
@@ -335,7 +335,7 @@ evalOneAt collect start dur expr = evalExpr collect ctx expr
     -- this way I can have zero duration events.
     ctx = Derive.dummyContext start dur $ ShowVal.showVal expr
 
--- | Like 'Derive.EvalTrack.derive_event' but evaluate the event outside of its
+-- | Like 'Derive.EvalTrack.deriveEvent' but evaluate the event outside of its
 -- track context.  This is useful if you want to evaluate things out of order,
 -- i.e. evaluate the /next/ pitch.
 evalEvent :: Derive.CallableExpr d => Event.Event
@@ -355,7 +355,7 @@ reapplyGenerator args sym = do
     call <- getGenerator sym
     applyGenerator ctx call (Derive.passedVals args)
 
--- | Like 'reapply_generator', but the note is given normalized time, 0--1,
+-- | Like 'reapplyGenerator', but the note is given normalized time, 0--1,
 -- instead of inheriting the start and duration from the args.  This is
 -- essential if you want to shift or stretch the note.
 reapplyGeneratorNormalized :: Derive.Callable (Derive.Generator d)
@@ -370,7 +370,7 @@ reapplyGeneratorNormalized args = reapplyGenerator $ args
 
 -- | Apply an expr with an explicit Context.  You can use this to reuse the
 -- current call's Context, but be careful because it will also inherit the
--- 'Derive.ctx_sub_tracks', which means if inversion hasn't happened yet, which
+-- 'Derive.ctxSubTracks', which means if inversion hasn't happened yet, which
 -- may be what you want or may be surprising.  For instance, it will likely
 -- override any pitch you try to set.
 reapply :: Derive.CallableExpr d => Derive.Context d -> DeriveT.Expr
@@ -394,15 +394,15 @@ evalPitch pos call = do
     ctx :: Derive.Context Derive.Pitch
     ctx = Derive.dummyContext pos 0 "<eval_pitch>"
 
--- | Get a Pitch from in a given scale.  Like 'eval_pitch', it's unknown if
+-- | Get a Pitch from in a given scale.  Like 'evalPitch', it's unknown if
 -- this pitch has been transposed or not.
 evalNote :: Derive.Scale -> Pitch.Note -> Derive.Deriver (PSignal.RawPitch a)
 evalNote scale note = case Derive.scaleNoteToCall scale note of
     Nothing -> Derive.throw $ pretty scale <> " has no note " <> pretty note
     Just vcall -> applyPitch 0 vcall
 
--- | This is like 'eval_pitch' when you already know the call, presumably
--- because you asked 'Derive.scale_note_to_call'.
+-- | This is like 'evalPitch' when you already know the call, presumably
+-- because you asked 'Derive.scaleNoteToCall'.
 applyPitch :: ScoreTime -> Derive.ValCall
     -> Derive.Deriver (PSignal.RawPitch a)
 applyPitch pos call = do

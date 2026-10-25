@@ -329,7 +329,7 @@ throw_ msg = throwError $ Error GHC.Stack.callStack msg
 gets :: M m => (State -> a) -> m a
 gets f = fmap f get
 
--- | As with 'unsafe_put', this directly modifies the state.  'modify' is
+-- | As with 'unsafePut', this directly modifies the state.  'modify' is
 -- the safe version.
 unsafeModify :: M m => (State -> State) -> m ()
 unsafeModify f = do
@@ -566,7 +566,7 @@ setViewRect :: M m => ViewId -> Rect.Rect -> m ()
 setViewRect viewId rect =
     modifyView viewId (\view -> view { Block.viewRect = rect })
 
--- | Only 'Cmd.Cmd.ui_update' is supposed to call this, because the UI is
+-- | Only 'Cmd.Cmd.uiUpdate' is supposed to call this, because the UI is
 -- responsible for the padding.
 setViewPadding :: M m => ViewId -> Block.Padding -> m ()
 setViewPadding viewId padding = modifyView viewId $ \view ->
@@ -620,7 +620,7 @@ allBlockTrackIds =
     map (second Block.blockTrackIds) <$> gets (Map.toList . stateBlocks)
 
 -- | Make a new block.  If it's the first one, it will be set as the root.
--- This is the low level version, you probably want to use 'create_block'.
+-- This is the low level version, you probably want to use 'createBlock'.
 --
 -- Throw if the BlockId already exists.
 createConfigBlock :: M m => Id.Id -> Block.Block -> m BlockId
@@ -768,7 +768,7 @@ blockEnd :: M m => BlockId -> m TrackTime
 blockEnd blockId =
     max <$> blockRulerEnd blockId <*> blockEventEnd blockId
 
--- | The logical range is defined by 'Ruler.bounds_of' and is intended to
+-- | The logical range is defined by 'Ruler.boundsOf' and is intended to
 -- correspond to the \"note\" that this block defines.
 blockLogicalRange :: M m => BlockId -> m (TrackTime, TrackTime)
 blockLogicalRange blockId = do
@@ -868,7 +868,7 @@ spliceSkeletonBelow = _spliceSkeleton False
 
 -- | Splice the given tracknum into the skeleton, either above or below
 -- the @to@ tracknum.  What this means exactly is documented in
--- 'Graphs.splice_above' and 'Graphs.slice_below'.
+-- 'Graphs.spliceAbove' and 'Graphs.sliceBelow'.
 _spliceSkeleton :: M m => Bool -> BlockId -> TrackNum -> TrackNum -> m ()
 _spliceSkeleton above blockId new to = do
     block <- getBlock blockId
@@ -1026,13 +1026,13 @@ trackAt blockId tracknum = do
     maybeTrack <- blockTrackAt blockId tracknum
     pure $ fmap Block.tracklikeId maybeTrack
 
--- | Like 'track_at', but only for event tracks.
+-- | Like 'trackAt', but only for event tracks.
 eventTrackAt :: M m => BlockId -> TrackNum -> m (Maybe TrackId)
 eventTrackAt blockId tracknum = do
     maybeTrack <- trackAt blockId tracknum
     pure $ Block.trackIdOf =<< maybeTrack
 
--- | Like 'event_track_at' but throws if it's not there or not an event track.
+-- | Like 'eventTrackAt' but throws if it's not there or not an event track.
 getEventTrackAt :: M m => BlockId -> TrackNum -> m TrackId
 getEventTrackAt blockId tracknum = do
     track <- getBlockTrackAt blockId tracknum
@@ -1066,9 +1066,9 @@ blockTracknums :: M m => BlockId -> m [(Block.Track, TrackNum)]
 blockTracknums = fmap (flip zip [0..] . Block.blockTracks) . getBlock
 
 -- | There can only be one TrackId per block, which allows TrackNums and
--- TrackIds to be interchangeable.  This is enforced by 'insert_track'.
+-- TrackIds to be interchangeable.  This is enforced by 'insertTrack'.
 --
--- The inverse is 'event_track_at'.
+-- The inverse is 'eventTrackAt'.
 tracknumOf :: M m => BlockId -> TrackId -> m (Maybe TrackNum)
 tracknumOf blockId tid = lookup tid <$> tracknumsOf blockId
 
@@ -1144,7 +1144,7 @@ mergeTrack blockId to from = do
         { Block.trackMerged = Set.insert fromId (Block.trackMerged btrack) }
     addTrackFlag blockId from Block.Merge
 
--- | Reverse 'merge_track': remove the merged tracks and expand their
+-- | Reverse 'mergeTrack': remove the merged tracks and expand their
 -- occurrances in the given block.  \"Unmerge\" is not a graceful term, but at
 -- least it's obviously the opposite of \"merge\".
 unmergeTrack :: M m => BlockId -> TrackNum -> m ()
@@ -1244,7 +1244,7 @@ insertIntoSelection block tracknum sel
     where (low, high) = Sel.trackRange sel
 
 -- | Remove the given track from the selection.  The selection will be moved or
--- shrunk as per 'insert_into_selection', possibly to nothing if the selection
+-- shrunk as per 'insertIntoSelection', possibly to nothing if the selection
 -- was only on the deleted track.  Config.insert_selnum is an exception, it
 -- moves one track to the left, if possible.  That's because it's convenient to
 -- delete consecutive tracks.
@@ -1397,12 +1397,12 @@ insertEvents trackId events_ = _modifyEvents trackId $ \oldEvents ->
         | Event.end event < 0 = Event.setEnd 0 event
         | otherwise = event
 
-{- | Like 'insert_events', but clip the events to the end of a block.
+{- | Like 'insertEvents', but clip the events to the end of a block.
 
     This is necessarily block specific, because block duration is defined by its
-    ruler.  Still, you should use this in preference to 'insert_events'.
+    ruler.  Still, you should use this in preference to 'insertEvents'.
 
-    This uses 'block_end', which means that if events don't already go past the
+    This uses 'blockEnd', which means that if events don't already go past the
     end of the ruler, they won't after this is called.  If they are already
     past (e.g. there is no ruler), then they will only be clipped if they move
     to later in time.  This might be confusing, but it seems generally
@@ -1445,7 +1445,7 @@ modifyEventsFrom trackId start modify = do
     range <- rangeFrom trackId start
     modifyEventsRange trackId range modify
 
--- | Just like 'modify_events', except that it expects you only modified a few
+-- | Just like 'modifyEvents', except that it expects you only modified a few
 -- events, and will only emit damage for the changed parts.
 modifySomeEvents :: M m => TrackId -> (Events.Events -> Events.Events)
     -> m ()
@@ -1467,7 +1467,7 @@ calculateDamage old new =
             (Event.start old, max (Event.end old) (Event.end new)) : ranges
 
 -- | Remove a single event by start and orientation.
--- TODO I think 'remove_events_range' is now just as expressive and can be just
+-- TODO I think 'removeEventsRange' is now just as expressive and can be just
 -- as efficient
 removeEvent :: M m => TrackId -> Event.Event -> m ()
 removeEvent trackId event = _modifyEvents trackId $ \events ->
@@ -1611,7 +1611,7 @@ rulerOf blockId = require ("no ruler in " <> showt blockId)
 rulersOf :: M m => BlockId -> m [RulerId]
 rulersOf blockId = Lists.unique . Block.blockRulerIds <$> getBlock blockId
 
--- | Just like 'blocks_with_track_id' except for ruler_id.
+-- | Just like 'blocksWithTrackId' except for ruler_id.
 blocksWithRulerId :: M m =>
     RulerId -> m [(BlockId, [(TrackNum, Block.TracklikeId)])]
 blocksWithRulerId rulerId =
@@ -1621,9 +1621,9 @@ blocksWithRulerId rulerId =
 -- ruler that can be used in a \"no ruler\" situation.
 --
 -- This RulerId is implicitly present in every block.  It's not actually in
--- 'state_rulers' to avoid it getting renamed or deleted, but 'get_ruler' will
+-- 'stateRulers' to avoid it getting renamed or deleted, but 'getRuler' will
 -- pretend it exists.  As long as everyone that cares about no_ruler (which is
--- only 'verify' and 'get_tracklike' for "Ui.Sync") uses 'get_ruler' then
+-- only 'verify' and 'getTracklike' for "Ui.Sync") uses 'getRuler' then
 -- they won't be confused by tracks that have no_ruler.
 noRuler :: RulerId
 noRuler = Id.RulerId (Id.global "-no-ruler-")
@@ -1818,7 +1818,7 @@ fixMerged blockId (tracknum, track) = do
 
 -- | Drop block_integrated if the source BlockId doesn't exist, and strip out
 -- TrackDestinations whose TrackIds aren't in this block.
--- 'Event.clear_integration' on any events that no longer have a source.
+-- 'Event.clearIntegration' on any events that no longer have a source.
 fixIntegratedBlock :: M m => BlockId -> Block.Block -> m [Text]
 fixIntegratedBlock blockId block = do
     blocks <- gets stateBlocks
@@ -1847,7 +1847,7 @@ fixIntegratedBlock blockId block = do
 
 -- | Drop integrated tracks whose source TrackId isn't in this block, and
 -- TrackDestinations whose TrackIds aren't in this block.
--- 'Event.clear_integration' on any events that no longer have a source.
+-- 'Event.clearIntegration' on any events that no longer have a source.
 --
 -- TODO
 -- - No TrackIds duplicated between DeriveDestinations.

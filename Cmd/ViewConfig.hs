@@ -162,7 +162,7 @@ setSuggestedTrackWidths viewId = do
 -- left edge.
 --
 -- Or, try to tile, but if a window winds up going off the screen, then shorten
--- everything in that column until they fit.  So I can do 'fit_rects', and then
+-- everything in that column until they fit.  So I can do 'fitRects', and then
 -- just shrink horizontally and vertically.
 --
 -- In general I don't want to expand windows because I want to leave space for

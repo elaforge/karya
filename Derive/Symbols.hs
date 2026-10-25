@@ -27,8 +27,8 @@ defaultNote = "NOTE"
 
 -- | If this is bound, scale degree pitch calls will be passed to this as a
 -- single pitch argument.  Otherwise, they set the pitch, like the @set@ call.
--- So unlike 'default_note', where you rebind the "" call and 'default_note' is
--- the escape hatch, you rebind 'default_pitch' itself to hook the pitch
+-- So unlike 'defaultNote', where you rebind the "" call and 'defaultNote' is
+-- the escape hatch, you rebind 'defaultPitch' itself to hook the pitch
 -- evaluation.
 defaultPitch :: Expr.Symbol
 defaultPitch = "PITCH"

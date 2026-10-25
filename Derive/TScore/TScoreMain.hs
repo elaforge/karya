@@ -420,12 +420,12 @@ parseScore cmdConfig code = do
 
     The Cmd.State comes from the score's %ky, and there's no circularity there
     because parsing doesn't need durations, so the ky is in hand before
-    'resolve_blocks' asks for any.
+    'resolveBlocks' asks for any.
 
     The Ui.State is trickier, because the calls whose durations I want are
     usually transformers on a tscore block, e.g. @repeat=2 | b@, and the
     deriver can only call @b@ if it's actually in the Ui.State.  So do a first
-    pass with 'no_external_duration', which resolves everything tscore can do
+    pass with 'noExternalDuration', which resolves everything tscore can do
     by itself.  That's exactly the blocks the external calls want to call, and
     the tracks that fail are the ones I'm about to resolve here.  It means
     parsing and resolving the score twice, but that's cheap next to deriving.

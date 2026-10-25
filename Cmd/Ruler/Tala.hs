@@ -4,7 +4,7 @@
 
 {- | Meters for Carnatic music.
 
-    The main data type is 'Meter.LabeledMeter', produced by 'make_meter', which
+    The main data type is 'Meter.LabeledMeter', produced by 'makeMeter', which
     can be easily turned into a 'Ruler.Ruler' via 'ruler' if needed.
 
     E.g., 3 avartanams of adi talam chatusra nadai followed by 4 avartanams of

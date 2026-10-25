@@ -259,7 +259,7 @@ convertControls cs =
 keyToPitch :: Midi.Key -> Text
 keyToPitch = maybe "?" Pitch.noteText . Twelve.showNn . Midi.fromKey
 
--- | This is the same as 'Cmd.InputNote.cc_to_control', but I don't want the
+-- | This is the same as 'Cmd.InputNote.ccToControl', but I don't want the
 -- dependency.
 ccToControl :: Midi.Control -> ScoreT.Control
 ccToControl cc =

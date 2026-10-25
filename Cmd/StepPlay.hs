@@ -54,7 +54,7 @@ cmdSetOrAdvance playSelectedTracks =
     ifM (Maybe.isJust <$> get)
         cmdAdvance (cmdSet playSelectedTracks)
 
--- | Place the play step position at the 'Cmd.state_play_step' before the
+-- | Place the play step position at the 'Cmd.statePlayStep' before the
 -- insert point and prepare the performance.
 cmdSet :: Cmd.M m => Bool -> m ()
 cmdSet = set True

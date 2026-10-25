@@ -159,7 +159,7 @@ instrumentDoc instName = do
 -- * add and remove
 
 -- | Midi.Channel is 0-based, but DAWs are 1-based, so so use 1-based for UI.
--- 'list' and ultimately 'Info.show_addrs' also display 1-based.
+-- 'list' and ultimately 'Info.showAddrs' also display 1-based.
 newtype Channel1 = Channel1 Int
     deriving (Eq, Show, Num, Enum)
 
@@ -307,7 +307,7 @@ instInitialization inst = lookupMidiConfig inst >>= pure . \case
     Nothing -> Nothing
     Just (_, _, config) -> Patch.configInitialization config
 
--- | Initialize an instrument according to its 'Patch.config_initialization'.
+-- | Initialize an instrument according to its 'Patch.configInitialization'.
 initializeInst :: Cmd.M m => ScoreT.Instrument -> m [Text]
 initializeInst inst = lookupMidiConfig inst >>= \case
     Nothing -> pure []
@@ -330,7 +330,7 @@ initializeRealtimeTuning inst = do
     mapM_ (flip Cmd.midi msg)
         (Lists.unique (map fst (Patch.configAddrs config)))
 
--- | Like 'initialize_realtime_tuning', except use 'Midi.nrpn_tuning'.
+-- | Like 'initializeRealtimeTuning', except use 'Midi.nrpnTuning'.
 initializeNrpnTuning :: Cmd.M m => ScoreT.Instrument -> m ()
 initializeNrpnTuning inst = do
     keys <- getTuningMap inst

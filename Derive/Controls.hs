@@ -45,7 +45,7 @@ dynamic = "dyn"
 
 -- | Scale note duration.  This is multiplicative, so 1 is no change.
 --
--- Note duration is documented in 'Derive.Call.Note.duration_attributes'.
+-- Note duration is documented in 'Derive.Call.Note.durationAttributes'.
 sustain :: Control
 sustain = "sus"
 

@@ -759,7 +759,7 @@ permuteFst permutations ((k, x) : xs)
               ==> group (group [na] [ki, ta] . na) [ki, ta]
         . Expanding recursively might not be as scary as it sounds, because
           it's just a full SequenceT, so I just tack it on in
-          'Realize.realize_group', instead of faking up Solkattu.Notes.
+          'Realize.realizeGroup', instead of faking up Solkattu.Notes.
         . Then I have Group sollu = [sollu] ==> [S.Note (Group sollu) sollu].
           It's still not exactly a SequenceT, so I still have to do some
           faking up to get it to one, specifically:
@@ -783,7 +783,7 @@ permuteFst permutations ((k, x) : xs)
           do it unless the caller can not do that.
         . Realize.realize gets them as [(Meta, Solkattu.Note sollu)], so
           I need to go to (Meta, Solkattu.Note)
-        . Oh and it turns out 'reassociate_strokes' uses Meta == Nothing to
+        . Oh and it turns out 'reassociateStrokes' uses Meta == Nothing to
           identify the strokes from _dropped, and stuff them back in again.
           I'll need another way to do that.
         . Presumably the stroke groups should now also retain group structure,

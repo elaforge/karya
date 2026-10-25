@@ -74,7 +74,7 @@ keyswitchLeadTime = RealTime.milliseconds 10
 controlLeadTime :: RealTime
 controlLeadTime = RealTime.milliseconds 100
 
--- | 'control_lead_time' can be flattened out if there isn't time for it.  This
+-- | 'controlLeadTime' can be flattened out if there isn't time for it.  This
 -- happens when there is another note on the same previous channel that would
 -- overlap it.  To avoid an audible artifact on the tail of the previous note,
 -- I omit the lead time in that case.  However, I still need a minimum amount
@@ -255,7 +255,7 @@ canShareChan old new = case (initialPitch old, initialPitch new) of
     start = T.eventStart new
     -- Note that I add the control_lead_time to the decay of the old note
     -- rather than subtracting it from the start of the new one.  Subtracting
-    -- would cause 'MSignal.pitches_share' to check the pitch signal before
+    -- would cause 'MSignal.pitchesShare' to check the pitch signal before
     -- the start of the note, which is going to be 0 and mess up sharing.
     end = min (noteEnd new) (noteEnd old) + controlLeadTime
     initialPitch event = eventPitchAt (eventPbRange event)
@@ -547,7 +547,7 @@ sameKeyswitches maybeOld new =
     TODO if the last note was a hold keyswitch, this will leave the keyswitch
     down.  Technically I should clean that up, but it's a hassle because I'd
     need to keep the keyswitch down state in the PerformState so
-    'perform_notes' can clean them all up, or let 'adjust_chan_state' look into
+    'performNotes' can clean them all up, or let 'adjustChanState' look into
     the future so it knows if there will be another note.  But in practice, all
     notes get turned off after playing so the keyswitch should be cleaned up by
     that.
@@ -599,7 +599,7 @@ performNote prevNoteOff nextNoteOn event addr =
             (noteMsgs, noteOff) = _noteMsgs midiKey
             controlMsgs = _controlMsgs noteOff midiKey
     where
-    -- 'perform_note_msgs' and 'perform_control_msgs' are really part of one
+    -- 'performNoteMsgs' and 'performControlMsgs' are really part of one
     -- big function.  Splitting it apart led to a bit of duplicated work but
     -- hopefully it's easier to understand this way.
     _noteMsgs = performNoteMsgs event addr
@@ -709,7 +709,7 @@ performControl cmap prevNoteOff start end midiKey (control, sig) =
     -- The signal should already be trimmed to the event range, except that,
     -- as per the behaviour of MSignal.drop_before, it may have a leading
     -- sample.  I can drop that since it's handled specially by
-    -- 'perform_signal'.
+    -- 'performSignal'.
     posVals = performSignal prevNoteOff start end clipped
     (clipped, outOfBounds) = MSignal.clipBounds 0 1 sig
     clipWarns = [(s, e) | (s, e) <- outOfBounds]
@@ -717,11 +717,11 @@ performControl cmap prevNoteOff start end midiKey (control, sig) =
 -- | Trim a signal to the proper time range and emit (X, Y) pairs.  The proper
 -- time range is complicated since there are two levels of priority.  Controls
 -- within the note's start to end+decay are always emitted.  The end+decay is
--- put into the 'NoteOffMap' so the next note will yield 'control_lead_time' if
+-- put into the 'NoteOffMap' so the next note will yield 'controlLeadTime' if
 -- necessary.  Samples after end+decay are also emitted, but trimmed so they
 -- won't overlap the next note's start - control_lead_time.
 --
--- 'channelize' respects 'control_lead_time', so I expect msgs to be
+-- 'channelize' respects 'controlLeadTime', so I expect msgs to be
 -- scheduled on their own channels if possible.
 --
 -- If the signal has consecutive samples with the same value, this will emit
@@ -731,7 +731,7 @@ performSignal :: RealTime -> RealTime -> Maybe RealTime -> MSignal.Signal
 performSignal prevNoteOff start end sig = initial : pairs
     where
     -- The signal should already be trimmed to the event start, except that
-    -- it may have a leading sample, due to 'MSignal.drop_before'.
+    -- it may have a leading sample, due to 'MSignal.dropBefore'.
     pairs = Lists.dropInitialDups fst $
         dropWhile ((<=start) . fst) $ MSignal.toPairs $
         MSignal.dropBefore start $ maybe id MSignal.dropAtAfter end sig
@@ -857,12 +857,12 @@ analyzeMsg (Just (pbVal, cmap)) msg = case msg of
     _ -> (True, Nothing)
 
 -- | Sort almost-sorted MidiEvents.  Events may be out of order by
--- as much as control_lead_time.  This happens because 'perform_signal' adds
+-- as much as control_lead_time.  This happens because 'performSignal' adds
 -- events between 0--control_lead_time before the note, which can violate the
 -- precondition of 'Lists.mergeAscLists'.
 --
 -- I tried to come up with a way for the events to come out sorted even with
--- 'perform_signal', but creativity failed me, so I resorted to this hammer.
+-- 'performSignal', but creativity failed me, so I resorted to this hammer.
 resort :: MidiEvents -> MidiEvents
 resort = go mempty
     where

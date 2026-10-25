@@ -150,7 +150,7 @@ s :: String -> Cmd.CmdL ()
 s stackpos = maybe (Cmd.throw $ "can't parse stackpos: " <> showt stackpos)
     highlightError (Stack.parseUiFrame stackpos)
 
--- | I used to use 'Config.error_selnum' for this, but it could be hard to
+-- | I used to use 'Config.errorSelnum' for this, but it could be hard to
 -- find.  Maybe the normal selection is more convenient, since I can zoom in on
 -- it, or move it around to find it.
 highlightError :: Stack.UiFrame -> Cmd.CmdL ()
@@ -214,7 +214,7 @@ saveState = Save.saveState
 saveStateAs :: FilePath -> Cmd.CmdL ()
 saveStateAs = Save.saveStateAs
 
--- | Like 'save_state', but don't change 'Cmd.state_save_file'.
+-- | Like 'saveState', but don't change 'Cmd.stateSaveFile'.
 writeState :: FilePath -> Cmd.CmdL FilePath
 writeState = Save.writeCurrentState
 

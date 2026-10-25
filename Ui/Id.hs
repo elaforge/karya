@@ -56,7 +56,7 @@ instance Aeson.FromJSON Id where
     parseJSON (Aeson.String a) = pure $ readId a
     parseJSON _ = fail "expecting String"
 
--- | The Namespace should pass 'valid_symbol', and is guaranteed to not contain
+-- | The Namespace should pass 'validSymbol', and is guaranteed to not contain
 -- \/s.  This is because the git backend uses the namespace for a directory
 -- name.
 newtype Namespace = Namespace Text
@@ -126,7 +126,7 @@ readShort defaultNs text = case Text.breakOn "/" text of
     (ident, "") -> id defaultNs ident
     (ns, ident) -> id (namespace ns) (Text.drop 1 ident)
 
--- | The inverse of 'read_short'.
+-- | The inverse of 'readShort'.
 showShort :: Namespace -> Id -> Text
 showShort defaultNs ident@(Id ns name)
     | defaultNs == ns = name
@@ -137,7 +137,7 @@ showShort defaultNs ident@(Id ns name)
 {- | True if this Namespace or Id name follows some strict rules, which are
     a superset of the rules that make it parseable as an unquoted symbol.
 
-    A valid identifier is @[a-z][a-z0-9.-]*@, as in 'symbol_description'.
+    A valid identifier is @[a-z][a-z0-9.-]*@, as in 'symbolDescription'.
     Hyphens are intended to separate words, and dots intended to separate
     syntactic elements, whatever those may be.  The rules are intentionally
     restrictive, to force standardization on names, and also to keep some
@@ -247,7 +247,7 @@ globalNamespace = namespace ""
 -- | Reference to a Block.  Use this to look up Blocks in the State.
 --
 -- The convention is that BlockId should name a block which is expected to
--- exist, and the only way to create a BlockId is via 'Ui.State.create_block'.
+-- exist, and the only way to create a BlockId is via 'Ui.State.createBlock'.
 -- The name of a block which is to be created is simply 'Id'.
 --
 -- However, since the constructor is exported, this isn't rigorously enforced.

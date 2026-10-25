@@ -97,7 +97,7 @@ shiftMessages ts = map (fmap (Midi.addTimestamp ts))
 
 -- * loop
 
--- | 'play_loop' tries to not get too far ahead of now both to avoid flooding
+-- | 'playLoop' tries to not get too far ahead of now both to avoid flooding
 -- the midi driver and so a stop will happen fairly quickly.
 writeAhead :: RealTime
 writeAhead = RealTime.seconds 1

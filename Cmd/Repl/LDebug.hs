@@ -48,18 +48,18 @@ rtsAllocated = liftIO Memory.rtsAllocated
 rssVsize :: MonadIO m => m (Memory.Size, Memory.Size)
 rssVsize = liftIO Memory.rssVsize
 
--- Also see 'LPerf.extract_debug' and similar functions.
+-- Also see 'LPerf.extractDebug' and similar functions.
 
 -- * block
 
 -- | Save state in a format that can be copy-pasted into a test, and loaded
--- with 'Derive.DeriveTest.derive_dump'.
+-- with 'Derive.DeriveTest.deriveDump'.
 dumpBlocks :: FilePath -> Cmd.CmdL ()
 dumpBlocks fname = do
     state <- Simple.dumpState
     liftIO $ writeDump fname state
 
--- | Like 'dump_blocks', but only dump a single block.
+-- | Like 'dumpBlocks', but only dump a single block.
 dumpBlock :: FilePath -> BlockId -> Cmd.CmdL ()
 dumpBlock fname blockId = do
     state <- Ui.get

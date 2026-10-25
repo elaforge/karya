@@ -137,10 +137,10 @@ noteToCall scale smap note =
         Right relative -> Just $ ScaleDegree.scaleDegree scale
             (pitchNn smap relative) (pitchNote smap relative)
 
--- | Create a PitchNote for 'ScaleDegree.scale_degree'.
+-- | Create a PitchNote for 'ScaleDegree.scaleDegree'.
 pitchNote :: ScaleMap -> TheoryFormat.RelativePitch -> Scale.PitchNote
 pitchNote smap relative (PSignal.PitchConfig env controls) = do
-    -- Adjustment to absolute is only necessary for 'pitch_nn', since
+    -- Adjustment to absolute is only necessary for 'pitchNn', since
     -- NoteNumbers are absolute.
     -- TODO I should leave as relative to preserve naturals, otherwise twelve-k
     -- doesn't preserve it through a pitch->note.
@@ -150,7 +150,7 @@ pitchNote smap relative (PSignal.PitchConfig env controls) = do
         o = round octave
         d = round diatonic
     -- Symbolic pitch is still relative, so while I transpose with the key,
-    -- I don't give it to 'show_pitch'.
+    -- I don't give it to 'showPitch'.
     showPitch smap Nothing =<< if o == 0 && d == 0 && c == 0
         then pure pitch
         else do
@@ -163,7 +163,7 @@ pitchNote smap relative (PSignal.PitchConfig env controls) = do
     diatonic = get Controls.diatonic
     get m = Map.findWithDefault 0 m controls
 
--- | Create a PitchNn for 'ScaleDegree.scale_degree'.
+-- | Create a PitchNn for 'ScaleDegree.scaleDegree'.
 pitchNn :: ScaleMap -> TheoryFormat.RelativePitch -> Scale.PitchNn
 pitchNn smap relative config@(PSignal.PitchConfig env controls) = do
     let maybeKey = Scales.environKey env

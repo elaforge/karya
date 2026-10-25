@@ -105,7 +105,7 @@ test_unparsed_call = do
     -- But comments are still comments.
     equal (f "!'a' -- b") $ Right [Call "!" [vsym "'a'"]]
 
--- | Vals whose 'ShowVal.show_val' is the inverse of 'Parse.parse_val'.
+-- | Vals whose 'ShowVal.showVal' is the inverse of 'Parse.parseVal'.
 invertibleVals :: [(Text, Maybe Val)]
 invertibleVals =
     [ ("0", Just (DeriveT.num 0))
@@ -158,7 +158,7 @@ invertibleVals =
     attrs = Just . VAttributes . Attrs.attrs
     str = Just . VStr
 
--- | Vals whose 'ShowVal.show_val' doesn't reproduce the parsed val.
+-- | Vals whose 'ShowVal.showVal' doesn't reproduce the parsed val.
 noninvertibleVals :: [(Text, Maybe Val)]
 noninvertibleVals =
     [ ("3/2", num ScoreT.Untyped 1.5)

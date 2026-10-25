@@ -202,7 +202,7 @@ extractMsg :: HasCallStack => Midi.Message
 extractMsg (Midi.ChannelMessage chan msg) = (chan, msg)
 extractMsg msg = error $ "bad msg: " <> show msg
 
--- | Thread the given values through 'MidiThru.input_to_midi'.
+-- | Thread the given values through 'MidiThru.inputToMidi'.
 threadInputToMidi :: Cmd.WriteDeviceState
     -> [([Patch.Addr], InputNote.Input)]
     -> ([(Midi.WriteDevice, Midi.Message)], Cmd.WriteDeviceState)

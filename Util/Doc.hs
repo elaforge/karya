@@ -16,7 +16,7 @@ import qualified Util.Texts as Texts
 
 -- | This is for documentation text.  It can contain some simple markdown-like
 -- formatting, which may be either be printed directly, or formatted via
--- 'html_doc'.
+-- 'htmlDoc'.
 newtype Doc = Doc Text
     deriving (Eq, Ord, Show, Pretty.Pretty, Semigroup, Monoid, String.IsString,
         Serialize.Serialize)

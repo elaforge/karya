@@ -306,7 +306,7 @@ test_abort interface writeMsg readMsg = do
         _ -> False
 
 -- | Ensure that timestamp 0 msgs get merged in ahead of timed msgs, as per
--- 'Interface.write_message'.
+-- 'Interface.writeMessage'.
 test_merge :: Interface -> WriteMsg -> ReadMsg -> IO ()
 test_merge interface writeMsg readMsg = do
     now <- Interface.now interface

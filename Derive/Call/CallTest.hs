@@ -116,7 +116,7 @@ lookupMap calls = Derive.CallMap
 runVal :: Maybe Text -> Text -> (Maybe DeriveT.Val, [Text])
 runVal = runValTracks "" [] 0
 
--- | 'run_val' with more knobs.
+-- | 'runVal' with more knobs.
 runValTracks :: Text -> [UiTest.TrackSpec] -> ScoreTime -> Maybe Text -> Text
     -> (Maybe DeriveT.Val, [Text])
 runValTracks title tracks at transform call =

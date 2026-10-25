@@ -57,7 +57,7 @@ import           Types
 -- | block tracknum start duration
 --
 -- The duration from the selection, so if it's zero, then an event duration
--- will be inferred by 'get_duration' based on the 'Cmd.state_note_duration'.
+-- will be inferred by 'getDuration' based on the 'Cmd.stateNoteDuration'.
 -- This is like 'Selection.Context', except focused on a single track.
 data Pos = Pos !BlockId !TrackNum !TrackTime !TrackTime
     deriving (Eq, Show)
@@ -125,7 +125,7 @@ modifyEventAt (Pos blockId tracknum start dur) zeroDur modifyDur modify =do
             (pure 0) (pure (-0))
         | otherwise = getDuration tracknum start
 
--- | Like 'modify_event_at', but take 'triggered_inst' into account.
+-- | Like 'modifyEventAt', but take 'triggeredInst' into account.
 modifyEventAtTrigger :: Cmd.M m => Pos -> Bool -> Bool -> Modify -> m ()
 modifyEventAtTrigger pos zeroDur modifyDur f = do
     triggerInst <- triggeredInst =<< lookupInstrument
@@ -236,7 +236,7 @@ inputToNote input = do
             <> pretty (Scale.scaleId scale) <> ": " <> pretty err
         Right note -> pure note
 
--- | Like 'input_to_note', but more efficient for multiple inputs.
+-- | Like 'inputToNote', but more efficient for multiple inputs.
 inputsToNotes :: Cmd.M m => [(key, Pitch.Input)] -> m [(key, Pitch.Note)]
 inputsToNotes keyInputs = do
     track <- Selection.track

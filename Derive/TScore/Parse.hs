@@ -201,7 +201,7 @@ instance Element (T.Track T.Call) where
     unparse config (T.Track
             { trackKey, trackTitle, trackDirectives, trackTokens }) =
         Text.unwords $ filter (not . Text.null) $ concat
-            -- See 'T.track_title' for why this is so complicated.
+            -- See 'T.trackTitle' for why this is so complicated.
             [ (:[]) $ if trackKey == "" && trackTitle == "" then ""
                 else ">" <> trackKey <> if " " `Text.isInfixOf` trackTitle
                     then unString (Text.drop 1 trackTitle)
@@ -558,7 +558,7 @@ pWord = P.takeWhile1 (notIn "")
 pWhitespace :: Parser ()
 pWhitespace = P.skipMany pSpace
 
--- | 'p_whitespace', but True if there was any space to skip.
+-- | 'pWhitespace', but True if there was any space to skip.
 pWhitespace_ :: Parser Bool
 pWhitespace_ =
     (maybe False (\() -> True) <$> P.optional pSpace) <* (P.skipMany pSpace)

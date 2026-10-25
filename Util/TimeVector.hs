@@ -80,7 +80,7 @@ type Boxed y = Vector.Vector (Sample y)
 
 -- There's no monoid instance for Boxed or Unboxed, and I leave it that way.
 -- Implementations should implement their own Monoid with their own rules,
--- perhaps using 'merge_left', which is for piecewise-constant signals.
+-- perhaps using 'mergeLeft', which is for piecewise-constant signals.
 
 type Unboxed = Storable.Vector (Sample UnboxedY)
 type UnboxedY = Double
@@ -144,7 +144,7 @@ check = reverse . fst . V.foldl' check ([], (0, 0))
             <> show prevX
         next = (warns, (i + 1, x))
 
--- | Same as 'sample_at', except don't return the X.
+-- | Same as 'sampleAt', except don't return the X.
 {-# SPECIALIZE at :: X -> Unboxed -> Maybe UnboxedY #-}
 {-# INLINEABLE at #-}
 at :: V.Vector v (Sample y) => X -> v (Sample y) -> Maybe y
@@ -190,7 +190,7 @@ dropAtAfter x vec = V.take (bsearchBelow (x - RealTime.eta) vec) vec
 dropAfter :: V.Vector v (Sample y) => X -> v (Sample y) -> v (Sample y)
 dropAfter x = dropAtAfter (x + RealTime.eta + RealTime.eta)
 
--- | Like 'drop_before_strict', except if there is no sample at @x@, keep one
+-- | Like 'dropBeforeStrict', except if there is no sample at @x@, keep one
 -- sample before it to preserve the value at @x@.  If there are multiple
 -- samples at @x@, drop all but the last one.  This is because they indicate
 -- a discontinuity, but if you don't care about the previous value, then you
@@ -204,12 +204,12 @@ dropBefore x vec
     | otherwise = V.drop (V.length vec - 1) vec
     where i = highestIndex x vec
 
--- | The reverse of 'drop_at_after': trim a signal's head up until, but not
+-- | The reverse of 'dropAtAfter': trim a signal's head up until, but not
 -- including, the given X.
 dropBeforeStrict :: V.Vector v (Sample y) => X -> v (Sample y) -> v (Sample y)
 dropBeforeStrict x vec = V.drop (bsearchBelow x vec) vec
 
--- | Like 'drop_before_strict', but also drop samples at the X.
+-- | Like 'dropBeforeStrict', but also drop samples at the X.
 dropBeforeAt :: V.Vector v (Sample y) => X -> v (Sample y) -> v (Sample y)
 dropBeforeAt x = V.dropWhile ((<=x) . sx) . dropBeforeStrict x
 
@@ -264,7 +264,7 @@ unfoldr f = V.unfoldr $ \st -> case f st of
 
 -- | Given a line defined by the two points, find the y at the given x.
 -- Crashes if called on a vertical line (y0==y1).  Yeah, it's inconsistent
--- with 'x_at'.
+-- with 'xAt'.
 yAt :: HasCallStack => X -> Double -> X -> Double -> X -> Double
 yAt x0 y0 x1 y1 x
     | x0 == x1 = errorStack $ "y_at on vertical line: "

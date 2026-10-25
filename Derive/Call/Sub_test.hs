@@ -89,7 +89,7 @@ test_under_invert = do
             , ("c", [(0, 0, ".5")])
             ])
         ([[]], [])
-        -- Well, except the transformer gets lost, see 'Sub.under_invert'.
+        -- Well, except the transformer gets lost, see 'Sub.underInvert'.
         -- ([[(0, 1)]], [])
     where
     trans underInvert = CallTest.transformer $

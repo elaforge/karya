@@ -227,7 +227,7 @@ withDefaultImported deriver =
 -- * errors
 
 -- | If the deriver throws, log the error and return Nothing.
-catch :: Bool -- ^ If True, incorporate the evaluated 'state_collect'.
+catch :: Bool -- ^ If True, incorporate the evaluated 'stateCollect'.
     -- This is False for eval which is disconnected from track evaluation, and
     -- shouldn't be accumulating things like 'ControlMod's.
     -> Deriver a -> Deriver (Maybe a)
@@ -377,7 +377,7 @@ lookupVal key =
 isValSet :: Env.Key -> Deriver Bool
 isValSet key = Maybe.isJust . Env.lookup key <$> Internal.getEnviron
 
--- | Like 'lookup_val', but throw if the value isn't present.
+-- | Like 'lookupVal', but throw if the value isn't present.
 getVal :: Typecheck.Typecheck a => Env.Key -> Deriver a
 getVal key = do
     val <- lookupVal key
@@ -394,7 +394,7 @@ getVal key = do
     It would introduce an order of execution dependency that would complicate
     caching as well as have a confusing non-local effect.
 
-    This dispatches to 'with_scale' or 'with_instrument' if it's setting the
+    This dispatches to 'withScale' or 'withInstrument' if it's setting the
     scale or instrument, so scale or instrument scopes are always set when scale
     and instrument are.
 -}
@@ -413,7 +413,7 @@ withVal key val deriver
                 (\state -> state { stateEnviron = env }) deriver
     where v = Typecheck.toVal val
 
--- | Like 'with_val', but should be slightly more efficient for setting
+-- | Like 'withVal', but should be slightly more efficient for setting
 -- multiple values at once.
 withVals :: Typecheck.ToVal val => [(Env.Key, val)] -> Deriver a -> Deriver a
 withVals vals deriver
@@ -428,8 +428,8 @@ withVals vals deriver
                 (pure $ stateEnviron state) vals
         environ `seq` pure $! state { stateEnviron = environ }
 
--- | Merge the given environ into the environ in effect.  Unlike 'with_val' or
--- 'with_vals', this won't set scopes for 'EnvKey.scale' and
+-- | Merge the given environ into the environ in effect.  Unlike 'withVal' or
+-- 'withVals', this won't set scopes for 'EnvKey.scale' and
 -- 'EnvKey.instrument'.
 withEnviron :: Env.Environ -> Deriver a -> Deriver a
 withEnviron environ
@@ -437,7 +437,7 @@ withEnviron environ
     | otherwise = Internal.local $ \state -> state
         { stateEnviron = environ <> stateEnviron state }
 
--- | Like 'with_val', but don't set scopes for instrument and scale.  Also
+-- | Like 'withVal', but don't set scopes for instrument and scale.  Also
 -- don't check for types, so you can replace a val with one of a different
 -- type.  Due to this it's also more efficient.
 withValRaw :: Typecheck.ToVal val => Env.Key -> val -> Deriver a -> Deriver a
@@ -473,7 +473,7 @@ insertEnv key val state = state
 
 -- | Replace the scale's calls.
 --
--- Previously this used 'add_priority' instead of 'replace_priority', which
+-- Previously this used 'addPriority' instead of 'replacePriority', which
 -- meant you could overlay scales and use both at the same time.  Maybe that's
 -- actually a useful feature?  In any case, I don't need it at the moment, so
 -- it seems more likely to be confusing than useful.
@@ -520,7 +520,7 @@ valToPitch (Call name doc vcall) = Call
                 <> " returned non-pitch: " <> ShowVal.showVal val
 
 -- | This is the default pitch call for bare scale degrees if
--- 'Symbols.default_pitch' isn't set.
+-- 'Symbols.defaultPitch' isn't set.
 defaultPitchCall :: PassedArgs val -> PSignal.Pitch
     -> Deriver (Stream.Stream PSignal.PSignal)
 defaultPitchCall args pitch = do
@@ -590,7 +590,7 @@ getInstrument scoreInst = do
         Right inst -> pure (realInst, inst)
 
 -- | Look up the instrument.  Also return the instrument name after resolving
--- any alias.  This is what goes in 'Score.event_instrument', since it's what
+-- any alias.  This is what goes in 'Score.eventInstrument', since it's what
 -- the performer understands.
 lookupInstrument :: ScoreT.Instrument
     -> Deriver (ScoreT.Instrument, Either Text Instrument)
@@ -643,7 +643,7 @@ getControlMap =
         Just (Right sig) -> pure $ Just sig
         Just (Left dsig) -> Just <$> dsig
 
--- | Like 'get_function', but get them all.
+-- | Like 'getFunction', but get them all.
 getFunctionMap :: Deriver ScoreT.FunctionMap
 getFunctionMap = do
     cfDyn <- Internal.getControlFunctionDynamic
@@ -697,7 +697,7 @@ withMergedControl :: Merger -> ScoreT.Control -> ScoreT.Typed Signal.Control
 withMergedControl merger control signal =
     modifySignal control (\mbSig -> merge merger mbSig signal)
 
--- | This is not just 'with_control', because I have to merge a control signal
+-- | This is not just 'withControl', because I have to merge a control signal
 -- into a possible ControlFunction.
 modifySignal :: ScoreT.Control
     -> (Maybe ScoreT.TypedSignal -> ScoreT.TypedSignal) -> Deriver a
@@ -707,7 +707,7 @@ modifySignal (ScoreT.Control control) modify = Internal.localm $ \state -> do
         Env.modifySignal modify control (stateEnviron state)
     pure $! insertEnv control val state
 
--- | Like 'with_controls', but merge them with their respective default
+-- | Like 'withControls', but merge them with their respective default
 -- 'Merger's.
 withMergedControls :: [(ScoreT.Control, ScoreT.Typed Signal.Control)]
     -> Deriver a -> Deriver a
@@ -730,7 +730,7 @@ getControlMerge name = do
     require ("unknown control merger: " <> ShowVal.showVal name)
         (Map.lookup name mergers)
 
--- | Get the default merger for this control, or 'merge_mul' if there is none.
+-- | Get the default merger for this control, or 'mergeMul' if there is none.
 getDefaultMerger :: ScoreT.Control -> Deriver Merger
 getDefaultMerger control = do
     defaults <- Internal.getDynamic stateControlMergeDefaults
@@ -782,7 +782,7 @@ modifySignals modifyControl modifyPitch = Internal.local $ \state -> state
 -- | Apply the collected control mods to the given deriver and clear them out.
 evalControlMods :: RealTime -- ^ Trim controls to end at this time.
     -- If a ControlMod is local to a slice it should end when the slice ends,
-    -- and since it bypasses 'Derive.Control.trim_signal', I have to trim
+    -- and since it bypasses 'Derive.Control.trimSignal', I have to trim
     -- it explicitly.
     -> Deriver a -> Deriver a
 evalControlMods end deriver = do
@@ -809,24 +809,24 @@ withControlMods mods end deriver = foldr ($) deriver (map apply mods)
 -- generated.
 --
 -- The scenario is a call that generates a note based on the current pitch.
--- If 'pitch_at' applied the transposition, the new note would have to remove
+-- If 'pitchAt' applied the transposition, the new note would have to remove
 -- the transposition signals so they don't get applied again at performance
 -- conversion.
 pitchAt :: RealTime -> Deriver (Maybe PSignal.Pitch)
 pitchAt pos = (`PSignal.at` pos) <$> getPitch
 
--- | Like 'pitch_at', this is a raw pitch.
+-- | Like 'pitchAt', this is a raw pitch.
 namedPitchAt :: ScoreT.PControl -> RealTime -> Deriver (Maybe PSignal.Pitch)
 namedPitchAt name pos = (`PSignal.at` pos) <$> getPitchSignal name
 
--- | Resolve the raw pitch returned from 'pitch_at' to the final transposed
+-- | Resolve the raw pitch returned from 'pitchAt' to the final transposed
 -- pitch.
 resolvePitch :: RealTime -> PSignal.Pitch -> Deriver PSignal.Transposed
 resolvePitch pos pitch = do
     controls <- controlsAt pos
     pure $ PSignal.apply controls pitch
 
--- | Unlike 'pitch_at', the transposition has already been applied, because you
+-- | Unlike 'pitchAt', the transposition has already been applied, because you
 -- can't transpose any further once you have a NoteNumber.
 nnAt :: RealTime -> Deriver (Maybe Pitch.NoteNumber)
 nnAt pos = justm (pitchAt pos) $ \pitch ->
@@ -835,7 +835,7 @@ nnAt pos = justm (pitchAt pos) $ \pitch ->
 getPitch :: Deriver PSignal.PSignal
 getPitch = Internal.getDynamic statePitch
 
--- | Re-export 'Typecheck.lookup_pitch_signal', defined there to avoid
+-- | Re-export 'Typecheck.lookupPitchSignal', defined there to avoid
 -- circular import.
 lookupPitchSignal :: ScoreT.PControl -> Deriver (Maybe PSignal.PSignal)
 lookupPitchSignal = Typecheck.lookupPitchSignal
@@ -854,7 +854,7 @@ namedNnAt name pos = do
         loggedPitchNn ("named_nn " <> pretty (name, pos)) $
             PSignal.apply controls pitch
 
--- | Version of 'PSignal.pitch_nn' that logs errors.
+-- | Version of 'PSignal.pitchNn' that logs errors.
 loggedPitchNn :: Text -> PSignal.Transposed
     -> Deriver (Maybe Pitch.NoteNumber)
 loggedPitchNn msg pitch = case PSignal.pitchNn pitch of
@@ -948,7 +948,7 @@ getRealDuration deriver = do
 
 -- * postproc
 
--- | Replace the 'state_stack' with the one from the event.  This is useful
+-- | Replace the 'stateStack' with the one from the event.  This is useful
 -- for transformers, so they can show a stack trace to the event they are
 -- processing.
 withEventStack :: Score.Event -> Deriver a -> Deriver a
@@ -958,7 +958,7 @@ withEventStack event =
     withStack (blockId, trackId, (s, e)) = Internal.withStackBlock blockId
         . Internal.withStackTrack trackId . Internal.withStackRegion s e
 
--- | A combination of 'catch' and 'with_event_stack'.
+-- | A combination of 'catch' and 'withEventStack'.
 withEvent :: Score.Event -> Deriver a -> Deriver (Maybe a)
 withEvent event = catch False . withEventStack event
 
@@ -972,7 +972,7 @@ shiftControls shift deriver = do
 
 -- * call
 
--- | Wrap 'make_val_call' with a 'Typecheck.to_val' to automatically convert
+-- | Wrap 'makeValCall' with a 'Typecheck.toVal' to automatically convert
 -- to a 'DeriveT.Val'.  This is not in "Derive.Deriver.Monad" to avoid
 -- a circular import with "Derive.DeriveT".
 valCall :: Typecheck.ToVal a => Module.Module -> CallName -> Tags.Tags

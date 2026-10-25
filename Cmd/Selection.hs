@@ -65,7 +65,7 @@ setView viewId = Ui.setSelection viewId Config.insertSelnum
     any Cmd that wants to set the selection.
 
     The insert selnum always has an orientation, so if 'Sel.orientation' is
-    'Sel.None', default to 'Cmd.state_note_orientation'.  Otherwise, update
+    'Sel.None', default to 'Cmd.stateNoteOrientation'.  Otherwise, update
     the note orientation, so the visible orientation and actual orientation stay
     in sync.
 -}
@@ -159,7 +159,7 @@ setBlock blockId ((_, pos) : _) = do
 
 -- ** modify existing selection
 
--- | Update the selection's orientation to match 'Cmd.state_note_orientation'.
+-- | Update the selection's orientation to match 'Cmd.stateNoteOrientation'.
 updateOrientation :: Cmd.M m => m ()
 updateOrientation = whenJustM lookupContext $ \(Context viewId _ sel) ->
     set viewId $ Just $ sel { Sel.orientation = Sel.None }
@@ -294,7 +294,7 @@ findBefore p = go
 -- | Get tracks either starting from the right of the selection, or the left.
 -- Unselectable tracks are omitted.
 getTracksFromSelection :: Cmd.M m => Bool -- ^ If True, start from the R or
-    -- L edge of the selection, rather than 'Sel.cur_track'.
+    -- L edge of the selection, rather than 'Sel.curTrack'.
     -> Direction -> m [Ui.TrackInfo]
 getTracksFromSelection fromEdge dir = do
     (viewId, sel) <- getViewSel
@@ -367,9 +367,9 @@ selectTracks viewId from to = do
             , orientation = Sel.Positive
             }
 
--- | Extend the selection to the end of then block.  This sets 'Sel.start_pos',
--- with the assumption that 'Sel.cur_pos' is onscreen.  This is so
--- 'auto_scroll' won't jump to the bottom of the block.
+-- | Extend the selection to the end of then block.  This sets 'Sel.startPos',
+-- with the assumption that 'Sel.curPos' is onscreen.  This is so
+-- 'autoScroll' won't jump to the bottom of the block.
 selectUntilEnd :: TrackTime -> Sel.Selection -> Sel.Selection
 selectUntilEnd blockEnd sel =
     sel { Sel.startPos = blockEnd + ScoreTime.eta }
@@ -394,7 +394,7 @@ cmdMouseSelection btn extend msg = do
             }
     setAndScroll viewId sel
 
--- | Like 'cmd_mouse_selection', but snap the selection to the current time
+-- | Like 'cmdMouseSelection', but snap the selection to the current time
 -- step.
 cmdSnapSelection :: Cmd.M m => Types.MouseButton -> Bool -> Msg.Msg -> m ()
 cmdSnapSelection btn extend msg = do
@@ -435,7 +435,7 @@ cmdSnapSelection btn extend msg = do
             then pos else snap
     threshold = 20
 
--- | Like 'mouse_drag' but specialized for drags on the track.
+-- | Like 'mouseDrag' but specialized for drags on the track.
 mouseDragPos :: Cmd.M m => Types.MouseButton -> Msg.Msg
     -> m ((TrackNum, TrackTime), (TrackNum, TrackTime))
 mouseDragPos btn msg = do
@@ -597,9 +597,9 @@ relevantRuler block tracknum = Lists.at (Block.rulerIdsOf inOrder) 0
 
     Also, when a selection is interpreted as a point (for instance, for
     operations like \"play from selection\"), there is a choice of taking the
-    point from the beginning of the selection, the end, or the 'sel_cur_pos',
+    point from the beginning of the selection, the end, or the 'selCurPos',
     which is the dragged-to point.  The convention, established by
-    'sel_point' and 'sel_point_track', is to use the active end of the
+    'selPoint' and 'selPointTrack', is to use the active end of the
     selection.
 -}
 
@@ -608,7 +608,7 @@ selPoint :: Sel.Selection -> TrackTime
 selPoint = Sel.curPos
 
 -- | When multiple tracks are selected, only one can be the point.  This
--- is 'Sel.cur_track', and in fact must be, because 'Sel.start_track' may
+-- is 'Sel.curTrack', and in fact must be, because 'Sel.startTrack' may
 -- be an invalid tracknum.  That is so a selection can maintain its shape even
 -- if it momentarily goes out of bounds.
 selPointTrack :: Sel.Selection -> TrackNum
@@ -719,7 +719,7 @@ end = Sel.max <$> get
 
 -- | Get the real time range of the focused selection.  If there's a root
 -- block, then it will be in relative to that root, otherwise it's equivalent
--- to 'local_realtime'.
+-- to 'localRealtime'.
 realtime :: Cmd.M m => m (BlockId, RealTime, RealTime)
 realtime = do
     maybeRootId <- Ui.lookupRootId
@@ -738,7 +738,7 @@ rootRealtime blockId maybeTrackId pos =
     justm (Cmd.lookupPerformance rootBlock) $ \perf ->
     Perf.lookupRealtime perf blockId maybeTrackId pos
 
--- | This is like 'get_insert', except get the selection on the root block,
+-- | This is like 'getInsert', except get the selection on the root block,
 -- falling back to the current one if there is none.
 getRootInsert :: Cmd.M m => m Point
 getRootInsert = maybe getInsert pure =<< rootsel
@@ -778,7 +778,7 @@ localRealtime = do
     let warp = Cmd.perfClosestWarp perf blockId trackId 0
     pure (blockId, Warp.warp warp start, Warp.warp warp end)
 
--- | This is like 'relative_realtime' but gets a RealTime relative to a Point,
+-- | This is like 'relativeRealtime' but gets a RealTime relative to a Point,
 -- not a range.
 relativeRealtimePoint :: Cmd.Performance -> Maybe Point -> Point -> RealTime
 relativeRealtimePoint perf maybeRootSel (blockId, _, trackId, pos) =
@@ -802,14 +802,14 @@ type SelectedEvents = [(TrackId, [Event.Event])]
 aroundToEvents :: SelectedAround -> SelectedEvents
 aroundToEvents = map $ \(trackId, (_, within, _)) -> (trackId, within)
 
--- | All selected events.  'events_around' is the default selection behaviour.
+-- | All selected events.  'eventsAround' is the default selection behaviour.
 events :: Cmd.M m => m SelectedEvents
 events = ctxEvents =<< context
 
 ctxEvents :: Ui.M m => Context -> m SelectedEvents
 ctxEvents ctx = aroundToEvents <$> ctxEventsAround ctx
 
--- | Like 'events', but only for the 'sel_point_track'.
+-- | Like 'events', but only for the 'selPointTrack'.
 trackEvents :: Cmd.M m => m (TrackId, [Event.Event])
 trackEvents = ctxTrackEvents =<< context
 
@@ -834,7 +834,7 @@ eventsAtPoint = do
             maybe [] (:[]) (Events.at pos Types.Negative events)
             ++ maybe [] (:[]) (Events.at pos Types.Positive events)
 
--- -- | Like 'event_around', but select as if the selection were a point.
+-- -- | Like 'eventAround', but select as if the selection were a point.
 -- -- Suitable for cmds that logically only work on a single event per-track.
 -- events_around_point :: Cmd.M m => m SelectedAround
 -- events_around_point = do
@@ -848,7 +848,7 @@ eventsAtPoint = do
 --         }
 
 -- | Get events in the selection, but if no events are selected, expand it
--- to include a neighboring event, as documented in 'select_neighbor'.
+-- to include a neighboring event, as documented in 'selectNeighbor'.
 --
 -- Normally the range is half-open by event orientation, so a positive event at
 -- the end of the selection won't be included.  But there's a special hack
@@ -905,7 +905,7 @@ selectNeighbor sel pair = case pair of
     p = selPoint sel
     orient = Sel.eventOrientation sel
 
--- | This is similar to 'events_around', except that the direction is reversed:
+-- | This is similar to 'eventsAround', except that the direction is reversed:
 -- it favors the next positive event, or the previous negative one.  Also this
 -- assumes a point selection and only selects one event per track.
 oppositeNeighbor :: Cmd.M m => m [(TrackId, Event.Event)]

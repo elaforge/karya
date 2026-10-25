@@ -80,7 +80,7 @@ splitNames blockId =
 
 -- | Put all tracks with a after the selection into a new block.
 --
--- Unlike 'split_time' I don't rename the source block, because the length
+-- Unlike 'splitTime' I don't rename the source block, because the length
 -- is unchanged.
 splitTrack :: Cmd.M m => m BlockId
 splitTrack = do
@@ -125,7 +125,7 @@ selectionRelative name = do
     Create.view blockId
     pure blockId
 
--- | Same as 'selection_relative' because I always type the wrong one.
+-- | Same as 'selectionRelative' because I always type the wrong one.
 relativeSelection :: Cmd.M m => Id.Id -> m BlockId
 relativeSelection = selectionRelative
 
@@ -186,7 +186,7 @@ extract name blockId tracknums trackIds range = do
             Events.mapEvents (Event.start_ %= subtract start) events
     clippedSkeleton blockId toBlockId tracknums
     -- It's easier to create all the tracks and then delete the empty ones.
-    -- If I tried to just not create those tracks then 'clipped_skeleton' would
+    -- If I tried to just not create those tracks then 'clippedSkeleton' would
     -- have to get more complicated.
     deleteEmptyTracks toBlockId
     -- Create a clipped ruler.
@@ -208,7 +208,7 @@ replaceWithCall blockId trackIds range toBlockId relative = do
 -- ** relative calls
 
 -- | Rename all blocks with the old parent as a prefix.  Unlike
--- 'rebase_relative_calls', this doesn't modify any events.
+-- 'rebaseRelativeCalls', this doesn't modify any events.
 rebaseIds :: Ui.M m => BlockId -> BlockId -> m ()
 rebaseIds oldParent newParent = Transform.mapBlockIds $ \id ->
     case rebaseId oldParent newParent (Id.BlockId id) of

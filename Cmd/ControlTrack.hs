@@ -50,8 +50,8 @@ import           Types
     arbitrary control values.
 
     Since control vals are typically normalized between 0 and 1, this accepts
-    hexadecimal higits and modifies the event text with 'modify_hex'.  However,
-    not all tracks are normalized, so this only happens if 'infer_normalized'
+    hexadecimal higits and modifies the event text with 'modifyHex'.  However,
+    not all tracks are normalized, so this only happens if 'inferNormalized'
     thinks that it's normalized.
 
     The @'@ key will enter a @'@ call, which repeats the last value.  This is
@@ -130,11 +130,11 @@ modifyNum key partial =
 
     If it's hex or null, expect higits and rotate them into the value, always
     staying in the form @`0x`##@.  If it's not hex, act like
-    'cmd_tempo_val_edit'.
+    'cmdTempoValEdit'.
 
-    The one difference is that 'cmd_val_edit' catches all alphanum keys since it
+    The one difference is that 'cmdValEdit' catches all alphanum keys since it
     is expecting a-f, and will then ignore them if they are other letters, while
-    'cmd_tempo_val_edit' only catches the keys it will use, passing the rest
+    'cmdTempoValEdit' only catches the keys it will use, passing the rest
     through.  It's already confusing enough which keys are caught by which
     editing mode, it would be even worse if it also depended on text of the
     event being edited.  TODO perhaps I should go further and catch alphanum

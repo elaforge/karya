@@ -147,7 +147,7 @@ nonTransposing _ _ _ _ = Left DeriveT.NotImplemented
 
 -- | Indicate that this scale responds to the standard set of transpose
 -- signals.  It still has to implement the support in its
--- 'Scale.scale_note_to_call'.
+-- 'Scale.scaleNoteToCall'.
 standardTransposers :: Set ScoreT.Control
 standardTransposers = Set.fromList
     [ Controls.octave, Controls.chromatic, Controls.diatonic
@@ -156,7 +156,7 @@ standardTransposers = Set.fromList
 
 -- ** note_to_call
 
--- | A specialization of 'note_to_call' that operates on scales with
+-- | A specialization of 'noteToCall' that operates on scales with
 -- a 'DegreeMap', i.e. a static map from notes to degrees, and from degrees to
 -- NNs.
 mappedNoteToCall :: DegreeMap -> PSignal.Scale
@@ -249,7 +249,7 @@ setDirectInputToNn scale = scale
 -- implementation for scales tuned to 12TET.
 --
 -- This obeys 'Controls.octave' but none of the other transposer controls.
--- This is inconsistent with 'computed_input_to_nn', but trying to implement
+-- This is inconsistent with 'computedInputToNn', but trying to implement
 -- diatonic transposition would make this not so direct any more.  And in
 -- any case, "Cmd.MidiThru" shouldn't let through any transposers other than
 -- octave.
@@ -365,9 +365,9 @@ pianoKbdPitch tonic pcPerOctave (Pitch.Pitch oct (Pitch.Degree pc accs))
 -- on \"C\".  So the tonic note of a key in a relative scale is irrelevant,
 -- C major and D major both start in the same place.  Of course, they produce
 -- different frequencies, but that's the responsibility of
--- 'Scale.scale_note_to_call'.
+-- 'Scale.scaleNoteToCall'.
 --
--- Unlike 'absolute_to_pitch', if the scale octave is not an even multiple of
+-- Unlike 'absoluteToPitch', if the scale octave is not an even multiple of
 -- the kbd octave (10), the extra notes wrap to the next highest octave.
 asciiKbdPitch :: Pitch.PitchClass -> Pitch.Pitch -> Pitch.Pitch
 asciiKbdPitch pcPerOctave (Pitch.Pitch oct (Pitch.Degree pc accs)) =
@@ -403,7 +403,7 @@ callDoc transposers dmap doc =
         top = notes Vector.! (Vector.length notes - 1)
         notes = dmToNote dmap
 
--- | Documentation of the standard 'Call.Pitch.scale_degree'.
+-- | Documentation of the standard 'Call.Pitch.scaleDegree'.
 defaultScaleDegreeDoc :: Derive.DocumentedCall
 defaultScaleDegreeDoc = scaleDegreeDoc ScaleDegree.scaleDegree
 
@@ -448,7 +448,7 @@ modifyDoc modify (Derive.DocumentedCall name doc) =
 noEnharmonics :: Derive.Enharmonics
 noEnharmonics _ _ = Right []
 
--- | Like 'read_environ_', but with a simpler parser.
+-- | Like 'readEnviron_', but with a simpler parser.
 readEnviron :: (Typecheck.Typecheck a, ShowVal.ShowVal a)
     => (a -> Maybe val)
     -> Maybe val -- ^ if Just, a missing value gets this, otherwise error
@@ -456,7 +456,7 @@ readEnviron :: (Typecheck.Typecheck a, ShowVal.ShowVal a)
 readEnviron parse maybeDeflt =
     readEnviron_ (maybe (Left Nothing) Right . parse) (Right <$> maybeDeflt)
 
--- | Like 'read_environ', except the default is given to the parse function.
+-- | Like 'readEnviron', except the default is given to the parse function.
 readEnvironDefault :: (Typecheck.Typecheck a, ShowVal.ShowVal a) =>
     (a -> Maybe val) -> Maybe a
     -> Env.Key -> Env.Environ -> Either DeriveT.PitchError val

@@ -8,7 +8,7 @@
     called when one arrives.  However, it identifies them with a 'DeviceId',
     not a name.  You get the ID when you open the device for reading.  If the
     device is not present, then I record that I want it in 'Client', and
-    'notify_callback' will hopefully add the DeviceId if it does appear.
+    'notifyCallback' will hopefully add the DeviceId if it does appear.
 
     Sending messages is the same situation.  It's more complicated at the C
     level, which is documented in core_midi.cc.
@@ -64,7 +64,7 @@ initialize appName wantMessage app = do
     withReadCb chan $ \readCb -> withNotifyCb client $ \notifyCb ->
         C.withCString appName $ \appNamep -> do
             errMvar <- MVar.newEmptyMVar
-            -- This, along with 'c_prime_runloop' below, is a bit of song and
+            -- This, along with 'cPrimeRunloop' below, is a bit of song and
             -- dance to get MIDI notifications to work in CoreMIDI.  It wants
             -- to send them on the current runloop when the client is created.
             -- But I don't use the OS X runloop, so I have to have
@@ -72,7 +72,7 @@ initialize appName wantMessage app = do
             --
             -- However, runloops on other threads apparently don't work unless
             -- the main runloop has been called at least once, which is what
-            -- the 'c_prime_runloop' nonsense below is about.
+            -- the 'cPrimeRunloop' nonsense below is about.
             Concurrent.forkOS $ do
                 err <- cInitialize appNamep readCb notifyCb
                 mbErr <- errorStr err

@@ -91,7 +91,7 @@ ioKeymap = Cmd.Keymap $ fst $ Keymap.makeKeymap ioBindings
 -- stripped of their code, but it's still useful to find keymap collisions and
 -- print a global keymap.  They're stripped to make them all the same type, so
 -- they can all go into the same Keymap, so collision detection and
--- documentation doesn't have to care about 'pure_keymap' vs 'io_keymap'.
+-- documentation doesn't have to care about 'pureKeymap' vs 'ioKeymap'.
 allKeymap :: Cmd.Keymap Cmd.CmdId
 allKeymapErrors :: [Text]
 (allKeymap, allKeymapErrors) =
@@ -107,7 +107,7 @@ allKeymapErrors :: [Text]
 ioBindings :: [Keymap.Binding (Cmd.CmdT IO)]
 ioBindings = concat
     [ fileBindings, undoBindings, quitBindings
-    -- This actually belongs in 'play_bindings', but needs to be in IO, because
+    -- This actually belongs in 'playBindings', but needs to be in IO, because
     -- stopping involves possibly killing threads and stopping audio.
     , bindKeyStatus [] (Key.Char ' ') "stop or play" stopOrPlay
     ]
@@ -469,7 +469,7 @@ eventBindings = concat
 
     -- modify event text
 
-    -- There are placed to avoid conflict with 'Cmd.state_kbd_entry' for either
+    -- There are placed to avoid conflict with 'Cmd.stateKbdEntry' for either
     -- pitched instruments or specialized keymaps like drums.
     , bindKeyStatus [] (Key.Char (PhysicalKey.physicalKey '/'))
         "append text" Edit.appendText

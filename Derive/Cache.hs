@@ -249,7 +249,7 @@ findGeneratorCache typ key range score (ControlDamage control) (Cache cache)
         Left (True, "control damage")
     pure (collect, stream)
 
--- | Make a single cache entry.  This will go into 'Derive.collect_cache'
+-- | Make a single cache entry.  This will go into 'Derive.collectCache'
 -- and be merged in with the rest.
 makeCache :: Cacheable d => Derive.CacheKey -> Derive.Collect
     -> Stream.Stream d -> Cache
@@ -295,7 +295,7 @@ cacheHitMsg cached =
     (events, logs) = foldl' count (0, 0) (Stream.toList cached)
     count (!es, !ms) e = if LEvent.isEvent e then (es+1, ms) else (es, ms+1)
 
--- | Get the number of cached events from a 'cache_hit_msg'.
+-- | Get the number of cached events from a 'cacheHitMsg'.
 cacheHitEvents :: Log.Msg -> Maybe Int
 cacheHitEvents = Log.lookupInt cacheHit
 
@@ -306,7 +306,7 @@ cacheMissMsg :: Text -> Log.Msg
 cacheMissMsg reason = Log.withText cacheMiss reason $
     Log.msg Log.Debug Nothing $ "rederived generator because of " <> reason
 
--- | Get the reason from a 'cache_miss_msg'.
+-- | Get the reason from a 'cacheMissMsg'.
 cacheMissReason :: Log.Msg -> Maybe Text
 cacheMissReason = Log.lookupText cacheMiss
 
@@ -393,7 +393,7 @@ scoreToControl blockId trackId score = ControlDamage $
         then Ranges.everything else Ranges.nothing)
     <> Map.findWithDefault Ranges.nothing trackId (Derive.sdamageTracks score)
 
--- | Extend the given ControlDamage as described in 'get_control_damage'.
+-- | Extend the given ControlDamage as described in 'getControlDamage'.
 -- Somewhat tricky because I also want to clip the damage to the track range,
 -- if any.  This is so a sliced control track below an unsliced one won't
 -- bother figuring out damage outside its range.

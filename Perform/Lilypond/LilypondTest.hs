@@ -56,7 +56,7 @@ extractSimple :: [Text] -> Either Text [Either Process.Voices Process.Ly]
 extractSimple wanted = fmap extractRights . extractLys wanted
 
 extractLys :: [Text]
-    -- ^ Only include these lilypond backslash commands, or 'want_all'.
+    -- ^ Only include these lilypond backslash commands, or 'wantAll'.
     -> Either Text [Either Process.Voices Process.Ly]
     -> Either Text [Either [(Process.Voice, Text)] Text]
 extractLys wanted =
@@ -102,7 +102,7 @@ parseMeter :: Text -> Meter.Meter
 parseMeter = expectRight . Meter.parseMeter
 
 -- | 1 == quarter, to be consistent with the default behaviour for
--- 'Types.real_to_time'.
+-- 'Types.realToTime'.
 mktime :: Double -> Types.Time
 mktime wholes = Types.Time $ floor $
     wholes * fromIntegral Types.timePerWhole / 4
@@ -167,7 +167,7 @@ pitch pc = Types.Pitch 3 pc Types.Natural
 -- | (title, [Staff]) where Staff = Text
 type StaffGroup = (Text, [Text])
 
--- | Like 'convert_staves', but expect only one staff.
+-- | Like 'convertStaves', but expect only one staff.
 convertMeasures :: [Text] -> [Types.Event] -> Either Text Text
 convertMeasures wanted staves = case convertStaves wanted staves of
     Right [] -> Right ""
@@ -178,7 +178,7 @@ convertMeasures wanted staves = case convertStaves wanted staves of
 -- | Convert events to lilypond score.
 convertStaves ::
     [Text] -- ^ Only include lilypond backslash commands listed here.
-    -- Or 'want_all' to see them all, for debugging.
+    -- Or 'wantAll' to see them all, for debugging.
     -> [Types.Event] -> Either Text [StaffGroup]
 convertStaves wanted events =
     bimap Log.msgText (map extractStaves) $

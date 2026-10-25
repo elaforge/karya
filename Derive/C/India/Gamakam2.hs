@@ -160,11 +160,11 @@ endAliases = map (second (Derive.setModule endModule))
     , (fadeOutCall, cFade False)
     ]
 
--- | Special behaviour documented in 'sequence_doc'.
+-- | Special behaviour documented in 'sequenceDoc'.
 fadeOutCall :: Expr.Symbol
 fadeOutCall = "->" -- The leading dash makes these parse as symbols.
 
--- | Unlike 'fade_out_call', this doesn't need special treatment.
+-- | Unlike 'fadeOutCall', this doesn't need special treatment.
 fadeInCall :: Expr.Symbol
 fadeInCall = "-<"
 
@@ -235,7 +235,7 @@ type Signals = (PSignal.PSignal, [Derive.ControlMod])
 
     Actually, there's a circular problem in that I don't know how long the
     middle section can be until I know how long the end call is, but the end
-    call likely relies on 'Derive.ctx_prev_val', so it has to be evaluated
+    call likely relies on 'Derive.ctxPrevVal', so it has to be evaluated
     after the middle.  So I evaluate the end twice, once before the middle to
     find out its length, and again after evaluating the middle to get the pitch
     right.
@@ -272,7 +272,7 @@ sequenceCalls ctx (start, end) begin middles maybeEnd =
     where
     maybeEval = maybe (pure (mempty, mempty))
 
--- | Special behaviour for the @fade-out@ call, as documented in 'sequence_doc'.
+-- | Special behaviour for the @fade-out@ call, as documented in 'sequenceDoc'.
 evalEnd :: ScoreTime -> ScoreTime -> ScoreTime -> Expr -> SequenceM Signals
 evalEnd sequenceStart start end expr = case expr of
     EvaluatedExpr call _ | call == fadeOutCall ->
@@ -591,7 +591,7 @@ cNkampita doc kamArgs endDir = generator1 "nkam" mempty
         (start, end) <- Args.realRangeOrNext args
         let even = endWantsEvenTransitions start pitches endDir
         -- 1 cycle means a complete cycle, which is 3 transitions, but
-        -- 'end_dir' may reduce the number of transitions, to a minimum of 2,
+        -- 'endDir' may reduce the number of transitions, to a minimum of 2,
         -- which winds up sounding like a single transition: [0, 1].
         let numTransitions = cycles * 2 + if even == Just True then 0 else 1
         let speed = Typecheck.RealTimeFunctionT ScoreT.TReal

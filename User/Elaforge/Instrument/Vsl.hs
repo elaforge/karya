@@ -319,7 +319,7 @@ stripAttr attr (allAttrsSet, allAttrs)
     | otherwise = (allAttrsSet, allAttrs)
     where
     -- Initially I had a naive version that search for clashes with a linear
-    -- search in 'all_attrs'.  But it turns out to be slow since there are
+    -- search in 'allAttrs'.  But it turns out to be slow since there are
     -- around 41 instruments * 12 attrs to strip * 285 attrs * 285 for linear
     -- search.  Or something.  Anyway, previously forcing all the patches took
     -- 0.39 CPU seconds, now it's down to 0.19.
@@ -356,7 +356,7 @@ data HarmonicMap = HarmonicMap
     -- | Map sounding pitch to possible strings and the key to play to get that
     -- pitch on that string.
     , hmapKeyToNatural :: Map Midi.Key [(OpenString, Midi.Key)]
-    -- | Same as 'hmap_key_to_natural' except map from the gliss destination.
+    -- | Same as 'hmapKeyToNatural' except map from the gliss destination.
     , hmapKeyToGlissDestination :: Map Midi.Key [(OpenString, Midi.Key)]
     } deriving (Show)
 type OpenString = Attrs.Attributes

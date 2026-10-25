@@ -185,7 +185,7 @@ data Checked a
 data Result a = Failure | Success !a
     -- | This is a {Note,Control,Pitch}Deriver, which needs a Context to
     -- evaluate.  'DeriveT.Quoted' can be coerced to this, at which point
-    -- 'Derive.Eval.eval_quoted' needs a Context.  As with Quoted evaluation in
+    -- 'Derive.Eval.evalQuoted' needs a Context.  As with Quoted evaluation in
     -- general, this is only supported by Derive.Sig, not by the general
     -- 'typecehck' mechanism.
     | Derive !(Derive.Context Derive.Tagged -> a)
@@ -224,7 +224,7 @@ class Typecheck a where
     fromSubtrack :: SubT.Track -> Maybe a
     fromSubtrack = const Nothing
 
--- | 'from_val', but evaluate if it's an Eval.
+-- | 'fromVal', but evaluate if it's an Eval.
 fromValEval :: Typecheck a => ScoreTime -> Val -> Derive.Deriver (Maybe a)
 fromValEval pos val = case fromVal val of
     Val (Success a) -> pure $ Just a
@@ -244,7 +244,7 @@ eval parse val = Eval $ \_ -> case fromValSimple val of
     Nothing -> pure Nothing
     Just x -> Just <$> parse x
 
--- | This is the inverse of Typecheck's 'from_val'.
+-- | This is the inverse of Typecheck's 'fromVal'.
 class ToVal a where
     toVal :: a -> Val
     -- This has overly constrictive constraints because generally only TEnum
@@ -870,7 +870,7 @@ coerceToSignal val = case valToSignal val of
     Just (Left dsig) -> Eval $ \_ -> Just <$> dsig
     Just (Right sig) -> success sig
 
--- | As with 'lookup_pitch_function', this should be in Deriver.Lib.
+-- | As with 'lookupPitchFunction', this should be in Deriver.Lib.
 lookupSignal :: ScoreT.Control -> Derive.Deriver (Maybe ScoreT.TypedSignal)
 lookupSignal control =
     traverse get . DeriveT.lookup (ScoreT.controlName control)
@@ -900,7 +900,7 @@ valToSignal = \case
 -- less flexible than functions, but more useful since I can splice a signal
 -- back into the environment, while functions are opaque.
 
--- | This is the pitch version of 'coerce_to_scalar'.
+-- | This is the pitch version of 'coerceToScalar'.
 coerceToPitch :: Val -> Checked PSignal.Pitch
 coerceToPitch = \case
     VPSignal sig | Just p <- PSignal.constantVal sig -> success p
@@ -922,7 +922,7 @@ coerceToPitchSignal val = case valToPitchSignal val of
     Just (Left dsig) -> Eval $ \_ -> Just <$> dsig
     Just (Right sig) -> success sig
 
--- | This is the pitch version of 'resolve_control_ref', except simpler
+-- | This is the pitch version of 'resolveControlRef', except simpler
 -- because there's no pitch equivalent of CFunction.
 resolvePitchRef :: DeriveT.PControlRef -> Derive.Deriver PSignal.PSignal
 resolvePitchRef (DeriveT.Ref control deflt) =

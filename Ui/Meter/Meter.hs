@@ -7,7 +7,7 @@
 {- | Types to describe meters.
 
     A 'Meter' gets turned into a lower level Marklist, and goes in the
-    'Ruler.meter_name' section of a Ruler.  'Ruler.meter_ruler' creates one.
+    'Ruler.meterName' section of a Ruler.  'Ruler.meterRuler' creates one.
 
     A meter ruler divides up a block analogous to a staff notation meter.  It's
     actually more general, since the meter just says how to divide up a single
@@ -17,12 +17,12 @@
     measure, half note, etc., and "Cmd.TimeStep" uses abbreviated mnemonics of
     these durations for the various ruler ranks it can snap to.
 
-    However, rank 'r_2', which corresponds to TimeStep's @'h'@, doesn't
+    However, rank 'r2', which corresponds to TimeStep's @'h'@, doesn't
     necessarily correspond to a half note.  It actually corresponds to the
     division below the measure, which in 3+3/8 is a dotted quarter.  In the
     case of 2/4 it would be a quarter note, but to keep the mnemonic names from
     getting too far from their staff notation counterparts, the 2/4 meter
-    should skip a rank so that 'r_1' and 'r_2' both correspond to the same
+    should skip a rank so that 'r_1' and 'r2' both correspond to the same
     amount of time.
 -}
 module Ui.Meter.Meter (
@@ -209,7 +209,7 @@ data Config = Config
     -- | Labels have at least this many sections.  Otherwise, trailing sections
     -- are omitted.
     , configMinDepth :: Int
-    -- | Strip leading prefixes to this depth, via 'strip_prefixes'.
+    -- | Strip leading prefixes to this depth, via 'stripPrefixes'.
     , configStripDepth :: Int
     } deriving (Eq, Show, Generics.Generic)
 

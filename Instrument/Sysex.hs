@@ -70,7 +70,7 @@ parseFile parsers fn bytes =
         Patch.NoInitialization -> initializeSysex bytes patch
         _ -> patch
 
--- | Parse a file just like 'parse_file'.  But this file is expected to be
+-- | Parse a file just like 'parseFile'.  But this file is expected to be
 -- the dump of the patches currently loaded in the synthesizer, and will be
 -- given ProgramChange msgs for initialization rather than sysex dumps.
 parseBuiltins :: Int -> Parser [Patch] -> FilePath -> IO [Patch]
@@ -292,7 +292,7 @@ data Config = Config
     { decodeNum :: NumRange -> ByteString -> Int
     , encodeNum :: NumRange -> Int -> ByteString
     -- | The number of bytes needd to encode a number in the given range.
-    -- This should agree with 'decode_num', since it will be given that many
+    -- This should agree with 'decodeNum', since it will be given that many
     -- bytes to decode.
     , rangeBytes :: NumRange -> Int
     }

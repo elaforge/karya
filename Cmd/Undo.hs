@@ -179,7 +179,7 @@ mergeBlock oldBlocks blockId new = case Map.lookup blockId oldBlocks of
     Nothing -> new
     Just old -> new { Block.blockConfig = Block.blockConfig old }
 
--- | Since 'merge_undo_states' makes sure the clip\/ namespace doesn't
+-- | Since 'mergeUndoStates' makes sure the clip\/ namespace doesn't
 -- participate in undo\/redo, I don't need to record if I have only those kind
 -- of updates.
 isClipUpdate :: Update.UiUpdate -> Bool
@@ -347,7 +347,7 @@ recordHistory updates uiState cmdState
     entries = if isRecordable then [curEntry] else []
         ++ Maybe.maybeToList suppressedEntry
     -- Set the commit to Nothing for now, it will be filled in by
-    -- 'commit_entries'.
+    -- 'commitEntries'.
     curEntry = SaveGit.SaveHistory uiState Nothing updates names
     Cmd.HistoryCollect
         { Cmd.stateCmdNames = names

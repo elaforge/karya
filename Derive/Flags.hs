@@ -35,7 +35,7 @@ inferDuration :: Flags
 inferDuration = flag "infer-duration"
 
 -- | This indicates that a note can be cancelled by a coincident note.  Among
--- other things, it supports 'infer_duration': a note with inferred duration
+-- other things, it supports 'inferDuration': a note with inferred duration
 -- will replace any following note with 'weak'.
 weak :: Flags
 weak = flag "weak"

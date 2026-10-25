@@ -148,7 +148,7 @@ docHtml hstate = (htmlHeader hstate <>) . mconcatMap section
         Html.tagClass "div" "call-kind" $ tag "h2" (html callKind)
             <> "\n\n" <> mconcatMap (scopeDoc callKind) scopeDocs
     scopeDoc callKind (maybeSource, callBindings) = case maybeSource of
-        -- 'imported_scope_doc' does this since Library doesn't have source
+        -- 'importedScopeDoc' does this since Library doesn't have source
         -- types.
         Nothing -> doc
         Just source -> Html.tagClass "div" "call-source" $
@@ -566,7 +566,7 @@ sortCalls = Lists.sortOn $ \(binds, _, _) ->
     Text.toLower . fst <$> Lists.head binds
 
 -- | A 'Derive.Library' only has builtins, but ScopeDoc wants a source so
--- it can work uniformly with 'track_sections', which does have separate
+-- it can work uniformly with 'trackSections', which does have separate
 -- sources.
 importedScopeDoc :: CallType -> [Entry] -> [ScopeDoc]
 importedScopeDoc ctype lookups = [(Nothing, entries ctype lookups)]

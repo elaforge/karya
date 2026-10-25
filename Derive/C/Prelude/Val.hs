@@ -297,7 +297,7 @@ cPcontrolRef = valCall "pcontrol-ref" mempty
         DeriveT.Ref (ScoreT.PControl name) (PSignal.constant <$> mbDefault)
 
 -- | This should be the inverse of ShowVal (ScoreT.Typed Signal.Control).
--- See 'DeriveT.show_signal'.
+-- See 'DeriveT.showSignal'.
 cSignal :: Derive.ValCall
 cSignal = valCall "signal" mempty
     "Create a signal. This is the control signal literal."
@@ -311,7 +311,7 @@ cSignal = valCall "signal" mempty
 
 -- | Like c_signal, should be the inverse of ShowVal PSignal.PSignal, except
 -- it can't because I can't show pitches.
--- See 'DeriveT.show_psignal'.
+-- See 'DeriveT.showPsignal'.
 cPsignal :: Derive.ValCall
 cPsignal = valCall "psignal" mempty "Create a pitch signal."
     $ Sig.call (Sig.manyPairs "breakpoints" "Breakpoints.")

@@ -4,7 +4,7 @@
 
 -- | Utilities to create a non-colliding Id, using the standard naming scheme.
 -- It should be passed to the apppropriate create funciton, e.g.
--- 'Ui.create_block' to make a BlockId.
+-- 'Ui.createBlock' to make a BlockId.
 module Ui.GenId where
 import qualified Data.List as List
 import qualified Data.Map as Map

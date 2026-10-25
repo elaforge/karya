@@ -293,7 +293,7 @@ stretch factor = (Event.start_ %= (*factor)) . (Event.duration_ %= (*factor))
 
 -- | Add time encompassed by the selection to this block, expand its event in
 -- caller blocks, and renumber the ruler globally.  This is like a super
--- 'Cmd.Edit.cmd_insert_time'.
+-- 'Cmd.Edit.cmdInsertTime'.
 addTime :: Cmd.M m => m ()
 addTime = do
     sel <- Selection.get
@@ -310,7 +310,7 @@ removeTime = do
         (- Sel.duration sel)
     BlockResize.pushDownRulers updates
 
--- | Like 'add_time' and 'remove_time', except this will splice the selected
+-- | Like 'addTime' and 'removeTime', except this will splice the selected
 -- bit of ruler into the corresponding times in the top track.  This is useful
 -- if there are changing time signatures, and you want to move future time
 -- signatures along with the events.

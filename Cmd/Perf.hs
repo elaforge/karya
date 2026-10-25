@@ -70,7 +70,7 @@ getRoot = Cmd.require "no root performance" =<< lookupRoot
 
 -- * derive
 
--- | Specialized version of 'derive_expr' for note calls with no arguments.
+-- | Specialized version of 'deriveExpr' for note calls with no arguments.
 deriveNoteCall :: Cmd.M m => BlockId -> TrackId -> TrackTime
     -> Expr.Symbol -> m (Either Text [Score.Event], [Log.Msg])
 deriveNoteCall blockId trackId pos call =
@@ -103,12 +103,12 @@ deriveAtExc blockId trackId deriver = do
     let (val, _, logs) = PlayUtil.runWithConstant constant dynamic deriver
     pure (val, logs)
 
--- | Like 'derive_at_exc', but with no block or track context.  This is for
+-- | Like 'deriveAtExc', but with no block or track context.  This is for
 -- derivations that don't belong to any particular track, e.g. asking for the
--- 'Derive.get_score_duration' of a call.  Since there's no context there's
+-- 'Derive.getScoreDuration' of a call.  Since there's no context there's
 -- also no cached Dynamic to reuse, so this always starts from
--- 'PlayUtil.initial_dynamic'.  If you want the GLOBAL transform you have to
--- apply 'Derive.C.Prelude.Block.global_transform' yourself.
+-- 'PlayUtil.initialDynamic'.  If you want the GLOBAL transform you have to
+-- apply 'Derive.C.Prelude.Block.globalTransform' yourself.
 deriveNoBlock :: Cmd.M m => Derive.Deriver a
     -> m (Either Derive.Error a, [Log.Msg])
 deriveNoBlock deriver = do
@@ -118,7 +118,7 @@ deriveNoBlock deriver = do
             (PlayUtil.initialDynamic aliases) deriver
     pure (val, logs)
 
--- | Like 'derive_at', but write logs and throw on a Left.
+-- | Like 'deriveAt', but write logs and throw on a Left.
 deriveAtThrow :: Cmd.M m => BlockId -> TrackId -> Derive.Deriver a -> m a
 deriveAtThrow blockId trackId deriver = do
     (result, logs) <- deriveAt blockId trackId deriver
@@ -153,7 +153,7 @@ findTrack blockId trackId = do
             <> pretty trackId <> " not in " <> pretty blockId) $
         Trees.find ((== Just trackId) . TrackTree.trackId) tree
 
--- | Get the environment established by 'Ui.config_global_transform'.
+-- | Get the environment established by 'Ui.configGlobalTransform'.
 globalEnviron :: Cmd.M m => m Env.Environ
 globalEnviron = do
     (result, _, logs) <- PlayUtil.run mempty mempty smuggleEnviron
@@ -209,7 +209,7 @@ type Track = (BlockId, Maybe TrackId)
 
     This tries really really hard to find a ScaleId.  The reason is that pitch
     track entry uses it to insert pitch names, and if it gets the scale wrong
-    it inserts bogus pitches.  I can't rely on 'lookup_val' because a new
+    it inserts bogus pitches.  I can't rely on 'lookupVal' because a new
     track has never been derived and thus has no Dynamic.
 -}
 getScaleId :: Cmd.M m => Track -> m Pitch.ScaleId
@@ -339,7 +339,7 @@ getMutedInstrumentTracks blockId = do
     pure $ Set.unions $
         map (fromMaybe mempty . (`Map.lookup` trackInstruments)) muted
 
--- | This is like 'Cmd.perf_track_instruments', except it uses the track titles
+-- | This is like 'Cmd.perfTrackInstruments', except it uses the track titles
 -- instead of the performance.  This means it's less accurate, but can work
 -- even before there's a performance and might be faster.
 inferInstrument :: Cmd.M m => TrackId -> m (Maybe ScoreT.Instrument)
@@ -374,8 +374,8 @@ getDefaultEnviron name =
     Cmd.require ("no default val for " <> pretty name)
         =<< lookupDefaultEnviron name
 
--- | The default scale established by 'Ui.config_global_transform', or
--- 'Config.default_scale_id' if there is none.
+-- | The default scale established by 'Ui.configGlobalTransform', or
+-- 'Config.defaultScaleId' if there is none.
 defaultScaleId :: Cmd.M m => m Pitch.ScaleId
 defaultScaleId =
     maybe (Pitch.ScaleId Config.defaultScaleId) Expr.strToScaleId <$>
@@ -403,7 +403,7 @@ lookupRealtime perf blockId maybeTrackId pos = do
     pure $ msum (map tempo trackIds)
     where tempo tid = Lists.head $ Cmd.perfTempo perf blockId tid pos
 
--- | Like 'get_realtime', but do multiple at once.
+-- | Like 'getRealtime', but do multiple at once.
 getRealtimes :: Cmd.Performance -> BlockId -> TrackId -> [ScoreTime]
     -> [(ScoreTime, RealTime)]
 getRealtimes perf blockId trackId ps =

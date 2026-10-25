@@ -327,7 +327,7 @@ data PlayArgs = PlayArgs
     }
 instance Show PlayArgs where show _ = "((PlayArgs))"
 
--- | Arguments for 'Cmd.PlayC.play_im_direct_thread'.
+-- | Arguments for 'Cmd.PlayC.playImDirectThread'.
 data PlayDirectArgs = PlayDirectArgs
     { playScorePath :: FilePath
     , playBlockId :: BlockId
@@ -590,7 +590,7 @@ data State = State
     , stateSelectionHistory :: SelectionHistory
 
     -- | Map of keys held down.  Maintained by cmd_record_keys and accessed
-    -- with 'keys_down'.
+    -- with 'keysDown'.
     -- The key is the modifier stripped of extraneous info, like mousedown
     -- position.  The value has complete info.
     , stateKeysDown :: Map Modifier Modifier
@@ -606,7 +606,7 @@ data State = State
     , stateKeycaps :: Maybe KeycapsState
     , stateKeycapsUpdate :: Maybe KeycapsUpdate
 
-    -- | This is similar to 'Ui.Block.view_status', except that it's global
+    -- | This is similar to 'Ui.Block.viewStatus', except that it's global
     -- instead of per-view.  So changes are logged with a special prefix so
     -- logview can catch them.  Really I only need this map to suppress log
     -- spam.
@@ -665,7 +665,7 @@ data Saved = Saved
 -- not significantly changed, or because it was just loaded.
 data SavedState
     -- | Just loaded from a file.  This is almost like SavedChanges, except
-    -- that it's required so 'Cmd.Internal.sync_status' can tell the difference
+    -- that it's required so 'Cmd.Internal.syncStatus' can tell the difference
     -- between the state changing because it was just loaded (set to
     -- SavedChanges) and changing due to an edit (set to UnsavedChanges).
     = JustLoaded
@@ -742,7 +742,7 @@ initialState config = State
     , stateKyCache = Nothing
     , stateDeriveImmediately = Set.empty
     -- This is a dummy entry needed to bootstrap a Cmd.State.  Normally
-    -- 'hist_present' should always have the current state, but the initial
+    -- 'histPresent' should always have the current state, but the initial
     -- setup cmd needs a State too.
     , stateHistory = initialHistory (emptyHistoryEntry Ui.empty)
     , stateHistoryConfig = emptyHistoryConfig
@@ -784,14 +784,14 @@ reinitState present cstate = cstate
 -- | Config type variables that change never or rarely.  These mostly come from
 -- the "App.StaticConfig".
 data Config = Config
-    -- | App root, initialized from 'Config.get_app_dir'.
+    -- | App root, initialized from 'Config.getAppDir'.
     { configAppDir :: Path.AppDir
     , configSaveDir :: Path.Canonical
     , configMidiInterface :: Midi.Interface.Interface
     -- | Search path for local definition files, from 'Config.kyPaths'.
     , configKyPaths :: [FilePath]
     -- | Reroute MIDI inputs and outputs.  These come from
-    -- 'App.StaticConfig.rdev_map' and 'App.StaticConfig.wdev_map' and probably
+    -- 'App.StaticConfig.rdevMap' and 'App.StaticConfig.wdevMap' and probably
     -- shouldn't be changed at runtime.
     , configRdevMap :: Map Midi.ReadDevice Midi.ReadDevice
     -- | WriteDevices can be score-specific, though, so another map is kept in
@@ -812,7 +812,7 @@ data Config = Config
     , configPlayCache :: Maybe (Midi.WriteDevice, Midi.Channel)
     } deriving (Show)
 
--- | Get a midi writer that takes the 'config_wdev_map' into account.
+-- | Get a midi writer that takes the 'configWdevMap' into account.
 stateMidiWriter :: State -> Midi.Interface.Message -> IO ()
 stateMidiWriter state imsg = do
     let out = case imsg of
@@ -834,7 +834,7 @@ toAbsolute state = Path.toAbsolute (configAppDir (stateConfig state))
 
 -- | This was previously in 'Config', and configured via StaticConfig.  But it
 -- turns out I don't really use StaticConfig.  It has a name here just so
--- I don't get references to 'Scale.All.lookup_scale' everywhere.
+-- I don't get references to 'Scale.All.lookupScale' everywhere.
 lookupScale :: Derive.LookupScale
 lookupScale = Scale.All.lookupScale
 
@@ -853,7 +853,7 @@ data PlayState = PlayState
     { statePlayControl :: [Transport.PlayControl]
     -- | When changes are made to a block, its performance will be
     -- recalculated in the background.  When the Performance is forced, it will
-    -- replace the existing performance in 'state_performance', if any.  This
+    -- replace the existing performance in 'statePerformance', if any.  This
     -- means there will be a window in which the performance is out of date,
     -- but this is better than hanging the responder every time it touches an
     -- insufficiently lazy part of the performance.
@@ -895,7 +895,7 @@ instance Show PlayCmd where
 -- | Wrap Async to make it showable.  I use Async instead of ThreadId because
 -- I want to make sure they can run their finalizers when the app quits, and
 -- I can wait on an Async, but not on a ThreadId.  At the moment, the
--- finalizers are killing im subprocesses.  'kill_thread' uses Async.cancel,
+-- finalizers are killing im subprocesses.  'killThread' uses Async.cancel,
 -- which synchronously waits for the thread to complete.
 newtype Thread = Thread (Async.Async ())
 
@@ -960,7 +960,7 @@ data SyncConfig = SyncConfig
     { syncDevice :: Midi.WriteDevice
     -- | Send MMC to this device.
     , syncDeviceId :: Mmc.DeviceId
-    -- | If true, send MTC on the 'sync_device'.  If this is set, MMC play and
+    -- | If true, send MTC on the 'syncDevice'.  If this is set, MMC play and
     -- stop will be omitted, since the presence of MTC should be enough to get
     -- the DAW started, provided it's in external sync mode.
     --
@@ -1028,7 +1028,7 @@ data EditState = EditState
     , stateKbdEntry :: Bool
     -- | Default time step for cursor movement.
     , stateTimeStep :: TimeStep.TimeStep
-    -- | Used for note duration.  It's separate from 'state_time_step' to
+    -- | Used for note duration.  It's separate from 'stateTimeStep' to
     -- allow for tracker-style note entry where newly entered notes extend to
     -- the next note or the end of the block.
     , stateNoteDuration :: TimeStep.TimeStep
@@ -1043,7 +1043,7 @@ data EditState = EditState
     , stateKbdEntryOctave :: Pitch.Octave
     , stateRecordedActions :: RecordedActions
     , stateInstrumentAttributes :: Map ScoreT.Instrument Attrs.Attributes
-    -- | See 'set_edit_box'.
+    -- | See 'setEditBox'.
     , stateEditBox :: (Block.Box, Block.Box)
     } deriving (Eq, Show)
 
@@ -1103,9 +1103,9 @@ data WriteDeviceState = WriteDeviceState
     -- so the MIDI NoteOff needs to know what key the MIDI NoteOn used.
     , wdevNoteKey :: Map InputNote.NoteId Midi.Key
     -- | Map an addr to a number that increases when it's assigned a note.
-    -- This is used along with 'wdev_serial' to implement addr round-robin.
+    -- This is used along with 'wdevSerial' to implement addr round-robin.
     , wdevAddrSerial :: Map Patch.Addr Serial
-    -- | Next serial number for 'wdev_addr_serial'.
+    -- | Next serial number for 'wdevAddrSerial'.
     , wdevSerial :: Serial
     -- | Last NoteId seen.  This is needed to emit controls (rather than just
     -- mapping them from MIDI input) because otherwise there's no way to know
@@ -1159,7 +1159,7 @@ data InstrumentCode = InstrumentCode
     , instPostproc :: InstrumentPostproc
     , instCmds :: [HandlerId]
     -- | An optional specialized cmd to write Thru.  This is separate from
-    -- 'inst_cmds' so it can be run wherever the instrument needs special thru,
+    -- 'instCmds' so it can be run wherever the instrument needs special thru,
     -- not just in the instrument's note track.  This way custom thru works in
     -- the pitch track too.
     , instThru :: Maybe ThruFunction
@@ -1171,10 +1171,10 @@ type ThruFunction =
 -- | Process each event before conversion.  This is like a postproc call,
 -- but it can only map events 1:1 and you don't have to explicitly call it.
 --
--- This can change the duration, but should not change 'Score.event_start',
+-- This can change the duration, but should not change 'Score.eventStart',
 -- because the events are not resorted afterwards.  Also, it's applied during
--- conversion, so it only makes sense to modify 'Score.event_duration',
--- 'Score.event_controls', 'Score.event_pitch', and 'Score.event_environ'.
+-- conversion, so it only makes sense to modify 'Score.eventDuration',
+-- 'Score.eventControls', 'Score.eventPitch', and 'Score.eventEnviron'.
 -- TODO so I could have it return just those?  But then it has to return Maybe
 -- to not modify and needs a record type.
 type InstrumentPostproc = Score.Event -> (Score.Event, [Log.Msg])
@@ -1236,7 +1236,7 @@ initialHistory :: HistoryEntry -> History
 initialHistory present = History [] present [] Nothing
 
 -- | Record some information about the last cmd for the benefit of
--- 'Cmd.Undo.maintain_history'.
+-- 'Cmd.Undo.maintainHistory'.
 data LastCmd
     -- | This cmd set the state because it was an undo or redo.  Otherwise undo
     -- and redo themselves would be recorded and multiple undo would be
@@ -1417,7 +1417,7 @@ getPerformance :: M m => BlockId -> m Performance
 getPerformance blockId = abortUnless =<< lookupPerformance blockId
 
 -- | Clear all performances, which will cause them to be rederived.
--- This is stronger than 'Ui.update_all', because Ui.update_all will simply
+-- This is stronger than 'Ui.updateAll', because Ui.update_all will simply
 -- cause diff to look at the blocks for diffs, while this will force a
 -- re-derivation even if there are no apparent diffs.
 invalidatePerformances :: M m => m ()
@@ -1438,7 +1438,7 @@ clearImCache blockId = do
             Shared.Config.outputDirectory imDir path blockId
     pure ()
 
--- | Keys currently held down, as in 'state_keys_down'.
+-- | Keys currently held down, as in 'stateKeysDown'.
 keysDown :: M m => m (Map Modifier Modifier)
 keysDown = gets stateKeysDown
 
@@ -1460,7 +1460,7 @@ lookupFocusedBlock = do
         Just viewId -> fmap (Just . Block.viewBlock) (Ui.getView viewId)
         Nothing -> pure Nothing
 
--- | Request focus.  'state_focused_view' will be updated once fltk reports the
+-- | Request focus.  'stateFocusedView' will be updated once fltk reports the
 -- focus change.
 focus :: Ui.M m => ViewId -> m ()
 focus viewId = do
@@ -1487,7 +1487,7 @@ getInsertTracknum = do
 
 -- *** status
 
--- | This just calls 'Ui.set_view_status', but all status setting should
+-- | This just calls 'Ui.setViewStatus', but all status setting should
 -- go through here so they can be uniformly filtered or logged or something.
 setViewStatus :: M m => ViewId -> (Int, Text) -> Maybe Text -> m ()
 setViewStatus = Ui.setViewStatus
@@ -1510,8 +1510,8 @@ setStatus key val = do
 
 -- ** lookup instrument
 
--- | This is an instrument as looked up by 'lookup_instrument' or
--- 'get_lookup_instrument'.  This merges compiled-in and runtime instrument
+-- | This is an instrument as looked up by 'lookupInstrument' or
+-- 'getLookupInstrument'.  This merges compiled-in and runtime instrument
 -- data.
 data ResolvedInstrument = ResolvedInstrument
     { instInstrument :: Inst
@@ -1607,12 +1607,12 @@ stateLookupInstrument uiState cmdState = memoizedInstrument
     (configInstrumentDb (stateConfig cmdState))
 
 -- | This memoizes instrument resolution in case you're going to do it a lot.
--- 'resolve_instrument' has to merge some things so it's not exactly free.
+-- 'resolveInstrument' has to merge some things so it's not exactly free.
 -- The spine-strict Map makes this less efficient for one-off lookups, but so
 -- far all uses are mapping the lookup across many events.
 --
 -- Of course, the memoization only works as long as the memo table persists,
--- which should happen if you use 'get_lookup_instrument' and reuse the
+-- which should happen if you use 'getLookupInstrument' and reuse the
 -- function it returns.
 memoizedInstrument :: UiConfig.Allocations -> InstrumentDb
     -> ScoreT.Instrument -> Either Error ResolvedInstrument
@@ -1638,7 +1638,7 @@ resolveInstrument db alloc = do
             -- If it's a dummy allocation of a dummy patch, then I can use ""
             -- to use the patch's msg.
             pure $ Dummy $ if msg2 /= "" then msg2 else msg1
-        -- 'UiConfig.verify_allocation' should have prevented this.
+        -- 'UiConfig.verifyAllocation' should have prevented this.
         (instBackend, allocBackend) -> Left $
             "inconsistent backends: " <> pretty (instBackend, allocBackend)
     pure $ ResolvedInstrument
@@ -1789,7 +1789,7 @@ name s cmd = cmd <* modify (\st -> st
         { stateCmdNames = s : stateCmdNames (stateHistoryCollect st) }
     })
 
--- | Like 'name', but also set the 'state_suppress_edit'.  This will suppress
+-- | Like 'name', but also set the 'stateSuppressEdit'.  This will suppress
 -- history recording until the edit mode changes from the given one.
 suppressHistory :: M m => EditMode -> Text -> m a -> m a
 suppressHistory mode name cmd = cmd <* modify (\st -> st

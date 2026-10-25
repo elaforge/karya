@@ -64,7 +64,7 @@ library = mconcat
 cSet :: Derive.Generator Derive.Pitch
 cSet = generator1 "set" mempty "Emit a pitch with no interpolation." $
     -- This could take a transpose too, but then set has to be in
-    -- 'require_previous', it gets shadowed for "" because of scales that use
+    -- 'requirePrevious', it gets shadowed for "" because of scales that use
     -- numbers, and it's not clearly useful.
     Sig.call (required "pitch" "Set this pitch.") $ \pitch_ args -> do
         let pitch = either PSignal.nnPitch id pitch_

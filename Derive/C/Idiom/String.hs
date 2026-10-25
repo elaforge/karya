@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Playing idioms of plucked or bowed strings.  Generally these calls expect
--- 'EnvKey.open_strings', and possibly 'EnvKey.string'.
+-- 'EnvKey.openStrings', and possibly 'EnvKey.string'.
 module Derive.C.Idiom.String where
 import qualified Data.Map as Map
 

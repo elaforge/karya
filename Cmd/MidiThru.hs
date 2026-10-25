@@ -17,7 +17,7 @@
     move towards reusing as much of the deriver and performer as possible.
 
     Note that actually much of the deriver is already reused, courtesy of
-    'Perf.derive_at'.  Also, 'Scale.scale_input_to_nn' may have a shortcut
+    'Perf.deriveAt'.  Also, 'Scale.scaleInputToNn' may have a shortcut
     implementation, but for complicated scales falls back on derivation.
 
     An implementation that fully reuses deriver and performer is in
@@ -107,7 +107,7 @@ import           Global
 -- | Send midi thru, addressing it to the given Instrument.
 --
 -- Actually, this handles 'Cmd.ImThru' as well, since it relies on the
--- instrument itself providing the thru function in 'Cmd.inst_thru'.
+-- instrument itself providing the thru function in 'Cmd.instThru'.
 cmdMidiThru :: Msg.Msg -> Cmd.CmdId Cmd.Status
 cmdMidiThru msg = do
     input <- case msg of
@@ -262,7 +262,7 @@ convertInputPitch inst scale input = do
 -- | Remove transposers because otherwise the thru pitch doesn't match the
 -- entered pitch and it's very confusing.  However, I retain 'Controls.octave'
 -- and 'Controls.hz' because those are used to configure a scale, e.g. via
--- 'Patch.config_controls', and the pitch is nominally the same.
+-- 'Patch.configControls', and the pitch is nominally the same.
 filterTransposers :: Scale.Scale -> Derive.Deriver a
     -> Derive.Deriver a
 filterTransposers scale = Derive.withControls transposers
@@ -272,7 +272,7 @@ filterTransposers scale = Derive.withControls transposers
             (Set.toList (Scale.scaleTransposers scale)))
         (repeat (ScoreT.untyped mempty))
 
--- | This is a midi thru version of 'Perform.Midi.Convert.convert_midi_pitch'.
+-- | This is a midi thru version of 'Perform.Midi.Convert.convertMidiPitch'.
 -- It's different because it works with a scalar NoteNumber instead of
 -- a Score.Event with a pitch signal, which makes it hard to share code.
 convertPitch :: Patch.AttributeMap -> Maybe Patch.Scale -> Attrs.Attributes

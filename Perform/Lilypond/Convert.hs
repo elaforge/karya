@@ -40,7 +40,7 @@ import           Types
 --
 -- Unlike the other backend converts, this one doesn't need a lookup inst
 -- function.  It just fakes up an inst for whatever you ask it.  This means
--- 'Constants.ly_global' doesn't actually need an allocation.  The bad part is
+-- 'Constants.lyGlobal' doesn't actually need an allocation.  The bad part is
 -- that postproc is not applied, but I'll worry about that if I ever have
 -- a postproc that affects lilypond.
 convert :: Types.Config -> [Score.Event] -> [LEvent.LEvent Types.Event]
@@ -70,8 +70,8 @@ convert config = ConvertUtil.convert event1 lookupInst . filterInstruments
     converts this into a normal lilypond note.  However, the deriver can emit
     lilypond code directly.  Since zero is not a valid duration in staff
     notation, it's used for lilypond directives.  It should have either
-    'Constants.free_code_key', or one of the special directives from Constants.
-    All those events should be marked with 'Flags.ly_code'.
+    'Constants.freeCodeKey', or one of the special directives from Constants.
+    All those events should be marked with 'Flags.lyCode'.
 -}
 convertEvent :: RealTime -> Score.Event -> [LEvent.LEvent Types.Event]
 convertEvent quarter event = run $ do

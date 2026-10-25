@@ -112,7 +112,7 @@ test_config = Unsafe.unsafePerformIO $ IORef.newIORef $ Config
 modifyTestConfig :: (Config -> Config) -> IO ()
 modifyTestConfig = IORef.modifyIORef test_config
 
--- | Set 'config_test_name'.  This is a grody hack, but I need it because GHC
+-- | Set 'configTestName'.  This is a grody hack, but I need it because GHC
 -- call stack is off by one, so you get the caller line number, but the
 -- callee's function name: https://ghc.haskell.org/trac/ghc/ticket/11686
 withTestName :: Text -> IO a -> IO a
@@ -123,7 +123,7 @@ withTestName name action = do
 data Config = Config
     -- | Keep the test name so I can report it in 'success' in 'failure'.
     { configTestName :: !Text
-    -- | If True, 'io_human' will always return True.  That way I can at least
+    -- | If True, 'ioHuman' will always return True.  That way I can at least
     -- get the coverage and check for crashes, even if I can't verify the
     -- results.
     , configHumanAgreeable :: !Bool
@@ -161,7 +161,7 @@ data Tag
     = Large
     -- | Wants to have a conversation.  This implies the tests must be
     -- serialized, since who wants to have a conversation in parallel.
-    -- 'io_human' is one way to do this.
+    -- 'ioHuman' is one way to do this.
     | Interactive
     deriving (Eq, Show)
 
@@ -257,7 +257,7 @@ instance TextLike String where toText = Text.pack
 instance TextLike Text where toText = id
 
 -- | Strings in the first list match patterns in the second list, using
--- 'pattern_matches'.
+-- 'patternMatches'.
 stringsLike :: forall txt. (HasCallStack, TextLike txt) => [txt] -> [Pattern]
     -> Test
 stringsLike gotten_ expected
@@ -309,7 +309,7 @@ match gotten pattern =
     where
     matches = patternMatches pattern gotten
 
--- | Pattern as matched by 'pattern_matches'.
+-- | Pattern as matched by 'patternMatches'.
 type Pattern = Text
 
 -- | This is a simplified pattern that only has the @*@ operator, which is

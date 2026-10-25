@@ -677,7 +677,7 @@ rotate [] = []
 rotate xs = maybe [] (: rotate (map List.tail xs)) (mapM head xs)
 
 -- | Similar to 'rotate', except that the result is the length of the longest
--- row and missing columns are Nothing.  Analogous to 'zip_padded'.
+-- row and missing columns are Nothing.  Analogous to 'zipPadded'.
 rotate2 :: [[a]] -> [[Maybe a]]
 rotate2 xs
     | all Maybe.isNothing heads = []

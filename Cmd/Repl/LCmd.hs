@@ -15,8 +15,8 @@ import           Types
 
 -- * config
 
--- | Temporarily set 'Cmd.config_im_play_direct', see
--- 'App.StaticConfig.im_play_direct' to set it permanently.
+-- | Temporarily set 'Cmd.configImPlayDirect', see
+-- 'App.StaticConfig.imPlayDirect' to set it permanently.
 imPlayDirect :: Cmd.M m => m Bool
 imPlayDirect = do
     Cmd.modify $ \st -> st

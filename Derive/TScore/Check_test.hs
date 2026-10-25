@@ -243,7 +243,7 @@ parsedScore = fmap UiTest.extractBlocks . parseScore
 
 -- | TScore.parse_score with make_ext_dur stubbed out.  Tests exercise tscore,
 -- not the deriver, so don't give them a derive environment.
--- 'TScore.standalone_duration' is the one that does.
+-- 'TScore.standaloneDuration' is the one that does.
 parseScore :: Text -> Either Text Ui.State
 parseScore source = first (T.showErrors "fn" source) $ do
     tscore <- first (:[]) $ Parse.parseScore source

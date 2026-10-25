@@ -100,7 +100,7 @@ updateTrack :: Bool -- ^ True if the ruler has changed and should be copied
 updateTrack updateRuler viewId tracknum tracklike merged setStyle start
         end = fltk $ pure ()
 
--- | Like 'update_track' except update everywhere.
+-- | Like 'updateTrack' except update everywhere.
 updateEntireTrack :: Bool -> ViewId -> TrackNum -> Block.Tracklike
     -> [Events.Events] -> Track.SetStyle -> Fltk ()
 updateEntireTrack updateRuler viewId tracknum tracklike merged setStyle =

@@ -37,7 +37,7 @@ import           Types
 {-# SCC dNoteTrack #-}
 dNoteTrack :: ([TrackTree.EventsNode] -> Derive.NoteDeriver)
     -- ^ This is used to derive orphans, as documented by
-    -- 'EvalTrack.derive_note_track'.
+    -- 'EvalTrack.deriveNoteTrack'.
     -> TrackTree.EventsNode -> Derive.NoteDeriver
 dNoteTrack deriveTracks (Tree.Node track subs) =
     title $ deriveNotes deriveTracks (trackInfo track subs)

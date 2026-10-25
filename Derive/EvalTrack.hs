@@ -122,7 +122,7 @@ import           Types
 
 
 -- | Per-track parameters, to cut down on the number of arguments taken by
--- 'derive_note_track'.
+-- 'deriveNoteTrack'.
 data TrackInfo d = TrackInfo
     { tinfoTrack :: !TrackTree.Track
     , tinfoSubTracks :: !TrackTree.EventsTree
@@ -159,11 +159,11 @@ deriveControlTrack state tinfo =
     track = tinfoTrack tinfo
     useSaveVal ((state, _, saveVal), result) = ((state, saveVal), result)
 
-{- | This is the note track version of 'derive_control_track'.  The main
+{- | This is the note track version of 'deriveControlTrack'.  The main
     difference is that it evaluates orphans.
 
     Orphans are uncovered events in note tracks in the sub-tracks.  They are
-    extracted with 'Slice.checked_slice_notes' and evaluated as-is.  The effect
+    extracted with 'Slice.checkedSliceNotes' and evaluated as-is.  The effect
     is that note parents can be stacked horizontally, and tracks left empty
     have no effect, except whatever transformers they may have in their titles.
 
@@ -180,8 +180,8 @@ deriveNoteTrack deriveTracks state tinfo
         Derive.stateInversion (Derive.stateDynamic state)
     | otherwise = deriveNoteTrack_ deriveTracks state tinfo
 
--- This function is split out from 'derive_note_track' to emphasize the shared
--- structure with 'derive_control_track'.
+-- This function is split out from 'deriveNoteTrack' to emphasize the shared
+-- structure with 'deriveControlTrack'.
 deriveNoteTrack_ :: (TrackTree.EventsTree -> Derive.NoteDeriver)
     -> Derive.State -> TrackInfo Score.Event
     -> ([Stream.Stream Score.Event], Derive.Threaded, Derive.Collect)
@@ -310,7 +310,7 @@ deriveNoteTrackStream deriveTracks tinfo (prevState, prevVal)
         where
         end = maybe (TrackTree.trackEnd (tinfoTrack tinfo)) Event.start next
 
--- | See 'Derive.state_event_serial' for what this is doing.
+-- | See 'Derive.stateEventSerial' for what this is doing.
 resetEventSerial :: Derive.State -> Derive.State
 resetEventSerial state =
     case Derive.stateInversion (Derive.stateDynamic state) of
@@ -355,7 +355,7 @@ deriveOrphans :: (TrackTree.EventsTree -> Derive.NoteDeriver)
     -> Maybe Event.Event -> TrackTime -> TrackTree.EventsTree
     -> Maybe Derive.NoteDeriver
     -- ^ The Maybe is a micro-optimization to avoid returning 'mempty'.  This
-    -- is because 'Derive.d_merge' doesn't know that one of its operands is
+    -- is because 'Derive.dMerge' doesn't know that one of its operands is
     -- empty, and does all the splitting of and restoring collect bother.
     -- I expect lots of empties here so maybe it makes a difference.
 deriveOrphans deriveTracks prev end subs
@@ -450,7 +450,7 @@ context tinfo prevVal prev event next = Derive.Context
     { Derive.ctxPrevVal = prevVal
     , Derive.ctxEvent = event
     -- Augment prev and next with the unevaluated "around" notes from
-    -- 'State.track_around'.
+    -- 'State.trackAround'.
     , Derive.ctxPrevEvents = tprev ++ prev
     , Derive.ctxNextEvents = next ++ tnext
     , Derive.ctxEventEnd = case next ++ tnext of

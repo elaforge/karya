@@ -28,7 +28,7 @@ import qualified Derive.Typecheck as Typecheck
 import qualified Perform.Signal as Signal
 
 
--- | This is a specialization of 'transform_notes' that adds Attributes.
+-- | This is a specialization of 'transformNotes' that adds Attributes.
 attributedNote :: Module.Module -> Attrs.Attributes
     -> Library.Calls Derive.Note
 attributedNote module_ attrs = transformNotes module_
@@ -36,14 +36,14 @@ attributedNote module_ attrs = transformNotes module_
     "Add attributes to the notes." Sig.noArgs
     (\() -> Call.addAttributes attrs)
 
--- | This is a specialization of 'transform_notes' that sets an environ value.
+-- | This is a specialization of 'transformNotes' that sets an environ value.
 environNote :: Typecheck.ToVal a => Module.Module -> Derive.CallName
     -> Tags.Tags -> Doc.Doc -> Env.Key -> a -> Library.Calls Derive.Note
 environNote module_ name tags doc key val =
     transformNotes module_ name tags doc Sig.noArgs $
         \() -> Derive.withVal key val
 
--- | This is a specialization of 'transform_notes' that sets a control.
+-- | This is a specialization of 'transformNotes' that sets a control.
 controlNote :: Module.Module -> Derive.CallName -> ScoreT.Control -> Signal.Y
     -> Library.Calls Derive.Note
 controlNote module_ name control val = transformNotes module_ name mempty
@@ -51,7 +51,7 @@ controlNote module_ name control val = transformNotes module_ name mempty
         <> ShowVal.showVal val) <> ".")
     Sig.noArgs $ \() -> Derive.withConstantControl control val
 
--- | 'transform_notes_args' without the PassedArgs.
+-- | 'transformNotesArgs' without the PassedArgs.
 transformNotes :: Module.Module -> Derive.CallName -> Tags.Tags -> Doc.Doc
     -> Sig.Parser a -> (a -> Derive.NoteDeriver -> Derive.NoteDeriver)
     -> Library.Calls Derive.Note
@@ -120,7 +120,7 @@ modifyGenerator module_ name doc transform =
         { Derive.gfuncF = \args -> transform args (Derive.gfuncF gfunc args)
         }
 
--- | Like 'modify_generator', but inherit metadata from the original call.
+-- | Like 'modifyGenerator', but inherit metadata from the original call.
 modifyGenerator_ :: Doc.Doc
     -> Derive.TransformerF a -> Derive.Generator a -> Derive.Generator a
 modifyGenerator_ docPrefix transform call =

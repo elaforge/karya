@@ -83,14 +83,14 @@ notesCode :: Code -> Derive.PassedArgs d
     -> Derive.NoteDeriver -> Derive.NoteDeriver
 notesCode code = notesWith (addAll code)
 
--- | Like 'notes_code', but only apply the code to the first event, not all of
+-- | Like 'notesCode', but only apply the code to the first event, not all of
 -- them.
 firstNoteCode :: Code -> Derive.PassedArgs d
     -> Derive.NoteDeriver -> Derive.NoteDeriver
 firstNoteCode code args = whenLilypond $
     addFirst code $ Sub.deriveSubs args
 
--- | This is like 'notes_code', but the first event in each track gets the
+-- | This is like 'notesCode', but the first event in each track gets the
 -- start code, and the last event in each track gets the end code.
 notesAround :: Code -> Code -> Derive.PassedArgs d
     -> Derive.NoteDeriver -> Derive.NoteDeriver
@@ -100,7 +100,7 @@ notesAround start end args =
     around notes = firstLast
         (addNoteCode start) (addNoteCode end) <$> Sub.derive notes
 
--- | Like 'notes_around', but for use when you already know you're in lilypond
+-- | Like 'notesAround', but for use when you already know you're in lilypond
 -- mode.
 notesAroundLy :: Code -> Code -> Derive.PassedArgs d -> Derive.NoteDeriver
 notesAroundLy start end = mconcatMap around <=< Sub.subEvents
@@ -108,7 +108,7 @@ notesAroundLy start end = mconcatMap around <=< Sub.subEvents
     around notes = firstLast
         (addNoteCode start) (addNoteCode end) <$> Sub.derive notes
 
--- | Like 'notes_around', but when I'm not in lilypond mode just derive the
+-- | Like 'notesAround', but when I'm not in lilypond mode just derive the
 -- sub events unchanged.
 codeAround :: FreeCode -> FreeCode -> Derive.PassedArgs d -> Derive.NoteDeriver
 codeAround start end args = whenLilypond
@@ -123,7 +123,7 @@ notesWith :: (Derive.NoteDeriver -> Derive.NoteDeriver)
 notesWith f args = whenLilypond $
     Sub.derive . map (fmap f) . concat =<< Sub.subEvents args
 
--- | Apply a function to the first and last Events, which are not 'is_code0'.
+-- | Apply a function to the first and last Events, which are not 'isCode0'.
 firstLast :: (Score.Event -> Score.Event) -> (Score.Event -> Score.Event)
     -> Stream.Stream Score.Event -> Stream.Stream Score.Event
 firstLast = Stream.firstLast (not . isCode)
@@ -136,7 +136,7 @@ type FreeCode = (Position Constants.FreeCodePosition, Ly)
 data Position pos = Position !pos
     -- | Create a note with the given env value set to the Ly code.  This is
     -- for directives to the lilypond performer, not to lilypond itself.
-    -- E.g. 'Constants.v_subdivision'.
+    -- E.g. 'Constants.vSubdivision'.
     | SetEnviron !Env.Key
     deriving (Eq, Show)
 
@@ -191,7 +191,7 @@ code0Event start (pos, code) =
         SetEnviron key -> Env.insertVal key code
         Position pos -> Constants.withFreeCode pos code
 
--- | Derive with the 'Constants.ly_global' instrument.
+-- | Derive with the 'Constants.lyGlobal' instrument.
 global :: Derive.Deriver a -> Derive.Deriver a
 global = Derive.withValRaw EnvKey.instrument Constants.lyGlobal
 
@@ -205,7 +205,7 @@ isCode event = Flags.has (Score.eventFlags event) Flags.lyCode
 
 -- *** low level
 
--- | Add lilypond code to a note.  Skip 'is_code' events, since those aren't
+-- | Add lilypond code to a note.  Skip 'isCode' events, since those aren't
 -- actual notes.
 addNoteCode :: Code -> Score.Event -> Score.Event
 addNoteCode (pos, code) event
@@ -220,7 +220,7 @@ addNoteCode (pos, code) event
 noteDuration :: Types.Config -> RealTime -> Types.NoteDuration
 noteDuration config = Types.timeToNoteDur . toTime config
 
--- | Like 'note_duration', but only succeeds if the RealTime is exactly
+-- | Like 'noteDuration', but only succeeds if the RealTime is exactly
 -- a NoteDuration.
 isNoteDuration :: Types.Config -> RealTime -> Maybe Types.NoteDuration
 isNoteDuration config = Types.isNoteDur . toTime config

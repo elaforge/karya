@@ -79,7 +79,7 @@ test_kilitan_random_start = do
             . UiTest.noteTrack
         extract e = (Score.eventStart e, DeriveTest.ePitch e)
     -- Notes all created by the same call all have unique randomization.
-    -- This indirectly tests 'Derive.state_event_serial', also directly tested
+    -- This indirectly tests 'Derive.stateEventSerial', also directly tested
     -- in "Derive.EvalTrack_test".
     let (notes, logs) = run [(0, 4, "kilit -- 4i")]
     equal logs []

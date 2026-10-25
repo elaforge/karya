@@ -106,7 +106,7 @@ run cache damage deriver = do
     (constant, aliases) <- getConstant uiState cache damage
     pure $ Derive.derive constant (initialDynamic aliases) deriver
 
--- | 'run_with_dynamic' but extract just the value.
+-- | 'runWithDynamic' but extract just the value.
 evalWithDynamic :: Cmd.M m => Derive.Dynamic -> Derive.Deriver a -> m a
 evalWithDynamic dynamic deriver = do
     (errA, _, logs) <- runWithDynamic dynamic deriver

@@ -90,10 +90,10 @@ requireNonzero blockDur realDur ok
     so that when the calling block stretches it to the duration of the event it
     winds up being the right length.  This is skipped for the top level block
     or all pieces would last exactly 1 second.  This is another reason every
-    block must have a 'with_tempo' at the top.
+    block must have a 'withTempo' at the top.
 
     The normalization feature relies on every block having a tempo track as its
-    top-level track.  'Derive.Call.BlockUtil.note_deriver' establishes this
+    top-level track.  'Derive.Call.BlockUtil.noteDeriver' establishes this
     invariant.
 
     This only needs to apply to the top tempo track, but actually applies to
@@ -102,7 +102,7 @@ requireNonzero blockDur realDur ok
     little complicated to get a flag in here about whether the track is the
     top one.
 
-    'Derive.Call.Block.d_block' might seem like a better place to normalize the
+    'Derive.Call.Block.dBlock' might seem like a better place to normalize the
     duration, but it doesn't have the local warp yet.
 
     TODO relying on the stack seems a little implicit, would it be better to
@@ -131,7 +131,7 @@ setRealDuration dur = Internal.modifyCollect $ \collect ->
 
 -- * absolute
 
--- | Warp the deriver to have the given tempo like 'with_tempo', but override
+-- | Warp the deriver to have the given tempo like 'withTempo', but override
 -- the existing warp instead of composing with it.
 --
 -- This can be used to isolate the tempo from any tempo effects that may be
@@ -156,7 +156,7 @@ withAbsolute toplevel range maybeTrackId signal deriver = do
 
 -- * hybrid
 
--- | This is like 'with_tempo', but zero tempo segments are played in absolute
+-- | This is like 'withTempo', but zero tempo segments are played in absolute
 -- time.  That is, they won't stretch along with the non-zero segments.  This
 -- means the output will always be at least as long as the absolute sections,
 -- so a block call may extend past the end of its event.
@@ -171,7 +171,7 @@ withHybrid toplevel range maybeTrackId signal deriver = do
     --     -- The special treatment of flat segments only works once: after that
     --     -- it's a normal warp and stretches like any other warp.  So I can't
     --     -- normalize to 0--1 expecting the caller to have stretched to the
-    --     -- right placement, as 'with_tempo' does.  Instead, I have to
+    --     -- right placement, as 'withTempo' does.  Instead, I have to
     --     -- derive the whole thing in real time, and stretch and shift to the
     --     -- expected time here.
     --     start <- RealTime.to_score <$> Derive.real (0 :: ScoreTime)
@@ -198,14 +198,14 @@ withHybrid toplevel range maybeTrackId signal deriver = do
     --     deriver
     -- where
     -- hybrid_warp warp = Internal.with_warp (\w -> compose w warp)
-    -- -- This is like 'tempo_to_warp', but replaces zero tempo with
-    -- -- zeroes instead of a minimum, as is expected by 'Signal.compose_hybrid'.
+    -- -- This is like 'tempoToWarp', but replaces zero tempo with
+    -- -- zeroes instead of a minimum, as is expected by 'Signal.composeHybrid'.
     -- tempo_to_score_warp :: Signal.Tempo -> Score.Warp
     -- tempo_to_score_warp sig = Score.Warp (hybrid_to_warp sig) 0 1
     -- hybrid_to_warp :: Signal.Tempo -> Signal.Warp
     -- hybrid_to_warp = Signal.integrate Signal.tempo_srate
     --     . Signal.map_y (\y -> if y == 0 then 0 else 1 / y)
-    -- -- Like 'Score.compose_warps', but use 'Signal.compose_hybrid'.  It also
+    -- -- Like 'Score.composeWarps', but use 'Signal.composeHybrid'.  It also
     -- -- can't use the id signal optimization, since that only works with normal
     -- -- composition.
     -- compose w1 w2 = Score.Warp (Signal.compose_hybrid s1 s2) 0 1

@@ -136,7 +136,7 @@ test_add_remove = do
 test_double_eval :: Test
 test_double_eval = do
     -- Cache entries from a block called multiple times from the same event
-    -- won't collide.  This is what 'Derive.key_serial' is for.
+    -- won't collide.  This is what 'Derive.keySerial' is for.
     let create call = mkblocks
             [ ("top", [(">", [(0, 4, call <> " | sub")])])
             , ("sub=ruler", UiTest.noteTrack [(0, 1, "4c"), (1, 1, "4d")])
@@ -146,7 +146,7 @@ test_double_eval = do
     let (_, cached, uncached) = compareCached (create "echo 2") $
             insertEvent "top.t1" 4 1 ""
     equal (diffEvents cached uncached) []
-    -- This is just 'diff_events', but shows the dyn.
+    -- This is just 'diffEvents', but shows the dyn.
     equal (DeriveTest.extract extract uncached)
         (DeriveTest.extract extract cached)
 
@@ -731,7 +731,7 @@ test_tempo_damage = do
 
 test_extend_tempo_damage :: Test
 test_extend_tempo_damage = do
-    -- Make sure control damage emitted by 'get_tempo_damage' is reasonable.
+    -- Make sure control damage emitted by 'getTempoDamage' is reasonable.
     let create = mkblock
             [ ("tempo", [(0, 0, "1")])
             , (">i", [(0, 1, ""), (1, 1, "")])
@@ -934,7 +934,7 @@ compareCachedBlock maybeRootId create modify = (result, cached, uncached)
     rootId = fromMaybe (getRootId state1) maybeRootId
     result = deriveBlockCache mempty mempty state1 rootId
     cached = runCached rootId result state1 modify
-    -- 'run_cached' already did this once, but it doesn't return it.
+    -- 'runCached' already did this once, but it doesn't return it.
     (_, state2, _) = run state1 modify
     uncached = deriveBlockCache mempty mempty state2 rootId
 
@@ -964,7 +964,7 @@ scoreDamage create modify = Diff.deriveDiff state1 state2 uiDamage updates
     (_, state2, uiDamage) = run state1 modify
     (updates, _) = Diff.diff uiDamage state1 state2
 
--- | 'diff_events' returns this when there were no events to diff.
+-- | 'diffEvents' returns this when there were no events to diff.
 expectNoEvents :: [Either DiffEvent DiffEvent]
 expectNoEvents = [Left (0, 0, "NO EVENTS TO DIFF", 0)]
 

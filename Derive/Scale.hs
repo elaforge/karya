@@ -103,7 +103,7 @@ semisAtPc layout pc = case pcPerOctave layout of
         where (oct, i) = pc `divMod` perOct
 
 -- | Number of diatonic steps in an octave.  Nothing if this scale doesn't have
--- octaves.  This is the same as 'semis_per_octave' for scales without
+-- octaves.  This is the same as 'semisPerOctave' for scales without
 -- a diatonic\/chromatic distinction.
 pcPerOctave :: Derive.Layout -> Maybe Pitch.PitchClass
 pcPerOctave layout
@@ -154,7 +154,7 @@ instance Pretty Range where
 -- * pitches
 
 -- | Return the pitches in the scale.  If the scale has an unbounded range,
--- this may go on forever, so zip with 'note_numbers' if you want the usable
+-- this may go on forever, so zip with 'noteNumbers' if you want the usable
 -- range.  Also, not all scales actually have defined degrees.
 pitches :: Scale -> Env.Environ -> [Pitch.Pitch]
 pitches scale environ = go (scaleBottom scale)

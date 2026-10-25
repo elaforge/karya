@@ -38,7 +38,7 @@ test_note_trill = do
         ([(0, 1, "4c"), (1, 1, "4d"), (2, 1, "4c")], [])
     equal (run 1 [(0, 3, "tr 2 1")] [(0, 0, "4a"), (2, 0, "i (4b)")])
         ([(0, 1, "4a"), (1, 1, "5d"), (2, 1, "4b")], [])
-    -- Without the eta argument to 'integral_cycles', I wind up with a super
+    -- Without the eta argument to 'integralCycles', I wind up with a super
     -- short note that fell right below the "full cycle" threshold.
     let (notes, logs) = run 1.75
             [(7, 1, "tr"), (8, 1, "")] [(7, 0, "5b"), (8, 0, "3c")]

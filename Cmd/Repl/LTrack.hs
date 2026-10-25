@@ -80,8 +80,8 @@ replace :: Text -> Text -> Cmd.CmdL ()
 replace from to = mapTitles $ Text.replace from to
 
 -- | Find all tracks with the given string in their title.  You can use
--- 'Ui.blocks_with_track_id' to find the blocks with the tracks, and
--- 'map_titles' or 'replace' to change the titles.
+-- 'Ui.blocksWithTrackId' to find the blocks with the tracks, and
+-- 'mapTitles' or 'replace' to change the titles.
 find :: Cmd.M m => Text -> m [(TrackId, Text)]
 find search = findF (search `Text.isInfixOf`)
 

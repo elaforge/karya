@@ -102,7 +102,7 @@ cmdPlayMsg uiChan msg = do
         -- When I get word that a performance is complete, I promote it from
         -- state_current_performance to state_performance.  Previously I used
         -- the performance in the DeriveComplete, but Play may have flipped
-        -- the 'Cmd.perf_logs_written' bit.  More subtle, I don't want to
+        -- the 'Cmd.perfLogsWritten' bit.  More subtle, I don't want to
         -- have different versions of the same Performance kicking around
         -- because it has lazy fields, and a less-forced version could keep
         -- data alive.
@@ -270,7 +270,7 @@ toScore invTempo blockId trackId =
 
 -- ** track signals
 
--- | This takes the Ui.State from 'Cmd.perf_ui_state' because the current
+-- | This takes the Ui.State from 'Cmd.perfUiState' because the current
 -- Ui.State may have changes which haven't yet been synced to the UI.
 updateTrackSignals :: Fltk.Channel -> BlockId -> Ui.State
     -> Track.TrackSignals -> IO ()

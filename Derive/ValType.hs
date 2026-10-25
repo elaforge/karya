@@ -53,7 +53,7 @@ data Type
     deriving (Eq, Ord, Show)
 
 -- | Get the intersection of the types.  If there's no intersection, it winds
--- up at TVal.  This is for 'infer_type_of'
+-- up at TVal.  This is for 'inferTypeOf'
 instance Semigroup Type where
     TSignal t1 vt1 <> TSignal t2 vt2 = TSignal (t1<>t2) (vt1<>vt2)
     TMaybe t1 <> TMaybe t2 = TMaybe (t1 <> t2)
@@ -146,7 +146,7 @@ specificTypeOf :: Val -> Type
 specificTypeOf = inferTypeOf True
 
 -- | Infer a general type.  This is also for type errors, but for env type
--- check errors, which use 'DeriveT.types_equal', which doesn't check the
+-- check errors, which use 'DeriveT.typesEqual', which doesn't check the
 -- value.
 generalTypeOf :: Val -> Type
 generalTypeOf = inferTypeOf False

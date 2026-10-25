@@ -89,7 +89,7 @@ data Result
 -- will be specially interpreted in the repl to open an editor.  The editor
 -- will be configured such that when it saves, it will send its buffer to
 -- the sequencer via a REPL function with a string argument (configured by
--- '_on_save').  The text goes back separately via the @send@ command, since
+-- '_onSave').  The text goes back separately via the @send@ command, since
 -- the REPL itself will be blocked waiting for the editor to exit.
 data Editor = Editor
     { _file :: !File
@@ -160,7 +160,7 @@ queryCmd noServerOk addr cmd = query addr (QCommand cmd) >>= pure . \case
                 \ this can happen if karya is not running, or it's stuck."
         | otherwise -> raw $ "exception: " <> showt exc
 
--- | A simple one-shot 'query_cmd'.
+-- | A simple one-shot 'queryCmd'.
 queryCmdSimple :: Bool -> Text -> IO Text
 queryCmdSimple noServerOk cmd = formatResult <$>
     queryCmd noServerOk (Network.Unix Config.replSocketName) cmd

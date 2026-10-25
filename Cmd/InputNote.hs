@@ -91,8 +91,8 @@ data GenericInput pitch
     -- | Controls coming from MIDI are mapped to control names, since this is
     -- a superset of MIDI CC numbers, and may include non-MIDI as well.  But
     -- for MidiThru to map back to a CC number, I need 1:1 mapping between
-    -- ScoreT.Controls and CC numbers.  This is what 'cc_to_control' and
-    -- 'control_to_cc' provide.
+    -- ScoreT.Controls and CC numbers.  This is what 'ccToControl' and
+    -- 'controlToCc' provide.
     | Control NoteId ScoreT.Control Signal.Y
     -- | Pitch could also be a Control, but this way the pitch is typed.
     | PitchChange NoteId pitch

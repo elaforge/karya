@@ -48,7 +48,7 @@ module_ = "test-module"
 
 test_event_serial :: Test
 test_event_serial = do
-    -- Verify that 'Derive.state_event_serial' is reset for each event.
+    -- Verify that 'Derive.stateEventSerial' is reset for each event.
     --
     -- Ultimately, I want different randomization for each note in a single
     -- event, but randomization is not affected if a previous event changes.
@@ -343,7 +343,7 @@ test_track_dynamic_consistent = do
 
 test_prev_val :: Test
 test_prev_val = do
-    -- Test the prev_val and saved_val stuff in 'EvalTrack.derive_track'.
+    -- Test the prev_val and saved_val stuff in 'EvalTrack.deriveTrack'.
     let run = DeriveTest.extract Score.initialDynamic
             . DeriveTest.deriveTracks ""
     -- 0        1       2       3       4       5

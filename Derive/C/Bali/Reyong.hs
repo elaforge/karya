@@ -473,7 +473,7 @@ kernelToPattern direction kernel = do
             Gangsa.Low -> Nothing
             Gangsa.High -> Just (-2)
 
--- | Like 'Gangsa.get_pitch', but get the symbolic pitch.
+-- | Like 'Gangsa.getPitch', but get the symbolic pitch.
 getParsedPitch :: Derive.PassedArgs a
     -> Derive.Deriver (Pitch.Pitch, Pitch.Pitch -> Maybe Pitch.Note)
 getParsedPitch args = do
@@ -481,7 +481,7 @@ getParsedPitch args = do
     pitch <- Call.getParsedPitch parsePitch =<< Args.realStart args
     pure (pitch, showPitch)
 
--- | Like 'Gangsa.infer_prepare', except return a parsed Pitch.Pitch.
+-- | Like 'Gangsa.inferPrepare', except return a parsed Pitch.Pitch.
 inferPrepare :: Derive.PassedArgs a -> Maybe Bool
     -> Derive.Deriver (Maybe Pitch.Pitch)
 inferPrepare args prepare = do

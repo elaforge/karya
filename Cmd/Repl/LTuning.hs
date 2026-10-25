@@ -165,7 +165,7 @@ getTuning inst scale = do
         ]
 
 -- | Set the instrument's Scale to the given scale and send a MIDI tuning
--- message with 'LInst.initialize_realtime_tuning'.
+-- message with 'LInst.initializeRealtimeTuning'.
 --
 -- Since instruments are now defined in ky, this can only return the
 -- code to paste in.
@@ -178,7 +178,7 @@ realtime inst scale = do
         , Instruments.unScale scale
         ]
 
--- | Just like 'realtime', but send tuning via 'LInst.initialize_nrpn_tuning'.
+-- | Just like 'realtime', but send tuning via 'LInst.initializeNrpnTuning'.
 nrpn :: Cmd.M m => Util.Instrument -> Patch.Scale -> m Text
 nrpn inst scale = do
     LInst.initializeNrpnTuning (Util.instrument inst)
@@ -188,7 +188,7 @@ nrpn inst scale = do
         , Instruments.unScale scale
         ]
 
--- | Write KSP to retune a 12TET patch.  Don't forget to do 'LInst.set_scale'
+-- | Write KSP to retune a 12TET patch.  Don't forget to do 'LInst.setScale'
 -- to configure the instrument.
 writeKsp :: Maybe Util.Instrument -> FilePath -> Patch.Scale -> Cmd.CmdT IO ()
 writeKsp maybeInst filename scale = do

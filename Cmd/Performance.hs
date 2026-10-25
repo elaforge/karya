@@ -84,20 +84,20 @@ type StateM = Monad.State.StateT Cmd.State IO ()
     description:
 
     Merge ui damage with each perf's damage.  Then for each perf, if it's
-    'Cmd.state_current_performance' has damage, kill its thread, and remove its
-    entry in 'Cmd.state_performance_threads'.  The lack of a thread entry,
+    'Cmd.stateCurrentPerformance' has damage, kill its thread, and remove its
+    entry in 'Cmd.statePerformanceThreads'.  The lack of a thread entry,
     whether because was removed or never existed, means that a block should be
     rederived.  Derivation creates a new 'Cmd.Performance' and an evaluate
-    thread, and puts them into 'Cmd.state_current_performance' and
-    'Cmd.state_performance_threads' respectively, but due to laziness, no actual
+    thread, and puts them into 'Cmd.stateCurrentPerformance' and
+    'Cmd.statePerformanceThreads' respectively, but due to laziness, no actual
     derivation happens unless someone (like play) happens to look at the
     performance.  This all happens synchronously, so the next time
-    'update_performance' is called, it sees a nice clean new Performance with
+    'updatePerformance' is called, it sees a nice clean new Performance with
     no damage.
 
     Meanwhile, the evaluate thread asynchronously waits for a bit, then
     forces the contents of the Performance, and then sends it back to the
-    responder so it can stash it in 'Cmd.state_performance'.  If a new change
+    responder so it can stash it in 'Cmd.statePerformance'.  If a new change
     comes in while it's waiting it'll get killed off, and the out-of-date
     derivation will never happen.  Yay for laziness!
 -}
@@ -142,7 +142,7 @@ insertDamage :: Derive.ScoreDamage -> Cmd.State -> Cmd.State
 insertDamage damage
     | damage == mempty = id
     | otherwise = modifyPlayState $ \st -> st
-        -- Damage update is tricky.  Damage in 'Cmd.state_current_performance'
+        -- Damage update is tricky.  Damage in 'Cmd.stateCurrentPerformance'
         -- is a signal that the performance for that block is out of date and
         -- needs to be updated.  Technically all I need is a Bool since it just
         -- checks (damage /= mempty).  But this signal has to go in the current
@@ -150,7 +150,7 @@ insertDamage damage
         -- synchronously, and otherwise I'd get stuck in a loop killing and
         -- starting new derivations.
         --
-        -- However, the derivation is relative to 'Cmd.state_performance', so
+        -- However, the derivation is relative to 'Cmd.statePerformance', so
         -- the damage is also relative to it.  So this damage is actually used
         -- for derivation, not as a out-of-date flag.  When
         -- state_current_performance is promoted to state_performance, the
@@ -172,7 +172,7 @@ insertDamage damage
 
 -- | Kill all performance threads with damage.  If they are still deriving
 -- they're now out of date and should stop.  Whether or not they finished
--- deriving, this will remove them from 'Cmd.state_performance_threads',
+-- deriving, this will remove them from 'Cmd.statePerformanceThreads',
 -- which will cause them to rederive.
 killThreads :: StateM
 killThreads = do
@@ -200,10 +200,10 @@ killThreads = do
 
 -- | True if this BlockId should be regenerated.  This happens if there is
 -- no performance, which means either there never was one, or it was deleted
--- by 'kill_threads' thanks to ScoreDamage.
+-- by 'killThreads' thanks to ScoreDamage.
 --
--- I use 'Cmd.state_performance_threads' and not
--- 'Cmd.state_current_performance', because the thread is filled in
+-- I use 'Cmd.statePerformanceThreads' and not
+-- 'Cmd.stateCurrentPerformance', because the thread is filled in
 -- synchronously, while the current performance is filled in later.
 needsGenerate :: Cmd.State -> BlockId -> Bool
 needsGenerate state blockId = not (Map.member blockId perfs)
@@ -213,9 +213,9 @@ needsGenerate state blockId = not (Map.member blockId perfs)
 --
 -- Pull previous caches from the existing performance, if any.  Use them to
 -- generate a new performance, kick off a thread for it, and insert the new
--- thread into 'Cmd.state_performance_threads' and performance into
--- 'Cmd.state_current_performance'.  It will be promoted to
--- 'Cmd.state_performance' when 'evaluate_performance' completes.
+-- thread into 'Cmd.statePerformanceThreads' and performance into
+-- 'Cmd.stateCurrentPerformance'.  It will be promoted to
+-- 'Cmd.statePerformance' when 'evaluatePerformance' completes.
 generatePerformance :: Ui.State -> Thread.Seconds -> SendStatus -> BlockId
     -> StateM
 generatePerformance uiState wait sendStatus blockId = do
@@ -252,7 +252,7 @@ derive uiState cmdState blockId = (perf, logs)
                 "derivation for " <> showt blockId <> " aborted"
             Just result -> performance uiState result
     -- The previous cache comes from the fully evaluated performance, since
-    -- otherwise there's no point killing the 'evaluate_performance' thread if
+    -- otherwise there's no point killing the 'evaluatePerformance' thread if
     -- the cache makes all derivation serialized.
     prevCache = maybe mempty Cmd.perfDeriveCache $ Map.lookup blockId $
         Cmd.statePerformance $ Cmd.statePlay cmdState
@@ -280,7 +280,7 @@ evaluatePerformance imConfig lookupInst wait sendStatus scorePath
     when (Thread.metricWall metric > 1) $
         Log.notice $ "derived " <> showt blockId <> " in "
             <> Thread.showMetric metric
-    -- This should match the adjust0 in 'Cmd.Play.start_adjustment'.
+    -- This should match the adjust0 in 'Cmd.Play.startAdjustment'.
     let adjust0 = case Vector.toList (Cmd.perfEvents perf) of
             event : _ -> max (- Score.eventStart event) 0
             _ -> 0
@@ -360,7 +360,7 @@ watchSubprocesses rootBlockId makeStatus sendStatus procs =
             ImFail msg -> Log.write msg
             ImNothing -> pure ()
 
--- | Like 'watch_subprocesses', but notify the callback as soon as
+-- | Like 'watchSubprocesses', but notify the callback as soon as
 -- they have all rendered enough audio.
 waitForSubprocesses :: IO () -> Set ScoreT.Instrument -> Set Process
     -> IO Bool
@@ -477,7 +477,7 @@ makeStatus invTempo wantsWaveform imDir scorePath adjust0 playMultiplier
 
 -- | How many ratios to put into 'Track._ratios'.  This will make waveform
 -- display more accurate when tempos change, since it's the resolution used
--- to warp the waveform to show in ScoreTime.  'chunk_ratios' calculates the
+-- to warp the waveform to show in ScoreTime.  'chunkRatios' calculates the
 -- actual ratios.  The cost is that it's more expensive to sample more
 -- ratios, and ship them to C++, and is a waste in the common case of a
 -- constant tempo.
@@ -508,7 +508,7 @@ chunkRatios toScore start end n = do
 -- as a key, so I can get false hits if I use the symlinks, which all look like
 -- 000.wav.
 --
--- I don't do this in 'make_status' because that would put the whole thing into
+-- I don't do this in 'makeStatus' because that would put the whole thing into
 -- IO.
 resolveWaveformLinks :: Msg.DeriveStatus -> IO Msg.DeriveStatus
 resolveWaveformLinks (Msg.ImStatus blockId trackIds

@@ -11,16 +11,16 @@
     - Add \" | <\" to a note track title, which causes damage and a rederive.
 
     - The integrate call @<@ collects events and puts them into derive results,
-    which go into DeriveComplete, which winds up at 'integrate_tracks'.
+    which go into DeriveComplete, which winds up at 'integrateTracks'.
 
-    - 'integrate_tracks' finds no existing derived tracks, so it merges into
+    - 'integrateTracks' finds no existing derived tracks, so it merges into
     [], which creates new tracks, and damages the whole block.
 
-    - Then it sets 'Cmd.derive_immediately' on the block, which removes the
+    - Then it sets 'Cmd.deriveImmediately' on the block, which removes the
     usual derive wait.
 
     - Derive once again emits integrate results, which winds up at
-    'integrate_tracks' again, but since there are no changes this time, there
+    'integrateTracks' again, but since there are no changes this time, there
     is no further damage, and derivation stops.  This additional integration
     just to find out there were no changes is inefficient, but not a big deal
     since it only happens the first time.
@@ -30,7 +30,7 @@
     - Track damage causes a rederive, which causes the @<@ call to collect
     integrated events.
 
-    - 'integrate_tracks' merges the changes into the destination track (or
+    - 'integrateTracks' merges the changes into the destination track (or
     tracks), which damages them.
 
     - This time when the derive happens, since there was no damage on the
@@ -77,7 +77,7 @@ import           Types
 
 -- | Derive integrate takes the result of a derivation and merges it into
 -- blocks or tracks which are marked as integrate destinations.  A special
--- derive call captures events and saves them in 'Cmd.perf_integrated'.
+-- derive call captures events and saves them in 'Cmd.perfIntegrated'.
 cmdIntegrate :: Cmd.M m => Msg.Msg -> m Cmd.Status
 cmdIntegrate (Msg.DeriveStatus blockId (Msg.DeriveComplete perf _)) = do
     -- If a block or track wants to integrate twice with different events,

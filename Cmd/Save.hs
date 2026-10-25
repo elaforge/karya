@@ -92,7 +92,7 @@ hardQuit = Play.cmdStop >> pure Cmd.Quit
 
 -- * universal
 
--- | Save to the current 'Cmd.state_save_file', or create a new git repo if
+-- | Save to the current 'Cmd.stateSaveFile', or create a new git repo if
 -- there is none.
 save :: Cmd.CmdT IO ()
 save = Cmd.gets Cmd.stateSaveFile >>= \case
@@ -108,7 +108,7 @@ saveAs path = Cmd.gets Cmd.stateSaveFile >>= \case
     Just (_, Cmd.SaveRepo _) -> saveGitAs path
     Just (_, Cmd.SaveState _) -> saveStateAs path
 
--- | Like 'read', but replace the current state and set 'Cmd.state_save_file'.
+-- | Like 'read', but replace the current state and set 'Cmd.stateSaveFile'.
 load :: FilePath -> Cmd.CmdT IO ()
 load path = checkUnsavedData >>= \case
     Just msg -> Log.warn $ "refusing to load a new score: " <> msg
@@ -228,7 +228,7 @@ saveState :: Cmd.CmdT IO ()
 saveState = saveStateAs =<< Cmd.require "can't save, no save file"
     =<< getStatePath
 
--- | Save the state to the given file and set 'Cmd.state_save_file'.
+-- | Save the state to the given file and set 'Cmd.stateSaveFile'.
 --
 -- The directory of the filename will become the project directory, so things
 -- like the saved REPL history and the ly subdirectory will go there.
@@ -374,8 +374,8 @@ defaultState = "save.state"
 
 -- * git serialize
 
--- | Save a SavePoint to the git repo in 'Cmd.state_save_file', or start a new
--- one.  Set the 'Cmd.state_save_file' to the repo, so I'll keep saving to
+-- | Save a SavePoint to the git repo in 'Cmd.stateSaveFile', or start a new
+-- one.  Set the 'Cmd.stateSaveFile' to the repo, so I'll keep saving to
 -- that repo.
 saveGit :: Cmd.CmdT IO ()
 saveGit = saveGitAs =<< getGitPath
@@ -545,7 +545,7 @@ setLoadedState saveFile state = do
 -- no longer valid.
 --
 -- It's really important to call this whenever you change
--- 'Cmd.state_save_file'!
+-- 'Cmd.stateSaveFile'!
 setSaveFile :: StateSaveFile -> SaveDirection -> Cmd.CmdT IO ()
 setSaveFile saveFile direction = do
     (maybeCommit, file) <- case saveFile of

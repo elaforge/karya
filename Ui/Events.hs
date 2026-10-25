@@ -155,7 +155,7 @@ descending = toDescList . get
 mapEvents :: (Event.Event -> Event.Event) -> Events -> Events
 mapEvents f = fromList . map f . ascending
 
--- | Move events by a constant amount.  It's more efficient than 'map_events'
+-- | Move events by a constant amount.  It's more efficient than 'mapEvents'
 -- because it doesn't have to sort and clip the events.
 move :: ScoreTime -> Events -> Events
 move delta (Events events) =
@@ -255,7 +255,7 @@ splitExclude pos (Events events) =
     (Events (Map.delete (Key pos Types.Negative) pre), Events post)
     where (pre, post) = Map.split (Key pos Types.Positive) events
 
--- | Like 'split_range', but only return the middle part.
+-- | Like 'splitRange', but only return the middle part.
 inRange :: Range -> Events -> Events
 inRange range events = within
     where (_, within, _) = splitRange range events
@@ -416,7 +416,7 @@ mergeAndClip old new = fromAscList $ clipEvents $ map snd $
     If there are multiple events with the same start and orientation, the last
     one wins.
 
-    The precondition is that the input events are sorted by 'event_key', the
+    The precondition is that the input events are sorted by 'eventKey', the
     postcondition is that they are still sorted and no [pos .. pos+dur) ranges
     will overlap.
 -}

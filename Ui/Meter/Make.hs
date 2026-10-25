@@ -152,7 +152,7 @@ labelComponents = \case
 
 -- | This is the prototype for how to draw labels.  The outer list is indexed
 -- by rank, while the inner is has the sequence of labels at that rank.
--- 'convert_labels' will take from a given level each time it sees that rank,
+-- 'convertLabels' will take from a given level each time it sees that rank,
 -- and reset back to the beginning when the rank becomes less than that level.
 -- The inner list should be infinite to so it won't run out of labels no matter
 -- how many consecutive ranks are at that level.
@@ -162,7 +162,7 @@ instance Show LabelComponents where
     show (LabelComponents labels) = show $ map ((++["..."]) . take 10) labels
 instance Pretty LabelComponents where pretty = showt
 
--- | Like 'number_components', but the first two are bigger.
+-- | Like 'numberComponents', but the first two are bigger.
 bigNumberComponents :: Int -> LabelComponents
 bigNumberComponents subStart = LabelComponents $ take maxLabelDepth $
     map bigLabel (countFrom subStart) : List.repeat (countFrom subStart)

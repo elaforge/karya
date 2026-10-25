@@ -216,7 +216,7 @@ setSelections selnum chan viewSels = unless (null viewSels) $
         , selOrientation = BlockC.None
         }
 
--- | Juggle the selections around into the format that 'BlockC.set_selection'
+-- | Juggle the selections around into the format that 'BlockC.setSelection'
 -- wants.
 groupByView :: [((ViewId, TrackNum), (Range, Color.Color))]
     -> [(ViewId, [(TrackNum, [(Range, Color.Color)])])]
@@ -233,7 +233,7 @@ clearSelections selnum chan viewIds = unless (null viewIds) $
         mapM_ (\viewId -> setSelectionCarefully viewId selnum Nothing [])
             viewIds
 
--- | Call 'BlockC.set_selection', but be careful to not pass it a bad ViewId or
+-- | Call 'BlockC.setSelection', but be careful to not pass it a bad ViewId or
 -- TrackNum.
 --
 -- This can be called outside of the responder loop, and the caller may have
@@ -500,7 +500,7 @@ oldViewsOf updates state blockId =
     created = Set.fromList
         [viewId | Update.View viewId Update.CreateView <- updates]
 
--- | This is so 'update_track' and 'update_ruler' can use the list monad, which
+-- | This is so 'updateTrack' and 'updateRuler' can use the list monad, which
 -- looks nicer because it flattens the nested loops.  It means I lose error
 -- reporting for bad IDs, but maybe this isn't the best place to catch those
 -- anyway.
@@ -533,7 +533,7 @@ insertTrack state setStyle blockId viewId tracknum dtrack tlikeId tlike
 
 -- | Convert SetStyleHigh to lower level SetStyle by giving it information not
 -- available at lowel levels.  For the moment that's just an ad-hoc
--- 'has_note_children' flag.  This is a bit awkward and ad-hoc, but the
+-- 'hasNoteChildren' flag.  This is a bit awkward and ad-hoc, but the
 -- alternative is setting some flag in the 'Ui.Track.Track', and that's just
 -- one more thing that can get out of sync.
 updateSetStyle :: Ui.State -> BlockId -> Block.TracklikeId

@@ -117,8 +117,8 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 <> pretty blockId
             Just (blockId, Just trackId) -> do
                 -- The derive is intentionally outside of the
-                -- 'only_destinations_damaged' check.  This is because I need
-                -- the collect from it, specifically 'collect_track_dynamic'.
+                -- 'onlyDestinationsDamaged' check.  This is because I need
+                -- the collect from it, specifically 'collectTrackDynamic'.
                 -- I could avoid derivation by retaining the track dynamics
                 -- from the previous performance, but it seems like this would
                 -- lead to it hanging on to lots of garbage, especially since
@@ -133,7 +133,7 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 -- I originally guarded this with a hack that would not emit
                 -- track integrates if only the destinations had received
                 -- damage.  But the track cache now serves this purpose, since
-                -- it intentionally doesn't retain 'Derive.collect_integrated'.
+                -- it intentionally doesn't retain 'Derive.collectIntegrated'.
                 trackIntegrate blockId trackId $
                     fmap (stripControls keep) events
             Nothing -> pure ()
@@ -148,7 +148,7 @@ integrateDerive deriver = do
 -- | Unwarp integrated events, otherwise the tempo would be applied twice, once
 -- during integration and again during derivation of the integrated output.
 --
--- Previously I used 'Internal.in_real_time', but it turns out that yields
+-- Previously I used 'Internal.inRealTime', but it turns out that yields
 -- different results for calls that use RealTime.  To get the same results as a
 -- play would, I have to do the derive normally and then unwrap after the fact.
 -- This doesn't unwarp the control signals, but Integrate.Convert only looks

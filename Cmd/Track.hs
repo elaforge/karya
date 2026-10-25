@@ -75,11 +75,11 @@ getTrackCmds = do
     -- - Keymap cmds are "background" and only apply if no more special mode is
     -- active, so they go last.
     --
-    -- Instrument cmds aren't under 'NoteEntry.cmds_with_input' so they don't
+    -- Instrument cmds aren't under 'NoteEntry.cmdsWithInput' so they don't
     -- get 'Pitch.Input's.  This is because if they are creating their own
     -- kbd entry then they will want the underlying keystrokes, as drum
     -- mappings do.  If they want 'Pitch.Input's, they can call
-    -- 'NoteEntry.cmds_with_input'.
+    -- 'NoteEntry.cmdsWithInput'.
     pure $ concat
         [ case (trackType, mbResolved) of
             (ParseTitle.NoteTrack, Just resolved) ->
@@ -100,7 +100,7 @@ lookupInst blockId trackId =
     Cmd.lookupInstrument inst
 
 -- | Cmds that use InputNotes, and hence must be called with
--- 'NoteEntry.cmds_with_input'.
+-- 'NoteEntry.cmdsWithInput'.
 inputCmds :: Cmd.EditMode -> ParseTitle.Type -> Bool
     -> [Msg.Msg -> Cmd.CmdId Cmd.Status]
 inputCmds editMode trackType hasNoteChildren =
@@ -152,7 +152,7 @@ keymapCmds = \case
 
 -- * misc
 
--- | Like 'TimeStep.event_step', step to start and end of events.  But also
+-- | Like 'TimeStep.eventStep', step to start and end of events.  But also
 -- step to the start and end of the events of a parent note track, if any.
 eventAndNoteStep :: Cmd.M m => m TimeStep.TimeStep
 eventAndNoteStep = do

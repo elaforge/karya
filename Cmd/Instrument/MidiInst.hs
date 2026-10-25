@@ -177,7 +177,7 @@ both name calls =
     Both name (Library.generator calls) (Library.transformer calls)
 
 -- | Add the given call as the null note call to the note track.  This also
--- binds 'Symbols.default_note', since that's supposed to be the \"named\" way
+-- binds 'Symbols.defaultNote', since that's supposed to be the \"named\" way
 -- to call \"\".
 nullCall :: Derive.Generator Derive.Note -> Code
 nullCall = noteCalls . nullCalls
@@ -348,8 +348,8 @@ allocations = UiConfig.makeAllocations . map make
         )
 
 -- | Create an incomplete Config.  It's incomplete because it doesn't have
--- the Settings from 'Patch.patch_defaults', so it'll need to have those
--- applied when it gets applied to 'UiConfig.state_allocations'.
+-- the Settings from 'Patch.patchDefaults', so it'll need to have those
+-- applied when it gets applied to 'UiConfig.stateAllocations'.
 config :: [Patch.Addr] -> Patch.Config
 config = Patch.config . map (, Nothing)
 
@@ -362,17 +362,17 @@ config1 dev chan = config [(dev, chan)]
 
 -- | Instrument definition modules that need to load from disk export a
 -- function called @load@, with this signature.  Use the AppDir to find
--- 'Config.instrument_dir'.
+-- 'Config.instrumentDir'.
 type Load = Path.AppDir -> IO (Maybe Synth)
 
 
 {- | Some synths may require a more expensive load, e.g. they could parse
     a directory full of sysex dumps.  These expose a @make_db@ function with
-    this type.  As with 'Load', the FilePath is 'Config.instrument_dir'.  The
+    this type.  As with 'Load', the FilePath is 'Config.instrumentDir'.  The
     function is expected to do its work and save the results in the instrument
     dir
 
-    You should use 'Cmd.Instrument.MidiInst.save_synth', which will put the
-    file into 'Config.instrument_cache_dir' with the same name as the synth.
+    You should use 'Cmd.Instrument.MidiInst.saveSynth', which will put the
+    file into 'Config.instrumentCacheDir' with the same name as the synth.
 -}
 type MakeDb = Path.AppDir -> IO ()

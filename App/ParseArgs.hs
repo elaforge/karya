@@ -16,7 +16,7 @@ import qualified Cmd.SaveGit as SaveGit
 import           Global
 
 
--- | By default, this winds up in 'App.StaticConfig.setup_cmd'.
+-- | By default, this winds up in 'App.StaticConfig.setupCmd'.
 parseArgs :: [String] -> Either Text (Cmd.CmdT IO Cmd.Status)
 parseArgs = \case
     [] -> Right $ Save.loadTemplate "save/default" >> pure Cmd.Done

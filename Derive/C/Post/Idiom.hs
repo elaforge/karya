@@ -164,7 +164,7 @@ cExtendDuration = Derive.transformer Module.prelude "extend-duration"
     ) $ \(attrs, dur) _args deriver -> Ly.whenLilypond deriver $
         extendDuration attrs dur <$> deriver
 
--- | Don't overlap with another note with the same pitch, as in 'avoid_overlap'.
+-- | Don't overlap with another note with the same pitch, as in 'avoidOverlap'.
 extendDuration :: [Attrs.Attributes] -> RealTime -> Stream.Stream Score.Event
     -> Stream.Stream Score.Event
 extendDuration attrs dur = Post.emap1_ extend . nextSamePitch
@@ -188,7 +188,7 @@ cApplyAttributes = Derive.transformer Module.prelude "apply-attributes"
         <> " will, when non-zero, add the `+a+b` attributes to its events."
     ) $ Sig.call0t $ \_args deriver -> Post.emap1_ applyAttributes <$> deriver
 
--- | For all controls that start with 'control_prefix' and are positive during
+-- | For all controls that start with 'controlPrefix' and are positive during
 -- the event start, add those attributes to the event.
 --
 -- TODO a possible variation would be to take 0<v<1 as a probability of

@@ -274,7 +274,7 @@ pitchCallMap = resolve $ Maps.unique $ concat
       , config 'M' "Medium transition time." (pcSetTransitionTime Medium)
       , config 'S' "Slow transition time." (pcSetTransitionTime Slow)
       ]
-    -- Just a placeholder, effects are actually applied by 'resolve_postfix'.
+    -- Just a placeholder, effects are actually applied by 'resolvePostfix'.
     , [ config c postfixDoc (PCall Sig.noArgs $ \() _ctx -> pure mempty)
       | c <- Map.keys postfixCalls
       ]
@@ -616,7 +616,7 @@ applyArg call name arg = call
     }
     where
     -- Accept anything for an argument but ignore it.  This is because
-    -- I've already hardcoded the argument, but 'eval_pitch' will want to apply
+    -- I've already hardcoded the argument, but 'evalPitch' will want to apply
     -- it anyway, since it can't tell the difference from an alias call and
     -- a normal call.
     ignore :: Sig.Parser DeriveT.Val

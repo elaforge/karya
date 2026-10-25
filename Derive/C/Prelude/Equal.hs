@@ -2,7 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
--- | Export 'c_equal' call, which implements @=@.
+-- | Export 'cEqual' call, which implements @=@.
 --
 -- The equal call is heavily overloaded because I want to reuse the nice infix
 -- syntax.  Unfortunately it results in lots of cryptic prefixes.  Is it worth
@@ -55,7 +55,7 @@ library = mconcat
 -- * util
 
 -- | Parse an expression containing only equal calls and turn it into a
--- transformer.  'Eval.eval_transform_expr' is more general, but only
+-- transformer.  'Eval.evalTransformExpr' is more general, but only
 -- transforms Streams, because most transforms work with a stream.  So by
 -- having a more restrictive input, this can have a more general output:
 -- contravariance I guess?

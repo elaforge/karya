@@ -163,7 +163,7 @@ emapM eventOf f state =
             Derive.withEvent (eventOf event) (f state event)
         (final, outputs) <- go state events
         pure (final, DList.fromList (map LEvent.Event output) <> outputs)
-    -- TODO this could also take [(a, LEvent Score.Event)] and omit 'event_of'
+    -- TODO this could also take [(a, LEvent Score.Event)] and omit 'eventOf'
     -- since it's always 'snd', but this is basically the same as the separate
     -- annots approach I had earlier, and forces you to have a () annotation
     -- if you don't want one.
@@ -181,7 +181,7 @@ emapAscM eventOf f state =
             Derive.withEvent (eventOf event) (f state event)
     go state (LEvent.Log log) = pure (state, [LEvent.Log log])
 
--- | 'emap_m' without the state.
+-- | 'emapM' without the state.
 emapM_ :: (a -> Score.Event) -> (a -> Derive.Deriver [b]) -> Stream a
     -> Derive.Deriver (Stream b)
 emapM_ eventOf f = fmap snd . emapM eventOf (\() e -> (,) () <$> f e) ()
@@ -239,7 +239,7 @@ neighbors events = emap1_ (\(ps, ns, e) -> (ps, e, ns)) $
     Stream.zip3On prevs nexts events
 
 -- | Zip each event with its nearest neighbor with the same key.  A key might
--- be 'Score.event_instrument', 'hand_key', or 'voice_key'.
+-- be 'Score.eventInstrument', 'handKey', or 'voiceKey'.
 --
 -- TODO it's awkward how calls that are not instrument-specific still have to
 -- choose between hand or voice when they want the next \"relevant\" note.
@@ -257,7 +257,7 @@ nextsBy key = emap1_ extract . Stream.zipOn nexts
     extract (ns, e) = (e, same ns)
         where same = filter ((== key e) . key)
 
--- | Like 'neighbors_by', but only the next neighbor.
+-- | Like 'neighborsBy', but only the next neighbor.
 nextBy :: Eq key => (a -> key) -> Stream a -> Stream (a, Maybe a)
 nextBy key = emap1_ extract . neighborsBy key
     where extract (_, e, n) = (e, n)
@@ -379,7 +379,7 @@ delayedArgs (Expr.Symbol call) event
 
 -- * modify events
 
--- | Like 'add_environ', but check the type.
+-- | Like 'addEnviron', but check the type.
 putEnviron :: Typecheck.ToVal a => Env.Key -> a -> Score.Event
     -> Either Text Score.Event
 putEnviron name val event =
@@ -391,14 +391,14 @@ addEnviron :: Typecheck.ToVal a => Env.Key -> a -> Score.Event -> Score.Event
 addEnviron name val = Score.modifyEnviron $ Env.insertVal name val
 
 setInstrument :: (ScoreT.Instrument, Derive.Instrument)
-    -- ^ unaliased instrument name, from 'Derive.get_instrument'
+    -- ^ unaliased instrument name, from 'Derive.getInstrument'
     -> Score.Event -> Score.Event
 setInstrument (scoreInst, inst) =
     Score.setInstrument scoreInst (Derive.instEnviron inst)
 
 -- * misc
 
--- | Like 'Derive.with_event_stack', but directly add the event's innermost
+-- | Like 'Derive.withEventStack', but directly add the event's innermost
 -- stack to a log msg.
 -- TODO unused
 addEventStack :: Score.Event -> Log.Msg -> Log.Msg

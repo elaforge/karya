@@ -324,7 +324,7 @@ elementFromId key =
     moveVal key EnvKey.element (\v -> Right (v :: DeriveT.Val))
 
 -- | Move an environ val from one key to another.  This is meant to be put in
--- 'Cmd.Cmd.inst_postproc', because doing it in the note call may be too early.
+-- 'Cmd.Cmd.instPostproc', because doing it in the note call may be too early.
 moveVal :: (Typecheck.Typecheck old, Typecheck.ToVal new) => EnvKey.Key
     -> EnvKey.Key -> (old -> Either Log.Msg new) -> Cmd.InstrumentPostproc
 moveVal oldKey newKey convert event =

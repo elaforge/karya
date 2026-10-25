@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
--- | Handle 'physical_key' layout.
+-- | Handle 'physicalKey' layout.
 module Cmd.PhysicalKey where
 import qualified Data.Map as Map
 import           GHC.Stack (HasCallStack)

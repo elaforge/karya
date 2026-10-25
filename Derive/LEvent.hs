@@ -31,7 +31,7 @@ instance Pretty d => Pretty (LEvent d) where
 instance DeepSeq.NFData a => DeepSeq.NFData (LEvent a) where
     rnf = either DeepSeq.rnf DeepSeq.rnf
 
--- | A variation on 'Log.format_msg', except this can format the stack nicely.
+-- | A variation on 'Log.formatMsg', except this can format the stack nicely.
 formatLog :: Log.Msg -> Pretty.Doc
 formatLog msg =
     Pretty.text stars <+> Pretty.text caller <+> Pretty.format stack
@@ -128,7 +128,7 @@ mapAccum f state events =
         second (map Event) (f st event (eventsOf futureEvents))
     process st (Log log, _) = (st, [Log log])
 
--- | Like 'map_accum', but provide past and future events to the function.
+-- | Like 'mapAccum', but provide past and future events to the function.
 mapAround :: ([a] -> a -> [a] -> [b]) -> [LEvent a] -> [[LEvent b]]
 mapAround f =
     snd . mapAccum (\prev event next -> (event : prev, f prev event next)) []

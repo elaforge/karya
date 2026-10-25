@@ -51,7 +51,7 @@ data State = State
     { statePbRange :: !(Map Addr PbRange)
 
     , stateChannel :: !MState.State
-    -- | Notes still sounding.  This retains notes for 'deactivate_time' after
+    -- | Notes still sounding.  This retains notes for 'deactivateTime' after
     -- their note-off to capture controls during the decay.
     , stateActive :: !(Map Addr [SoundingNote])
     , stateNotes :: ![Note]
@@ -149,7 +149,7 @@ normalizeMsg (Midi.NoteOn key 0) = Midi.NoteOff key 1
 normalizeMsg msg = msg
 
 -- | After notes have had a note-off time for a certain amount of time, move
--- them from 'state_active' to 'state_notes'.  The certain amount of time
+-- them from 'stateActive' to 'stateNotes'.  The certain amount of time
 -- should be the note's decay time, but since I don't really know that, just
 -- pick an arbitrary constant.
 deactivate :: RealTime -> State -> State

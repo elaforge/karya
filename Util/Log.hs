@@ -327,7 +327,7 @@ addPrefix pref m = m { msgText = pref <> ": " <> msgText m }
 -- * LogT
 
 -- | Previously there was an initialize_msg method, which could use the
--- LogMonad to fill in fields, e.g. 'add_time'.  Those things can happen in
+-- LogMonad to fill in fields, e.g. 'addTime'.  Those things can happen in
 -- 'write' too, but the msg could be created in a different context from the
 -- call to 'write'.  In practice, though, I don't do that very much, and when
 -- I did it was usually because I wasn't in a LogMonad at all, so I used the

@@ -128,7 +128,7 @@ noteOfPitch blockId tracknum = do
         _ -> Nothing
 
 -- | True if this has any note track children.  It should be the same as
--- 'get_track_type' then match Track _ children | not (null children),
+-- 'getTrackType' then match Track _ children | not (null children),
 -- but more efficient.
 hasNoteChildren :: Ui.M m => BlockId -> TrackNum -> m Bool
 hasNoteChildren blockId tracknum = do
@@ -145,10 +145,10 @@ hasNoteChildren blockId tracknum = do
 -- * misc
 
 -- | Get the instrument of a track, or fail if it's not a note track.  This is
--- different than 'Perf.lookup_instrument' because it looks at the track title
+-- different than 'Perf.lookupInstrument' because it looks at the track title
 -- first.  This is useful for new tracks which don't have a performance yet.
 -- But if the track title doesn't specify an instrument it falls back on
--- 'Perf.lookup_instrument'.
+-- 'Perf.lookupInstrument'.
 getInstrumentOf :: Cmd.M m => BlockId -> TrackNum -> m ScoreT.Instrument
 getInstrumentOf blockId tracknum =
     Ui.require ("get_instrument_of expected a note track: "
@@ -164,7 +164,7 @@ lookupInstrumentOf blockId tracknum = do
         Nothing -> Perf.lookupInstrument (blockId, Just trackId)
         Just inst -> Just <$> getDefaultInstrument blockId trackId inst
 
--- | If the instrument is 'ScoreT.empty_instrument', look up what it really is
+-- | If the instrument is 'ScoreT.emptyInstrument', look up what it really is
 -- in the performance.
 getDefaultInstrument :: Cmd.M m => BlockId -> TrackId
     -> ScoreT.Instrument -> m ScoreT.Instrument

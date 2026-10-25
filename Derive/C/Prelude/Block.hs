@@ -104,7 +104,7 @@ cBlock blockId = Derive.withScoreDuration getScoreDuration $
         -- This ensures that each block call from the same event sees a new
         -- serial number, as documented in 'Derive.CacheKey'.
         Internal.incrementEventSerial
-        -- I have to put the block on the stack before calling 'd_block'
+        -- I have to put the block on the stack before calling 'dBlock'
         -- because 'Cache.block' relies on on the block id already being
         -- on the stack.
         Internal.withStackBlock blockId $ Cache.block blockId run args
@@ -126,7 +126,7 @@ cBlock blockId = Derive.withScoreDuration getScoreDuration $
             dBlock blockId
 
 -- | Remove samples at the given RealTime.  This is to support final block
--- notes and 'Derive.Flags.infer_duration'.  Otherwise, an event at the end of
+-- notes and 'Derive.Flags.inferDuration'.  Otherwise, an event at the end of
 -- a block will pick up controls (e.g. a transposition change) that is meant to
 -- start at the beginning of the next block.
 --
@@ -172,7 +172,7 @@ callFromBlockId :: BlockId -> DeriveT.Call
 callFromBlockId blockId =
     Expr.call0 (Expr.Symbol $ Id.showId $ Id.unpackId blockId)
 
--- | Like 'Eval.call_to_block_id' but make sure the block exists.
+-- | Like 'Eval.callToBlockId' but make sure the block exists.
 callToBlockId :: Expr.Symbol -> Derive.Deriver (Maybe BlockId)
 callToBlockId sym = do
     caller <- Internal.lookupCurrentBlockId

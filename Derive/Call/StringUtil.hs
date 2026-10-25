@@ -24,7 +24,7 @@ import           Global
 
 
 -- | TODO if Sig.Parser supported Deriver eval, I could make these return
--- String, and not need to call 'indexed_strings'.
+-- String, and not need to call 'indexedStrings'.
 openStringsEnv :: Sig.Parser [PSignal.Pitch]
 openStringsEnv = Sig.check nonEmpty $
     Sig.environKey EnvKey.openStrings ([] :: [PSignal.Pitch])

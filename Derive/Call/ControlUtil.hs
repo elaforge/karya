@@ -357,7 +357,7 @@ distribute start end vals = case vals of
 -- * smooth
 
 -- | Use the function to create a segment between each point in the signal.
--- Smooth with 'split_samples_absolute'.
+-- Smooth with 'splitSamplesAbsolute'.
 smoothAbsolute :: Curve -> RealTime -> RealTime
     -- ^ If negative, each segment is from this much before the original sample
     -- until the sample.  If positive, it starts on the sample.  If samples are
@@ -366,7 +366,7 @@ smoothAbsolute :: Curve -> RealTime -> RealTime
 smoothAbsolute curve srate time =
     breakpoints srate curve . splitSamplesAbsolute time
 
--- | Smooth with 'split_samples_relative'.
+-- | Smooth with 'splitSamplesRelative'.
 smoothRelative :: Curve -> RealTime -> ScoreT.Function
     -> [(RealTime, Signal.Y)] -> Signal.Control
 smoothRelative curve srate timeAt =
@@ -394,7 +394,7 @@ splitSamplesAbsolute time
     splitNext ((x1, y1), Just (x2, _)) =
         (x1, y1) : if x2 + time > x1 then [(x2 + time, y1)] else []
 
--- | Like 'smooth_absolute', but the transition time is a 0--1 proportion of the
+-- | Like 'smoothAbsolute', but the transition time is a 0--1 proportion of the
 -- available time, rather than an absolute time.  Also, the transition is
 -- always before the destination sample, unlike absolute, where it's only
 -- before for a negative transition time.  This is because I can't transition

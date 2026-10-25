@@ -76,7 +76,7 @@ withPerBlockState end = clear . Derive.withVal EnvKey.blockEnd end
     where
     clear = Internal.local $ \state -> state
         { Derive.stateNoteTrack = Nothing
-        , Derive.statePitchMap = Nothing -- set by 'with_pitch_map' below
+        , Derive.statePitchMap = Nothing -- set by 'withPitchMap' below
         }
 
 -- * control deriver
@@ -100,7 +100,7 @@ controlDeriver blockId = do
 captureNullControl :: Expr.Symbol
 captureNullControl = "capture-null-control"
 
--- | Ensure the tree meets the requirements documented by 'control_deriver'
+-- | Ensure the tree meets the requirements documented by 'controlDeriver'
 -- and append the fake note track if it does.
 checkControlTree :: ScoreTime -> TrackTree.EventsTree
     -> Either Text TrackTree.EventsTree
@@ -233,8 +233,8 @@ hasTopTempoTrack tree = case tree of
 -- * track pitch map
 
 -- | Given an event track, look for a pitch track below it, and derive it
--- standalone.  If there is none, then take 'Derive.state_pitch'.  Put this
--- into 'Derive.state_pitch_map'.
+-- standalone.  If there is none, then take 'Derive.statePitch'.  Put this
+-- into 'Derive.statePitchMap'.
 withPitchMap :: TrackTree.Track -> TrackTree.EventsTree -> Derive.Deriver a
     -> Derive.Deriver a
 withPitchMap track subs deriver = case TrackTree.trackSliced track of
@@ -256,7 +256,7 @@ getPitchMap subs = case pitchMapTrack subs of
 
 -- | Derive the given pitch track lazily.
 --
--- It uses a hack similar to control blocks, e.g. 'derive_control_tree'.
+-- It uses a hack similar to control blocks, e.g. 'deriveControlTree'.
 derivePitchMap :: Derive.State -> TrackTree.Track
     -> (Maybe PSignal.PSignal, [Log.Msg])
 derivePitchMap state pitchTrack = case result of
@@ -266,7 +266,7 @@ derivePitchMap state pitchTrack = case result of
     (result, _, logs) = Derive.run stripped (derive pitchTrack)
     stripped = state
         { Derive.stateDynamic = (Derive.stateDynamic state)
-            -- As documented by 'Derive.state_pitch_map'.
+            -- As documented by 'Derive.statePitchMap'.
             { Derive.statePitchMap = Nothing }
         }
     derive pitchTrack = do

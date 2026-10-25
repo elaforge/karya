@@ -21,7 +21,7 @@ import           Global
 
 -- | Wrapper that performs common operations for convert functions.
 -- Warn if the input isn't sorted, look up the instrument, and run
--- 'Cmd.inst_postproc'.
+-- 'Cmd.instPostproc'.
 convert :: (Score.Event -> Cmd.ResolvedInstrument -> [LEvent.LEvent a])
     -> (ScoreT.Instrument -> Maybe Cmd.ResolvedInstrument)
     -> [Score.Event] -> [LEvent.LEvent a]

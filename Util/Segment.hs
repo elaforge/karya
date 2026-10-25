@@ -97,10 +97,10 @@ import           Global
     Each X should be >= the previous X, and there shouldn't be more than two
     equal Xs in a row.  The first ensures that binary search works, and the
     second insures that I don't try to interpolate a zero length segment.
-    Construction via 'from_samples' should establish them, and transformations
+    Construction via 'fromSamples' should establish them, and transformations
     should maintain them.
 
-    However, a few functions in here can break them, e.g. 'map_x' and 'invert',
+    However, a few functions in here can break them, e.g. 'mapX' and 'invert',
     and I think trying to fix them would be expensive.  So be careful with
     those.  Functions should be robust against zero length segments, but if you
     break ordering you're out of luck.
@@ -182,7 +182,7 @@ constantVal = \case
     Constant y -> Just y
     Signal {} -> Nothing
 
--- | Like 'constant_val', but also can notice if it's constant after a given X.
+-- | Like 'constantVal', but also can notice if it's constant after a given X.
 -- Also NumSignals are implicitly 0 before the first sample.
 constantValFrom :: X -> NumSignal -> Maybe Y
 constantValFrom from = \case
@@ -482,7 +482,7 @@ dropAfterV x vec = case vec V.!? i of
     Just (Sample x1 _) -> V.take (if x1 >= x then i+1 else i+2) vec
     where i = TimeVector.indexBelow x vec
 
--- | This is like 'drop_after', but meant to clip the signal directly on x,
+-- | This is like 'dropAfter', but meant to clip the signal directly on x,
 -- rather than at the first sample >=x.  This means I might have to insert a
 -- new sample, which means copying the signal.  This is intended to be a "drop
 -- at and after", but since signals extend infinitely to the right, I can only
@@ -520,7 +520,7 @@ numClipAfter keepLast x = \case
         | keepLast -> fromPairsRaw [(beginning, y), (x, y)]
         | otherwise -> sig
 
--- | 'clip_after' specialized for 'Y'.  Since it has Eq, it can do an
+-- | 'clipAfter' specialized for 'Y'.  Since it has Eq, it can do an
 -- additional optimization.
 numClipAfterV :: Bool -- ^ if False, inhibit the optimization that omits
     -- the end sample if it's a flat line.  If you are going to splice
@@ -544,7 +544,7 @@ dropBefore x = \case
         where clipped = TimeVector.dropBefore (x - offset) v
     sig@(Constant _) -> sig
 
--- | Like 'drop_before', but ensure that the signal starts exactly at the given
+-- | Like 'dropBefore', but ensure that the signal starts exactly at the given
 -- time by splitting a segment that crosses it.
 clipBefore :: V.Vector v (Sample y) => Interpolate y -> X -> Signal v y
     -> Signal v y
@@ -709,7 +709,7 @@ linearOperator merge asig bsig =
     -- TODO profile
     getXs () = sampleXs2 (map sx as) (map sx bs)
 
--- | Like 'to_samples', except the signal that starts later gets an extra
+-- | Like 'toSamples', except the signal that starts later gets an extra
 -- sample to transition from zero.
 toSamples2 :: V.Vector v (Sample y) => y -> Signal v y -> Signal v y
     -> ([Sample y], [Sample y])
@@ -733,7 +733,7 @@ sampleXs2 = go
 
 -- ** polymorphic implementation
 
--- | This should be the same as 'linear_operator', except using the
+-- | This should be the same as 'linearOperator', except using the
 -- variable length functions.  I could replace linear_operator with this, but
 -- I worry that it's less efficient.
 _linearOperator2 :: ([Y] -> Y) -> NumSignal -> NumSignal -> NumSignal
@@ -765,7 +765,7 @@ resample_ present absent interpolate xs samples =
         -- If it's a discontinuity, I want to consume the sample, or I won't
         -- see the after Y.  Each discontinuity should have 2 Xs, one for
         -- before and one for after.  This is brittle and depends on
-        -- 'sample_xs2' emitting two Xs for a discontinuity and 'to_samples2'
+        -- 'sampleXs2' emitting two Xs for a discontinuity and 'toSamples2'
         -- adding a "from zero" discontinuity to the first sample.  But
         -- otherwise I'd have to recognize a discontinuity here and emit one,
         -- which means this would have to be concatMap, which seems
@@ -786,7 +786,7 @@ addZeroTransition _ [] = []
 
 -- | The output has the union of the Xs in the inputs, except where they match
 -- exactly.  Discontinuities should get two Xs.  This is the list version of
--- 'sample_xs2'.
+-- 'sampleXs2'.
 sampleXs :: [[X]] -> [X]
 sampleXs = go
     where
@@ -803,8 +803,8 @@ sampleXs = go
 
 -- ** constant rate resamples
 
--- | This is like 'to_piecewise_constant', except it retains discontinuities,
--- which is important since it's used for 'map_y', which is still operating on
+-- | This is like 'toPiecewiseConstant', except it retains discontinuities,
+-- which is important since it's used for 'mapY', which is still operating on
 -- linear segments.  Or it's like 'resample', except it uses a constant rate
 -- instead of [X].
 resampleRate :: X -> NumSignal -> NumSignal

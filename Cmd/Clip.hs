@@ -92,7 +92,7 @@ loadBlockToClip fn = stateToClip =<< Simple.readBlock fn
 
 -- * copy
 
--- | Like 'cmd_copy_selection', but clear the selection after copying it.
+-- | Like 'cmdCopySelection', but clear the selection after copying it.
 cmdCutSelection :: Cmd.M m => m ()
 cmdCutSelection = do
     cmdCopySelection
@@ -156,7 +156,7 @@ cmdPasteMerge = do
     forM_ trackEvents $ \(trackId, events) ->
         Ui.insertEvents trackId events
 
--- | Like 'cmd_paste_merge', except don't merge events that overlap with
+-- | Like 'cmdPasteMerge', except don't merge events that overlap with
 -- existing ones.
 cmdPasteSoftMerge :: Cmd.M m => m ()
 cmdPasteSoftMerge = do

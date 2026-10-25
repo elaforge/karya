@@ -80,12 +80,12 @@ dbPath appDir name =
 
 -- * generate_names
 
--- | 'Patch.inst_name' is the name as it appears on the synth, so it's not
+-- | 'Patch.instName' is the name as it appears on the synth, so it's not
 -- guaranteed to be unique.  Also, due to loading from sysexes, there may be
 -- duplicate patches.  Generate valid names for the patches, drop duplicates,
 -- and disambiguate names that wind up the same.
 generateNames :: [MidiInst.Patch] -> (Map InstT.Name MidiInst.Patch, [Text])
-generateNames = -- This only touches the 'MidiInst.patch_patch' field.
+generateNames = -- This only touches the 'MidiInst.patchPatch' field.
     run . (concatMapM split <=< mapM dropDupInitialization)
         . Lists.keyedGroupSort (cleanName . instName)
     where

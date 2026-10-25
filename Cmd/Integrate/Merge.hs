@@ -381,7 +381,7 @@ pairDestination (note, controls)
         Map.toAscList dests
         where keyed = Lists.keyOn Convert.trackTitle tracks
 
--- | Pair up tracks in an analogous way to 'pair_tracks'.  The difference is
+-- | Pair up tracks in an analogous way to 'pairTracks'.  The difference is
 -- that ScoreDestinations are matched up by TrackId, so I don't have to do any
 -- sketchy zipping heuristics.  I still have to guess about the output tracknum
 -- for new tracks though.

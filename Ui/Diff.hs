@@ -341,7 +341,7 @@ deriveDiff st1 st2 damage updates = postproc $ runDeriveDiff $
             damaged Maps.pairs st1 st2 Ui.stateBlocks (Update._blocks damage)
         -- This doesn't check for added or removed tracks, because for them to
         -- have any effect they must be added to or removed from a block, which
-        -- 'derive_diff_block' will catch.
+        -- 'deriveDiffBlock' will catch.
         mapM_ (Control.uncurry3 deriveDiffTrack) $
             damaged Maps.zipIntersection st1 st2 Ui.stateTracks
                 (Map.keysSet (Update._tracks damage))
@@ -360,7 +360,7 @@ damaged :: Ord k => (Map k a -> Map k a -> val) -> state -> state
 damaged f st1 st2 get keys =
     f (Map.restrictKeys (get st1) keys) (Map.restrictKeys (get st2) keys)
 
--- | Fill in 'Derive.sdamage_track_blocks'.
+-- | Fill in 'Derive.sdamageTrackBlocks'.
 postprocDamage :: Ui.State -> Derive.ScoreDamage -> Derive.ScoreDamage
 postprocDamage state (Derive.ScoreDamage tracks _ blocks) =
     Derive.ScoreDamage tracks trackBlocks blocks
@@ -442,7 +442,7 @@ deriveDiffTrack trackId track1 track2 =
 
 -- * score_changed
 
--- | This is like 'derive_diff', but it only needs to return a Bool.  It's also
+-- | This is like 'deriveDiff', but it only needs to return a Bool.  It's also
 -- more sensitive in that it's looking for any change that you might want to
 -- save to disk, not just changes that could require rederivation.
 scoreChanged :: Ui.State -> Ui.State -> Update.UiDamage -> Bool

@@ -89,7 +89,7 @@ strings :: [Text]
 strings = ["e1", "a", "d", "g", "b", "e2"]
 
 -- | Create the proper midi config to work with the string attrs used by
--- 'note_call'.
+-- 'noteCall'.
 allocations :: Text -> InstT.Name -> UiConfig.Allocations
 allocations devName name = UiConfig.midiAllocations $
     inst name 0 : [inst (name <> "-" <> string) chan

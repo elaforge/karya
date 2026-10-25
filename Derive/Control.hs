@@ -6,7 +6,7 @@
 {- | Derivers for control tracks.  That means tempo, control, and pitch.
 
     Control and pitch tracks can have a 'Derive.Merger'.  If no merger is
-    given, they are combined with 'Derive.get_default_merger'.  @set@ will
+    given, they are combined with 'Derive.getDefaultMerger'.  @set@ will
     replace the signal.  So two tracks named @c@ will multiply, same as if the
     second were @mul c@.  If you want to override @c@ then @set c@ will do
     that.
@@ -156,7 +156,7 @@ tempoCall :: Config -> Maybe Expr.Symbol -> TrackTree.Track
 tempoCall config sym track sigDeriver deriver = do
     (signal, logs) <- Internal.inRealTime $ do
         (signal, logs) <- Derive.withVal EnvKey.controlGt0 True sigDeriver
-        -- Do this in real time, so 'stash_if_wanted' knows it can directly
+        -- Do this in real time, so 'stashIfWanted' knows it can directly
         -- reuse the signal.
         stashIfWanted track signal
         pure (signal, logs)
@@ -165,7 +165,7 @@ tempoCall config sym track sigDeriver deriver = do
     -- This should only happen for the tempo track at the top of the block.
     range <- maybe (pure Nothing) (fmap Just . Internal.blockLogicalRange) $
         TrackTree.trackBlockId track
-    -- 'with_damage' must be applied *inside* 'Tempo.with_tempo'.  If it were
+    -- 'withDamage' must be applied *inside* 'Tempo.withTempo'.  If it were
     -- outside, it would get the wrong RealTimes when it tried to create the
     -- ControlDamage.
     mergeLogs logs $ dispatchTempo config sym range
@@ -206,7 +206,7 @@ controlCall track control merger (signal, logs) deriver = do
     Derive.evalControlMods end $ mergeLogs logs $ withDamage $
         withMerger control merger signal deriver
     -- I think this forces sequentialness because 'deriver' runs in the state
-    -- from the end of 'sig_deriver'.  To make these parallelize, I need to
+    -- from the end of 'sigDeriver'.  To make these parallelize, I need to
     -- run sig_deriver as a sub-derive, then mappend the Collect.
     where
     withDamage = withControlDamage
@@ -352,7 +352,7 @@ lastSignalVal xs
 -- * TrackSignal
 
 -- | If this track is to be rendered by the UI, stash the given signal in
--- either 'Derive.collect_track_signals' or 'Derive.collect_signal_fragments'.
+-- either 'Derive.collectTrackSignals' or 'Derive.collectSignalFragments'.
 {-# SCC stashIfWanted #-}
 stashIfWanted :: TrackTree.Track -> Signal.Control -> Derive.Deriver ()
 stashIfWanted track sig = whenM isNormalMode $

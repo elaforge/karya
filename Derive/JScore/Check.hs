@@ -196,14 +196,14 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 
 -- | This takes the parsed score to a somewhat more normalized version.  So not
 -- the same as converting to tracklang, because I don't need actual times and
--- durations.  Also I have to 'normalize_hands' to make sure they are at the
+-- durations.  Also I have to 'normalizeHands' to make sure they are at the
 -- same "zoom", but it's only since I don't want to convert from times back to
 -- notes.
 formatScore :: T.ParsedScore -> CheckM (T.Score Block)
 formatScore score = T.Score <$> mapM format (collectMetas score)
     where
     format (pos, (mbMeta, block)) = do
-        -- Must 'resolve_pitch' before 'infer_chord'.
+        -- Must 'resolvePitch' before 'inferChord'.
         block <- formatBlock block
         block <- normalizeName mbMeta pos block
         let mbInst = mInstrument <$> mbMeta
@@ -238,7 +238,7 @@ formatTracks (T.Tracks tracks) = case map T.trackTokens tracks of
 formatTokens :: Bias -> [T.ParsedToken]
     -> CheckM [T.Token T.Pos (T.Note T.Pitch ()) T.Rest]
 formatTokens bias = normalizeBarlines bias . resolvePitch
-    -- This doesn't do 'resolve_durations', because I want the original rests.
+    -- This doesn't do 'resolveDurations', because I want the original rests.
 
 -- * normalize names
 

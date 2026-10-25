@@ -194,7 +194,7 @@ mpe2To16 = mpeConfigure Lower (Just 15)
 -- all notes, I will send messages for all notes.
 --
 -- Still, MPE support is a good thing because at least 15 channels work
--- properly, and hopefully 'pitch_bend_range' is supported, though the default
+-- properly, and hopefully 'pitchBendRange' is supported, though the default
 -- of (-48, +48) is acceptable.
 --
 -- The other MPE innovation is that it might support cc 74, to do something
@@ -207,7 +207,7 @@ mpeConfigure zone channels =
         Lower -> 0
         Upper -> 15
 
-{- | This is an emulation of 'realtime_tuning' for Kontakt KSP, which
+{- | This is an emulation of 'realtimeTuning' for Kontakt KSP, which
     understands NRPNs, but not sysex.
 
     Each key gets (50, 0) with the source key, (51, 0) with the destination,

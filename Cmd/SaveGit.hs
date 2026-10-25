@@ -341,7 +341,7 @@ dumpMap m = do
     pure (idToPath ident, Serialize.encode val)
 
 -- | This will tend to create redundant files, e.g. a block will be written
--- twice if two updates occur on it.  But 'Git.modify_dir' will filter out the
+-- twice if two updates occur on it.  But 'Git.modifyDir' will filter out the
 -- extras.
 dumpDiff :: Bool -> Ui.State -> [Update.UiUpdate]
     -> ([Text], [Git.Modification])

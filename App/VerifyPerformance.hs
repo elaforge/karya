@@ -169,7 +169,7 @@ main = Git.initialize $ do
 verifyMeTxt :: FilePath
 verifyMeTxt = "verify-me.txt"
 
--- | If this is a directory with a 'verify_me_txt', expand to include its
+-- | If this is a directory with a 'verifyMeTxt', expand to include its
 -- contents.
 expandVerifyMe :: FilePath -> IO [FilePath]
 expandVerifyMe fname = do

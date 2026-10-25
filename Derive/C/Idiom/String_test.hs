@@ -168,7 +168,7 @@ title = "import idiom.string | open-strings = (list (4c) (4d) (4e) (4g) (4a))"
 
 eNns :: Score.Event -> (RealTime, [(RealTime, Pitch.NoteNumber)])
 eNns e = (Score.eventStart e, stripFlat $ DeriveTest.eNns e)
-    -- 'merge_curve' can't see that pitches are the same, so it can produce
+    -- 'mergeCurve' can't see that pitches are the same, so it can produce
     -- duplicate pitches.
 
 stripFlat :: Eq y => [(x, y)] -> [(x, y)]

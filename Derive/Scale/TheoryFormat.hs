@@ -74,8 +74,8 @@ data KeyConfig key = KeyConfig
 -- key, so it's not yet an absolute 'Pitch.Pitch'.  It also represents
 -- a natural explicitly, via Just 0.
 --
--- 'fmt_to_absolute' is responsible for converting this to a 'Pitch.Pitch',
--- likely via 'rel_to_absolute'.
+-- 'fmtToAbsolute' is responsible for converting this to a 'Pitch.Pitch',
+-- likely via 'relToAbsolute'.
 data RelativePitch =
     RelativePitch !Pitch.Octave !Pitch.PitchClass !(Maybe Pitch.Accidentals)
     deriving (Show)
@@ -113,7 +113,7 @@ absoluteCDegrees = ["c", "d", "e", "f", "g", "a", "b"]
 --
 -- The 'Pitch.Pitch'es handled by a relative scale are still absolute, the same
 -- as the Pitches of an absolute scale.  The difference is that the
--- 'read_pitch' and 'show_pitch' functions adjust based on the key to display
+-- 'readPitch' and 'showPitch' functions adjust based on the key to display
 -- the absolute Pitch relative to the tonic of the key.
 data RelativeFormat key = RelativeFormat
     { relConfig :: Config
@@ -124,7 +124,7 @@ data RelativeFormat key = RelativeFormat
 
 -- | Given a RelativePitch relative to the default key, adjust it to
 -- be absolute.  This is so I can figure out if a relative pitch is valid
--- without knowing the key, as described in 'fmt_to_absolute'.
+-- without knowing the key, as described in 'fmtToAbsolute'.
 type ToAbsolute key = key -> Degrees -> RelativePitch -> Pitch.Pitch
 
 -- | This is a specialization of 'ShowPitch' for show functions that need
@@ -160,20 +160,20 @@ makePattern degrees = "[" <> mconcat (Vector.toList degrees) <> "]"
 
 -- | This is the central data structure for this module.  It has the set of
 -- functions needed to parse and generate symbolic pitches.  Making one of
--- these gives you access to the set of functions in here, such as 'show_pitch'
--- and 'read_pitch', which in turn can be used to implement
+-- these gives you access to the set of functions in here, such as 'showPitch'
+-- and 'readPitch', which in turn can be used to implement
 -- a 'Derive.Scale.Scale'.
 data Format = Format
     { fmtShow :: ShowPitch
     -- | This doesn't need the key because that work is split off to
-    -- 'fmt_to_absolute'.
+    -- 'fmtToAbsolute'.
     , fmtRead :: A.Parser RelativePitch
     -- | I need the key to parse the pitch, but that can't happen unless I want
     -- to give all pattern_lookup calls access to the env in scope.  But
     -- I don't need the env to recognize if it's a valid call or not.
     , fmtToAbsolute :: Maybe Pitch.Key -> RelativePitch
         -> Either DeriveT.PitchError Pitch.Pitch
-    -- | Goes in 'Scale.scale_pattern'.
+    -- | Goes in 'Scale.scalePattern'.
     , fmtPattern :: !Text
     -- TODO why do I need this?  can I have keys with different octaves?
     -- It's used only by JustScales
@@ -236,7 +236,7 @@ keyDegrees key fmt = map (showDegree fmt Nothing . Pitch.pitchDegree) pitches
 showPitch :: Format -> Maybe Pitch.Key -> Pitch.Pitch -> Pitch.Note
 showPitch fmt key = fmtShow fmt key . Right
 
--- | 'show_pitch' adapted to 'Scale.scale_show'.
+-- | 'showPitch' adapted to 'Scale.scaleShow'.
 scaleShowPitch :: Format -> Maybe Pitch.Key -> Pitch.Pitch
     -> Either DeriveT.PitchError Pitch.Note
 scaleShowPitch fmt key = Right . showPitch fmt key
@@ -281,7 +281,7 @@ makeAbsoluteFormatKeyed config keyConfig pattern degrees =
             (Pitch.Degree pc (Theory.accidentalsAtPc key pc))
         Just acc -> Pitch.Pitch octave (Pitch.Degree pc acc)
 
--- | A configurable version of 'make_absolute_format'.
+-- | A configurable version of 'makeAbsoluteFormat'.
 makeAbsoluteFormatConfig :: Config -> Text -> Degrees -> Format
 makeAbsoluteFormatConfig config pattern degrees = Format
     { fmtShow = showPitchAbsolute config degrees
@@ -399,7 +399,7 @@ diatonicToAbsolute tonic degrees (RelativePitch octave pc maybeAcc) =
 
 -- *** keyed relative
 
--- | Like 'show_degree_chromatic', but format the accidentals as staff notation
+-- | Like 'showDegreeChromatic', but format the accidentals as staff notation
 -- does, in that accidentals implicit in the key signature are omitted, and
 -- a natural that differs from the key signature is emitted.
 -- TODO tons of args, can I package some up?

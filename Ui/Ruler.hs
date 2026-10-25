@@ -157,7 +157,7 @@ getBounds ruler = case lookupMarklist boundsName ruler of
         _ -> (Just (Mark.start mlist), Just (Mark.end mlist))
 
 -- | Get block bounds as defined by the ruler.  This uses explicit
--- 'bounds_name' if there are any, otherwise it uses the 'meter'.  Otherwise,
+-- 'boundsName' if there are any, otherwise it uses the 'meter'.  Otherwise,
 -- the start time can default to 0, but the end time defaults to Nothing so the
 -- caller can use the end of the last event.
 boundsOf :: Ruler -> (ScoreTime, Maybe ScoreTime)

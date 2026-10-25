@@ -184,7 +184,7 @@ cDeriveWith name withPolos withSangsih =
 
 -- * instrument postproc
 
--- | Variable mute for gangsa.  Intended for the 'Cmd.Cmd.inst_postproc' field.
+-- | Variable mute for gangsa.  Intended for the 'Cmd.Cmd.instPostproc' field.
 -- This interprets 'Controls.mute' and turns it into either a @%mod@ control or
 -- @mute_attr@.
 mutePostproc :: Attrs.Attributes -> Score.Event -> (Score.Event, [Log.Msg])
@@ -373,7 +373,7 @@ applyInitialFinal start end (initial, final) =
             map (addFlag (Flags.inferDuration <> finalFlag)) notes
         | otherwise = []
 
--- | Realize the output of 'norot_sequence'.
+-- | Realize the output of 'norotSequence'.
 realizeNorot :: (ScoreTime -> Bool) -> ScoreTime -> ScoreTime -> ScoreTime
     -> (Maybe PitchedCycle, Maybe PitchedCycle, Maybe PitchedCycle)
     -> [[Note Derive.NoteDeriver]]
@@ -798,7 +798,7 @@ realizeKotekanPattern initialFinal (start, end) orientation dur pitch
         (if muted then Call.addAttributes Attrs.mute else id) $
         Call.pitchedNote (Pitches.transposeD steps pitch)
     -- TODO It should no longer be necessary to strip flags from
-    -- 'Call.pitched_note', because "" only puts flags on if the event is
+    -- 'Call.pitchedNote', because "" only puts flags on if the event is
     -- at the end of the track, and that shouldn't happen for these.  Still,
     -- Call.pitched_note should use a lower level note call that doesn't do
     -- things like that.
@@ -960,7 +960,7 @@ type Cycle = Realization [[KotekanNote]]
 data Note a = Note
     { noteStart :: !ScoreTime
     , noteDuration :: !ScoreTime
-    -- | Used for 'final_flag'.
+    -- | Used for 'finalFlag'.
     , noteFlags :: !Flags.Flags
     , noteData :: !a
     } deriving (Functor, Show)
@@ -1005,7 +1005,7 @@ underThresholdFunction kotekan dur = do
         in toReal (t+dur) - real < kotekan real
 
 -- | Repeatedly call a cycle generating function to create notes.  The result
--- will presumably be passed to 'realize_notes' to convert the notes into
+-- will presumably be passed to 'realizeNotes' to convert the notes into
 -- NoteDerivers.
 realizePattern :: Repeat -- ^ Once will just call get_cycle at the start
     -- time.  Repeat will start the cycle at t+1 because t is the initial, so
@@ -1271,7 +1271,7 @@ cCancelPasang = Derive.transformer module_ "cancel-pasang" Tags.postproc
     $ Postproc.makeCancel cancelStrongFinal pasangKey
 
 -- | Kotekan ends with a final, which cancels normal, but loses to strong.
--- This is like 'Postproc.cancel_strong_weak', except it adds 'final_flag',
+-- This is like 'Postproc.cancelStrongWeak', except it adds 'finalFlag',
 -- so I can have the end of a kotekan override, but still be overidden
 -- with an explicit strong note.
 cancelStrongFinal :: [Score.Event] -> Either Text [Score.Event]

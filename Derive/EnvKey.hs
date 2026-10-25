@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Define a few inhabitants of Environ which are used by the built-in set of
--- calls.  Expected types are in 'Derive.Env.hardcoded_types'.
+-- calls.  Expected types are in 'Derive.Env.hardcodedTypes'.
 module Derive.EnvKey where
 import Data.Text (Text)
 
@@ -13,8 +13,8 @@ type Key = Text
 
 -- * directly supported by core derivers
 
--- | VList: arguments for a 'Derive.Call.Tags.requires_postproc' call.
--- Also see 'Derive.Call.Post.make_delayed'.
+-- | VList: arguments for a 'Derive.Call.Tags.requiresPostproc' call.
+-- Also see 'Derive.Call.Post.makeDelayed'.
 args :: Key
 args = "args"
 
@@ -49,7 +49,7 @@ key = "key"
 noteEnd :: Key
 noteEnd = "note-end"
 
--- | This is just like 'note_end', except, you know, the other end.
+-- | This is just like 'noteEnd', except, you know, the other end.
 noteStart :: Key
 noteStart = "note-start"
 
@@ -77,7 +77,7 @@ seed = "seed"
 srate :: Key
 srate = "srate"
 
--- | VNum: Set the default tempo, overriding 'Ui.State.default_tempo'.  This
+-- | VNum: Set the default tempo, overriding 'Ui.State.defaultTempo'.  This
 -- only applies if there is no toplevel tempo track, and generally only has an
 -- effect if the block is played as a toplevel block since it's a constant
 -- tempo.
@@ -112,18 +112,18 @@ suppressUntil = "suppress-until"
 dynamicVal :: Key
 dynamicVal = "dyn-val"
 
--- | Like 'dynamic_val', but for the release velocity.  Set from
--- 'Derive.Controls.release_velocity'.
+-- | Like 'dynamicVal', but for the release velocity.  Set from
+-- 'Derive.Controls.releaseVelocity'.
 releaseVal :: Key
 releaseVal = "release-val"
 
--- | VNum: Set from 'Derive.Controls.attack_velocity' in the same way as
--- 'release_val'.
+-- | VNum: Set from 'Derive.Controls.attackVelocity' in the same way as
+-- 'releaseVal'.
 attackVal :: Key
 attackVal = "attack-val"
 
--- | RealTime: This stores the RealTime sum of 'Derive.Controls.start_s' and
--- 'Derive.Controls.start_t', and is later applied by the @apply-start-offset@
+-- | RealTime: This stores the RealTime sum of 'Derive.Controls.startS' and
+-- 'Derive.Controls.startT', and is later applied by the @apply-start-offset@
 -- postproc.
 startOffsetVal :: Key
 startOffsetVal = "start-offset-val"
@@ -155,12 +155,12 @@ instrumentBottom = "inst-bottom"
 -- The pitches should be probably absolute NNs, not in any scale, so they work
 -- regardless of which scale you happen to be in.
 --
--- TODO maybe it should be VNotePitch as with 'instrument_top'?
+-- TODO maybe it should be VNotePitch as with 'instrumentTop'?
 openStrings :: Key
 openStrings = "open-strings"
 
 -- | constant VPSignal: Select a string to play on.  Presumably it should be
--- from one of the 'open_strings'.  TODO currently I address strings by pitch.
+-- from one of the 'openStrings'.  TODO currently I address strings by pitch.
 -- It's convenient because general purpose string calls work with pitches, but
 -- will be ambiguous for instruments where multiple strings have the same
 -- pitch.
@@ -225,9 +225,9 @@ sangsih = "sangsih"
     decision is made here.  One solution was to put a ControlValMap in
     Score.Event so they get here, but that means that anything that modifies
     controls also has to remember to modify the ControlValMap.  I can do that
-    by updating 'Score.modify_control', but it seems like overkill when all
+    by updating 'Score.modifyControl', but it seems like overkill when all
     I really want is to communicate the dyn value.  So instead I stash the
-    control function value in 'Controls.dynamic_function'.  Unfortunately this
+    control function value in 'Controls.dynamicFunction'.  Unfortunately this
     brings it's own complications since now I need to remember to modify it
     when I modify an event's dynamic, and filter it out of integration so it
     doesn't create a track for it.

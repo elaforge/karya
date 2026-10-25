@@ -284,7 +284,7 @@ unstretchArgs args = unstretch (Args.start args) (Args.duration args)
 
 -- | Put the deriver at 0t and in its \"natural\" time.  This is only different
 -- from its event's time if the deriver has its own duration as per
--- 'Derive.get_score_duration'.
+-- 'Derive.getScoreDuration'.
 --
 -- The generator will do @Derive.place start (event_dur/dur)@, so I have to
 -- undo that.

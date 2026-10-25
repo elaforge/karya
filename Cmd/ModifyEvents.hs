@@ -99,7 +99,7 @@ ctxSelectionVisible modify ctx =
     modifySelectedBlock ExcludeCollapsed (track modify)
         (Selection.ctxBlockId ctx) =<< Selection.ctxEvents ctx
 
--- | Like 'selection', but only operate on the 'Selection.point_track'.
+-- | Like 'selection', but only operate on the 'Selection.pointTrack'.
 selectedTrack :: Cmd.M m => Track m -> m ()
 selectedTrack modify =
     modifySelected ExcludeCollapsed (track modify) . (:[])

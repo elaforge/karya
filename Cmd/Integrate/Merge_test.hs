@@ -139,7 +139,7 @@ test_derive_integrate = do
 
 mkblock :: [UiTest.TrackSpec] -> Ui.State
 mkblock = snd . UiTest.runMkblock . ((">source", []):)
-    -- Add a track that 'derive_integrate' can set as the source since the
+    -- Add a track that 'deriveIntegrate' can set as the source since the
     -- integrated track source is required to exist.
 
 deriveIntegrate :: Ui.State -> [(UiTest.TrackSpec, [UiTest.TrackSpec])]

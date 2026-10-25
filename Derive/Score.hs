@@ -95,7 +95,7 @@ data Event = Event
     , eventHighlight :: Color.Highlight
     , eventInstrument :: ScoreT.Instrument
     , eventEnviron :: DeriveT.Environ
-    -- | Flags have their own field rather than being in 'event_environ', this
+    -- | Flags have their own field rather than being in 'eventEnviron', this
     -- emphasizes that they're meant to be used by calls and not from the
     -- score.
     , eventFlags :: Flags.Flags
@@ -120,7 +120,7 @@ data Event = Event
 -- It's short, but hopefully enough information to identify the event in
 -- question.
 --
--- This is the derive equivalent to 'Cmd.Cmd.log_event'.
+-- This is the derive equivalent to 'Cmd.Cmd.logEvent'.
 shortEvent :: Event -> Text
 shortEvent e = Text.unwords $ concat
     [ [pretty (eventStart e, eventDuration e)]
@@ -156,7 +156,7 @@ emptyEvent = Event
 eventEnd :: Event -> RealTime
 eventEnd event = eventStart event + eventDuration event
 
--- | Get minimum and maximum edges of the event.  'event_start' isn't
+-- | Get minimum and maximum edges of the event.  'eventStart' isn't
 -- necessarily the minimum because of negative durations.
 eventMin, eventMax :: Event -> RealTime
 eventMin event = min (eventStart event) (eventEnd event)
@@ -289,7 +289,7 @@ putArg key arg event = event
         (eventDelayedArgs event)
     }
 
--- | Find an arg in 'event_delayed_args', and remove it from the event if it
+-- | Find an arg in 'eventDelayedArgs', and remove it from the event if it
 -- existed.  Throw an error if it existed but had an unexpected type.
 takeArg :: Typeable.Typeable a => Text -> Event
     -> Either Text (Event, Maybe a)
@@ -381,16 +381,16 @@ initialDynamic event = maybe 0 ScoreT.valOf $
      -- Derive.initial_controls should mean this is never Nothing.
     controlAt (eventStart event) Controls.dynamic event
 
--- | Use this instead of 'modify_control_vals' because it also sets
--- 'EnvKey.dynamic_val'.  This is only valid for linear functions like (+) or
+-- | Use this instead of 'modifyControlVals' because it also sets
+-- 'EnvKey.dynamicVal'.  This is only valid for linear functions like (+) or
 -- (*).
 modifyDynamic :: (Signal.Y -> Signal.Y) -> Event -> Event
 modifyDynamic modify =
     modifyControlVals (ScoreT.Control EnvKey.dynamicVal) modify
     . modifyControlVals Controls.dynamic modify
 
--- | Use this instead of 'set_control' because it also sets
--- 'EnvKey.dynamic_val'.
+-- | Use this instead of 'setControl' because it also sets
+-- 'EnvKey.dynamicVal'.
 setDynamic :: Signal.Y -> Event -> Event
 setDynamic dyn = putVal EnvKey.dynamicVal sig
     . putVal (ScoreT.controlName Controls.dynamic) sig
@@ -403,7 +403,7 @@ modifyControlVals control modify event = case eventControl control event of
     Just sig -> putVal (ScoreT.controlName control)
         (DeriveT.VSignal (Signal.mapYLinear modify <$> sig)) event
 
--- | Like 'modify_control', but default to an empty control and retain any
+-- | Like 'modifyControl', but default to an empty control and retain any
 -- type the original had.
 modifySignal :: ScoreT.Control -> (Signal.Control -> Signal.Control)
     -> Event -> Event
@@ -446,7 +446,7 @@ eventNamedPitch pcontrol event
         Just (DeriveT.VPSignal sig) -> Just sig
         _ -> Nothing
 
--- | Unlike 'Derive.Derive.pitch_at', the transposition has already been
+-- | Unlike 'Derive.Derive.pitchAt', the transposition has already been
 -- applied.  This is because callers expect to get the actual pitch, not the
 -- pitch plus some homework to do on the pitch.  If you use this pitch to emit
 -- another pitch you proabbly need the raw pitch, but so far everyone doing

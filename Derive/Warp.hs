@@ -246,13 +246,13 @@ compose_hybrid f g = Signal $ run initial $ Vector.generateM (length g) gen
         Monad.State.put (y, offset)
         return $ Sample gx y
 
--- | This is like 'inverse_at', except that if the Y value is past the end
+-- | This is like 'inverseAt', except that if the Y value is past the end
 -- of the signal, it extends the signal as far as necessary.  When used for
 -- warp composition or unwarping, this means that the parent warp is too small
 -- for the child.  Normally this shouldn't happen, but if it does it's
 -- sometimes better to make something up than crash.
 --
--- The rules for extension are the same as 'at_linear_extend', and this
+-- The rules for extension are the same as 'atLinearExtend', and this
 -- function should be the inverse of that one.  This ensures that if you warp
 -- and then unwarp a time, you get your original time back.
 inverse_at_extend :: Y -> Warp -> X

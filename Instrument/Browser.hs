@@ -9,7 +9,7 @@
     selected instrument.  A search box above the instrument list accepts
     a simple query language, documneted at 'Search.Query'.
 
-    If you double click on an instrument name, 'choose_instrument' is called on
+    If you double click on an instrument name, 'chooseInstrument' is called on
     the instrument.
 
     The instrument info is basically just a pretty-printed version of the

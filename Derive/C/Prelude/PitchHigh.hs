@@ -79,7 +79,7 @@ cDropNoteStart :: Derive.Transformer Derive.Note
 cDropNoteStart = makeNoteFade "Drop"
     "Like `Lift`, but attack the note from a higher neighbor."
     PitchLift AlignStart AlignEnd
-    -- Like 'c_lift_note_start', the PitchDirection is reversed.
+    -- Like 'cLiftNoteStart', the PitchDirection is reversed.
 
 makeNoteFade :: Derive.CallName -> Doc.Doc -> PitchDirection -> Align
     -> Align -> Derive.Transformer Derive.Note

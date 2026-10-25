@@ -25,7 +25,7 @@ import           Types
 
 
 -- | Dump perform events to a Readable format so they can be pasted into
--- a test.  This is analogous to 'Ui.UiTest.to_spec'.
+-- a test.  This is analogous to 'Ui.UiTest.toSpec'.
 dumpPerfEvents :: FilePath -> [Types.Event] -> IO ()
 dumpPerfEvents fname events =
     IO.writeFile fname $ PPrint.pshow (map Simple.dumpExactPerfEvent events)

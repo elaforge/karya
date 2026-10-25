@@ -4,7 +4,7 @@
 
 {-# LANGUAGE CPP #-}
 -- | Load ky files, which are separate files containing call definitions.
--- The syntax is defined by 'Ky.parse_ky'.
+-- The syntax is defined by 'Ky.parseKy'.
 module Cmd.Ky (
     reload
     , compileKy

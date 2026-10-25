@@ -78,7 +78,7 @@ timedDerive fname uiState cmdState blockId = do
     let warns = filter ((>=Log.Warn) . Log.msgPriority) (Cmd.perfLogs perf)
     pure ((Cmd.perfEvents perf, warns ++ logs), cpu)
 
--- | This is like 'timed_derive', except that it does more work itself
+-- | This is like 'timedDerive', except that it does more work itself
 -- rather than calling Performance.derive.  This can be more convenient to
 -- look at derivation results.
 timedDerive2 :: FilePath -> Ui.State -> Cmd.State -> BlockId

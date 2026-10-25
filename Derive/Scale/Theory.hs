@@ -92,7 +92,7 @@ chromaticSteps :: Key -> Pitch.Degree -> Int -> Pitch.Semi
 chromaticSteps key degree steps =
     case table Vector.!? (middle + step + steps2) of
         Just val -> octSemis + val - table Vector.! (middle + step)
-        -- 'make_table' should build a table big enough that this can't happen.
+        -- 'makeTable' should build a table big enough that this can't happen.
         Nothing -> error $ "ran out of transpose table for "
             ++ show (middle, step, steps2) ++ ": " ++ show table
     where
@@ -110,7 +110,7 @@ chromaticSteps key degree steps =
 -- increment or decrement the note letters by the number of steps and adjust
 -- the accidentals based on the key signature.  Otherwise (i.e. for scales like
 -- whole-tone or octatonic), it will figure out the number of chromatic steps
--- to transpose and act like 'transpose_chromatic'.
+-- to transpose and act like 'transposeChromatic'.
 transposeDiatonic :: Key -> Step -> Pitch.Pitch -> Pitch.Pitch
 transposeDiatonic key steps
         pitch@(Pitch.Pitch oct degree@(Pitch.Degree pc accs))
@@ -178,7 +178,7 @@ semisToPitch key semis = mkpitch $ case keySignature key of
     sharpSignature sig = Vector.count (>0) sig >= Vector.count (<0) sig
     sharpTonic = (>=0) . Pitch.degreeAccidentals . keyTonic
 
--- | Like 'semis_to_pitch', but only emits sharps, so it doesn't require a key.
+-- | Like 'semisToPitch', but only emits sharps, so it doesn't require a key.
 semisToPitchSharps :: Layout -> Pitch.Semi -> Pitch.Pitch
 semisToPitchSharps layout semis = Pitch.Pitch (octave + oct) degree
     where
@@ -198,8 +198,8 @@ semisToPitchSharps layout semis = Pitch.Pitch (octave + oct) degree
 -- when converting from NNs.
 --
 -- Previously I considered the octave offset a part of formatting, and added
--- an octave in 'TheoryFormat.p_octave' and subtracted an octave in
--- 'TheoryFormat.show_octave'.  But I was unsatisfied because it applied to
+-- an octave in 'TheoryFormat.pOctave' and subtracted an octave in
+-- 'TheoryFormat.showOctave'.  But I was unsatisfied because it applied to
 -- all scales, and it seemed confusing to ask for a Pitch with octave 4 and get
 -- a note with octave 3.  TODO maybe the add/subtract octave should just go in
 -- TheoryFormat.absolute_c?
@@ -261,12 +261,12 @@ data Key = Key
     -- \"dorian\" or \"major\".
     , keyName :: !Text
     -- | Semitones between each scale degree.  This should have at least two
-    -- octaves of intervals, as needed by 'chromatic_steps'.  If this is a
+    -- octaves of intervals, as needed by 'chromaticSteps'.  If this is a
     -- diatonic key, each interval is one pitch class.
     , keyIntervals :: Intervals
     -- | Nothing for a chromatic key.
     , keySignature :: Maybe Signature
-    -- | Table to speed up diatonic transposition, see 'make_table'.
+    -- | Table to speed up diatonic transposition, see 'makeTable'.
     , keyTransposeTable :: Intervals
     -- | White and black keys, this is constant for keys
     , keyLayout :: Layout
@@ -414,9 +414,9 @@ layoutAt intervals pc =
 
 -- | True if the degree exists as its own key in the layout.
 --
--- For a relative scale, the Intervals should be from 'key_intervals', which
+-- For a relative scale, the Intervals should be from 'keyIntervals', which
 -- considers that the tonic is shifted to PC 0.  For an absolute scale, the
--- keyboard never shifts, so use 'layout_intervals'.
+-- keyboard never shifts, so use 'layoutIntervals'.
 containsDegree :: Intervals -> Pitch.Degree -> Bool
 containsDegree intervals (Pitch.Degree pc acc)
     | acc >= 0 = acc < layoutAt intervals pc

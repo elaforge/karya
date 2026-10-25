@@ -64,7 +64,7 @@ commentRemove = "--|"
 comment :: Text
 comment = "--"
 
-{- | Hacky memo table for 'parse_expr'.  There are many small exprs, and
+{- | Hacky memo table for 'parseExpr'.  There are many small exprs, and
     most of them are the the same, so we can save a lot of parsing time,
     and probably memory too since they will be interned.
 
@@ -159,7 +159,7 @@ joinPipeline =
 
 -- | This returns () on success and the caller will see how many chars were
 -- consumed.  Attoparsec doesn't keep track of byte position, and always
--- backtracks.  I think this means I can't reuse 'p_term'.
+-- backtracks.  I think this means I can't reuse 'pTerm'.
 pLex1 :: A.Parser ()
 pLex1 =
     (str <|> parens <|> (pEqualOperator *> pure ()) <|> unparsed <|> pComment
@@ -204,7 +204,7 @@ pMacro replacement = do
     where
     -- Strip escaped quotes, because 'show' will turn it back into haskell
     -- and re-add them.  This will mess up all the other zillion backslash
-    -- features in haskell strings, but I probably won't use those.  'p_str'
+    -- features in haskell strings, but I probably won't use those.  'pStr'
     -- would be simpler, but since it's for the REPL, I feel like haskell-ish
     -- strings will be less error-prone.
     unbackslash = txt . strip . untxt
@@ -230,12 +230,12 @@ pExpr toplevel = do
     pure $ c :| cs
 
 -- | A toplevel call has a few special syntactic forms, other than the plain
--- @call arg arg ...@ form parsed by 'p_call'.
+-- @call arg arg ...@ form parsed by 'pCall'.
 pToplevelCall :: Bool -> A.Parser DeriveT.Call
 pToplevelCall toplevel =
     pUnparsedExpr <|> pEqual <|> pCall toplevel <|> pNullCall
 
--- | Parse a 'unparsed_call'.
+-- | Parse a 'unparsedCall'.
 pUnparsedExpr :: A.Parser DeriveT.Call
 pUnparsedExpr = do
     A.string $ Expr.unsym unparsedCall
@@ -243,8 +243,8 @@ pUnparsedExpr = do
     let arg = Expr.Str $ Text.strip $ stripComment text
     pure $ Expr.Call unparsedCall [Expr.Literal $ DeriveT.VStr arg]
     where
-    -- Normally comments are considered whitespace by 'spaces_to_eol'.  Normal
-    -- tokenization is suppressed for 'unparsed_call' so that doesn't happen,
+    -- Normally comments are considered whitespace by 'spacesToEol'.  Normal
+    -- tokenization is suppressed for 'unparsedCall' so that doesn't happen,
     -- but I still want to allow comments, for consistency.
     stripComment = fst . Text.breakOn comment
 
@@ -390,7 +390,7 @@ pControlRef = do
     pure $ DeriveT.Ref control (fmap Signal.constant <$> deflt)
     <?> "control"
 
--- | Unlike 'p_control_ref', this doesn't parse a comma and a default value,
+-- | Unlike 'pControlRef', this doesn't parse a comma and a default value,
 -- because pitches don't have literals.  Instead, use the @#@ val call.
 pPcontrolRef :: A.Parser DeriveT.PControlRef
 pPcontrolRef = DeriveT.Ref <$> pPcontrol <*> pure Nothing
@@ -409,8 +409,8 @@ data UnquotedString = UnquotedStrict | UnquotedLoose deriving (Eq, Show)
 -- This means special literals can start with wacky characters and not be
 -- ambiguous.
 --
--- This should be a superset of what 'p_identifier' will accept, so if IDs use
--- 'p_identifier' and 'Id.valid_symbol', they will also be parseable without
+-- This should be a superset of what 'pIdentifier' will accept, so if IDs use
+-- 'pIdentifier' and 'Id.validSymbol', they will also be parseable without
 -- quotes.
 pUnquotedStr :: UnquotedString -> A.Parser Expr.Str
 pUnquotedStr unquoted = do
@@ -461,7 +461,7 @@ pIdentifier nullOk until = do
 -- @(@.
 --
 -- At the toplevel, any character is allowed except @=@, which lets me write
--- 'p_equal' expressions without spaces.  In sub calls, @)@ is not allowed,
+-- 'pEqual' expressions without spaces.  In sub calls, @)@ is not allowed,
 -- because then I couldn't tell where the sub call expression ends, e.g. @())@.
 -- However, @(()@ is fine, even though it looks weird.
 --

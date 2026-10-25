@@ -51,7 +51,7 @@ type UiUpdate = Update Block.Track State
 --
 -- There are also a few mutations that correspond directly 'UiUpdate's which
 -- I just emit directly rather than relying on diff.  Those are converted from
--- UiDamage by 'to_ui'.
+-- UiDamage by 'toUi'.
 --
 -- TODO The indirection for BringToFront, TitleFocus, seems a bit fussy.  Can I
 -- just store some Updates in here?
@@ -68,7 +68,7 @@ data UiDamage = UiDamage
     -- | If the TrackNum is set, set keyboard focus on that track's title.
     -- Otherwise, focus on the block title.
     , _titleFocus :: Maybe (ViewId, Maybe TrackNum)
-    -- | This is purely to trigger 'is_score_damage'.
+    -- | This is purely to trigger 'isScoreDamage'.
     -- TODO: Ui.state_config changes should do this so Diff.score_changed
     -- dosen't need to compare UiConfig.Config each time, but modification
     -- happens through lenses...

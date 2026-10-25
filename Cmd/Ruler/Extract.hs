@@ -36,15 +36,15 @@ blockCalls blockId trackId = map (second NonEmpty.head) <$>
 
 -- * push_down
 
--- | The inverse of 'pull_up': find callee blocks, and copy the ruler from the
--- given block to them.  This sets the 'Ruler.config_start_measure'
+-- | The inverse of 'pullUp': find callee blocks, and copy the ruler from the
+-- given block to them.  This sets the 'Ruler.configStartMeasure'
 -- appropriately, so subsequent modifications should keep the measure numbers.
 --
 -- If a block is called more than once, it will get the measure number from the
 -- first occurrence.
 --
 -- Since this has to modify multiple blocks, it does the modification itself
--- instead of returning the new meter like 'pull_up'.
+-- instead of returning the new meter like 'pullUp'.
 pushDown :: Ui.M m => Bool
     -- ^ Whether or not it's an error if there are block calls which are not
     -- 1:1.  I can't tell if that's an error or not, but the user should know

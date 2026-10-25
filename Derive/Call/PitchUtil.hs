@@ -59,7 +59,7 @@ interpolatorCall nameSuffix (ControlUtil.CurveD name getArg curve)
     doc = Doc.Doc $ "Interpolate from the previous value to the given one."
         <> either (const "") ((" "<>) . snd) interpolatorTime
     -- The only difference between this and ControlUtil.interpolator_call is
-    -- the 'interpolate' call and 'pitch_arg'.
+    -- the 'interpolate' call and 'pitchArg'.
 
 pitchArg :: Sig.Parser PitchOrTranspose
 pitchArg = Sig.required "pitch"
@@ -74,7 +74,7 @@ fromEnv = Sig.environ "from" Sig.Both (Nothing :: Maybe Sig.Dummy)
 prevVal :: Maybe PSignal.Pitch -> Derive.PitchArgs -> Maybe PSignal.Pitch
 prevVal from args = from <|> (snd <$> Args.prevPitch args)
 
--- | Pitch version of 'ControlUtil.interpolator_variations'.
+-- | Pitch version of 'ControlUtil.interpolatorVariations'.
 interpolatorVariations :: [(Expr.Symbol, Derive.Generator Derive.Pitch)]
 interpolatorVariations = concat
     [ ControlUtil.interpolatorVariations_ interpolatorCall sym curve

@@ -54,7 +54,7 @@ data StaticConfig = StaticConfig
     , postSetupCmd :: Cmd.CmdT IO ()
     , midi :: Midi
     , highlightColors :: Map Color.Highlight Color.Color
-    , imPlayDirect :: Bool -- ^ See 'Cmd.config_im_play_direct'.
+    , imPlayDirect :: Bool -- ^ See 'Cmd.configImPlayDirect'.
     , keycaps :: Bool -- ^ Start with keycaps info window open.
     }
 

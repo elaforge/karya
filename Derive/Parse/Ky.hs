@@ -388,7 +388,7 @@ instance ShowVal.ShowVal Var where
 
 -- * parsers
 
--- | As 'Expr' parallels 'Expr.Expr', these parsers parallel 'p_expr' and so
+-- | As 'Expr' parallels 'Expr.Expr', these parsers parallel 'pExpr' and so
 -- on.
 pExprKy :: A.Parser Expr
 pExprKy = do

@@ -4,7 +4,7 @@
 
 -- | Create val calls for scale degrees.  These are the calls that a scale
 -- brings into scope, so they should be referenced from
--- 'Derive.scale_note_to_call' implementations.
+-- 'Derive.scaleNoteToCall' implementations.
 module Derive.Call.ScaleDegree (
     -- * equal tempered
     scaleDegree, pitchExpr
@@ -92,7 +92,7 @@ noteSymbol note = Expr.Symbol (Pitch.noteText note)
 -- | Map from named intervals to the interval's ratio.
 type NamedIntervals = Map Text Ratio.Rational
 
--- | A fancier version of 'scale_degree' that takes interval arguments.
+-- | A fancier version of 'scaleDegree' that takes interval arguments.
 scaleDegreeJust :: PSignal.Scale -> NamedIntervals
     -> Pitch.Hz -- ^ add an arbitrary extra interval to the output
     -> Scale.PitchNn -> Scale.PitchNote -> Derive.ValCall

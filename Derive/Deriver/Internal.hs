@@ -96,7 +96,7 @@ localCollect deriver = do
     modify $ \st -> st { stateCollect = old }
     pure (result, subCollect)
 
--- | Modify the 'collect_warp_map' to reduce the start and end by the given
+-- | Modify the 'collectWarpMap' to reduce the start and end by the given
 -- times.  This is useful if you're going to clip off some events.  The
 -- TrackWarps, and hence playback cursor, can't know you're going to do this,
 -- so you have to tell it.
@@ -115,7 +115,7 @@ withCollect modify deriver = do
     mergeCollect (modify collect)
     pure a
 
--- | TODO this is sketchy, you're supposed to use 'merge_collect'.
+-- | TODO this is sketchy, you're supposed to use 'mergeCollect'.
 modifyCollect :: (Collect -> Collect) -> Deriver ()
 modifyCollect f = modify $ \st -> st { stateCollect = f (stateCollect st) }
 
@@ -135,7 +135,7 @@ recordTrackDynamic dyn = case Stack.blockTrackOf (stateStack dyn) of
         dyn { stateInversion = NotInverted }
     Nothing -> Nothing
 
--- | 'record_track_dynamic' for when I already know BlockId and TrackId.
+-- | 'recordTrackDynamic' for when I already know BlockId and TrackId.
 recordTrackDynamicFor :: BlockId -> TrackId -> Deriver ()
 recordTrackDynamicFor blockId trackId = do
     dynamic <- gets stateDynamic
@@ -415,7 +415,7 @@ convertDynamic ruler dyn serial = DeriveT.Dynamic
     }
 
 -- | Get the 'Ruler.meter' marklists, if there is a ruler track here.  This
--- is called in all contexts, due to 'control_at', so it has to be careful
+-- is called in all contexts, due to 'controlAt', so it has to be careful
 -- to not require a ruler.
 getRuler :: Deriver Ruler.Marklists
 getRuler = lookupCurrentTracknum >>= \case
@@ -434,7 +434,7 @@ modifyThreaded :: (Threaded -> Threaded) -> Deriver ()
 modifyThreaded f = modify $ \state -> state
     { stateThreaded = f (stateThreaded state) }
 
--- | Increment 'state_event_serial'.
+-- | Increment 'stateEventSerial'.
 incrementEventSerial :: Deriver ()
 incrementEventSerial = modifyThreaded $ \threaded -> threaded
     { stateEventSerial = stateEventSerial threaded + 1 }

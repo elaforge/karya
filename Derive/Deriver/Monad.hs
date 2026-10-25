@@ -253,7 +253,7 @@ data EvalSource
     -- | The value in error came from a 'DeriveT.VQuoted' bit of code.
     | Quoted DeriveT.Quoted
     -- | The error came from a SubT.Track.  The value is either a track index
-    -- into 'ctx_sub_events' or a TrackId from 'ctx_sub_tracks'.
+    -- into 'ctxSubEvents' or a TrackId from 'ctxSubTracks'.
     | SubTrack (Either Text TrackId)
     deriving (Show)
 
@@ -392,9 +392,9 @@ instance Callable ValCall where
     getScopesScope = scopesVal
     callableName _ = "val call"
 
--- | This is for 'ctx_prev_val'.  Normally the previous value is available
+-- | This is for 'ctxPrevVal'.  Normally the previous value is available
 -- in all its untagged glory based on the type of the call, but ValCalls can
--- occur with all the different types, so they need a tagged 'ctx_prev_val'.
+-- occur with all the different types, so they need a tagged 'ctxPrevVal'.
 data Tagged = TagEvent Score.Event | TagControl Signal.Control
     | TagPitch PSignal.PSignal
     deriving (Show)
@@ -512,7 +512,7 @@ initialThreaded = Threaded mempty 0
 data Dynamic = Dynamic
     { stateControlMergeDefaults :: Map ScoreT.Control Merger
     -- | The unnamed pitch signal currently in scope.  This is the pitch signal
-    -- that's applied to notes by default.  It's split off from 'state_environ'
+    -- that's applied to notes by default.  It's split off from 'stateEnviron'
     -- because it's convenient to guarentee that the main pitch signal is
     -- always present.
     , statePitch :: PSignal.PSignal
@@ -529,7 +529,7 @@ data Dynamic = Dynamic
     , stateUnderInvert :: NoteDeriver -> NoteDeriver
     , stateInversion :: Inversion
     {- | Each note track sets this to either an unsliced evaluation of the
-        closest pitch track below it, or its surrounding 'state_pitch' if there
+        closest pitch track below it, or its surrounding 'statePitch' if there
         is no pitch track below.  Calls can then use it to get neighboring
         pitches.  It's lazily evaluated so there's no extra derivation if you
         don't need it.
@@ -550,7 +550,7 @@ data Dynamic = Dynamic
     , statePitchMap :: Maybe (Maybe PSignal.PSignal, [Log.Msg])
 
     -- | This is set to the current note track being evaluated.  It's useful
-    -- to look up 'state_prev_val' when evaluating other tracks in an
+    -- to look up 'statePrevVal' when evaluating other tracks in an
     -- inversion.  It's set when entering a note track, and unset when entering
     -- a block.
     , stateNoteTrack :: Maybe (BlockId, TrackId)
@@ -562,7 +562,7 @@ data Dynamic = Dynamic
     }
 
 -- | Instrument aliases as (alias, destination) pairs.  Map through this before
--- looking in 'state_lookup_instrument'.  The alias destination is always the
+-- looking in 'stateLookupInstrument'.  The alias destination is always the
 -- final instrument, not another alias, so you never have to look up multiple
 -- times.
 type InstrumentAliases = Map ScoreT.Instrument ScoreT.Instrument
@@ -575,9 +575,9 @@ type InstrumentAliases = Map ScoreT.Instrument ScoreT.Instrument
     generated track.  The problem was that I therefore had to keep the
     evaluated expression around in the call 'Context', and if I forgot to clear
     it in the right places things would be very confusing when a later
-    inversion executed unexpected code.  'Derive.Call.Sub.under_invert'
+    inversion executed unexpected code.  'Derive.Call.Sub.underInvert'
     transforms are now also stored as code rather than data, in
-    'state_under_invert'.
+    'stateUnderInvert'.
 -}
 data Inversion
     -- | Pre-inversion.
@@ -610,7 +610,7 @@ initialDynamic environ = Dynamic
 -- | Strip out fields that I don't need to remember in a TrackDynamic.
 --
 -- If I don't do this, I get a memory leak.  Presumably the cause is that
--- 'state_pitch_map' has an unevaluated pitch derivation, which in turn
+-- 'statePitchMap' has an unevaluated pitch derivation, which in turn
 -- somehow retains the previous derivation, and then the previous, and so on.
 -- This makes each derivation leak more space.
 stripDynamic :: Dynamic -> Dynamic
@@ -818,7 +818,7 @@ instance DeepSeq.NFData (Scope a b c) where rnf _ = ()
     or scale is replaced with another, the old calls must be replaced with the
     new ones.
 
-    Priority is determined by 'get_scopes', which returns them in the fields'
+    Priority is determined by 'getScopes', which returns them in the fields'
     declaration order.
 
     The reason this can't be accomplished just by arranging imports in the
@@ -956,7 +956,7 @@ data Mode
     = Normal
     -- | This indicates that I'm running the deriver just to find out its
     -- duration.  There's a hack in "Derive.Eval" that will fill in
-    -- 'collect_score_duration' when it sees this mode.  More detail in
+    -- 'collectScoreDuration' when it sees this mode.  More detail in
     -- 'CallDuration'.
     | ScoreDurationQuery | RealDurationQuery
     -- | Emit events intended for the lilypond backend.  Calls that have
@@ -977,7 +977,7 @@ data Constant = Constant
     , stateBuiltins :: Builtins
     -- | Global map of signal mergers.  Unlike calls, this is static.
     , stateMergers :: Map Expr.Symbol Merger
-    -- | LookupScale is actually hardcoded to 'Derive.Scale.All.lookup_scale'.
+    -- | LookupScale is actually hardcoded to 'Derive.Scale.All.lookupScale'.
     -- But using this means that if it ever becomes dynamic I hopefully don't
     -- have to change so much code.  Also I think it avoids a circular import.
     , stateLookupScale :: LookupScale
@@ -1014,10 +1014,10 @@ initialConstant uiState builtins lookupScale scaleCalls lookupInst cache
 -- systems.
 data Instrument = Instrument
     { instCalls :: InstrumentCalls
-    -- | Merge this with the 'state_environ' when the instrument comes into
+    -- | Merge this with the 'stateEnviron' when the instrument comes into
     -- scope.
     , instEnviron :: DeriveT.Environ
-    -- | Like 'inst_environ', merge these controls.
+    -- | Like 'instEnviron', merge these controls.
     , instControls :: ScoreT.ControlValMap
     -- | This is a list of the attributes that the instrument understands, in
     -- order of priority.  It corresponds to 'Instrument.Common.AttributeMap'.
@@ -1055,7 +1055,7 @@ instance DeepSeq.NFData Merge where rnf _ = ()
 -- | Combine two signals.  The element should be an identity, like mempty.
 -- ControlMod uses it to avoid affecting signal outside of the modified range.
 -- The merge function is not obliged to be associative, so this isn't actually
--- a monoid.  TODO it's all the fault of 'merge_scale'... do I lose something
+-- a monoid.  TODO it's all the fault of 'mergeScale'... do I lose something
 -- important with associativity?
 data Merger
     -- | name merge identity
@@ -1144,10 +1144,10 @@ instance Monoid CacheStats where
     mappend = (<>)
 
 -- | These are fragments of a signal, which will be later collected into
--- 'collect_track_signals'.  This is part of a complicated mechanism to
+-- 'collectTrackSignals'.  This is part of a complicated mechanism to
 -- evaluate TrackSignals only once.  When the sliced fragments of a track are
 -- evaluated, they collect signal fragments.  When the track is fully
--- evaluated, they are sorted and merged into 'collect_track_signals'.
+-- evaluated, they are sorted and merged into 'collectTrackSignals'.
 -- If the track is then evaluated again, the monoid instance will discard the
 -- duplicate.
 --
@@ -1260,10 +1260,10 @@ type TrackDynamic = Map (BlockId, TrackId) Dynamic
     Since the call duration is sometimes used to place the call in the first
     place (e.g. to align its end), I want to evaluate the minimum amount
     necessary to find the duration.  The implementation is that each generator
-    call has a 'gfunc_score_duration' field.  When "Derive.Eval" is evaluating
-    a generator call, if it sees that 'state_mode' is 'ScoreDurationQuery',
-    instead of calling 'gfunc_f', it will call gfunc_score_duration and return
-    the result via 'collect_score_duration'.  You shouldn't stick your fingers
+    call has a 'gfuncScoreDuration' field.  When "Derive.Eval" is evaluating
+    a generator call, if it sees that 'stateMode' is 'ScoreDurationQuery',
+    instead of calling 'gfuncF', it will call gfunc_score_duration and return
+    the result via 'collectScoreDuration'.  You shouldn't stick your fingers
     into this machinery, but instead use @Derive.get_call_duration@ to do the
     gefingerpoken for you.
 
@@ -1340,7 +1340,7 @@ data Context val = Context
     --
     -- This used to be the only way a call could get the previous value, but
     -- now if the prev val is unset, then "Derive.Args.prev_val" will evaluate
-    -- 'ctx_prev_events'.  But checking ctx_prev_val is cheaper, so I'll keep
+    -- 'ctxPrevEvents'.  But checking ctx_prev_val is cheaper, so I'll keep
     -- it around.  The evaluation fallback has to exist because track slicing
     -- may snip off the previous event.
     --
@@ -1357,17 +1357,17 @@ data Context val = Context
     -- the block, this is the block end, otherwise if there's no next event
     -- because it was sliced off, this is where that event would have started.
     --
-    -- This is the same as the first element of 'ctx_next_events' except of
+    -- This is the same as the first element of 'ctxNextEvents' except of
     -- course it has a value even when there is no next event.
     , ctxEventEnd :: ScoreTime
-    -- | From 'TrackTree.track_shifted'.
+    -- | From 'TrackTree.trackShifted'.
     , ctxTrackShifted :: TrackTime
 
     -- | The track tree below note tracks.  Not given for control tracks.
     -- TODO should this be Either with ctx_sub_events?  I don't think I ever
     -- need both set.
     , ctxSubTracks :: TrackTree.EventsTree
-    -- | If present, 'Derive.Sub.sub_events' will directly return these sub
+    -- | If present, 'Derive.Sub.subEvents' will directly return these sub
     -- events instead of slicing sub-tracks.  Track evaluation will never set
     -- this, but calls can set this to reapply a note parent.  It should
     -- be 'Derive.SubT.Event's, but isn't to avoid circular imports.
@@ -1449,7 +1449,7 @@ instance Pretty (Call d) where
     dynamically, each call has its own name so that error msgs are unambiguous.
     It's also used along with 'ArgName' for argument defaulting, so if you want
     that to work it should be short and parseable by
-    'Derive.Parse.p_unquoted_str'.  The name is not necessarily unique, and in
+    'Derive.Parse.pUnquotedStr'.  The name is not necessarily unique, and in
     fact may be intentionally non-unique to share defaults with another.
 
     The documentation for all calls that differ only in name are grouped
@@ -1590,7 +1590,7 @@ generator1 module_ name tags doc (func, argDocs) =
     generator module_ name tags doc
         ((Stream.fromEvent <$>) . func, argDocs)
 
--- | Set the 'gfunc_score_duration' field to get ScoreTime CallDuration.
+-- | Set the 'gfuncScoreDuration' field to get ScoreTime CallDuration.
 withScoreDuration :: (PassedArgs d -> Deriver (CallDuration ScoreTime))
     -> Generator d -> Generator d
 withScoreDuration get call = call
@@ -1603,7 +1603,7 @@ withRealDuration get call = call
 
 -- ** transformer
 
--- | Just 'make_call' with a more specific signature.
+-- | Just 'makeCall' with a more specific signature.
 transformer :: Module.Module -> CallName -> Tags.Tags -> Doc.Doc
     -> WithArgDoc (TransformerF d) -> Transformer d
 transformer = makeCall
@@ -1811,7 +1811,7 @@ data Scale = Scale
     , scaleSymbols :: [Symbol.Symbol]
 
     -- | The controls that will casue a pitch from this scale to change.
-    -- This is used by 'PSignal.apply_controls' to know when to reevaluate
+    -- This is used by 'PSignal.applyControls' to know when to reevaluate
     -- a given pitch.  Other controls can affect the pitch, but if they aren't
     -- in this set, the pitch won't be reevaluated when they change.
     , scaleTransposers :: Set ScoreT.Control
@@ -1849,7 +1849,7 @@ data Scale = Scale
     , scaleInputToNn :: ScoreTime -> Pitch.Input
         -> Deriver (Either DeriveT.PitchError Pitch.NoteNumber)
 
-    -- | Documentation for all of the ValCalls that 'scale_note_to_call' can
+    -- | Documentation for all of the ValCalls that 'scaleNoteToCall' can
     -- return.
     , scaleCallDoc :: DocumentedCall
     }
@@ -1867,9 +1867,9 @@ instance Show LookupScale where show _ = "((LookupScale))"
 -- | Scales may ignore Transposition if they don't support it.
 --
 -- Transposition could almost always succeed, and leaving the error reporting
--- to 'scale_show'.  But for some scales it has to parse the 'Pitch.Key' from
+-- to 'scaleShow'.  But for some scales it has to parse the 'Pitch.Key' from
 -- the environ, which can fail.  Parsing the key is pretty unfortunate, since
--- it winds up getting repeated for 'scale_read' and 'scale_show', but I don't
+-- it winds up getting repeated for 'scaleRead' and 'scaleShow', but I don't
 -- want to make the Key type concrete, since each scale has a different one.
 --
 -- TODO could make the key an existential type and export scale_parse_key?
@@ -1885,7 +1885,7 @@ type Enharmonics = DeriveT.Environ -> Pitch.Note
     -> Either DeriveT.PitchError [Pitch.Note]
 
 -- | The number of chromatic intervals between each 'Pitch.PitchClass',
--- starting from 0, as returned by 'scale_read'.  The length is the number of
+-- starting from 0, as returned by 'scaleRead'.  The length is the number of
 -- degrees per octave.  A diatonic-only scale will have all 1s, and a scale
 -- without octaves has an empty layout.
 --
@@ -1893,7 +1893,7 @@ type Enharmonics = DeriveT.Environ -> Pitch.Note
 -- implementation that all scales can export, without having to support the
 -- full complexity of a chromatic scale.
 --
--- Combined with 'scale_read' and 'scale_show', I can use this to do math on
+-- Combined with 'scaleRead' and 'scaleShow', I can use this to do math on
 -- scale degrees.
 type Layout = Vector.Vector Pitch.Semi
 
@@ -1980,7 +1980,7 @@ errorToWarn (Error callStack stack errorVal) =
 
 {- NOTE [event-serial]
     Here are the notes leading up to the current implementation of
-    'state_event_serial':
+    'stateEventSerial':
 
     Kilitan notes all have the same random seed, so randomizing start
     offsets moves them all the same amount.  Multiple notes generated by

@@ -110,7 +110,7 @@ defaultZoom = Config.zoom
 
 -- * fmt
 
--- | Visualize event ranges.  This can be used with 'Testing.equal_fmt'.
+-- | Visualize event ranges.  This can be used with 'Testing.equalFmt'.
 fmtEvents :: [EventSpec] -> Text
 fmtEvents [] = ""
 fmtEvents events = Text.unlines
@@ -361,7 +361,7 @@ mkTidBlock blockId i
 mkTidName :: Text -> TrackNum -> TrackId
 mkTidName = mkTidBlock . bid
 
--- | Get a TrackNum back out of a 'mk_tid' call.
+-- | Get a TrackNum back out of a 'mkTid' call.
 tidTracknum :: TrackId -> TrackNum
 tidTracknum = parse . Lists.takeWhileEnd Char.isDigit . untxt . Id.identName
     where
@@ -418,11 +418,11 @@ noteSpec (inst, pitches, controls) =
         where
         (note, pitch) = bimap Text.strip Text.strip $ Texts.split1 "--" s
 
--- | Abbreviation for 'note_spec' where the inst and controls are empty.
+-- | Abbreviation for 'noteSpec' where the inst and controls are empty.
 noteTrack :: [EventSpec] -> [TrackSpec]
 noteTrack pitches = noteSpec ("", pitches, [])
 
--- | Like 'note_track', but all notes have a duration of 1.
+-- | Like 'noteTrack', but all notes have a duration of 1.
 noteTrack1 :: [Text] -> [TrackSpec]
 noteTrack1 ps = noteTrack [(s, 1, p) | (s, p) <- zip (Lists.range_ 0 1) ps]
 
@@ -462,7 +462,7 @@ toNoteSpec =
         pitches = maybe [] snd $
             List.find (ParseTitle.isPitchTrack . fst) controls
 
--- | Like 'to_note_spec' but expect just notes and pitches, no controls.
+-- | Like 'toNoteSpec' but expect just notes and pitches, no controls.
 toPitchSpec :: [NoteSpec] -> [[EventSpec]]
 toPitchSpec = filter (not . null) . map (\(_, events, _) -> events)
 
@@ -520,7 +520,7 @@ extractTrackIds state =
     where
     tracksOf = Block.trackIdsOf . map Block.tracklikeId . Block.blockTracks
 
--- | Like 'dump_block' but strip out everything but the tracks.
+-- | Like 'dumpBlock' but strip out everything but the tracks.
 extractTracksOf :: BlockId -> Ui.State -> [TrackSpec]
 extractTracksOf blockId state = tracks
     where ((_, tracks), _) = dumpBlock blockId state

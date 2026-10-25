@@ -86,18 +86,18 @@ requiresPostproc = tag "requires-postproc"
 subs :: Tags
 subs = tag "subs"
 
--- | This transformer runs under inversion, via 'Derive.Call.Sub.under_invert'.
+-- | This transformer runs under inversion, via 'Derive.Call.Sub.underInvert'.
 underInvert :: Tags
 underInvert = tag "under-invert"
 
--- | Saves an argument in 'Derive.Score.event_delayed_args', which means it
+-- | Saves an argument in 'Derive.Score.eventDelayedArgs', which means it
 -- applies an Attribute, and relies on a postproc to complete the
 -- transformation.
 delayed :: Tags
 delayed = tag "delayed"
 
 -- | This is the other half of a 'delayed' call.  It expects an entry in
--- 'Derive.Score.event_delayed_args'.
+-- 'Derive.Score.eventDelayedArgs'.
 realizeDelayed :: Tags
 realizeDelayed = tag "realize-delayed"
 

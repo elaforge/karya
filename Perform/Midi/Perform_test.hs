@@ -187,7 +187,7 @@ test_controls = do
 test_controls_after_note_off :: Test
 test_controls_after_note_off = do
     -- Test that controls happen during note off, but don't interfere with
-    -- other notes.  This corresponds to the comment in 'Perform.perform_note'.
+    -- other notes.  This corresponds to the comment in 'Perform.performNote'.
     let f = fst . perform config2 . map mkevent
         eTsCmsg = PerformTest.extractMsgTs PerformTest.eCmsg
         sig xs = [(Controls.vol, MSignal.fromPairs xs)]
@@ -284,7 +284,7 @@ test_control_lead_time = do
          , (8 - gap, 0, NoteOff 61 100)
          ], [])
 
-    -- Force them to be on the same channel, so I wind up with 'min_cc_lead'.
+    -- Force them to be on the same channel, so I wind up with 'minCcLead'.
     equal (run [(patch2, "a", 0, 8, []), (patch2, "b2", 4, 4, [])])
         ([ (-minCcLead, 2, PitchBend 0)
          , (0, 2, NoteOn 60 100)

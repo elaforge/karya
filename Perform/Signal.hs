@@ -225,7 +225,7 @@ coerce (Signal vec) = Signal vec
 toPiecewiseConstant :: X -> Signal kind -> TimeVector.Unboxed
 toPiecewiseConstant srate = Segment.toPiecewiseConstant srate . _signal
 
--- | 'Segment.with_ptr'.
+-- | 'Segment.withPtr'.
 withPtr :: Display -> (X -> Foreign.Ptr (Sample Y) -> Int -> IO a) -> IO a
 withPtr sig = Segment.withPtr (_signal sig)
 
@@ -258,7 +258,7 @@ clipAfter x = modify $ Segment.numClipAfter False x
 clipBefore x = modify $ Segment.clipBefore Segment.numInterpolate x
 
 -- TODO if Segment.clip_before_samples is the same as Segment.clip_before,
--- then this is the same as 'clip_before'.
+-- then this is the same as 'clipBefore'.
 clipBeforeSegments :: X -> Signal kind -> [Segment.Segment Y]
 clipBeforeSegments x = Segment.samplesToSegments
     . Segment.clipBeforeSamples Segment.numInterpolate x
@@ -270,10 +270,10 @@ clipBeforePairs x =
     . Segment.clipBeforeSamples Segment.numInterpolate x
     . _signal
 
--- | Like 'clip_after', but always put a sample at the end time, even if it's
+-- | Like 'clipAfter', but always put a sample at the end time, even if it's
 -- flat.  This is not necessary if you keep this as a Signal since (<>) will
 -- extend the final sample, but might be if you go to breakpoints via
--- 'to_pairs'.
+-- 'toPairs'.
 clipAfterKeepLast :: X -> Signal kind -> Signal kind
 clipAfterKeepLast x = modify $ Segment.numClipAfter True x
 
@@ -413,7 +413,7 @@ tempoSrate :: X
 tempoSrate = RealTime.seconds 10
 
 -- | Total duration of horizontal segments in the warp signal.  These are
--- the places where 'Warp.compose_hybrid' will emit a 1\/1 line.
+-- the places where 'Warp.composeHybrid' will emit a 1\/1 line.
 _flatDuration :: Warp -> ScoreTime
 _flatDuration =
     RealTime.toScore . fst . Vector.foldl' go (0, Segment.Sample 0 0)

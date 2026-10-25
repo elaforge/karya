@@ -59,7 +59,7 @@ cShPitch = Derive.transformer Module.prelude "sh" mempty
         starts <- Speed.starts speed (start, end) True
         pure $ Stream.fromEventLogs (sampleHoldPitch starts sig) logs
 
--- TODO(polymorphic-signals): this is the same as 'sample_hold_control'
+-- TODO(polymorphic-signals): this is the same as 'sampleHoldControl'
 sampleHoldPitch :: [RealTime] -> PSignal.PSignal -> PSignal.PSignal
 sampleHoldPitch points sig = PSignal.fromPairs $ do
     (x1, n) <- Lists.zipNext points

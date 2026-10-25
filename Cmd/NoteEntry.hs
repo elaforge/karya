@@ -71,7 +71,7 @@ cmdsWithInput kbdEntry maybeConfig cmds msg =
             _ -> pure ()
         Cmd.sequenceCmds cmds (Msg.InputNote input)
 
--- | Like 'cmds_with_input', but figure out kbd_entry and patch on my own.
+-- | Like 'cmdsWithInput', but figure out kbd_entry and patch on my own.
 runCmdsWithInput :: Cmd.M m => [Msg.Msg -> m Cmd.Status]
     -> (Msg.Msg -> m Cmd.Status)
 runCmdsWithInput cmds msg = do

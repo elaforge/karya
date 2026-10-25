@@ -52,7 +52,7 @@ import           Types
 -- * global modifications
 
 -- | Set the project to the given value and renamespace the old project to the
--- new one.  'Cmd.state_save_file' is not modified, so it will keep saving to
+-- new one.  'Cmd.stateSaveFile' is not modified, so it will keep saving to
 -- the old save file.
 renameProject :: Ui.M m => Id.Namespace -> m ()
 renameProject ns = do
@@ -93,7 +93,7 @@ orphanTracks = do
     tracks <- Ui.gets (Set.fromAscList . Map.keys . Ui.stateTracks)
     pure $ tracks `Set.difference` refTracks
 
--- | Like 'orphan_tracks' but more efficiently check if a single track is an
+-- | Like 'orphanTracks' but more efficiently check if a single track is an
 -- orphan.
 orphanTrack :: Ui.M m => TrackId -> m Bool
 orphanTrack trackId = do
@@ -239,7 +239,7 @@ sizedView blockId rect = do
 --
 -- Views created during setup are likely to not have the correct height.
 -- That's because I haven't received the screen resolution from fltk yet so
--- I make a guess in 'Cmd.get_screen'.
+-- I make a guess in 'Cmd.getScreen'.
 view :: Cmd.M m => BlockId -> m ViewId
 view blockId = do
     viewId <- unfittedView blockId
@@ -301,7 +301,7 @@ spliceBelow = do
 
 spliceAbove :: Cmd.M m => m TrackId
 spliceAbove = do
-    -- This doesn't need to avoid a merged track like 'splice_below', because
+    -- This doesn't need to avoid a merged track like 'spliceBelow', because
     -- it inserts to the left.
     (blockId, tracknum, _, _) <- Selection.getInsert
     trackId <- focusedTrack tracknum
@@ -455,7 +455,7 @@ widen viewId = do
 emptyTrack :: Ui.M m => BlockId -> TrackNum -> m TrackId
 emptyTrack blockId tracknum = track blockId tracknum "" Events.empty
 
--- | Like 'track_events', but copy the ruler from the track to the left.
+-- | Like 'trackEvents', but copy the ruler from the track to the left.
 track :: Ui.M m => BlockId -> TrackNum -> Text -> Events.Events
     -> m TrackId
 track blockId tracknum title events = do

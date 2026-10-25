@@ -80,7 +80,7 @@ runBlocks :: [UiTest.BlockSpec] -> Cmd.CmdId a -> Result a
 runBlocks blocks = run (snd $ UiTest.run Ui.empty $ UiTest.mkblocks blocks)
     defaultCmdState
 
--- | Like 'run_tracks', but the ruler only extends to the end of the last
+-- | Like 'runTracks', but the ruler only extends to the end of the last
 -- event.
 runTracksRuler :: [UiTest.TrackSpec] -> Cmd.CmdId a -> Result a
 runTracksRuler tracks = run (makeTracksRuler tracks) defaultCmdState
@@ -313,7 +313,7 @@ selectAll = do
 -- Either error (val, [log])
 type Extracted val = Either Text (val, [Text])
 
--- | Run this on either 'extract' or 'extract_state' when you don't care about
+-- | Run this on either 'extract' or 'extractState' when you don't care about
 -- the logs.
 traceLogs :: Extracted a -> Either Text a
 traceLogs res = case res of

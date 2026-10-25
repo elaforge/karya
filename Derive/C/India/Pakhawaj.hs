@@ -87,7 +87,7 @@ bolToAttribute flam t bol = case bol of
 
 strokeToAttribute :: Stroke -> Attrs.Attributes
 strokeToAttribute s = case s of
-    -- This should have already been eliminated by 'infer_tette'.
+    -- This should have already been eliminated by 'inferTette'.
     Tette -> Attrs.attr "tet"
     _ -> Attrs.attr (Text.toLower (showt s))
 

@@ -122,8 +122,8 @@ instance Pretty Config where format = Pretty.formatGCamel
 -- | Document what kinds of initialization this instrument needs.  Each
 -- instrument is initialized once when the score is loaded.
 data Initialization
-    = Tuning -- ^ Configure tuning with 'Midi.realtime_tuning'.
-    | NrpnTuning -- ^ Configure tuning with 'Midi.nrpn_tuning'.
+    = Tuning -- ^ Configure tuning with 'Midi.realtimeTuning'.
+    | NrpnTuning -- ^ Configure tuning with 'Midi.nrpnTuning'.
     deriving (Show, Ord, Eq, Enum, Bounded)
 instance Pretty Initialization where pretty = showt
 
@@ -140,8 +140,8 @@ hasFlag config flag = maybe False (Set.member flag) (settings#flags #$ config)
 
 -- | This has instrument configuration which has built-in defaults but can also
 -- be modified per score.  When the instrument is looked up
--- (Cmd.resolve_instrument), 'patch_defaults' is merged with 'config_settings'
--- via 'merge_defaults'.
+-- (Cmd.resolve_instrument), 'patchDefaults' is merged with 'configSettings'
+-- via 'mergeDefaults'.
 data Settings = Settings
     { configFlags :: Maybe (Set Flag)
     , configScale :: Maybe Scale
@@ -153,7 +153,7 @@ data Settings = Settings
     -- | Default controls for this instrument, will always be set unless
     -- explicitly replaced.  This hopefully avoids the problem where
     -- a synthesizer starts in an undefined state.  This is different from
-    -- 'Common.config_controls' in that these are meant to provide a default
+    -- 'Common.configControls' in that these are meant to provide a default
     -- for synthesizer state, so these are only applied during conversion, and
     -- thus should only contain controls the MIDI instrument understands.
     , configControlDefaults :: Maybe ScoreT.ControlValMap
@@ -196,7 +196,7 @@ data Patch = Patch
     -- used by anyone, though the unique name may be derived from this one.
     --
     -- The patch's unique name, as used by 'InstT.Qualified' to look up
-    -- the patch, is in 'Instrument.Inst.synth_insts'.
+    -- the patch, is in 'Instrument.Inst.synthInsts'.
     { patchName :: Text
     , patchControlMap :: Control.ControlMap
     , patchInitialize :: InitializePatch
@@ -254,7 +254,7 @@ defaultName = ""
 data Scale = Scale
     { scaleName :: Text
     -- | If a patch is tuned to something other than 12TET, this vector maps
-    -- MIDI key numbers to their NNs, or 'no_pitch' if the patch doesn't
+    -- MIDI key numbers to their NNs, or 'noPitch' if the patch doesn't
     -- support that key.
     , scaleKeyToNn :: Unboxed.Vector Double
     } deriving (Eq, Ord, Show)
@@ -378,7 +378,7 @@ data Flag
     -- note off on the first one, such as Kontakt.
     --
     -- TODO: this is disabled, remove it entirely if I really don't seem to
-    -- need it.  'Perform.Midi.Perform.avoid_overlaps'.
+    -- need it.  'Perform.Midi.Perform.avoidOverlaps'.
     | UseFinalNoteOff
     deriving (Eq, Ord, Show, Bounded, Enum)
 
@@ -414,7 +414,7 @@ initializeMidi = InitializeMidi . map (Midi.ChannelMessage 0)
 
 -- | This is a specialization of 'Common.AttributeMap' for MIDI.
 -- You should use a constructor like 'keyswitches', which will call
--- 'Common.sort_attributes' to make sure there are no overlaps.
+-- 'Common.sortAttributes' to make sure there are no overlaps.
 type AttributeMap = Common.AttributeMap ([Keyswitch], Maybe Keymap)
 
 -- | A Keymap corresponds to a timbre selected by MIDI key range, rather than
@@ -488,7 +488,7 @@ ccKeyswitches ks = keyswitches
     , (attrs, val) <- attrControls
     ]
 
--- | Like 'cc_keyswitches', except that all the controls are orthogonal, so
+-- | Like 'ccKeyswitches', except that all the controls are orthogonal, so
 -- every cross-control combination of attributes is valid.
 ccKeyswitchesPermute
     :: [(Midi.Control, [(Attrs.Attributes, Midi.ControlValue)])] -> AttributeMap

@@ -39,7 +39,7 @@ instance Pretty Binding where
     pretty (Binding mbColor text doc) =
         text <> "(" <> doc <> ")[" <> pretty mbColor <> "]"
 
--- | Since Bindings have to have the same indices of 'lt_labels', I need dummy
+-- | Since Bindings have to have the same indices of 'ltLabels', I need dummy
 -- ones to fill out the array.
 noBinding :: Binding
 noBinding = Binding

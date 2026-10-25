@@ -88,7 +88,7 @@ echo delay feedback times deriver
 
 -- | This echo works directly on Events.
 --
--- Args are the same as 'c_echo', except that their signals are sampled at
+-- Args are the same as 'cEcho', except that their signals are sampled at
 -- every event, so parameters can vary over the course of the effect.
 cEventEcho :: Derive.Transformer Derive.Note
 cEventEcho = Derive.transformer Module.prelude "e-echo" Tags.postproc

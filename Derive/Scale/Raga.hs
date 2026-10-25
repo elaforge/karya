@@ -86,7 +86,7 @@ melakartaRagams = zip melakartaNames $ do
     infixr 3 |-
     x |- y = not x || y
 
--- | This is the same as 'melakarta_ragams', but with intervals.  I should
+-- | This is the same as 'melakartaRagams', but with intervals.  I should
 -- probably derive melakarta_ragams from this.
 melakartaIntervals :: [(Name, [Pitch.Semi])]
 melakartaIntervals = zip melakartaNames $ do

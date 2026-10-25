@@ -80,8 +80,8 @@ findF matches = fmap concat . concatMapM search =<< Ui.allBlockTrackIds
         pure [(range event, Event.text event) |
             event <- events, matches (Event.text event)]
 
--- | Replace text on events.  Call with 'ModifyEvents.all_blocks' to replace it
--- everywhere, or 'ModifyEvents.note_tracks' for just note tracks.
+-- | Replace text on events.  Call with 'ModifyEvents.allBlocks' to replace it
+-- everywhere, or 'ModifyEvents.noteTracks' for just note tracks.
 replace :: Monad m => Text -> Text -> ModifyEvents.Track m
 replace from to = ModifyEvents.text (Text.replace from to)
 

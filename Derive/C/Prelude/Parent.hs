@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Note calls that transform other note calls.  They rely on track slicing
--- via 'Sub.sub_events'.
+-- via 'Sub.subEvents'.
 module Derive.C.Prelude.Parent (
     library
     -- testing
@@ -106,7 +106,7 @@ tupletNoteEnd = Lists.maximum . mapMaybe lastEnd
     durOf = snd
     endOf (s, d) = s + d
 
--- | Emit a special 'tuplet_event' and derive the sub events with no time
+-- | Emit a special 'tupletEvent' and derive the sub events with no time
 -- changes.
 lilyTuplet :: (ScoreTime, ScoreTime) -> [[SubT.Event]] -> Derive.NoteDeriver
 lilyTuplet (start, end) trackNotes = do

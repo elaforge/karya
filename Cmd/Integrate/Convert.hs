@@ -213,7 +213,7 @@ noteCall callMap event = Texts.join2 " -- " text comment
 
 -- ** pitch
 
--- | Unlike 'control_events', this only drops dups that occur within the same
+-- | Unlike 'controlEvents', this only drops dups that occur within the same
 -- event.  This is because it's more normal to think of each note as
 -- establishing a new pitch, even if it's the same as the last one.
 pitchEvents :: Pitch.ScaleId -> [Score.Event] -> (Track, [Error])
@@ -228,7 +228,7 @@ noPitchSignals :: [Score.Event] -> Bool
 noPitchSignals = all (PSignal.null . Score.eventPitch)
 
 -- | Convert an event's pitch signal to symbolic note names.  This uses
--- 'PSignal.pitch_note', which handles a constant transposition, but not
+-- 'PSignal.pitchNote', which handles a constant transposition, but not
 -- continuous pitch changes (it's not even clear how to spell those).  I could
 -- try to convert back from NoteNumbers, but I still have the problem of how
 -- to convert the curve back to high level pitches.
@@ -260,7 +260,7 @@ controlEvents events =
         (map typedControl . filter wanted . Map.toList . Score.eventControls)
         events
     -- The integrate calls always include these because they affect the
-    -- pitches.  'pitch_signal_events' will have already applied them though,
+    -- pitches.  'pitchSignalEvents' will have already applied them though,
     -- so we don't need to have them again.
     -- TODO: technically they should be from pscale_transposers, but that's
     -- so much work to collect, let's just assume the standards.

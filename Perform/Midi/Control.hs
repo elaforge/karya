@@ -89,7 +89,7 @@ pbFromNn pbRange key (Pitch.NoteNumber nn)
 -- On output, the \"standard\" set of symbolic names are understood, but the
 -- low level cc## names work uniformly.
 --
--- This will also be checked by 'control_constructor', so these are controls
+-- This will also be checked by 'controlConstructor', so these are controls
 -- that every instrument will respond to.  Of course it may override some of
 -- these names if it wishes.
 universalControlMap :: ControlMap

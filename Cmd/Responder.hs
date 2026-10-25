@@ -94,7 +94,7 @@ data State = State
     , stateSync :: ResponderSync.Sync
 
     -- | Communication channel between the play monitor thread and the player,
-    -- passed to 'Transport.info_state'.
+    -- passed to 'Transport.infoState'.
     , stateMonitorState :: MVar.MVar Ui.State
     }
 
@@ -437,7 +437,7 @@ handleUnsynced msg = do
 -- | This runs after normal cmd processing to update various status displays.
 -- It doesn't run after an exception, but *should* run after a Done.
 --
--- TODO this could go in 'post_cmd', but then post_cmd would have to be in
+-- TODO this could go in 'postCmd', but then post_cmd would have to be in
 -- ResponderM.
 runSyncStatus :: ResponderM ()
 runSyncStatus = do

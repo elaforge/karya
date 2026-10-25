@@ -92,7 +92,7 @@ makeGrace module_ doc transform derive =
             derive args =<< basicGraceTransform args pitches
                 (transform . Call.withDynamic withDyn) graceDur place
 
--- | This is like 'make_grace', but gives you pitches instead of realized
+-- | This is like 'makeGrace', but gives you pitches instead of realized
 -- events, in case you want to merge them or something.
 makeGracePitch :: Module.Module -> Doc.Doc
     -> (Derive.PassedArgs Score.Event -> [SubT.EventT PSignal.Pitch]
@@ -112,7 +112,7 @@ makeGracePitch module_ doc derive =
             derive args notes
 
 repeatNotes :: Derive.NoteDeriver -> Int -> DeriveT.Duration
-    -> Typecheck.Normalized -- ^ placement, 'grace_place_doc'
+    -> Typecheck.Normalized -- ^ placement, 'gracePlaceDoc'
     -> Derive.PassedArgs a -> Derive.Deriver [SubT.Event]
 repeatNotes note times time place args =
     makeGraceNotes (Args.prevStart args)
@@ -121,7 +121,7 @@ repeatNotes note times time place args =
 makeGraceNotes :: Maybe ScoreTime -> (ScoreTime, ScoreTime) -- ^ (start, end)
     -> [note] -- ^ the last note is the destination
     -> DeriveT.Duration
-    -> Typecheck.Normalized -- ^ placement, see 'grace_place_doc'
+    -> Typecheck.Normalized -- ^ placement, see 'gracePlaceDoc'
     -> Derive.Deriver [SubT.EventT note]
 makeGraceNotes prev (start, end) notes graceDur place = do
     case graceDur of
@@ -248,7 +248,7 @@ fitGraceDurs place prev start end notes dur =
     addDur (x, Just next) = (x, next - x)
 
 fitGrace :: (Fractional a, Ord a)
-    => Typecheck.Normalized -- ^ placement, see 'grace_place_doc'
+    => Typecheck.Normalized -- ^ placement, see 'gracePlaceDoc'
     -> Maybe a -> a -> a -> Int -> a -> [a]
 fitGrace (Typecheck.Normalized place) maybePrev start end notes dur
     | place <= 0 = before

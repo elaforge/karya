@@ -163,7 +163,7 @@ dropUntilNext f xs = case xs of
 
 -- ** direct substitution
 
--- | Like 'sekar_direct', but expect sub-events excluding the start and
+-- | Like 'sekarDirect', but expect sub-events excluding the start and
 -- including the end, and align the last note to the end of the call.
 sekarDirectArrive :: (ScoreTime, ScoreTime) -> NonEmpty Pattern
     -> [Sub.RestEvent] -> Derive.NoteDeriver

@@ -77,7 +77,7 @@ import           Types
     that have already occurred directly on the UI, so syncing them would be
     redundant.  But if there are visible changes that happen as a result, such
     as color changing for focus change, the state update should happen here,
-    and the color change should happen in 'update_ui_state'.
+    and the color change should happen in 'updateUiState'.
 
     The other important difference is that this Cmd is run independently of the
     rest, and is expected to never throw.  This means a downstream Cmd that
@@ -200,10 +200,10 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
             pure Cmd.Continue
         UiMsg.UiUpdate viewId update -> do
             uiUpdate ctx viewId update
-            -- return Continue to give 'update_ui_state' a crack at it
+            -- return Continue to give 'updateUiState' a crack at it
             pure Cmd.Continue
         -- The rest of the UiUpdates are UiMsg.Mouse etc, handled by
-        -- 'record_keys'.
+        -- 'recordKeys'.
         _ -> pure Cmd.Continue
 unsyncedUiUpdates _ = pure Cmd.Continue
 
@@ -235,7 +235,7 @@ uiUpdate ctx viewId update = case update of
             when (suggestedWidth > 0) $
                 Ui.setTrackSuggestedWidth blockId tracknum suggestedWidth
         Nothing -> Ui.throw $ "update with no track: " <> showt update
-    -- Handled by 'ui_update_state'.
+    -- Handled by 'uiUpdateState'.
     UiMsg.UpdateClose -> pure ()
     -- Handled in caller, modifies Cmd.State.
     UiMsg.UpdateInput {} -> pure ()
@@ -245,7 +245,7 @@ uiUpdate ctx viewId update = case update of
 
 -- * record ui updates
 
--- | This is the other half of 'ui_update', whose output is synced like normal
+-- | This is the other half of 'uiUpdate', whose output is synced like normal
 -- Cmds.  When its a block update I have to update the other views.
 --
 -- TODO these can be rolled back on exception, but should they?  They are also
@@ -357,7 +357,7 @@ syncStatus uiFrom cmdFrom damage = do
     -- zoom_update (Update.View view_id (Update.Zoom {})) = Just view_id
     -- zoom_update _ = Nothing
 
--- | Flip 'Cmd._saved_state' if the score has changed.  "Cmd.Save" will turn it
+-- | Flip 'Cmd._savedState' if the score has changed.  "Cmd.Save" will turn it
 -- back on after a save.
 updateSaved :: Update.UiDamage -> Ui.State -> Ui.State -> Cmd.State
     -> Cmd.State
@@ -371,8 +371,8 @@ updateSaved damage uiFrom uiTo cmdState = case savedState of
     _ -> cmdState
     where Cmd.Saved savedState editorOpen = Cmd.stateSaved cmdState
 
--- | Return Just if there will be a git checkpoint.  'update_saved' has to
--- predict this because by the time 'Cmd.Undo.save_history' runs, it's too
+-- | Return Just if there will be a git checkpoint.  'updateSaved' has to
+-- predict this because by the time 'Cmd.Undo.saveHistory' runs, it's too
 -- late to make Ui.State changes.
 --
 -- This is not defined in Cmd.Undo to avoid a circular import.
@@ -420,10 +420,10 @@ syncEditState saveStatus st = do
 
 -- | The two upper boxes reflect the edit state.  The lower box is red for
 -- 'Cmd.ValEdit' or dark red for 'Cmd.MethodEdit'.  The upper box is green
--- for 'Cmd.state_advance' mode, and red otherwise.
+-- for 'Cmd.stateAdvance' mode, and red otherwise.
 --
--- The lower box has a @K@ if 'Cmd.state_kbd_entry' mode is enabled, and the
--- upper box has an @o@ if 'Cmd.state_chord' mode is enabled.  The upper box
+-- The lower box has a @K@ if 'Cmd.stateKbdEntry' mode is enabled, and the
+-- upper box has an @o@ if 'Cmd.stateChord' mode is enabled.  The upper box
 -- also has a @\/@ if the score state hasn't been saved to disk, or @x@ if
 -- it can't save to disk because there is no save file.
 syncEditBox :: Cmd.M m => SaveStatus -> Cmd.EditState -> m ()
@@ -586,7 +586,7 @@ syncSelectionControl viewId (Just (sel, blockId, Just trackId)) = do
 syncSelectionControl viewId _ =
     Cmd.setViewStatus viewId Config.statusControl Nothing
 
--- | This uses 'Cmd.perf_track_signals' rather than 'Cmd.perf_track_dynamic'
+-- | This uses 'Cmd.perfTrackSignals' rather than 'Cmd.perfTrackDynamic'
 -- because track dynamics have the callers controls on a control track
 trackControl :: Cmd.M m => BlockId -> TrackId -> ScoreTime -> m (Maybe Text)
 trackControl blockId trackId pos =

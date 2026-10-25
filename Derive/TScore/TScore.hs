@@ -184,8 +184,8 @@ trackBlocks namespace makeExtDur score = do
     unless (null errs) $ Left errs
     pure (blocks, config)
 
--- | Like 'track_blocks', but return the tracks that did resolve along with
--- the errors, instead of failing entirely.  This is for 'standalone_duration',
+-- | Like 'trackBlocks', but return the tracks that did resolve along with
+-- the errors, instead of failing entirely.  This is for 'standaloneDuration',
 -- which wants whatever blocks it can get.
 trackBlocks_ :: Id.Namespace -> MakeExternalCallDuration -> T.Score
     -> Either [T.Error] ([T.Error], [Block NTrack], ScoreConfig)
@@ -199,7 +199,7 @@ trackBlocks_ namespace makeExtDur score = do
         [] -> pure ()
         errs -> Left errs
     -- Parsing doesn't need durations, so the %ky is available before
-    -- 'resolve_blocks', which is what needs it.
+    -- 'resolveBlocks', which is what needs it.
     getExtDur <- makeExtDur (configKy config)
     (errs, blocks) <- pure $ partitionErrors $ resolveBlocks getExtDur blocks
     pure (errs, map (setNamespace namespace) blocks, config)
@@ -216,7 +216,7 @@ checkUniqueKeys block =
 
 -- | Replace the namespace.
 --
--- I used to put tscore-generated things in 'Parse.default_namespace', so
+-- I used to put tscore-generated things in 'Parse.defaultNamespace', so
 -- they wouldn't clash with non-tscore blocks.  But then it turns out that
 -- means tscore blocks can't call other tscore blocks without qualification!
 -- Since I want more seemless integration, I no longer want a separate tscore
@@ -246,7 +246,7 @@ type GetExternalCallDuration =
     [Text] -> Text -> (Either Error TrackTime, [Log.Msg])
 
 -- | For when there's no deriver to ask, e.g. tests, and the first pass of
--- 'standalone_duration'.
+-- 'standaloneDuration'.
 noExternalDuration :: GetExternalCallDuration
 noExternalDuration _ _ = (Left "external call duration not supported", [])
 
@@ -343,7 +343,7 @@ convertDestination (Block.NoteDestination _key note controls) =
 -- * resolve blocks
 
 -- | Look for recursive block calls.  If there are none, it's safe to
--- 'resolve_blocks'.
+-- 'resolveBlocks'.
 checkRecursion :: [Block [Token pitch]] -> Maybe T.Error
 checkRecursion blocks =
     either Just (const Nothing) $ mapM_ (checkBlock []) blocks
@@ -374,7 +374,7 @@ type ResolvedNote = (T.Time, T.Note T.CallText (Maybe T.PitchText) T.Time)
 -- This has to be interleaved across blocks because 'T.CallDuration' means the
 -- duration of a note can depend on the duration of other blocks, and so forth.
 -- I can get this interleaved and cached via a lazy memo table, but it's only
--- safe because I previously did 'check_recursion'.
+-- safe because I previously did 'checkRecursion'.
 resolveBlocks :: GetExternalCallDuration -> [Block ParsedTrack]
     -> [Block (Either T.Error NTrack)]
 resolveBlocks getExtDur blocks =
@@ -490,7 +490,7 @@ findPos t timeNotes = case dropWhile ((<t) . fst) timeNotes of
 -- ** copy from
 
 -- | Each %f must refer to a track without %f.  This also forbids non-recursive
--- multiple levels of %f, which 'resolve_copy_from' would handle fine, but I
+-- multiple levels of %f, which 'resolveCopyFrom' would handle fine, but I
 -- don't mind forbidding those too.
 --
 -- This does a redundant 'resolveFrom' since 'resolveBlocks' will do it in
@@ -535,7 +535,7 @@ resolveFrom blocks currentBlock currentTracknum
 
 -- | Resolve T.CopyFrom.
 --
--- Since I use the 'resolve_blocks' memo table, they will chain, even though
+-- Since I use the 'resolveBlocks' memo table, they will chain, even though
 -- I'd sort of rather they didn't.
 resolveCopyFrom :: Maybe [ResolvedNote]
     -> [(T.Time, T.Note T.CallText (T.NPitch (Maybe T.PitchText)) T.Time)]
@@ -599,7 +599,7 @@ scoreToUi makeExtDur score = do
         mapM_ uiBlock blocks
         Ui.modifyConfig $ UiConfig.ky #= ky
 
--- | Turn a Block NTrack into a UI block directly.  'integrate_block' does same
+-- | Turn a Block NTrack into a UI block directly.  'integrateBlock' does same
 -- thing, but does so via the integrate machinery.
 uiBlock :: Ui.M m => Block NTrack -> m BlockId
 uiBlock block = do

@@ -356,7 +356,7 @@ unparseUiFrame (maybeBid, maybeTid, maybeRange) =
         (\(from, to) -> float from <> "-" <> float to) maybeRange
     float = Num.showFloat 2 . ScoreTime.toDouble
 
--- | This is like 'unparse_ui_frame' except it omits the namespaces for a less
+-- | This is like 'unparseUiFrame' except it omits the namespaces for a less
 -- cluttered but potentially ambiguous output.
 unparseUiFrame_ :: UiFrame -> Text
 unparseUiFrame_ (maybeBid, maybeTid, maybeRange) =

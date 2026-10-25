@@ -92,7 +92,7 @@ modifyStaff inst_ modify = do
 -- determines the order of the staves on the page.
 --
 -- If there is no staff config, all instruments get staves.  Otherwise, only
--- instruments with 'Lilypond.StaffConfig's and 'Lilypond.staff_display' are
+-- instruments with 'Lilypond.StaffConfig's and 'Lilypond.staffDisplay' are
 -- displayed.
 setStaves :: Ui.M m => [(Text, Lilypond.Instrument, Lilypond.Instrument)]
     -> m (Lilypond.Config -> Lilypond.Config)
@@ -239,11 +239,11 @@ blockEventsUnnormalized :: Cmd.M m => BlockId -> m [LEvent.LEvent Score.Event]
 blockEventsUnnormalized blockId =
     Stream.toList . Derive.rEvents <$> Cmd.Lilypond.deriveBlock blockId
 
--- | Like 'LPerf.sel_events', but use the lilypond derive.
+-- | Like 'LPerf.selEvents', but use the lilypond derive.
 selEvents :: Cmd.M m => m [LEvent.LEvent Score.Event]
 selEvents = filterLogs <$> getSel False blockEvents
 
--- | Like 'sel_events' but take the root derivation.
+-- | Like 'selEvents' but take the root derivation.
 rootSelEvents :: Cmd.M m => m [LEvent.LEvent Score.Event]
 rootSelEvents = filterLogs <$> getSel True blockEvents
 

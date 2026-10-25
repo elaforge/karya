@@ -69,7 +69,7 @@ patch = Lens.lens patchPatch (\r a -> r { patchPatch = a })
 common = Lens.lens patchCommon (\r a -> r { patchCommon = a })
 
 -- | Cause this to have a Dummy backend.  It's a bit sloppy in that the
--- contents of 'patch_patch' will be ignored, but it's convenient in that
+-- contents of 'patchPatch' will be ignored, but it's convenient in that
 -- it lets me reuse all the functions in here for dummies too.
 dummy :: Text -> Patch -> Patch
 dummy msg patch = patch { patchDummy = Just msg }

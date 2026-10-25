@@ -133,7 +133,7 @@ instance ShowVal.ShowVal HarmonicType where
     showVal Natural = "nat"
     showVal Artificial = "art"
 
--- | Args for 'lily_harmonic'.
+-- | Args for 'lilyHarmonic'.
 lilyHarmonicSig :: Sig.Parser ([PSignal.Pitch], Maybe PSignal.Pitch, Bool)
 lilyHarmonicSig = (,,)
     <$> Sig.environKey EnvKey.openStrings ([] :: [Sig.Dummy])
@@ -291,7 +291,7 @@ lilySlur direction =
     and delegating note overlap to the note didn't make so much sense.
 -}
 
--- | This is not in 'note_calls', instruments that support this are expected to
+-- | This is not in 'noteCalls', instruments that support this are expected to
 -- override @(@ with it.
 cAttrSlur :: Attrs.Attributes -> Attrs.Attributes
     -> Derive.Generator Derive.Note
@@ -324,8 +324,8 @@ setSustain = Call.withConstant Controls.sustainAbs . RealTime.toSeconds
 
 -- * misc
 
--- | This is the same as 'c_lengthen', but it's here for symmetry with
--- 'c_sustain'.  Also, conceptually this is lower level, while c_lengthen
+-- | This is the same as 'cLengthen', but it's here for symmetry with
+-- 'cSustain'.  Also, conceptually this is lower level, while c_lengthen
 -- is meant to be modified to whatever is locally appropriate.
 cSustainAbs :: Derive.Transformer Derive.Note
 cSustainAbs = Derive.transformer Module.prelude "sus-a" mempty

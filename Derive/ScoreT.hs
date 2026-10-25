@@ -70,7 +70,7 @@ import           Types
 -- the backend itself, but things at the Derive layer and above don't care
 -- about all that.
 --
--- This should be a valid symbol as defined by 'Ui.Id.valid_symbol'.  This
+-- This should be a valid symbol as defined by 'Ui.Id.validSymbol'.  This
 -- way it can be parsed without quotes.
 newtype Instrument = Instrument Text
     deriving
@@ -96,7 +96,7 @@ instance ShowVal.ShowVal Instrument where
 -- parameters or whatever, while others may affect derivation (e.g. tempo) and
 -- won't be seen by the backend at all.
 --
--- A Control should be a valid identifier as defined by 'Ui.Id.valid_symbol'.
+-- A Control should be a valid identifier as defined by 'Ui.Id.validSymbol'.
 newtype Control = Control Text
     deriving (Eq, Ord, Read, Show, DeepSeq.NFData, Serialize.Serialize,
         String.IsString, ShowVal.ShowVal)
@@ -119,7 +119,7 @@ checkedControl name
 -- | The pitch control version of 'Control'.  Unlike Control, this is allowed
 -- to be null, which is the name of the default pitch signal.
 --
--- A PControl should be a valid identifier as defined by 'Ui.Id.valid_symbol',
+-- A PControl should be a valid identifier as defined by 'Ui.Id.validSymbol',
 -- except that its literal tracklang form starts with a @#@, to differentiate
 -- from a Control.
 newtype PControl = PControl Text

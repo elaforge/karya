@@ -78,7 +78,7 @@ type ModifyRuler = Ruler.Ruler -> Either Text Ruler.Ruler
 data Scope
     -- | Modify all rulers on the block.
     = Block
-    -- | Modify the 'section_ruler_id'.  Section 0 is the 'Ui.block_ruler'.
+    -- | Modify the 'sectionRulerId'.  Section 0 is the 'Ui.blockRuler'.
     | Section !TrackNum
     -- | Modify the given tracks.
     | Tracks ![TrackNum]
@@ -116,7 +116,7 @@ localBlock blockId modify =
         =<< Ui.rulersOf blockId
 
 localSection :: Ui.M m => BlockId -> TrackNum
-    -- ^ Modify the 'section_ruler_id' of this track.
+    -- ^ Modify the 'sectionRulerId' of this track.
     -> ModifyRuler -> m RulerId
 localSection blockId tracknum modify = do
     rulerId <- sectionRulerId blockId tracknum
@@ -195,7 +195,7 @@ modifyBlock blockId modify = do
     mapM_ (\rulerId -> modifyRuler blockId [0 .. tracks-1] rulerId modify)
         =<< Ui.rulersOf blockId
 
--- | Modify all rulers on the block in this 'section_ruler_id'.
+-- | Modify all rulers on the block in this 'sectionRulerId'.
 modifySection :: Ui.M m => BlockId -> TrackNum -> ModifyRuler -> m ()
 modifySection blockId tracknum modify = do
     rulerId <- sectionRulerId blockId tracknum
@@ -224,7 +224,7 @@ modifyRuler blockId tracknums rulerId modify
 -- ** util
 
 -- | The section RulerId is the first ruler of the section.  A section is
--- defined by 'get_section', but in a normal block with one ruler track at
+-- defined by 'getSection', but in a normal block with one ruler track at
 -- tracknum 0, it will be tracknum 0.
 sectionRulerId :: Ui.M m => BlockId -> TrackNum -> m RulerId
 sectionRulerId blockId tracknum =

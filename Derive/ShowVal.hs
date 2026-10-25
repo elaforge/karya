@@ -4,9 +4,9 @@
 
 {-# LANGUAGE DefaultSignatures #-}
 {-# OPTIONS_GHC -Wno-redundant-constraints #-} -- ShowVal.show_val
--- | The 'show_val' method turns haskell values back to tracklang expressions.
--- It should be the inverse of 'Derive.Typecheck.from_val' .
--- 'Derive.Parse.parse_val'.
+-- | The 'showVal' method turns haskell values back to tracklang expressions.
+-- It should be the inverse of 'Derive.Typecheck.fromVal' .
+-- 'Derive.Parse.parseVal'.
 module Derive.ShowVal where
 import qualified Data.Char as Char
 import qualified Data.Ratio as Ratio
@@ -82,8 +82,8 @@ instance (ShowVal a, ShowVal b) => ShowVal (Either a b) where
 instance ShowVal Bool where
     showVal b = if b then "t" else "f"
 
--- | This should be the inverse of 'Derive.Parse.p_str' and
--- 'Derive.Parse.p_unquoted_str'.
+-- | This should be the inverse of 'Derive.Parse.pStr' and
+-- 'Derive.Parse.pUnquotedStr'.
 instance ShowVal Text where
     showVal s
         | bare = s

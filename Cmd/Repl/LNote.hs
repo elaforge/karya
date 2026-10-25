@@ -50,7 +50,7 @@ distributeN tracks = ModifyNotes.selection $ \_ notes -> pure $
     where
     modify tracks n = ModifyNotes.index #= n `mod` tracks
 
--- | Like 'distribute_n', but use only the selected tracks.
+-- | Like 'distributeN', but use only the selected tracks.
 distribute :: Cmd.CmdL ()
 distribute = do
     (blockId, _, trackIds, _) <- Selection.tracks

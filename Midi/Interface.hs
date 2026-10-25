@@ -69,7 +69,7 @@ data RawInterface writeMessage = Interface
     , readDevices :: IO [(Midi.ReadDevice, [Midi.ReadDevice])]
     , writeDevices :: IO [(Midi.WriteDevice, [Midi.WriteDevice])]
 
-    -- | Start receiving messages on 'read_channel' from the given device.
+    -- | Start receiving messages on 'readChannel' from the given device.
     -- If it doesn't exist, return False.  But it's ok to connect to
     -- non-existent ReadDevices because if it does get plugged in, it will
     -- be connected automatically.
@@ -78,7 +78,7 @@ data RawInterface writeMessage = Interface
     -- connected.
     , disconnectReadDevice :: Midi.ReadDevice -> IO Bool
 
-    -- | The same as 'connect_read_device'.
+    -- | The same as 'connectReadDevice'.
     , connectWriteDevice :: Midi.WriteDevice -> IO Bool
 
     -- | Write a message to the output.  To avoid overflow, try to not have
@@ -145,7 +145,7 @@ type State = Map Midi.WriteDevice (Vector.Vector (Mutable.IOVector Int))
 run :: State -> TrackerM a -> IO (State, a)
 run state = fmap Tuple.swap . flip State.runStateT state
 
--- | Wrap a 'write_message' and keep track of which notes are on.  It can
+-- | Wrap a 'writeMessage' and keep track of which notes are on.  It can
 -- then handle reset messages which need to know current state to reset it.
 --
 -- This is necessary because some synthesizers do not support AllNotesOff,

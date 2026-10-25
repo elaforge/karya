@@ -71,7 +71,7 @@ showValExpr = Text.strip . Text.intercalate " | " . map showVal
 
 showValCall :: ShowVal (Term val) => (val -> Maybe Text) -> Call val -> Text
 showValCall literalStrOf = \case
-    -- This inverts 'Derive.Parse.p_equal'.
+    -- This inverts 'Derive.Parse.pEqual'.
     Call (Symbol "=") [lhs, rhs] ->
         Text.unwords [showVal lhs, "=", showVal rhs]
     Call (Symbol "=") [lhs, rhs, Literal op]

@@ -49,7 +49,7 @@ mapStateIds f state = Ui.exec state (mapIds f)
 -- | Transform IDs, but don't update view_id pointer map.  So only use this
 -- when you are sure there are no visible views (\"invisible\" views occur
 -- after they are created but before the sync).  This should probably only be
--- used by 'map_state_ids'.
+-- used by 'mapStateIds'.
 mapIds :: Ui.M m => (Id.Id -> Id.Id) -> m ()
 mapIds f = do
     mapViewIds f

@@ -109,7 +109,7 @@ data Tracks = CurrentTrack | AllTracks | TrackNums [TrackNum]
 data MarklistMatch = AllMarklists | NamedMarklists [Ruler.Name]
     deriving (Eq, Show)
 
--- | Another way to express a 'step_from' of 1 or -1.
+-- | Another way to express a 'stepFrom' of 1 or -1.
 data Direction = Advance | Rewind deriving (Eq, Show)
 
 -- | Convert a TimeStep to a compact and yet somehow still somewhat readable

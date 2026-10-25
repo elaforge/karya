@@ -10,7 +10,7 @@
 
     1. A note with subtracks will slice out the subevents within its range.
     This allows a note to take another note (or notes) as arguments, e.g.
-    a tuplet.  This is what 'slice_notes' is for.
+    a tuplet.  This is what 'sliceNotes' is for.
 
     2. A note with controls as subtracks can invert itself so it has control
     over the evaluation of the controls.  Documented further in
@@ -20,7 +20,7 @@
     notes: group the tracks under another, and put the transformations in the
     parent.  However, notes that have no transformation (aka orphans) must be
     extracted from underneath the empty parent, otherwise they will not be
-    evaluated at all.  This is done by 'Derive.Call.derive_note_track'.
+    evaluated at all.  This is done by 'Derive.Call.deriveNoteTrack'.
 
     This is a nasty tricky bit of work, but is depended on by all the high
     level notation, e.g. calls that can manipulate the results of other
@@ -77,7 +77,7 @@ data InsertEvent = InsertEvent
     usually get events beyond the slice boundaries for context.
 -}
 slice :: Bool -- ^ Omit events than begin at the start.
-    -- 'slice_notes' documents why this is necessary.
+    -- 'sliceNotes' documents why this is necessary.
     -> ScoreTime -> ScoreTime -> Maybe InsertEvent
     -- ^ If given, insert an event at the bottom with the given text and dur.
     -- The created track will have the given track_range, so it can create
@@ -104,7 +104,7 @@ slice excludeStart start end insertEvent (Tree.Node track subs) =
         , trackEnd = end
         , trackSliced = TrackTree.Inversion
         , trackAround = around
-        -- Since a note may be inverted and inserted after 'slice_notes'
+        -- Since a note may be inverted and inserted after 'sliceNotes'
         -- and its shifting, I have to get the shift from the parent track.
         , trackShifted = shift
         , trackVoice = Nothing
@@ -230,7 +230,7 @@ sliceNotes includeEnd start end tracks
         }
         where move = Event.start_ %= subtract shift
 
--- | (parents, note_track, 'event_ranges', subs)
+-- | (parents, note_track, 'eventRanges', subs)
 type Sliced =
     ( [TrackTree.Track]
     , TrackTree.Track
@@ -301,7 +301,7 @@ stripEmptyTracks (Tree.Node track subs)
     | otherwise = [Tree.Node track subs]
     where stripped = concatMap stripEmptyTracks subs
 
--- | This is 'slice_notes', but throw an error if 'find_overlapping' complains.
+-- | This is 'sliceNotes', but throw an error if 'findOverlapping' complains.
 --
 -- TODO I think I don't want to allow sub-events larger than their slice, but
 -- currently I do.  Actually I think overlap checking needs an overhaul in
@@ -345,7 +345,7 @@ checkOverlapping includeEnd start tracks
     | null overlaps = Nothing
     | otherwise = Just $ "slice has overlaps: "
         <> Text.intercalate ", " (map showOverlap overlaps)
-    -- TODO 'include_end' is used incorrectly, it becomes 'exclude_start'
+    -- TODO 'includeEnd' is used incorrectly, it becomes 'excludeStart'
     -- need to fix find_overlapping
     where overlaps = mapMaybe (findOverlapping includeEnd start) tracks
 
@@ -390,18 +390,18 @@ findOverlapping :: Bool -> ScoreTime -> [TrackTree.EventsNode]
     -> Maybe (Maybe TrackId, (TrackTime, TrackTime))
 findOverlapping excludeStart start = msum . map (find hasOverlap)
     where
-    -- This relies on the 'strip_empty_tracks' having been called.  The
+    -- This relies on the 'stripEmptyTracks' having been called.  The
     -- problem is that a zero duration slice after (0, 0) looks like (0, n).
     -- I want to emit an error if and only if there are events starting at >0
     -- in the (0, n) slice.  Those events will be evaluated twice if the (0, 0)
-    -- slice also got them.  But 'find_overlapping' only looks to see if prev
+    -- slice also got them.  But 'findOverlapping' only looks to see if prev
     -- events overlap 0, which means it emits an error for both the case with
     -- no events at >0, and with events >0.  Stripping empty tracks eliminates
     -- the false positive for no events at >0, while leaving the true positive
     -- for events at >0.
     --
     -- This seems pretty obscure and indirect, and I tried to come up with an
-    -- algorithm that didn't rely on 'strip_empty_tracks', but failed.
+    -- algorithm that didn't rely on 'stripEmptyTracks', but failed.
     hasOverlap track = case TrackTree.trackAround track of
         (prev : _, _) | isNote track && edge prev > start ->
             Just (TrackTree.trackId track,

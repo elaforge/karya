@@ -41,7 +41,7 @@ updateCallersRulers blockId pos delta = do
 
 -- | The block has changed size by adding or removing time at the given point.
 -- Find its callers and update the event durations.  This doesn't update any
--- rulers, so call either 'push_down_rulers' or 'update_callers_rulers'.
+-- rulers, so call either 'pushDownRulers' or 'updateCallersRulers'.
 updateCallers :: Ui.M m => BlockId -> TrackTime -> TrackTime
     -> m [Tree.Tree Update]
 updateCallers blockId pos delta = do
@@ -165,11 +165,11 @@ isNoteTrack = fmap ParseTitle.isNoteTrack . Ui.getTrackTitle
 {- | For a positive delta, copy the ruler from the callee block to its
     corresponding times in the top blocks, or delete time for a negative delta.
     Then propagate the ruler changes back down with
-    'Extract.push_down_recursive'.
+    'Extract.pushDownRecursive'.
 
     Another approach would be to copy or delete ruler in all the intermediate
     blocks too, which seems like I could then avoid
-    'Extract.push_down_recursive',  but I'd still need to renumber if changed
+    'Extract.pushDownRecursive',  but I'd still need to renumber if changed
     event durations made the measure count change.
 -}
 updateRulers :: Ui.M m => BlockId -> TrackTime -> TrackTime -> [Update] -> m ()

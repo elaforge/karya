@@ -50,26 +50,26 @@ negative = (==Types.Negative) . orientation
 {- NOTE [previous-pitch]
     There are many ways to get the previous pitch:
 
-    'prev_pitch' - The simplest, it uses 'Derive.ctx_prev_val', so it only
+    'prevPitch' - The simplest, it uses 'Derive.ctxPrevVal', so it only
     works when you are in a pitch track, and only gets the immediately previous
     pitch.  A special hack should make it work even if the pitch track is
     inverted and the previous pitch is in a different slice.
 
-    'prev_event_pitch' - This is like 'prev_pitch', except that it works at
+    'prevEventPitch' - This is like 'prevPitch', except that it works at
     the note track level.  It gets the entire previous event and picks out the
     last pitch it played.
 
-    'lookup_prev_pitch' - This uses 'Derive.state_note_track', which means that
+    'lookupPrevPitch' - This uses 'Derive.stateNoteTrack', which means that
     it should work even in an inversion under a note track.
 
-    'lookup_prev_logical_pitch' - This is actually an entirely different
+    'lookupPrevLogicalPitch' - This is actually an entirely different
     mechanism than the others.  Documented in 'Derive.NotePitchQuery'.
 
     Clearly this is too many.  Probably I can come up with a way to combine the
     first three.
 -}
 
--- ** from 'Derive.ctx_prev_val'
+-- ** from 'Derive.ctxPrevVal'
 
 prevControl :: Derive.ControlArgs -> Maybe (RealTime, Signal.Y)
 prevControl = Signal.last <=< prevVal
@@ -84,7 +84,7 @@ prevEventPitch :: PassedArgs Score.Event -> Maybe PSignal.Pitch
 prevEventPitch args =
     fmap snd . PSignal.last . Score.eventPitch =<< prevVal args
 
--- | Polymorphic version of 'prev_control' or 'prev_pitch'.
+-- | Polymorphic version of 'prevControl' or 'prevPitch'.
 prevValEnd :: Derive.Taggable a => PassedArgs a -> Maybe RealTime
 prevValEnd = extract <=< prevVal
     where
@@ -97,7 +97,7 @@ prevValEnd = extract <=< prevVal
 prevVal :: PassedArgs a -> Maybe a
 prevVal = Derive.ctxPrevVal . context
 
--- ** from 'Derive.state_prev_val'
+-- ** from 'Derive.statePrevVal'
 
 -- TODO do I really need so many ways to get the previous pitch?
 -- prev_note_pitch :: Derive.Deriver (Maybe (RealTime, PSignal.Pitch))
@@ -109,7 +109,7 @@ prevNotePitch :: RealTime -> Derive.Deriver (Maybe PSignal.Pitch)
 prevNotePitch start = justm prevNote $
     pure . (`PSignal.atNegative` start) . Score.eventPitch
 
--- | Get the previous note.  Unlike 'prev_val', this always gets the previous
+-- | Get the previous note.  Unlike 'prevVal', this always gets the previous
 -- Score.Event, even if you're evaluating a control track under the note track.
 --
 -- TODO it doesn't really belong here since it doesn't use PassedArgs, but
@@ -122,7 +122,7 @@ prevNote = do
     Derive.gets $ Derive.fromTagged <=< Map.lookup addr . Derive.statePrevVal
         . Derive.stateThreaded
 
--- ** 'Derive.state_pitch_map'
+-- ** 'Derive.statePitchMap'
 
 -- | Pitch at the time of the next event in this track.
 lookupNextPitch :: PassedArgs a -> Derive.Deriver (Maybe PSignal.Pitch)
@@ -132,7 +132,7 @@ lookupPrevPitch :: PassedArgs a -> Derive.Deriver (Maybe PSignal.Pitch)
 lookupPrevPitch = maybe (pure Nothing) lookupPitchAt . prevStart
 
 -- | Pitch at the time of the next note event of this track's
--- 'Derive.state_note_track'.
+-- 'Derive.stateNoteTrack'.
 lookupNextNotePitch :: ScoreTime -> Derive.Deriver (Maybe PSignal.Pitch)
 lookupNextNotePitch start =
     justm (noteAfter start <$> getNoteEvents) $
@@ -156,8 +156,8 @@ getNoteEvents = do
         =<< Derive.gets (Derive.stateNoteTrack . Derive.stateDynamic)
     Track.trackEvents <$> Derive.getTrack trackId
 
--- | Get a logical pitch at the given time, via 'Derive.state_pitch_map'.
--- As documented by 'Derive.state_pitch_map', the pitch map is unset while
+-- | Get a logical pitch at the given time, via 'Derive.statePitchMap'.
+-- As documented by 'Derive.statePitchMap', the pitch map is unset while
 -- evaluating the pitch map, so pitch calls that use this shouldn't be
 -- surprised if it's Nothing.
 lookupPitchAt :: TrackTime -> Derive.Deriver (Maybe PSignal.Pitch)
@@ -165,11 +165,11 @@ lookupPitchAt pos = justm (Internal.getDynamic Derive.statePitchMap) $
     \(maybeSig, logs) -> do
         mapM_ (Log.write . Log.addPrefix ("lookup_pitch_at " <> pretty pos)) $
             filter ((>=Log.Warn) . Log.msgPriority) logs
-        -- PSignal is actually in TrackTime, see 'Derive.state_pitch_map'.
+        -- PSignal is actually in TrackTime, see 'Derive.statePitchMap'.
         pure $ flip PSignal.at (RealTime.fromScore pos) =<< maybeSig
 
--- | Like 'lookup_pitch_at', except for parsed pitches.  Normally you'd pass
--- 'Derive.Call.get_pitch_functions' to make a 'Pitch.Pitch'.
+-- | Like 'lookupPitchAt', except for parsed pitches.  Normally you'd pass
+-- 'Derive.Call.getPitchFunctions' to make a 'Pitch.Pitch'.
 lookupParsedPitchAt :: (Pitch.Note -> Maybe a) -> TrackTime
     -> Derive.Deriver (Maybe a)
 lookupParsedPitchAt parsePitch pos =
@@ -205,7 +205,7 @@ eval ctx event prev = case Parse.parseExpr (Event.text event) of
 -- Actually, the pitch likely *has* been evaluated, I just can't get at it
 -- here.  If it's uninverted then I have the whole pitch track, and if it's
 -- inverted then the event at or after the end of the event will be included.
--- But 'Derive.Control.trim_signal' will clip that sample off to avoid
+-- But 'Derive.Control.trimSignal' will clip that sample off to avoid
 -- a spurious pitch change at the end of the note.
 evalNextPitch :: Derive.PitchArgs -> Derive.Deriver (Maybe PSignal.Pitch)
 evalNextPitch = maybe (pure Nothing) evalPitch . Lists.head . nextEvents
@@ -304,8 +304,8 @@ realRangeOrNext args = (,) <$> Derive.real start <*> Derive.real end
 -- | The current event's start and end times.
 --
 -- If the event has a duration, then use that.  Otherwise, if there is
--- a 'EnvKey.note_end', return that.  Otherwise, return 'next'.  However, if
--- there's an 'EnvKey.note_start' and it's past the event start, then this
+-- a 'EnvKey.noteEnd', return that.  Otherwise, return 'next'.  However, if
+-- there's an 'EnvKey.noteStart' and it's past the event start, then this
 -- event isn't contained within the range of its parent note, which means that
 -- its expected note end has also passed.  In that case, it returns
 -- (note_start, note_start), which should cause the call to just emit its final
@@ -372,7 +372,7 @@ normalizedStart args = Derive.at (- start args)
     divides control tracks into lots of little chunks it's not so simple to
     get the previous value.
 
-    Initially I relied entirely on 'Derive.ctx_prev_val' and a hack where
+    Initially I relied entirely on 'Derive.ctxPrevVal' and a hack where
     certain calls were marked as requiring the previous value, which 'slice'
     would then use.  The problem with that is that slice is working purely
     syntactically, and it doesn't know what's really in scope, nor does it
@@ -386,7 +386,7 @@ normalizedStart args = Derive.at (- start args)
 
     So the current solution is #1.
 
-    1. Extend the 'Derive.ctx_prev_val' mechanism to work even across sliced
+    1. Extend the 'Derive.ctxPrevVal' mechanism to work even across sliced
     tracks.  Since they are no longer evaluated in sequence, I have to save
     them in a `Map (BlockId, TrackId) (RealTime, Either Signal.Y
     PSignal.Pitch))`.  However, this is problematic in its own way because
@@ -410,7 +410,7 @@ normalizedStart args = Derive.at (- start args)
     3. If a call doesn't have a prev val already, it can go evaluate the prev
     event itself, which must be able to continue recursively until there really
     isn't a prev event.  This can do more work, but is appealing because it
-    removes the serialization requirement of 'Derive.ctx_prev_val'.
+    removes the serialization requirement of 'Derive.ctxPrevVal'.
         - This means if multiple calls want the prev val, it'll be evaluated
         multiple times, unless I cache it somehow.
         - I should clear out the next events so it doesn't get in a loop if it

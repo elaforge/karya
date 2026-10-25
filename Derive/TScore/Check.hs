@@ -148,7 +148,7 @@ parseFrom scope pos arg = case scope of
             }
 
 -- | Convert a block-level From into a track-level From for each tracknum.
--- Due to 'parse_from', the block From should have a 'from_block'.  It's ok
+-- Due to 'parseFrom', the block From should have a 'fromBlock'.  It's ok
 -- to have both block and track From, in this case the track From gives the
 -- tracknum from a different block.
 applyBlockFrom :: Config -> TrackNum -> Config -> Config
@@ -314,7 +314,7 @@ data Meter = Meter
     -- 4/4: [1, 0, 0, 0]
     -- > | ssss rrrr gggg mmmm |
     { meterPattern :: [T.Rank]
-    -- | This is the duration one one element of 'meter_pattern'.
+    -- | This is the duration one one element of 'meterPattern'.
     , meterStep :: T.Time
     -- | If true, beats fall at the end of measures.
     -- TODO has no effect yet, not even sure what it would be for
@@ -498,7 +498,7 @@ checkBarlines meter =
     cycleDur = meterDuration meter
     beatRank = Map.fromList $ filter ((>0) . snd) $
         zip (Lists.range_ 0 (meterStep meter))
-            -- Two bars, to ensure 'check_beat' can always find the next beat.
+            -- Two bars, to ensure 'checkBeat' can always find the next beat.
             (meterPattern meter ++ meterPattern meter)
     warn i msg = "barline check: token " <> showt i <> ": " <> msg
 

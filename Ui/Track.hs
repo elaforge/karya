@@ -77,7 +77,7 @@ type SetStyle = (TrackBg, Event.EventStyle)
 -- supplied by "Ui.Sync".
 data SetStyleHigh = SetStyleHigh
     { _trackBg :: TrackBg
-    -- | The arguments are what 'Cmd.Internal.event_style' needs to figure out
+    -- | The arguments are what 'Cmd.Internal.eventStyle' needs to figure out
     -- a style.
     , _setEventStyle :: forall a. Id.Namespace -> Map BlockId a -> BlockId
         -> Bool -- has note track children?

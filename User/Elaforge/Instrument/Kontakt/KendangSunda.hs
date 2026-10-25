@@ -51,7 +51,7 @@ replaceDet = (calls++) . filter ((`notElem` map fst calls) . fst)
         , ("e^", cDet (Just High))
         ]
 
--- | Just like the default, except force 'pitch_control' to 0.
+-- | Just like the default, except force 'pitchControl' to 0.
 cDong :: Derive.Generator Derive.Note
 cDong = CUtil.drumCall config "o" dong
     where
@@ -63,7 +63,7 @@ callConfig = CUtil.callConfig { CUtil._tuningControl = Just tuningControl }
 
 data Pitch = Low | Middle | High deriving (Show)
 
--- | Like the default, except set @+dong@ and force 'pitch_control' if Pitch is
+-- | Like the default, except set @+dong@ and force 'pitchControl' if Pitch is
 -- given.  Of course, I could also set +det+low etc. and it would work with
 -- integration.  Ok, so don't change the attrs, but set the control and have
 -- separate defaults.

@@ -44,7 +44,7 @@ zoomFactor viewId dur
 setZoom :: Cmd.M m => ViewId -> Zoom.Zoom -> m ()
 setZoom viewId = modifyZoom viewId . const
 
--- | Set time scroll, clipping so it doesn't scroll past 'Block.block_end'.
+-- | Set time scroll, clipping so it doesn't scroll past 'Block.blockEnd'.
 setTimeOffset :: Cmd.M m => ViewId -> TrackTime -> m ()
 setTimeOffset viewId offset = do
     view <- Ui.getView viewId

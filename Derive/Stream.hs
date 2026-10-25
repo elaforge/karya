@@ -271,7 +271,7 @@ zip4 as bs cs = emap $ LEvent.zip4 as bs cs
 
 -- * misc util
 
--- | Like 'Score.short_events', but works on a Stream.
+-- | Like 'Score.shortEvents', but works on a Stream.
 prettyShortEvents :: Stream Score.Event -> Text
 prettyShortEvents = pretty . Pretty.formattedList '[' ']' . shortEvents
 

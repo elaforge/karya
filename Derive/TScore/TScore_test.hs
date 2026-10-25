@@ -397,7 +397,7 @@ integrate source = do
         =<< TScore.integrate makeExtDur tscore
 
 -- | Tests exercise tscore, not the deriver, so don't give them a derive
--- environment.  'TScore.standalone_duration' is the one that does.
+-- environment.  'TScore.standaloneDuration' is the one that does.
 makeExtDur :: TScore.MakeExternalCallDuration
 makeExtDur = const $ Right TScore.noExternalDuration
 

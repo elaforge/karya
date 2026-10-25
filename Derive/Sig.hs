@@ -499,7 +499,7 @@ manyPairs name doc = parser (argDoc expected) $ \state -> do
     pairs (a : b : xs) = (a, b) : pairs xs
     pairs _ = []
 
--- | Like 'many_pairs', but require at least one pair.
+-- | Like 'manyPairs', but require at least one pair.
 many1Pairs :: forall a b. (Typecheck.Typecheck a,  Typecheck.Typecheck b) =>
     ArgName -> Doc.Doc -> Parser (NonEmpty (a, b))
 many1Pairs name doc = nonEmpty name $ manyPairs name doc
@@ -595,7 +595,7 @@ fromVal state val = run state $ case Typecheck.fromVal val of
     where start = Event.start $ Derive.ctxEvent $ stateContext state
 
 -- This can't be defined in Derive.Typecheck, because it uses Eval, and Eval
--- imports Typecheck.  It could be in Eval, but here it's closer to 'from_val',
+-- imports Typecheck.  It could be in Eval, but here it's closer to 'fromVal',
 -- which uses its result.
 instance Typecheck.Typecheck Derive.NoteDeriver where
     fromVal = quotedToDeriver

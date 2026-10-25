@@ -100,7 +100,7 @@ data Config = Config
     , configDefaultLaras :: !Laras
     } deriving (Show)
 
--- | This is a specialized version of 'scale_map' that uses base octave and
+-- | This is a specialized version of 'scaleMap' that uses base octave and
 -- low and high pitches to compute the range.
 instrumentScaleMap :: Config -> Instrument -> ScaleMap
 instrumentScaleMap config

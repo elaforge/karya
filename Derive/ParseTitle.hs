@@ -79,7 +79,7 @@ parseControlTitle = ParseA.parse1 pControlTitle
 data ControlType
     -- | Tempo track with an optional modifying symbol.
     = Tempo (Maybe Expr.Symbol)
-    -- | Pitch track that sets a ScaleId (unless it's 'Pitch.empty_scale'),
+    -- | Pitch track that sets a ScaleId (unless it's 'Pitch.emptyScale'),
     -- and sets the given pitch signal.
     | Pitch Pitch.ScaleId (Either TrackCall ScoreT.PControl)
     -- | Control track with an optional combining operator.
@@ -140,7 +140,7 @@ pTypeAnnotation = do
 
 -- ** unparse
 
--- | Invert 'parse_control_title'.
+-- | Invert 'parseControlTitle'.
 controlTypeToTitle :: ControlType -> Text
 controlTypeToTitle ctype = Text.unwords $ case ctype of
     Tempo sym -> "tempo" : maybeSym sym
@@ -194,7 +194,7 @@ titleToControl title = case parseControlType title of
 isControlTrack :: Text -> Bool
 isControlTrack = not . isNoteTrack
 
--- | This is like 'is_control_track' but doesn't include pitch tracks.
+-- | This is like 'isControlTrack' but doesn't include pitch tracks.
 isSignalTrack :: Text -> Bool
 isSignalTrack title =
     isControlTrack title && case parseControlType title of

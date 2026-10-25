@@ -177,17 +177,17 @@ vTremolo = "ly-tremolo"
 
 -- * ly-global
 
--- | String: should be parseable by 'Meter.parse_meter',
+-- | String: should be parseable by 'Meter.parseMeter',
 -- e.g. @\'3/4\'@.  Used only on @>ly-global@ events.
 vMeter :: Env.Key
 vMeter = "ly-meter"
 
--- | String: this has the same format as 'v_meter', but it affects the rhythmic
+-- | String: this has the same format as 'vMeter', but it affects the rhythmic
 -- spelling for the instrument.
 vSubdivision :: Env.Key
 vSubdivision = "ly-subdivision"
 
--- | String: Gives the title of a new movement.  An event with 'ly_global'
+-- | String: Gives the title of a new movement.  An event with 'lyGlobal'
 -- instrument and this env val will cause a movement break.
 vMovement :: Env.Key
 vMovement = "ly-movement"

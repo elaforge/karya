@@ -102,11 +102,11 @@ controlVals :: Cmd.M m => Source -> m ScoreT.ControlValMap
 controlVals source = do
     dyn <- dynamic source
     pos <- getRealtime source
-    -- Dynamic doesn't record 'Derive.state_event_serial', so the randomization
+    -- Dynamic doesn't record 'Derive.stateEventSerial', so the randomization
     -- will likely be different.
     PlayUtil.evalWithDynamic dyn (Derive.controlsAt pos)
 
--- | Like 'control_vals', but without control functions.
+-- | Like 'controlVals', but without control functions.
 rawControlVals :: Cmd.M m => Source -> m ScoreT.TypedControlValMap
 rawControlVals source = do
     dyn <- dynamic source
@@ -148,7 +148,7 @@ type ControlVals =
 
 -- | Get the first and last values for each instrument.  This can be used to
 -- show which controls the each instrument uses, which in turn can be used
--- to set its 'Instrument.config_controls', to make sure it is always
+-- to set its 'Instrument.configControls', to make sure it is always
 -- initialized consistently.
 instControls :: Cmd.M m => BlockId -> m (Map ScoreT.Instrument ControlVals)
 instControls blockId =
@@ -206,7 +206,7 @@ inverseTempoFunc time = do
 blockEvents :: Cmd.M m => BlockId -> m [LEvent.LEvent Score.Event]
 blockEvents = fmap normalizeEvents . blockEventsUnnormalized
 
--- | 'normalize_events' is important for display, but I can't do it if I'm
+-- | 'normalizeEvents' is important for display, but I can't do it if I'm
 -- going to pass to 'convert', because convert should do the normalization
 -- itself.
 blockEventsUnnormalized :: Cmd.M m => BlockId -> m [LEvent.LEvent Score.Event]
@@ -223,7 +223,7 @@ blockUncachedEvents blockId = normalizeEvents . Stream.toList
 normalizeEvents :: [LEvent.LEvent Score.Event] -> [LEvent.LEvent Score.Event]
 normalizeEvents = map (fmap Score.normalize)
 
--- | Get 'block_events' from the cache and convert to MIDI performer events.
+-- | Get 'blockEvents' from the cache and convert to MIDI performer events.
 blockMidiEvents :: Cmd.M m => BlockId -> m [LEvent.LEvent Types.Event]
 blockMidiEvents blockId =
     midiConvert . LEvent.eventsOf =<< blockEventsUnnormalized blockId
@@ -273,7 +273,7 @@ selSamplerEvents source = do
     pure $ Text.unwords ("%" : "build/opt/sampler-im" : map txt args) <> "\n"
         <> out
 
--- | Like 'sel_events' but take the root derivation.
+-- | Like 'selEvents' but take the root derivation.
 rootSelEvents :: Cmd.M m => m [Score.Event]
 rootSelEvents = getSelEvents Root blockEvents
 
@@ -328,7 +328,7 @@ stripStack = map $ \event -> event { Score.eventStack = Stack.empty }
 stripEnv :: [Score.Event] -> [Score.Event]
 stripEnv = map $ \event -> event { Score.eventEnviron = mempty }
 
--- | Pretty-print events, presumably from 'sel_events'.  Extract the given
+-- | Pretty-print events, presumably from 'selEvents'.  Extract the given
 -- fields, and format them in columns.
 --
 -- There are a set of e_* functions designed for this.  E.g.
@@ -383,7 +383,7 @@ performFrom = do
 
 -- ** implementation
 
--- | Like 'get_sel_events_logs', but filter out the LEvent.Logs.
+-- | Like 'getSelEventsLogs', but filter out the LEvent.Logs.
 getSelEvents :: Cmd.M m => Source
     -> (BlockId -> m [LEvent.LEvent Score.Event]) -> m [Score.Event]
 getSelEvents source =
@@ -393,7 +393,7 @@ getSelEvents source =
 -- | Get events derived in the selected range.
 getSelEventsLogs :: Cmd.M m => Source
     -> (BlockId -> m [LEvent.LEvent Score.Event]) -- ^ derive events in the
-    -- given block, e.g. via 'block_events' or 'block_events_unnormalized'
+    -- given block, e.g. via 'blockEvents' or 'blockEventsUnnormalized'
     -> m [LEvent.LEvent Score.Event]
 getSelEventsLogs = getSel Score.eventStart Score.eventStack
 
@@ -440,7 +440,7 @@ inRange startOf start end =
         | start == 0 = False
         | otherwise = ts < start
 
--- | Like 'in_range', but use the stack to check for ScoreTime range.
+-- | Like 'inRange', but use the stack to check for ScoreTime range.
 inScoreRange :: (a -> Stack.Stack) -> [BlockId] -> [TrackId]
     -> ScoreTime -> ScoreTime -> [LEvent.LEvent a] -> [LEvent.LEvent a]
 inScoreRange stackOf blockIds trackIds start end = filter $ LEvent.logOr $
@@ -514,7 +514,7 @@ getSelMidi source = do
     events <- blockMidi blockId
     pure $ inRange Midi.wmsgTs start end events
 
--- | Get all logs whose 'Log.msg_text' matches a regex.
+-- | Get all logs whose 'Log.msgText' matches a regex.
 logsLike :: Cmd.M m => BlockId -> String -> m [Log.Msg]
 logsLike blockId regex = do
     logs <- LEvent.logsOf <$> blockMidi blockId
@@ -593,7 +593,7 @@ entryEvents entry = case entry of
 
 type Ratio = Ratio.Rational
 
--- | A hook for 'Cmd.hooks_selection'.
+-- | A hook for 'Cmd.hooksSelection'.
 chordHook :: Cmd.M m => [(ViewId, Maybe Cmd.TrackSelection)] -> m ()
 chordHook = mapM_ (uncurry setChordStatus)
 

@@ -2,7 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
--- | This holds the 'view_id_to_ptr' global variable.  Only very low level
+-- | This holds the 'viewIdToPtr' global variable.  Only very low level
 -- modules should import this.
 module Ui.PtrMap (
     -- * error

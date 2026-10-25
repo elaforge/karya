@@ -136,7 +136,7 @@ c_mohra_youtube = source "Melakkaveri Balaji" $
         , (ga.din, o.od)
         ]
 
--- | Misra version of 'c_mohra'.
+-- | Misra version of 'cMohra'.
 misra1 :: Korvai
 misra1 = date 2019 4 14 $ ganesh $ korvai1 Tala.misraChapu mridangam id
     (a1, a2, a1) (b1, b2, b3)

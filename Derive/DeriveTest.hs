@@ -232,7 +232,7 @@ deriveTracksSetup setup title tracks = deriveBlocksSetup setup
 
 -- ** derive block variations
 
--- These are all built on 'derive_block_standard', with various things
+-- These are all built on 'deriveBlockStandard', with various things
 -- specialized.
 
 -- | Create multiple blocks, and derive the first one.
@@ -252,7 +252,7 @@ deriveBlockSetup setup =
     deriveBlockStandard (withEnviron defaultEnviron <> setup)
         defaultCmdState mempty mempty
 
--- | Like 'derive_block_setup', but exec the StateId.
+-- | Like 'deriveBlockSetup', but exec the StateId.
 deriveBlockSetupM :: Setup -> Ui.StateId a -> BlockId -> Derive.Result
 deriveBlockSetupM setup create =
     deriveBlockStandard (withEnviron defaultEnviron <> setup)
@@ -709,7 +709,7 @@ eDynRounded :: Score.Event -> [(RealTime, Signal.Y)]
 eDynRounded = Lists.dropDups id . map (second (Num.roundDigits 2))
     . eControl Controls.dynamic
 
--- | Like 'e_nns', but drop discontinuities.
+-- | Like 'eNns', but drop discontinuities.
 --
 -- TODO don't use this for new tests, this is just left over from pre-linear
 -- segments so I don't have to update a million tests.
@@ -719,14 +719,14 @@ eNnsOld e
     | otherwise = Lists.dropDups snd $ Lists.dropInitialDups fst sig
     where (sig, errs) = eNnsErrors e
 
--- | Like 'e_nns_errors', but throw an exception if there are errors.
+-- | Like 'eNnsErrors', but throw an exception if there are errors.
 eNns :: HasCallStack => Score.Event -> [(RealTime, Pitch.NoteNumber)]
 eNns e
     | not (null errs) = error $ "errors flattening signal: " <> show errs
     | otherwise = Lists.dropDups id sig
     where (sig, errs) = eNnsErrors e
 
--- | Like 'e_nns', but round to cents to make comparison easier.
+-- | Like 'eNns', but round to cents to make comparison easier.
 eNnsRounded :: Score.Event -> [(RealTime, Pitch.NoteNumber)]
 eNnsRounded = map (second (Num.roundDigits 2)) . eNns
 

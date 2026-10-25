@@ -114,8 +114,8 @@ cHighlightOutOfRange = Derive.transformer Module.prelude
         \ in NNs.")
     $ Sig.call0t $ \args deriver -> outOfRange (Args.start args) deriver
 
--- | Highlight with 'Color.Warning' if there is 'EnvKey.instrument_top' or
--- 'EnvKey.instrument_bottom' and the pitch is above or below it,
+-- | Highlight with 'Color.Warning' if there is 'EnvKey.instrumentTop' or
+-- 'EnvKey.instrumentBottom' and the pitch is above or below it,
 -- respectively.
 outOfRange :: ScoreTime -> Derive.NoteDeriver -> Derive.NoteDeriver
 outOfRange pos deriver = do

@@ -50,7 +50,7 @@ pitchNn :: PSignal.Transposed -> Derive.Deriver Pitch.NoteNumber
 pitchNn = either (Derive.throw . ("evaluating pitch nn: " <>) . pretty)
     pure . PSignal.pitchNn
 
--- | Like 'pitch_nn', but return the Note.
+-- | Like 'pitchNn', but return the Note.
 pitchNote :: PSignal.Transposed -> Derive.Deriver Pitch.Note
 pitchNote = either (Derive.throw . ("evaluating symbolic pitch: " <>) . pretty)
     pure . PSignal.pitchNote

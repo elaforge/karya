@@ -173,8 +173,8 @@ destTrackIds = \case
 
     (source_track_id, (destination_track_id, index))
 
-    For 'block_integrated', the source_track_id should point to a track in the
-    source block.  For 'block_integrated_tracks' it should point to a track
+    For 'blockIntegrated', the source_track_id should point to a track in the
+    source block.  For 'blockIntegratedTracks' it should point to a track
     within its own block.  The destination_track_id should always point to
     a track in the same block.
 -}
@@ -444,7 +444,7 @@ joinCollapsed = id
 --     . List.groupBy (\a b -> a == collapsed_track && b == collapsed_track)
 
 -- | This is not exported so callers are forced to go through
--- 'block_display_tracks'.
+-- 'blockDisplayTracks'.
 displayTrack :: Track -> DisplayTrack
 displayTrack track
     | hasFlag Merge = mergedTrack
@@ -569,7 +569,7 @@ data View = View
     , viewRect :: !Rect.Rect
     , viewPadding :: !Padding
     -- | Contents of the status line.  Map (sort_order, name) contents.  This
-    -- is formatted with 'show_status' and goes in the bar at the bottom of the
+    -- is formatted with 'showStatus' and goes in the bar at the bottom of the
     -- window.
     , viewStatus :: !(Map (Int, Text) Text)
     , viewTrackScroll :: !Types.Width
@@ -594,7 +594,7 @@ instance DeepSeq.NFData View where
         `seq` zoom `seq` selections `seq` ()
 
 -- | Construct a View, using default values for most of its fields.
--- Don't construct views using View directly since 'State.create_view'
+-- Don't construct views using View directly since 'State.createView'
 -- overwrites view_tracks, and maybe more in the future.
 view :: Block -> BlockId -> Rect.Rect -> Zoom.Zoom -> View
 view block blockId rect zoom = View
@@ -656,7 +656,7 @@ visibleTrack :: View -> Types.Width
 visibleTrack = viewVisibleTrack
 
 -- | Get the rect of the track area within the view.  This is used with
--- 'set_track_rect' to set the size of the visible track area, minus the
+-- 'setTrackRect' to set the size of the visible track area, minus the
 -- extra GUI bits around it.
 trackRect :: View -> Rect.Rect
 trackRect (View { viewRect = rect, viewPadding = padding }) = Rect.Rect
@@ -666,7 +666,7 @@ trackRect (View { viewRect = rect, viewPadding = padding }) = Rect.Rect
     , h = Rect.h rect - top padding - bottom padding
     }
 
--- | The inverse of 'track_rect'  Use this to set the track area area to
+-- | The inverse of 'trackRect'  Use this to set the track area area to
 -- a certain size.
 setTrackRect :: View -> Rect.Rect -> Rect.Rect
 setTrackRect (View { viewPadding = padding }) rect = Rect.Rect

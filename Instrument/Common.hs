@@ -114,8 +114,8 @@ addEnviron key val =
     notes to get pizz even if there isn't a specifically nv pizz variant.
 
     This also means that if a previous attr is a subset of a later one, the
-    later one will never be selected.  'overlapping_attributes' will check for
-    that, but normally you use a constructor that calls 'sort_attributes' to
+    later one will never be selected.  'overlappingAttributes' will check for
+    that, but normally you use a constructor that calls 'sortAttributes' to
     make sure that can't happen.
 -}
 newtype AttributeMap a = AttributeMap [(Attrs.Attributes, a)]
@@ -145,7 +145,7 @@ lookupAttributes attrs (AttributeMap table) =
     List.find ((attrs `Attrs.contain`) . fst) table
 
 -- | Figured out if any attributes shadow other attributes.  I think this
--- shouldn't happen if you called 'sort_attributes', or used any of the
+-- shouldn't happen if you called 'sortAttributes', or used any of the
 -- constructors other than 'AttributeMap'.
 overlappingAttributes :: AttributeMap a -> [Text]
 overlappingAttributes (AttributeMap table) =
@@ -158,7 +158,7 @@ overlappingAttributes (AttributeMap table) =
             <> ShowVal.showVal otherAttr
         Nothing -> Nothing
 
--- | 'lookup_attributes' looks for the first subset, which means that a smaller
+-- | 'lookupAttributes' looks for the first subset, which means that a smaller
 -- set of attributes can shadow a larger set.  Since it's annoying to have to
 -- worry about order, sort larger sets to the back.
 --
@@ -173,13 +173,13 @@ sortAttributes = Lists.sortOn (\(a, _) -> - Set.size (Attrs.toSet a))
 -- | Configuration for a specific allocation of an instrument in a specific
 -- score.
 data Config = Config
-    -- | This is a local version of 'common_environ'.  Overlayed on the
-    -- instrument config 'common_environ'.
+    -- | This is a local version of 'commonEnviron'.  Overlayed on the
+    -- instrument config 'commonEnviron'.
     { configEnviron :: REnv.Environ
-    -- | This is the control equivalent to 'config_environ'.  These
+    -- | This is the control equivalent to 'configEnviron'.  These
     -- controls are merged using their default mergers in the note call.
     -- Being in the note call means that the merge should only happen once.
-    -- 'config_environ', on the other hand, is applied when the instrument
+    -- 'configEnviron', on the other hand, is applied when the instrument
     -- comes into scope, which should be safe, since merging the environ is
     -- idempotent.
     --

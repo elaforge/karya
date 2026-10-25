@@ -39,7 +39,7 @@ makeEvent args dyn start dur integrate flags = do
     cvmap <- Derive.controlsAt start
     makeEventControlVals cvmap args dyn start dur integrate flags
 
--- | Specialized version of 'make_event' just so I can avoid calling
+-- | Specialized version of 'makeEvent' just so I can avoid calling
 -- Derive.controls_at twice.
 makeEventControlVals :: ScoreT.ControlValMap -> Derive.PassedArgs a
     -> Derive.Dynamic -> RealTime -> RealTime -> Text -> Flags.Flags
@@ -79,7 +79,7 @@ trimControlVals start = \case
     val -> val
 
 -- | Stash the dynamic value from the ControlValMap in
--- 'Controls.dynamic_function'.  Gory details in NOTE [EnvKey.dynamic_val].
+-- 'Controls.dynamicFunction'.  Gory details in NOTE [EnvKey.dynamic_val].
 stashConvertValues :: ScoreT.ControlValMap -> RealTime -> Env.Environ
     -> Env.Environ
 stashConvertValues vals offset =
@@ -104,6 +104,6 @@ getStartOffset start = do
     pure $ startS + startT
 
 -- | For inverted tracks, this trimming should already be done by
--- 'Derive.Control.trim_signal'.
+-- 'Derive.Control.trimSignal'.
 trimPitch :: RealTime -> PSignal.PSignal -> PSignal.PSignal
 trimPitch = PSignal.dropBefore
