@@ -4,8 +4,10 @@
 
 This lexes just enough Haskell to skip string literals, char literals, line
 comments, (nested) block comments, numeric literals, and hsc2hs directives,
-then applies `transform` to each identifier in the code.  There are no flags
-for the transformation, just edit `transform`.
+then applies `transform` to each identifier in the code.  With --comments,
+it's inverted: code is left alone, and `transform` is applied to haddock-style
+'quoted' identifiers inside comments.  There are no flags for the
+transformation, just edit `transform`.
 """
 
 import argparse
@@ -18,9 +20,11 @@ import sys
 SYMBOL = set('!#$%&*+./<=>?@\\^|-~:')
 SYMBOLS = re.compile(r'[!#$%&*+./<=>?@\\^|~:-]+')
 DASHES = re.compile(r'--+$')
+
 # Unicode letters are allowed, but an identifier can't start with a digit.
 # \w includes _ and unicode letters and digits.
 IDENT = re.compile(r"[^\W\d][\w']*")
+
 # Lexed separately since they aren't identifiers, but '0x1f' looks like one
 # once the leading digit is consumed.
 NUMBER = re.compile(r'''
@@ -28,6 +32,7 @@ NUMBER = re.compile(r'''
     # The fraction requires a digit after the '.', so '[1..2]' isn't a float.
     | \d[\d_]* (?: \. \d[\d_]* )? (?: [eE][-+]?\d[\d_]* )?
 ''', re.VERBOSE)
+
 # Pragmas whose body is Haskell, and hence gets transformed like any other
 # code.  Unlisted ones such as LANGUAGE or OPTIONS_GHC are skipped along with
 # the other block comments.  SCC labels aren't really identifiers, but they're
@@ -38,6 +43,7 @@ PRAGMA = re.compile(r'''
         | MINIMAL | COMPLETE | DEPRECATED | WARNING | RULES | ANN | SCC
     ) \b
 ''', re.VERBOSE | re.IGNORECASE)
+
 # hsc2hs directives, whose arguments are C, not Haskell, e.g.
 # '(#poke Struct, some_field)' or '#size Struct'.  '##ifdef' etc. are cpp
 # directives passed through by hsc2hs.  '#enum's leading type and constructor
@@ -49,28 +55,37 @@ DIRECTIVE = re.compile(r'''
         | ifdef | ifndef | if | elif | else | endif | error | warning
     ) \b
 ''', re.VERBOSE)
+
 # 'x', '\n', '\DEL', '\65'.  Not a prime, which is handled separately.
 CHAR = re.compile(r"'(?:\\[^&]?[0-9A-Za-z]*|\\&|[^\\'])'")
+
 # A string gap: backslash, whitespace, backslash.
 GAP = re.compile(r'\\\s+\\')
+
+# A haddock-style 'reference' in a comment, possibly qualified, as 'M.x_y'.
+# It can't directly follow an identifier char, so "it's x_y's" is not a
+# reference.  The name is greedy so 'x'' is the name x'.
+QUOTED = re.compile(r"(?<![\w'])'((?:[A-Z][\w']*\.)*[^\W\d][\w']*)'(?!\w)")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('-i', '--in-place', action='store_true',
         help='modify files in place, instead of writing to stdout')
+    parser.add_argument('-c', '--comments', action='store_true',
+        help="transform only 'quoted' identifiers in comments, not code")
     parser.add_argument('file', nargs='*', help='default: stdin')
     args = parser.parse_args()
 
     if not args.file:
         if args.in_place:
             parser.error('--in-place requires files')
-        sys.stdout.write(map_idents(transform, sys.stdin.read()))
+        sys.stdout.write(map_idents(transform, sys.stdin.read(), args.comments))
         return
     for fname in args.file:
         with open(fname) as fp:
             source = fp.read()
-        out = map_idents(transform, source)
+        out = map_idents(transform, source, args.comments)
         if not args.in_place:
             sys.stdout.write(out)
         elif out != source:
@@ -132,9 +147,10 @@ camel_omit = set([
 ])
 
 
-def map_idents(transform, source):
+def map_idents(transform, source, comments=False):
     """Apply transform to each identifier in code, but not in strings or
-    comments.
+    comments.  If comments is True, instead apply it only to 'quoted'
+    identifiers in comments.
     """
     out = []
     i = 0
@@ -157,12 +173,14 @@ def map_idents(transform, source):
             # Transform the body, but leave the pragma word itself alone.
             body = j - 3 if source[j-3:j] == '#-}' else j
             out.append(m.group())
-            out.append(map_idents(transform, source[m.end():body]))
+            out.append(map_idents(transform, source[m.end():body], comments))
             out.append(source[body:j])
             i = j
         elif source.startswith('{-', i):
             j = block_comment_end(source, i)
-            out.append(source[i:j])
+            out.append(
+                map_quoted(transform, source[i:j]) if comments
+                else source[i:j])
             i = j
         elif c == '#' and (m := DIRECTIVE.match(source, i)):
             j = directive_end(source, m.end(), brace='{' in m.group())
@@ -171,21 +189,36 @@ def map_idents(transform, source):
         elif c in SYMBOL:
             m = SYMBOLS.match(source, i)
             j = m.end()
-            if DASHES.match(m.group()):
+            is_comment = bool(DASHES.match(m.group()))
+            if is_comment:
                 j = source.find('\n', i)
                 j = end if j == -1 else j
-            out.append(source[i:j])
+            out.append(
+                map_quoted(transform, source[i:j]) if comments and is_comment
+                else source[i:j])
             i = j
         elif m := NUMBER.match(source, i):
             out.append(m.group())
             i = m.end()
         elif m := IDENT.match(source, i):
-            out.append(transform(m.group(), is_qualified(source, i)))
+            name = m.group()
+            out.append(
+                name if comments else transform(name, is_qualified(source, i)))
             i = m.end()
         else:
             out.append(c)
             i += 1
     return ''.join(out)
+
+
+def map_quoted(transform, comment):
+    """Apply transform to each 'quoted' identifier in a comment."""
+    def replace(m):
+        *modules, name = m.group(1).split('.')
+        parts = [transform(m, False) for m in modules]
+        parts.append(transform(name, bool(modules)))
+        return "'" + '.'.join(parts) + "'"
+    return QUOTED.sub(replace, comment)
 
 
 def directive_end(source, i, brace):
