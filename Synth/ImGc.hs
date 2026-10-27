@@ -50,7 +50,6 @@ instance Semigroup Stats where
     Stats a1 a2 a3 a4 <> Stats b1 b2 b3 b4 =
         Stats (a1<>b1) (a2+b2) (a3+b3) (a4+b4)
 instance Monoid Stats where
-    mappend = (<>)
     mempty = Stats mempty 0 0 0
 
 showStats :: Stats -> Text

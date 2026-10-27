@@ -174,7 +174,6 @@ instance Monoid Settings where
         , configPitchBendRange = Nothing
         , configControlDefaults = Nothing
         }
-    mappend = (<>)
 
 pitchBendRange = Lens.lens configPitchBendRange
     (\r a -> r { configPitchBendRange = a })

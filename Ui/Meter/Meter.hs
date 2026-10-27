@@ -80,9 +80,7 @@ instance Pretty Meter where
 instance Semigroup Meter where
     meter1 <> meter2 = meter (meterConfig meter1)
         (meterSections meter1 <> meterSections meter2)
-instance Monoid Meter where
-    mempty = emptyMeter
-    mappend = (<>)
+instance Monoid Meter where mempty = emptyMeter
 
 emptyMeter :: Meter
 emptyMeter = Meter defaultConfig []

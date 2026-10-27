@@ -329,7 +329,6 @@ instance Semigroup NoteTrack where
         NoteTrack (events1 <> events2) (Maps.mappend controls1 controls2)
 instance Monoid NoteTrack where
     mempty = NoteTrack mempty mempty
-    mappend = (<>)
 
 mergeNotes :: [Note] -> [NoteTrack]
 mergeNotes = map makeTrack . Lists.groupSort noteIndex

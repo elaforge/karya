@@ -72,7 +72,6 @@ type Indent = Int
 instance Semigroup Doc where (<>) = (:+)
 instance Monoid Doc where
     mempty = Text mempty
-    mappend = (<>)
 
 instance String.IsString Doc where
     fromString = text . String.fromString
@@ -125,7 +124,6 @@ instance Semigroup BreakType where (<>) = max
 
 instance Monoid BreakType where
     mempty = NoSpace
-    mappend = (<>)
 
 -- | Soft break with no space.
 (</>) :: Doc -> Doc -> Doc
@@ -576,7 +574,6 @@ instance Semigroup B where
 
 instance Monoid B where
     mempty = B mempty 0
-    mappend = (<>)
     mconcat [] = mempty
     mconcat bs = B (mconcat builders) (Num.sum lens)
         where (builders, lens) = unzip [(b, len) | B b len <- bs, len /= 0]

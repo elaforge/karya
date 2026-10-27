@@ -262,7 +262,6 @@ instance Semigroup Parser where
         pure (matches1 ++ matches2, rest2)
 instance Monoid Parser where
     mempty = Parser $ \tokens -> [([], tokens)]
-    mappend = (<>)
 
 instance String.IsString Parser where
     fromString = literal . txt

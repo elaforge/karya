@@ -22,9 +22,7 @@ instance Semigroup Module where
         | Text.null m2 = Module m1
         | otherwise = Module $ m1 <> "." <> m2
 
-instance Monoid Module where
-    mempty = ""
-    mappend = (<>)
+instance Monoid Module where mempty = ""
 
 -- | This marks a standard library of \"fundamental\" calls.  They may also
 -- interact more intimately with the builtin derivation machinery.  Imported

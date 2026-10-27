@@ -63,9 +63,7 @@ instance Semigroup Styled where
     s1 <> Styled _ t2 | Text.null t2 = s1
     s1 <> s2 = Branch s1 s2
 
-instance Monoid Styled where
-    mempty = Styled mempty ""
-    mappend = (<>)
+instance Monoid Styled where mempty = Styled mempty ""
 
 instance String.IsString Styled where
     fromString = Styled mempty . String.fromString
@@ -155,7 +153,6 @@ instance Monoid Style where
         , _bold = False
         , _underline = False
         }
-    mappend = (<>)
 
 data Color = Ansi !AnsiColor | Rgb !RgbColor
     deriving (Eq, Show)

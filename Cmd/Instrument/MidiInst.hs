@@ -152,7 +152,6 @@ instance Semigroup Code where
         Code (lib1<>lib2) (merge post1 post2) (cmds1<>cmds2) (thru1<|>thru2)
 instance Monoid Code where
     mempty = Code mempty (,[]) [] Nothing
-    mappend = (<>)
 
 merge :: (b -> (c, [log])) -> (a -> (b, [log])) -> (a -> (c, [log]))
 merge f1 f2 = (\(b, logs) -> (logs++) <$> f1 b) . f2

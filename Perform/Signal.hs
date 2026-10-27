@@ -109,7 +109,6 @@ instance Semigroup (Signal kind) where
 
 instance Monoid (Signal kind) where
     mempty = Signal Segment.empty
-    mappend = (<>)
     mconcat = Signal . Segment.concat (Just (==)) Segment.numInterpolate
         . map _signal . filter (not . null)
 

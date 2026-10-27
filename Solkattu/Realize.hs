@@ -175,9 +175,7 @@ strokeToSequence2 = S.singleton . S.Note . Solkattu.Note . Solkattu.note
 data Emphasis = Light | Normal | Heavy deriving (Eq, Ord, Show)
 
 instance Semigroup Emphasis where (<>) = max
-instance Monoid Emphasis where
-    mempty = Normal
-    mappend = (<>)
+instance Monoid Emphasis where mempty = Normal
 
 instance Pretty Emphasis where
     pretty Light = "^"
@@ -340,7 +338,6 @@ instance Ord sollu => Semigroup (StrokeMap sollu stroke) where
         StrokeMap (a1<>a2) (b1<>b2) (c1<>c2)
 instance Ord sollu => Monoid (StrokeMap sollu stroke) where
     mempty = StrokeMap mempty mempty mempty
-    mappend = (<>)
 
 instance (Pretty sollu, Pretty stroke) => Pretty (StrokeMap sollu stroke) where
     format = Pretty.formatGCamel

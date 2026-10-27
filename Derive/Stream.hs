@@ -80,7 +80,6 @@ instance Semigroup Sorted where
     _ <> _ = Unsorted
 instance Monoid Sorted where
     mempty = Sorted
-    mappend = (<>)
 
 emap :: ([LEvent.LEvent a] -> [LEvent.LEvent b]) -> Stream a -> Stream b
 emap f = fromSortedList . f . toList
@@ -93,7 +92,6 @@ instance Semigroup (Stream Score.Event) where
     --     _ -> fromList (e1 <> e2)
 instance Monoid (Stream Score.Event) where
     mempty = fromSortedList mempty
-    mappend = (<>)
     mconcat = fromSortedList . Lists.mergeLists leventKey . map toList
     -- mconcat streams = fromSortedList groups
     --     where
@@ -111,13 +109,11 @@ instance Semigroup (Stream Signal.Control) where
 -- | Signal.Control streams don't need sorted order.
 instance Monoid (Stream Signal.Control) where
     mempty = empty
-    mappend = (<>)
 
 instance Semigroup (Stream PSignal.PSignal) where
     s1 <> s2 = fromSortedList (toList s1 <> toList s2)
 instance Monoid (Stream PSignal.PSignal) where
     mempty = empty
-    mappend = (<>)
 
 instance DeepSeq.NFData a => DeepSeq.NFData (Stream a) where
     rnf = DeepSeq.rnf . toList

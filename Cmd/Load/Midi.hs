@@ -134,7 +134,6 @@ instance Semigroup NoteTrack where
             (Maps.mappend controls1 controls2)
 instance Monoid NoteTrack where
     mempty = NoteTrack mempty mempty mempty
-    mappend = (<>)
 
 -- | Take flat MIDI msgs to a list of tracks where events don't overlap, and
 -- add pitch and control tracks.

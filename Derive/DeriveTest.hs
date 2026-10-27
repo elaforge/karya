@@ -318,9 +318,7 @@ data SetupA a = Setup
 instance Semigroup (SetupA a) where
     Setup ui1 cmd1 deriver1 <> Setup ui2 cmd2 deriver2 =
         Setup (ui1 . ui2) (cmd1 . cmd2) (deriver1 . deriver2)
-instance Monoid (SetupA a) where
-    mempty = Setup id id id
-    mappend = (<>)
+instance Monoid (SetupA a) where mempty = Setup id id id
 
 withUi :: (Ui.State -> Ui.State) -> Setup
 withUi ui = mempty { setupUi = ui }

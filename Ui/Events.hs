@@ -355,9 +355,7 @@ instance Pretty Events where
             pretty (Event.start e, Event.duration e, Event.text e)
 
 instance Semigroup Events where (<>) = merge
-instance Monoid Events where
-    mempty = empty
-    mappend = (<>)
+instance Monoid Events where mempty = empty
 
 get :: Events -> EventMap
 get (Events evts) = evts

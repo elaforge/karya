@@ -186,9 +186,7 @@ codeToType = (`Map.lookup` enumMap)
 instance Semigroup Type where
     Untyped <> typed = typed
     typed <> _ = typed
-instance Monoid Type where
-    mempty = Untyped
-    mappend = (<>)
+instance Monoid Type where mempty = Untyped
 
 instance Pretty Type where pretty = showt
 
@@ -285,7 +283,6 @@ instance Semigroup a => Semigroup (Typed a) where
     Typed t1 v1 <> Typed t2 v2 = Typed (t1<>t2) (v1<>v2)
 instance Monoid a => Monoid (Typed a) where
     mempty = Typed mempty mempty
-    mappend = (<>)
 
 instance Pretty a => Pretty (Typed a) where
     format (Typed typ val) =

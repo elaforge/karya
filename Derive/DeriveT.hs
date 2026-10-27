@@ -147,7 +147,6 @@ instance Semigroup PSignal where
         | otherwise = mconcat [s1, s2]
 instance Monoid PSignal where
     mempty = PSignal Segment.empty
-    mappend = (<>)
     mconcat [] = mempty
     mconcat sigs = PSignal $
         Segment.concat Nothing interpolate $ filter (not . Segment.null) $
@@ -269,7 +268,6 @@ instance Semigroup PitchConfig where
 
 instance Monoid PitchConfig where
     mempty = PitchConfig mempty mempty
-    mappend = (<>)
 
 -- | PSignal can't take a Scale because that would be a circular import.
 -- Fortunately it only needs a few fields.  However, because of the

@@ -48,12 +48,8 @@ instance (Show a) => Show (Builder a) where
 instance (Pretty.Pretty a) => Pretty.Pretty (Builder a) where
     format = Pretty.format . build
 
-instance Semigroup (Builder a) where
-    (<>) = append
-
-instance Monoid (Builder a) where
-    mempty = empty
-    mappend = (<>)
+instance Semigroup (Builder a) where (<>) = append
+instance Monoid (Builder a) where mempty = empty
 
 build :: Builder a -> Lazy a
 build builder = Lazy $ ST.runST $ do

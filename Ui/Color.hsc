@@ -31,9 +31,7 @@ data Highlight
 
 -- | This is so more serious highlights can override less serious ones.
 instance Semigroup Highlight where (<>) = max
-instance Monoid Highlight where
-    mempty = NoHighlight
-    mappend = (<>)
+instance Monoid Highlight where mempty = NoHighlight
 instance Pretty Highlight where pretty = showt
 
 -- r, g, b, alpha, from 0--1

@@ -14,9 +14,7 @@ newtype Tags = Tags (Map Text [Text])
 
 instance Semigroup Tags where
     Tags t1 <> Tags t2 = Tags (Maps.mappend t1 t2)
-instance Monoid Tags where
-    mempty = Tags mempty
-    mappend = (<>)
+instance Monoid Tags where mempty = Tags mempty
 
 tag :: Text -> Text -> Tags
 tag k v = Tags (Map.singleton k [v])

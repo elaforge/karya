@@ -23,9 +23,7 @@ instance Ord n => Semigroup (Ranges n) where
     _ <> Everything = Everything
     Ranges r1 <> Ranges r2 = Ranges (merge r1 r2)
 
-instance Ord n => Monoid (Ranges n) where
-    mempty = Ranges []
-    mappend = (<>)
+instance Ord n => Monoid (Ranges n) where mempty = Ranges []
 
 instance Pretty.Pretty n => Pretty.Pretty (Ranges n) where
     format (Ranges rs) = Pretty.textList (map f rs)

@@ -127,7 +127,6 @@ instance Semigroup (AttributeMap a) where
 
 instance Monoid (AttributeMap a) where
     mempty = AttributeMap []
-    mappend = (<>)
 
 attributeMap :: [(Attrs.Attributes, a)] -> AttributeMap a
 attributeMap = AttributeMap . sortAttributes

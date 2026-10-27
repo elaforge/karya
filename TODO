@@ -120,7 +120,7 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
-  - remove 'mappend = (<>)'
+  * remove 'mappend = (<>)'
   - Allow UiDamage to directly carry Updates:
     _bringToFront, _titleFocus, _globalStatus
   - github CI broken again

@@ -170,7 +170,6 @@ instance Semigroup Hash where
 
 instance Monoid Hash where
     mempty = Hash ""
-    mappend = (<>)
     mconcat [] = mempty
     -- It's less confusing when mconcat [x] == x.
     mconcat [x] = x

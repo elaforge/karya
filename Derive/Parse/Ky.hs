@@ -101,7 +101,6 @@ instance Semigroup Definitions where
             (h1<>h2)
 instance Monoid Definitions where
     mempty = Definitions ([], []) ([], []) ([], []) [] []
-    mappend = (<>)
 
 -- | (definingFile, (Symbol, Expr))
 type Definition = (FilePath, (Expr.Symbol, Expr))

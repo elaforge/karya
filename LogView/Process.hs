@@ -243,7 +243,6 @@ instance Semigroup Builder where
     Builder a1 b1 <> Builder a2 b2 = Builder (a1 <> a2) (b1 <> b2)
 instance Monoid Builder where
     mempty = Builder mempty mempty
-    mappend = (<>)
 
 runFormatter :: Formatter -> StyledText
 runFormatter = build . Writer.execWriter

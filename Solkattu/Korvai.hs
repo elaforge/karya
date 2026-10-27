@@ -561,7 +561,6 @@ instance Semigroup Metadata where
             (if Text.null mod1 then loc2 else loc1)
 instance Monoid Metadata where
     mempty = Metadata Nothing mempty ("", 0, "")
-    mappend = (<>)
 
 instance Pretty Metadata where format = Pretty.formatG_
 

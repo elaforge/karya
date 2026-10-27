@@ -730,7 +730,6 @@ instance Semigroup Fingerprint where
         Fingerprint (fnames1<>fnames2) (Hashable.hashWithSalt fprint1 fprint2)
 instance Monoid Fingerprint where
     mempty = Fingerprint [] 0
-    mappend = (<>)
 instance Pretty Fingerprint where
     pretty (Fingerprint files word) = pretty files <> ":" <> pretty word
 
@@ -997,9 +996,7 @@ instance Show Hooks where
 
 instance Semigroup Hooks where
     Hooks sel1 <> Hooks sel2 = Hooks (sel1 <> sel2)
-instance Monoid Hooks where
-    mempty = Hooks []
-    mappend = (<>)
+instance Monoid Hooks where mempty = Hooks []
 
 -- ** EditState
 

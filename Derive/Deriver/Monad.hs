@@ -427,7 +427,6 @@ instance Semigroup NoteDeriver where
     d1 <> d2 = dMerge [d1, d2]
 instance Monoid NoteDeriver where
     mempty = pure mempty
-    mappend = (<>)
     mconcat = dMerge
 
 -- | This is an invalid instance, because a deriver has no literal syntax.
@@ -704,7 +703,6 @@ instance Semigroup (CallMap call) where
     CallMap a1 a2 <> CallMap b1 b2 = CallMap (a1<>b1) (a2<>b2)
 instance Monoid (CallMap call) where
     mempty = CallMap mempty mempty
-    mappend = (<>)
 
 instance Pretty (CallMap call) where
     format (CallMap cmap patterns) = Pretty.record "CallMap"
@@ -783,7 +781,6 @@ instance (Semigroup gen, Semigroup trans, Semigroup track, Semigroup val) =>
 instance (Monoid gen, Monoid trans, Monoid track, Monoid val) =>
         Monoid (ScopesT gen trans track val) where
     mempty = Scopes mempty mempty mempty mempty
-    mappend = (<>)
 
 data Scope note control pitch = Scope
     { scopeNote :: note
@@ -810,7 +807,6 @@ instance (Semigroup note, Semigroup control, Semigroup pitch) =>
 instance (Monoid note, Monoid control, Monoid pitch) =>
         Monoid (Scope note control pitch) where
     mempty = Scope mempty mempty mempty
-    mappend = (<>)
 
 instance DeepSeq.NFData (Scope a b c) where rnf _ = ()
 
@@ -834,7 +830,6 @@ instance Semigroup (ScopePriority call) where
     ScopePriority a <> ScopePriority b = ScopePriority (Maps.mappend a b)
 instance Monoid (ScopePriority call) where
     mempty = ScopePriority mempty
-    mappend = (<>)
 
 data CallPriority
     -- | Override calls shadow all others.  They're useful when you want to
@@ -1141,7 +1136,6 @@ instance Semigroup CacheStats where
     CacheStats hits1 <> CacheStats hits2 = CacheStats (hits1 <> hits2)
 instance Monoid CacheStats where
     mempty = CacheStats mempty
-    mappend = (<>)
 
 -- | These are fragments of a signal, which will be later collected into
 -- 'collectTrackSignals'.  This is part of a complicated mechanism to
@@ -1188,7 +1182,6 @@ instance Semigroup Collect where
 instance Monoid Collect where
     mempty = Collect mempty mempty mempty mempty mempty mempty mempty mempty
         mempty mempty mempty mempty
-    mappend = (<>)
 
 instance DeepSeq.NFData Collect where
     rnf (Collect warpMap frags tsigs trackDyn trackDynInv localDep
@@ -1285,7 +1278,6 @@ instance Semigroup (CallDuration a) where
     _ <> a = a
 instance Monoid (CallDuration a) where
     mempty = Unknown
-    mappend = (<>)
 
 -- ** calls
 
@@ -1712,7 +1704,6 @@ instance Semigroup ScoreDamage where
             (tblocks1 <> tblocks2) (blocks1 <> blocks2)
 instance Monoid ScoreDamage where
     mempty = ScoreDamage Map.empty Set.empty Set.empty
-    mappend = (<>)
 
 instance Pretty ScoreDamage where
     format (ScoreDamage tracks trackBlocks blocks) =
