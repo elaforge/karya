@@ -150,8 +150,8 @@ test_assign_controls = do
     equal events []
     stringsLike logs ["control not found: %bonk"]
 
-    -- TODO I could support this with Derive.get_control_map in
-    -- NoteUtil.make_event, but I don't think I use this feature.
+    -- TODO I could support this with Derive.getControlMap in
+    -- NoteUtil.makeEvent, but I don't think I use this feature.
     -- -- control assigned
     -- equal (run ">i | cont = %gont" "gont" "1") ([("4c", [(0, 1)])], [])
     -- -- set constant signal with a default
@@ -257,7 +257,7 @@ test_inst_call = do
 test_events_around :: Test
 test_events_around = do
     -- Ensure sliced inverting notes still have access to prev and next events
-    -- via the track_around hackery.
+    -- via the trackAround hackery.
     let logs = extract $ DeriveTest.deriveTracksSetup withCall ""
             [ (">", [(0, 1, ""), (1, 1, "around"), (2, 1, "")])
             , ("*twelve", [(0, 0, "4c"), (2, 0, "4d")])
@@ -308,7 +308,7 @@ test_track_dynamic = do
             ]
     let eDyn = fmap (Signal.toPairs . ScoreT.valOf)
             . DeriveTest.lookupControl Controls.dynamic
-            -- Map.lookup Controls.dynamic (Derive.state_signals dyn)
+            -- Map.lookup Controls.dynamic (Derive.stateSignals dyn)
         eScale = envLookup EnvKey.scale . Derive.stateEnviron
         allTracks = [(blockId, n) | n <- [1..5]]
     equal (eTrackDynamic eScale res)
@@ -343,7 +343,7 @@ test_track_dynamic_consistent = do
 
 test_prev_val :: Test
 test_prev_val = do
-    -- Test the prev_val and saved_val stuff in 'EvalTrack.deriveTrack'.
+    -- Test the prevVal and savedVal stuff in 'EvalTrack.deriveTrack'.
     let run = DeriveTest.extract Score.initialDynamic
             . DeriveTest.deriveTracks ""
     -- 0        1       2       3       4       5
@@ -479,7 +479,7 @@ test_two_level_orphans = do
 
 test_orphan_ranges :: Test
 test_orphan_ranges = do
-    -- These test TrackTree.track_end, indirectly by making sure it clips
+    -- These test TrackTree.trackEnd, indirectly by making sure it clips
     -- or doesn't clip signal correctly.
     let run = DeriveTest.extract DeriveTest.eNns
             . DeriveTest.deriveTracksLinear ""

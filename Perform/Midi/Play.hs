@@ -112,8 +112,8 @@ stateWriteMidi state = stateWrite state . Interface.Midi
 -- to reset.
 playLoop :: State -> Messages -> IO ()
 playLoop state msgs = do
-    -- This should make the buffer always be between write_ahead*2 and
-    -- write_ahead ahead of now.
+    -- This should make the buffer always be between writeAhead*2 and
+    -- writeAhead ahead of now.
     now <- Transport.infoGetCurrentTime (_info state)
     let until = now + RealTime.mul writeAhead 2
     let (chunk, rest) =
@@ -125,8 +125,8 @@ playLoop state msgs = do
     -- have been played, so the monitor will hang on as long as there are still
     -- notes that can be cancelled.
     -- when (null rest) $
-    --     putStrLn $ "MIDI end delay: " <> show (_im_end state) <> ": "
-    --         <> show (get_end now chunk - now)
+    --     putStrLn $ "MIDI end delay: " <> show (_imEnd state) <> ": "
+    --         <> show (getEnd now chunk - now)
     let timeout = if null rest then getEnd now chunk - now else writeAhead
     stop <- Transport.pollStopPlayer (RealTime.toDiff timeout)
         (_playControl state)
@@ -138,8 +138,8 @@ playLoop state msgs = do
         -- I used to reset when MIDI ran out, and previously was correct
         -- because it only sent specific note offs, but if I use a real
         -- AllNotesOff then it breaks im.  I could have im not use AllNotesOff,
-        -- but let's just remove the reset_midi here.
-        (_, []) -> pure () -- reset_midi
+        -- but let's just remove the resetMidi here.
+        (_, []) -> pure () -- resetMidi
         _ -> playLoop state rest
     where
     getEnd now chunk = fromMaybe now $ max

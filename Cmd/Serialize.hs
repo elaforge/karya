@@ -5,7 +5,7 @@
 {- | Instances to serialize and unserialize data types used by Ui.Ui.State.
 
     Types that I think might change have versions.  If the type changes,
-    increment the put_version and add a new branch to the get_version case.
+    increment the putVersion and add a new branch to the getVersion case.
 
     Generally, the various parts of ADTs are unpacked with explicit type
     signatures.  That way, if one of the types is changed, there will be
@@ -289,7 +289,7 @@ instance Serialize UiConfig.Default where
 instance Serialize Block.Block where
     -- Config is not serialized because everything in the block config is
     -- either derived from the Cmd.State or is hardcoded.
-    -- Except Block.config_skeleton breaks this rule :/
+    -- Except Block.configSkeleton breaks this rule :/
     put (Block.Block a config b c d e f g) = putVersion 14
         >> put a >> put b >> put c >> put d >> put e >> put f >> put g
         >> put (Block.configSkeleton config)
@@ -381,7 +381,7 @@ instance Serialize Block.NoteDestination where
         v -> badVersion "Block.Block" v
 
 instance Serialize Block.Track where
-    -- The suggested_width is actually derived from fltk, so don't save it.
+    -- The suggestedWidth is actually derived from fltk, so don't save it.
     -- It's awkward to have it in Block.Track, I have another derived
     -- field like this in Ruler.Ruler's Marklist when there's a Meter.
     put (Block.Track id width _suggested flags merged) = putVersion 3

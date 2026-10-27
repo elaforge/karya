@@ -110,7 +110,7 @@ integrate derivedBlockId integrated = do
 integrateTracks :: Cmd.M m => BlockId -> TrackId -> Convert.Tracks -> m ()
 integrateTracks blockId trackId tracks = do
     block <- Ui.getBlock blockId
-    -- This means the < call on a non-top block emitted Cmd.perf_integrated.
+    -- This means the < call on a non-top block emitted Cmd.perfIntegrated.
     unless (trackId `elem` Block.blockTrackIds block) $
         Cmd.throw $ "derivation of " <> pretty blockId <> " wanted to derive "
             <> pretty trackId <> ", which is not in that block"
@@ -243,7 +243,7 @@ needsTrackScoreIntegrate updates state = Lists.unique $
         , hasIntegrated block trackId
         ]
     -- TODO this is a linear search through all blocks, as is
-    -- Ui.blocks_with_track_id.
+    -- Ui.blocksWithTrackId.
     blocksWith trackId = filter (hasTrack trackId . snd) $ Map.toList $
         Ui.stateBlocks state
     hasTrack trackId block = trackId `elem` Block.blockTrackIds block

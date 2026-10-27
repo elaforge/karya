@@ -55,7 +55,7 @@ withTempo toplevel range maybeTrackId signal deriver = do
         -- extra stretch by block duration.  So I simulate that by inserting
         -- the stretch here if this isn't the toplevel tempo track.
         --
-        -- Otherwise, I would have to get the really real_dur by looking it up
+        -- Otherwise, I would have to get the really realDur by looking it up
         -- in the warp of the parent tempo track, which is not the same as the
         -- global warp, so I'd have to store that somewhere, and it seems a lot
         -- more complicated.
@@ -166,49 +166,49 @@ withHybrid toplevel range maybeTrackId signal deriver = do
     unless toplevel $ Derive.throw
         "nested hybrid tracks not supported yet, use 'with_tempo' as a model"
     Derive.throw "not implemented"
-    -- let warp = tempo_to_score_warp signal
-    -- place <- get_stretch_to_1 range $ \(block_start, block_end) -> do
+    -- let warp = tempoToScoreWarp signal
+    -- place <- get_stretch_to_1 range $ \(blockStart, blockEnd) -> do
     --     -- The special treatment of flat segments only works once: after that
     --     -- it's a normal warp and stretches like any other warp.  So I can't
     --     -- normalize to 0--1 expecting the caller to have stretched to the
     --     -- right placement, as 'withTempo' does.  Instead, I have to
     --     -- derive the whole thing in real time, and stretch and shift to the
     --     -- expected time here.
-    --     start <- RealTime.to_score <$> Derive.real (0 :: ScoreTime)
-    --     end <- RealTime.to_score <$> Derive.real (1 :: ScoreTime)
-    --     let block_dur = block_end - block_start
-    --     let absolute = Signal.flat_duration (Score.warp_signal warp)
-    --         real_dur = max (RealTime.from_score absolute)
-    --             (Warp.warp warp block_dur)
+    --     start <- RealTime.toScore <$> Derive.real (0 :: ScoreTime)
+    --     end <- RealTime.toScore <$> Derive.real (1 :: ScoreTime)
+    --     let blockDur = blockEnd - blockStart
+    --     let absolute = Signal.flatDuration (Score.warpSignal warp)
+    --         realDur = max (RealTime.fromScore absolute)
+    --             (Warp.warp warp blockDur)
     --         -- If the block's absolute time is greater than the time allotted,
     --         -- the non-absolute bits become infinitely fast.  Infinitely fast
     --         -- is not very musically interesting, so I limit to very fast.
     --         -- TODO This should be configurable.
-    --         stretch = if block_dur == absolute then 1
+    --         stretch = if blockDur == absolute then 1
     --             else max 0.001 $ (end - start - absolute)
-    --                 / (block_dur - absolute)
-    --     -- TODO this is probably wrong for block_start > 0, but I don't care
+    --                 / (blockDur - absolute)
+    --     -- TODO this is probably wrong for blockStart > 0, but I don't care
     --     -- at the moment.
-    --     place <- require_nonzero block_dur real_dur $
-    --         Internal.in_real_time . Derive.place start stretch
-    --         . Derive.at (-block_start)
-    --     return (place, real_dur)
-    -- place $ hybrid_warp warp $ do
-    --     Internal.add_new_track_warp maybe_track_id
+    --     place <- requireNonzero blockDur realDur $
+    --         Internal.inRealTime . Derive.place start stretch
+    --         . Derive.at (-blockStart)
+    --     return (place, realDur)
+    -- place $ hybridWarp warp $ do
+    --     Internal.addNewTrackWarp maybeTrackId
     --     deriver
     -- where
-    -- hybrid_warp warp = Internal.with_warp (\w -> compose w warp)
+    -- hybridWarp warp = Internal.withWarp (\w -> compose w warp)
     -- -- This is like 'tempoToWarp', but replaces zero tempo with
     -- -- zeroes instead of a minimum, as is expected by 'Signal.composeHybrid'.
-    -- tempo_to_score_warp :: Signal.Tempo -> Score.Warp
-    -- tempo_to_score_warp sig = Score.Warp (hybrid_to_warp sig) 0 1
-    -- hybrid_to_warp :: Signal.Tempo -> Signal.Warp
-    -- hybrid_to_warp = Signal.integrate Signal.tempo_srate
-    --     . Signal.map_y (\y -> if y == 0 then 0 else 1 / y)
+    -- tempoToScoreWarp :: Signal.Tempo -> Score.Warp
+    -- tempoToScoreWarp sig = Score.Warp (hybridToWarp sig) 0 1
+    -- hybridToWarp :: Signal.Tempo -> Signal.Warp
+    -- hybridToWarp = Signal.integrate Signal.tempoSrate
+    --     . Signal.mapY (\y -> if y == 0 then 0 else 1 / y)
     -- -- Like 'Score.composeWarps', but use 'Signal.composeHybrid'.  It also
     -- -- can't use the id signal optimization, since that only works with normal
     -- -- composition.
-    -- compose w1 w2 = Score.Warp (Signal.compose_hybrid s1 s2) 0 1
+    -- compose w1 w2 = Score.Warp (Signal.composeHybrid s1 s2) 0 1
     --     where
-    --     s1 = Score.warp_to_signal w1
-    --     s2 = Score.warp_to_signal w2
+    --     s1 = Score.warpToSignal w1
+    --     s2 = Score.warpToSignal w2

@@ -36,7 +36,7 @@ test_drop_lift_note_inverted = do
     let run note = DeriveTest.extract extract $ DeriveTest.deriveTracks ""
             [(">", [(0, 4, note)]), ("*", [(0, 0, "4c")])]
         extract e = (DeriveTest.eNns e, DeriveTest.eDyn e)
-    -- This verifies that Tags.under_invert works, so that 'drop' goes under
+    -- This verifies that Tags.underInvert works, so that 'drop' goes under
     -- the inversion, while other calls, such as 'd', go above it.
     let ([event], logs) = run "drop 2 2 |"
     equal event
@@ -57,7 +57,7 @@ test_drop_lift_note = do
     let run note = DeriveTest.extract extract $ DeriveTest.deriveTracks ""
             [("*", [(0, 0, "4c")]), (">", [(0, 4, note)])]
         extract e = (DeriveTest.eNns e, DeriveTest.eDyn e)
-    -- TODO use DeriveTest.extract_events
+    -- TODO use DeriveTest.extractEvents
 
     let (events, logs) = run "drop 2 2 |"
     equal events

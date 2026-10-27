@@ -110,7 +110,7 @@ resolveTokens (Meta { mIrama, mInstrument }) bias =
     where
     adjust = map (second addOct . stretchEvent stretch)
     addOct n = n { T.notePitch = T.addOct oct (T.notePitch n) }
-    -- 1 bar is normalized to 1t.  irama_bars is how many of them per gatra.
+    -- 1 bar is normalized to 1t.  iramaBars is how many of them per gatra.
     -- Then *4 so 1 gatra is 4t.
     stretch = 4 * recip (fromIntegral (iramaBars mIrama))
     oct = instrumentOctave mInstrument
@@ -191,7 +191,7 @@ makeMeta metas = Meta
 type Block = T.Block T.Pitch [[Token]]
 type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 
--- TODO: format_xyz is "check for formatting", not actually format.  Find
+-- TODO: formatXyz is "check for formatting", not actually format.  Find
 -- less confusing name.
 
 -- | This takes the parsed score to a somewhat more normalized version.  So not
@@ -216,7 +216,7 @@ formatScore score = T.Score <$> mapM format (collectMetas score)
 formatBlock :: T.ParsedBlock -> CheckM Block
 formatBlock block = do
     blockTracks <- case T.blockTracks block of
-        -- TODO or I could do resolve_names first?  Still may fail to resolve.
+        -- TODO or I could do resolveNames first?  Still may fail to resolve.
         Nothing -> pure []
         Just tracks -> formatTracks tracks
     let blockGatra = resolveGatraPitch (T.blockGatra block)
@@ -337,7 +337,7 @@ standardNames = Map.fromList $ map (second Just)
     , "ora", "butuh"
     ]
 
--- * resolve_pitch
+-- * resolvePitch
 
 resolvePitch
     :: [T.Token pos (T.Note T.ParsedPitch dur) rest]
@@ -376,8 +376,8 @@ resolveGatraPitch (T.Gatra p1 p2 p3 p4) =
         ((oct, Just pc), T.Balungan (Just pitch) annot)
         where pitch@(T.Pitch oct pc) = inferOctave prev p
 
--- Initial prev_oct is based on the instrument.
--- Similar to Check.infer_octave, but uses simpler 'Pitch' instead of
+-- Initial prevOct is based on the instrument.
+-- Similar to Check.inferOctave, but uses simpler 'Pitch' instead of
 -- 'Perform.Pitch.Pitch'.
 inferOctave :: (T.Octave, Maybe T.PitchClass) -> T.ParsedPitch -> T.Pitch
 inferOctave (prevOct, Nothing) (T.ParsedPitch relOct pc) =
@@ -398,7 +398,7 @@ inferOctave (prevOct, Just prevPc) (T.ParsedPitch relOct pc) =
     above = T.Pitch (if pc > prevPc then prevOct else prevOct+1) pc
     below = T.Pitch (if pc < prevPc then prevOct else prevOct-1) pc
 
--- * resolve_durations
+-- * resolveDurations
 
 -- | Put absolute T.Time on starts and durations.  Normalized such that
 -- one bar is 1.

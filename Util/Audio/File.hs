@@ -280,7 +280,7 @@ writeCheckpoints chunkSize getFilename chunkComplete format = go 0
     chan = Proxy @chan
 
 -- | Because writeCheckpoints writes equal sized chunks, except the last one,
--- I can abbreviate a constant 0 chunk as an empty file.  play_cache has
+-- I can abbreviate a constant 0 chunk as an empty file.  playCache has
 -- special logic to detect that, and other programs will just consider it
 -- empty.
 writeBlock :: Sndfile.Handle -> [Audio.Block] -> IO ()

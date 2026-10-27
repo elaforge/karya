@@ -174,7 +174,7 @@ tempoAlternateContinuous bottom pairs timestep interval args = do
     alts <- mapM (Eval.evalQuoted (Args.context args)) alts
     realStarts <- mapM Derive.real starts
     let breakpoints = Lists.dropDups snd (zip realStarts altIndices)
-    -- Debug.tracepM "breakpoints" (starts, zip real_starts alt_indices)
+    -- Debug.tracepM "breakpoints" (starts, zip realStarts altIndices)
     pure $ case breakpoints of
         -- Optimize a single breakpoint at the start.
         [(t, i)] | [t] == take 1 realStarts -> alts !! i
@@ -208,7 +208,7 @@ alternateIndices starts timestep thresholds = do
     -- Debug.tracepM "reals" (zip starts reals)
     -- Get tempo at each start, in the duration of the timestep at each start.
     durs <- mapM (timestepDurAt timestep) starts
-    pure $ -- Debug.traceRetp "alt_indices" (thresholds, zip starts durs) $
+    pure $ -- Debug.traceRetp "altIndices" (thresholds, zip starts durs) $
         map (indexUnderThreshold thresholds) durs
 
 timestepDurAt :: Meter.Rank -> ScoreTime -> Derive.Deriver RealTime

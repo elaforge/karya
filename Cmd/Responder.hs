@@ -139,7 +139,7 @@ responder config gitUser screens uiChan msgReader midiInterface setupCmd
     respondLoop state msgReader
 
 -- | TODO This should probably go in StaticConfig, or better StaticConfig could
--- just directly provide the Cmd.State.  But it needs to take app_dir and
+-- just directly provide the Cmd.State.  But it needs to take appDir and
 -- interface as args, so... too much work for now.
 setupState :: [Rect.Rect] -> Cmd.State -> Cmd.State
 setupState screens state = state
@@ -159,7 +159,7 @@ runSetupCmd cmd state = fmap snd $ runResponder state $ do
         cmd
         Cmd.modify $ \st -> st
             { Cmd.stateHistory = (Cmd.stateHistory st)
-                -- If the cmd set hist_last_cmd, don't override it.
+                -- If the cmd set histLastCmd, don't override it.
                 { Cmd.histLastCmd = Cmd.histLastCmd (Cmd.stateHistory st)
                     <|> Just (Cmd.Load Nothing ["setup"])
                 }
@@ -189,7 +189,7 @@ createMsgReader remapRmsg midiChan replSocket uiChan loopbackChan = do
         `STM.orElse` (TChan.readTChan loopbackChan)
 
 -- | Accept a connection on the socket, read everything that comes over, then
--- place the socket and the read data on @output_chan@.  It's the caller's
+-- place the socket and the read data on @outputChan@.  It's the caller's
 -- responsibility to close the handle after it uses it to reply.
 acceptLoop :: Socket.Socket -> TChan.TChan (IO.Handle, ReplProtocol.Query)
     -> IO ()
@@ -293,7 +293,7 @@ runResponder state action = do
     case val of
         Left err -> do
             Log.warn (pretty err)
-            -- Exception rolls back changes to ui_state and cmd_state.
+            -- Exception rolls back changes to uiState and cmdState.
             pure (False, state { stateUi = uiFrom, stateCmd = cmdFrom })
         Right status -> do
             -- overload "turned on debug" to dump fltk debugging
@@ -353,7 +353,7 @@ handleSpecialStatus :: Fltk.Channel -> Ui.State -> Cmd.State
 handleSpecialStatus uiChan uiState cmdState transportInfo = \case
     Cmd.Play args -> do
         -- Cancel an existing player if there is one.  Play.stop also does a
-        -- stop_im, but I don't think that's necessary for im, it only plays
+        -- stopIm, but I don't think that's necessary for im, it only plays
         -- one thing at a time anyway.
         mapM_ Transport.stopPlayer $
             Cmd.statePlayControl (Cmd.statePlay cmdState)
@@ -413,8 +413,8 @@ syncKeycaps uiChan cmdTo = case Cmd.stateKeycapsUpdate cmdTo of
 -- ** special cmds
 
 -- | Record 'UiMsg.UiUpdate's from the UI.  Like normal cmds it can abort
--- processing by returning not-Continue, but it commits its changes to ui_from
--- and cmd_from in addition to ui_to.  This means these changes won't be rolled
+-- processing by returning not-Continue, but it commits its changes to uiFrom
+-- and cmdFrom in addition to uiTo.  This means these changes won't be rolled
 -- back on exception and don't participate in the diff and sync.  This is
 -- because UiUpdates are reporting changes that already happened, so they can't
 -- be rolled back and sending them back to the UI would be silly.
@@ -437,7 +437,7 @@ handleUnsynced msg = do
 -- | This runs after normal cmd processing to update various status displays.
 -- It doesn't run after an exception, but *should* run after a Done.
 --
--- TODO this could go in 'postCmd', but then post_cmd would have to be in
+-- TODO this could go in 'postCmd', but then postCmd would have to be in
 -- ResponderM.
 runSyncStatus :: ResponderM ()
 runSyncStatus = do

@@ -92,7 +92,7 @@ cSequenceRealtime = Derive.withScoreDuration scoreDuration $
     \ to its ScoreTime duration. TODO I can't get the RealTime duration without\
     \ deriving, at which point it's too late to stretch, so the event duration\
     \ has no effect." -- TODO that last sentence is now out of date since
-    -- I have Derive.get_real_duration, right?
+    -- I have Derive.getRealDuration, right?
     $ Sig.call callsArg $ \calls args -> do
         let derivers = callsToDerivers args calls
         durs <- mapM getRealDuration derivers
@@ -286,7 +286,7 @@ unstretchArgs args = unstretch (Args.start args) (Args.duration args)
 -- from its event's time if the deriver has its own duration as per
 -- 'Derive.getScoreDuration'.
 --
--- The generator will do @Derive.place start (event_dur/dur)@, so I have to
+-- The generator will do @Derive.place start (eventDur/dur)@, so I have to
 -- undo that.
 unstretch :: ScoreTime -> ScoreTime
     -> (ScoreTime -> Derive.Deriver a -> Derive.Deriver a)

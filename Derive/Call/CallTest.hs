@@ -66,8 +66,8 @@ runControlDur events = extract $
 
 -- | Example:
 --
--- > DeriveTest.derive_tracks_setup (CallTest.with_note_generator "g" c_gen)
--- > where c_gen = CallTest.generator $ \args -> do ...
+-- > DeriveTest.deriveTracksSetup (CallTest.withNoteGenerator "g" cGen)
+-- > where cGen = CallTest.generator $ \args -> do ...
 withNoteGenerator :: Expr.Symbol -> Derive.Generator Derive.Note
     -> DeriveTest.SetupA a
 withNoteGenerator name call = DeriveTest.withDeriver $ Derive.withScopes $

@@ -857,7 +857,7 @@ dropWith f (x:y:xs)
 -- | Sort the input by the key, extract unique values, and also return the
 -- duplicates.
 partitionDups :: Ord k => (a -> k) -> [a] -> ([a], [(a, NonNull a)])
-    -- ^ ([unique], [(used_for_unique, [dups])])
+    -- ^ ([unique], [(usedForUnique, [dups])])
 partitionDups key xs =
     Either.partitionEithers $ concatMap extract (groupSort key xs)
     where

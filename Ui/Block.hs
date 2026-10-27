@@ -85,7 +85,7 @@ data Block = Block
 
     -- | Each pair is a set of tracks integrated from a source TrackId.
     -- A single source can have multiple destination sets.  Similar to
-    -- block_integrated, if the TrackDestinations is empty, then new integrated
+    -- blockIntegrated, if the TrackDestinations is empty, then new integrated
     -- tracks should be created.
     , blockIntegratedTracks :: ![(TrackId, TrackDestinations)]
     , blockIntegratedManual :: !ManualDestinations
@@ -171,11 +171,11 @@ destTrackIds = \case
 {- | Score derivation creates destination tracks 1:1 with their source tracks,
     so I can key them with their source TrackIds.
 
-    (source_track_id, (destination_track_id, index))
+    (sourceTrackId, (destinationTrackId, index))
 
-    For 'blockIntegrated', the source_track_id should point to a track in the
+    For 'blockIntegrated', the sourceTrackId should point to a track in the
     source block.  For 'blockIntegratedTracks' it should point to a track
-    within its own block.  The destination_track_id should always point to
+    within its own block.  The destinationTrackId should always point to
     a track in the same block.
 -}
 type ScoreDestinations = [(TrackId, (TrackId, EventIndex))]
@@ -204,7 +204,7 @@ data NoteDestination = NoteDestination
     -- they just have to blindly zip sources and dests, and can't detect
     -- deletions or moves.
     { destKey :: !Text
-    -- | (dest_track, index)
+    -- | (destTrack, index)
     , destNote :: !(TrackId, EventIndex)
     -- | Map from control name to the track which was created for it.
     , destControls :: !(Map Text (TrackId, EventIndex))
@@ -438,10 +438,10 @@ blockDisplayTracks = joinCollapsed . map displayTrack . blockTracks
 joinCollapsed :: [DisplayTrack] -> [DisplayTrack]
 joinCollapsed = id
 -- TODO I tried this and it looks nice but I'd need to also eliminate the
--- tracks from a Block.display_skeleton and Block.display_integrate_skeleton
+-- tracks from a Block.displaySkeleton and Block.displayIntegrateSkeleton
 -- and I'm not sure it's worth it.
--- join_collapsed = mapMaybe Lists.head
---     . List.groupBy (\a b -> a == collapsed_track && b == collapsed_track)
+-- joinCollapsed = mapMaybe Lists.head
+--     . List.groupBy (\a b -> a == collapsedTrack && b == collapsedTrack)
 
 -- | This is not exported so callers are forced to go through
 -- 'blockDisplayTracks'.
@@ -564,11 +564,11 @@ newtype Divider = Divider Color.Color deriving (Eq, Ord, Show)
 -- | A view is a single window on screen.  Views are destroyed when the window
 -- is closed.
 data View = View
-    -- | view_block should never change.
+    -- | viewBlock should never change.
     { viewBlock :: !BlockId
     , viewRect :: !Rect.Rect
     , viewPadding :: !Padding
-    -- | Contents of the status line.  Map (sort_order, name) contents.  This
+    -- | Contents of the status line.  Map (sortOrder, name) contents.  This
     -- is formatted with 'showStatus' and goes in the bar at the bottom of the
     -- window.
     , viewStatus :: !(Map (Int, Text) Text)
@@ -595,7 +595,7 @@ instance DeepSeq.NFData View where
 
 -- | Construct a View, using default values for most of its fields.
 -- Don't construct views using View directly since 'State.createView'
--- overwrites view_tracks, and maybe more in the future.
+-- overwrites viewTracks, and maybe more in the future.
 view :: Block -> BlockId -> Rect.Rect -> Zoom.Zoom -> View
 view block blockId rect zoom = View
     { viewBlock = blockId

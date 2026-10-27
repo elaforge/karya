@@ -49,7 +49,7 @@ toSample :: RealTime -> Int
 toSample t =
     round $ RealTime.toSeconds t * fromIntegral Shared.Config.samplingRate
 
--- | Emit MIDI messages that tell play_cache to get ready to start playing at
+-- | Emit MIDI messages that tell playCache to get ready to start playing at
 -- the given time.
 --
 -- This is encoded as 'Midi.Aftertouch' where the key is the index*7 and the
@@ -90,7 +90,7 @@ encodeText text = [Midi.PitchBendInt (ord c1) (ord c2) | (c1, c2) <- name]
     pairs [x] = [(x, ' ')]
     pairs [] = []
 
--- | Just to test 'encodeTime'.  play_cache does this internally.
+-- | Just to test 'encodeTime'.  playCache does this internally.
 decodeTime :: [Midi.ChannelMessage] -> Int
 decodeTime = foldr go 0
     where

@@ -153,7 +153,7 @@ justErr err = maybe (Left err) Right
 tryJust :: Except.MonadError e m => e -> Maybe a -> m a
 tryJust err = maybe (Except.throwError err) pure
 
--- | I usually call this @require_right@.
+-- | I usually call this @requireRight@.
 tryRight :: Except.MonadError e m => Either e a -> m a
 tryRight = either Except.throwError pure
 

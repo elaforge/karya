@@ -17,8 +17,8 @@ import qualified Ui.Skeleton as Skeleton
 import           Global
 
 
--- TODO ParseTitle pulls in Derive.Parse when it only needs is_note_track and
--- is_tempo_track.  But everyone likely already needs Derive.Parse.
+-- TODO ParseTitle pulls in Derive.Parse when it only needs isNoteTrack and
+-- isTempoTrack.  But everyone likely already needs Derive.Parse.
 
 data Track = Track
     { _tracknum :: !Int

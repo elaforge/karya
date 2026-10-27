@@ -61,7 +61,7 @@ setView viewId = Ui.setSelection viewId Config.insertSelnum
 
 {- | Set or unset the selection.
 
-    This is the Cmd level of Ui.set_selection and should be called by
+    This is the Cmd level of Ui.setSelection and should be called by
     any Cmd that wants to set the selection.
 
     The insert selnum always has an orientation, so if 'Sel.orientation' is
@@ -89,7 +89,7 @@ setSelnum viewId selnum maybeSel
     | otherwise = Ui.setSelection viewId selnum maybeSel
     where
     -- If the new selection has an opinion about orientation, update
-    -- Cmd.state_note_orientation.
+    -- Cmd.stateNoteOrientation.
     inferOrientation sel = case Sel.orientation sel of
         Sel.None -> do
             o <- getOrientation
@@ -132,8 +132,8 @@ setCurrent selnum maybeSel = do
 -- to the sub-block.
 --
 -- TODO if multiple calls overlap, I should draw multiple selections, but
--- Ui.set_selection doesn't support that, even though the underlying
--- BlockC.set_selection does.
+-- Ui.setSelection doesn't support that, even though the underlying
+-- BlockC.setSelection does.
 setSubs :: Cmd.M m => ViewId -> Sel.Selection -> m ()
 setSubs viewId sel = do
     viewIds <- Ui.allViewIds
@@ -164,7 +164,7 @@ updateOrientation :: Cmd.M m => m ()
 updateOrientation = whenJustM lookupContext $ \(Context viewId _ sel) ->
     set viewId $ Just $ sel { Sel.orientation = Sel.None }
 
--- | Collapse the selection to a point at its (cur_track, cur_pos).
+-- | Collapse the selection to a point at its (curTrack, curPos).
 toPoint :: Cmd.M m => Bool -> m ()
 toPoint toCurPos = do
     (viewId, old) <- getViewSel
@@ -181,9 +181,9 @@ toPoint toCurPos = do
                 { Sel.startTrack = closest, Sel.curTrack = closest
                 , Sel.curPos = Sel.startPos old
                 }
-    -- auto_scroll doesn't scroll if Sel.cur_pos hasn't moved, but in this
-    -- case I do want it to move, so I jump to it when collapsing to_cur_pos.
-    -- So trick auto_scroll by pretending the old cur_pos was different.
+    -- autoScroll doesn't scroll if Sel.curPos hasn't moved, but in this
+    -- case I do want it to move, so I jump to it when collapsing toCurPos.
+    -- So trick autoScroll by pretending the old curPos was different.
     let old2 = if Sel.curPos old == Sel.curPos new
         then old { Sel.curPos = Sel.startPos old } else old
     autoScroll viewId (Just old2) new
@@ -465,9 +465,9 @@ mouseDrag btn msg = do
     -- case I change my mind again.
     -- -- Clip a drag past the last track to the last track, callers here treat
     -- -- it as the same.
-    -- tracks <- Ui.track_count =<< Cmd.get_focused_block
+    -- tracks <- Ui.trackCount =<< Cmd.getFocusedBlock
     -- let clamp (tnum, track) = (min (tracks-1) tnum, track)
-    -- return (clamp down_at, clamp mouse_at)
+    -- return (clamp downAt, clamp mouseAt)
     pure (first (max 1) downAt, first (max 1) mouseAt)
 
 -- * implementation
@@ -537,7 +537,7 @@ autoTrackScroll block view sel
 
 -- ** mouse
 
--- | (mouse_down, mouse_modifier, (mouse_track, mouse_pos))
+-- | (mouseDown, mouseModifier, (mouseTrack, mousePos))
 mouseMod :: Msg.Msg -> Maybe (Bool, Cmd.Modifier, (TrackNum, UiMsg.Track))
 mouseMod msg = do
     mouse <- Msg.mouse msg
@@ -581,7 +581,7 @@ relevantRuler block tracknum = Lists.at (Block.rulerIdsOf inOrder) 0
     - Get a single point from a selection, or a range on a single track, or
     a range of tracks.
 
-    - Get an arbitrary Sel.Num or use the Config.insert_selnum.
+    - Get an arbitrary Sel.Num or use the Config.insertSelnum.
 
     - Return a Maybe or abort on Nothing.
 
@@ -836,14 +836,14 @@ eventsAtPoint = do
 
 -- -- | Like 'eventAround', but select as if the selection were a point.
 -- -- Suitable for cmds that logically only work on a single event per-track.
--- events_around_point :: Cmd.M m => m SelectedAround
--- events_around_point = do
+-- eventsAroundPoint :: Cmd.M m => m SelectedAround
+-- eventsAroundPoint = do
 --     ctx <- context
---     let sel = ctx_selection ctx
---     ctx_events_around $ ctx
---         { ctx_selection = sel
---             { Sel.start_pos = sel_point sel
---             , Sel.cur_pos = sel_point sel
+--     let sel = ctxSelection ctx
+--     ctxEventsAround $ ctx
+--         { ctxSelection = sel
+--             { Sel.startPos = selPoint sel
+--             , Sel.curPos = selPoint sel
 --             }
 --         }
 

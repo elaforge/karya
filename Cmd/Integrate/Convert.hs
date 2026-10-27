@@ -262,7 +262,7 @@ controlEvents events =
     -- The integrate calls always include these because they affect the
     -- pitches.  'pitchSignalEvents' will have already applied them though,
     -- so we don't need to have them again.
-    -- TODO: technically they should be from pscale_transposers, but that's
+    -- TODO: technically they should be from pscaleTransposers, but that's
     -- so much work to collect, let's just assume the standards.
     wanted = (`Set.notMember` Controls.integrateKeep) . fst
     typedControl (control, sig) = ScoreT.Typed (ScoreT.typeOf sig) control

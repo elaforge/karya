@@ -63,7 +63,7 @@ pitchedStrokes =
     dyn=1 is too much for tha.  But maybe the variation should be built in to
     samples.  So if you say dyn=.75, then do accent for loud ones at 1.
     I guess the dyn here would have to be relative to global dyn.
-    Since I use valantalai_attrs, I don't have one for light or strong accent.
+    Since I use valantalaiAttrs, I don't have one for light or strong accent.
     But, I only use Symbols.accent and Symbols.weak now.  So I can have a Light
     Normal Heavy annotation instead of Dyn.  Is it better?
     Getting away from the ad-hoc symbols is better, maybe I could even render

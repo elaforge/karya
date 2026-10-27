@@ -136,11 +136,11 @@ instance Pretty PControl where pretty = ShowVal.showVal
 instance ShowVal.ShowVal PControl where
     showVal p@(PControl s)
         -- Invert the # -> default pitch mapping in
-        -- Typecheck.lookup_pitch_signal.  This is kind of bogus because the #
+        -- Typecheck.lookupPitchSignal.  This is kind of bogus because the #
         -- syntax belongs to the PControlRef, not the control name itself.
         -- But otherwise I get ''s which look confusing in errors?  I guess
-        -- the issue is that there actually is a separate state_pitch, it's
-        -- not in state_environ, so '' is not its actual name.
+        -- the issue is that there actually is a separate statePitch, it's
+        -- not in stateEnviron, so '' is not its actual name.
         | p == defaultPitch = "#"
         | otherwise = ShowVal.showVal s
 
@@ -252,8 +252,8 @@ data Duration = RealD RealTime | ScoreD ScoreTime
 
 duration :: TimeT ->
 duration deflt (Typed typ val) = case typ of
-    Time ttype -> to_duration ttype val
-    Untyped -> to_duration deflt val
+    Time ttype -> toDuration ttype val
+    Untyped -> toDuration deflt val
 
 data Category = TimeT TimeT | TransposeT TransposeT | TUntyped
     deriving (Eq, Ord, Show)

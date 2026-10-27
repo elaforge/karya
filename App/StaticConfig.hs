@@ -94,7 +94,7 @@ data Midi = Midi
     -- they are plugged in.  If you open a virtual device for both reading and
     -- writing you'll get a loop, so don't do that.
     --
-    -- There's no corresponding write_devices because if you don't want
+    -- There's no corresponding writeDevices because if you don't want
     -- to write to a device, just don't write to it!
     , readDevices :: Set Midi.ReadDevice
     -- | If set, and there are im instruments, there is an implicit automatic

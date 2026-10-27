@@ -254,7 +254,7 @@ toFunction :: DeriveT.Dynamic -> Signal.Y -> Ref -> ScoreT.Function
 toFunction cfDyn deflt =
     maybe (const deflt) ScoreT.valOf . lookupFunction cfDyn
 
--- | TODO duplicated with Typecheck.lookup_function except it
+-- | TODO duplicated with Typecheck.lookupFunction except it
 -- can't be in Deriver.
 lookupFunction :: DeriveT.Dynamic -> Ref -> Maybe ScoreT.TypedFunction
 lookupFunction _ (Right ty) = Just $ const <$> ty

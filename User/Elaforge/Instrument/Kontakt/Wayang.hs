@@ -39,7 +39,7 @@ import           Global
     > kantil mute: (f0, e2), open: (f4, e6)
     > mute keyswitch: a_2, b_2
 
-    TODO if I want to support both +mute and +mute+loose, perhaps null_call
+    TODO if I want to support both +mute and +mute+loose, perhaps nullCall
     should add just +mute, and can inherit +loose if it's set.
 
     The patches are quite complicated, to capture the structural relations of

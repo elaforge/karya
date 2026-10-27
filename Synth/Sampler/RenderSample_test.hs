@@ -72,7 +72,7 @@ checkDuration = do
     -- predict = 568802.0
     -- actual =  568327.0
 
--- | Signal.from_pairs but on Frames instead of RealTime.
+-- | Signal.fromPairs but on Frames instead of RealTime.
 signal :: [(Audio.Frames, Signal.Y)] -> Signal.Signal
 signal = Signal.fromPairs . map (first AUtil.toSeconds)
 

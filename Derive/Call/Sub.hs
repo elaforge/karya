@@ -64,7 +64,7 @@ import           Types
     is run right here.  However, if there are sub-tracks, but the generator
     doesn't want to run, then the transform will be lost.
 
-    TODO I could probably fix it by making Eval.eval_generator apply the
+    TODO I could probably fix it by making Eval.evalGenerator apply the
     transform, but it would have to clear it out too to avoid evaluating more
     than once.  Not sure which way is right.
 -}
@@ -122,7 +122,7 @@ invertingArgs :: Derive.PassedArgs d
     -> (Derive.PassedArgs d -> Derive.NoteDeriver) -> Derive.NoteDeriver
 invertingArgs = flip inverting
 
--- When I invert, I call derive_tracks again, which means the inverted bottom
+-- When I invert, I call deriveTracks again, which means the inverted bottom
 -- is going to expect to see the current prev val.  TODO but evidently I don't
 -- need this?  Try to make a problem without it.
 savePrevVal :: Derive.Taggable a => Derive.PassedArgs a -> Derive.Deriver ()
@@ -157,7 +157,7 @@ invert subs event nextStart eventsAround = do
     slice trackId =
         map (Slice.slice False (Event.start event) nextStart
             (Just (insert trackId))) subs
-    -- Use 'nextStart' instead of track_end because in the absence of a next
+    -- Use 'nextStart' instead of trackEnd because in the absence of a next
     -- note, the track end becomes next note and clips controls.
     insert trackId = Slice.InsertEvent
         { eventDuration = Event.duration event
@@ -307,8 +307,8 @@ fit :: (ScoreTime, ScoreTime) -- ^ fit this range
 fit (fromStart, fromEnd) (toStart, toEnd) events =
     Derive.place toStart factor $ derive
         [e { SubT._start = SubT._start e - fromStart } | e <- events]
-    -- Subtract from_start because Derive.place is going to add the start back
-    -- on again in the form of to_start.
+    -- Subtract fromStart because Derive.place is going to add the start back
+    -- on again in the form of toStart.
     where factor = (toEnd - toStart) / (fromEnd - fromStart)
 
 -- ** RestEvent
@@ -401,7 +401,7 @@ reapplyCall ctx sym callArgs =
       wants to be under inversion.
 
     . It seems like I could improve these by driving them from a tag.  E.g.
-      if the call has a under-inversion tag, Call.eval_transformers will skip
+      if the call has a under-inversion tag, Call.evalTransformers will skip
       or not skip, as appropriate.  This solves #1 and #2, but not #3.
 
     . This is all just to get lift working under inversion.  Is it that

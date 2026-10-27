@@ -8,7 +8,7 @@
     can be easily turned into a 'Ruler.Ruler' via 'ruler' if needed.
 
     E.g., 3 avartanams of adi talam chatusra nadai followed by 4 avartanams of
-    tisra nadai: @make_meter [Ruler adi 1 3 4 1, Ruler adi 2 4 3 1]@
+    tisra nadai: @makeMeter [Ruler adi 1 3 4 1, Ruler adi 2 4 3 1]@
 -}
 module Cmd.Ruler.Tala (
     Sections, Avartanams, Nadai
@@ -82,24 +82,24 @@ config tala = Meter.Config
     }
 
 -- Ranks (* marks labeled ranks):
--- * r_section is several avartanams -- sections
+-- * rSection is several avartanams -- sections
 -- * r_1 avartanam -- avartanams
--- * r_2 anga -- based on tala
--- * r_4 akshara -- basad on akshara type and jati
--- * r_8 nadai / gati -- variable
--- . r_16 -- 2
--- * r_32 -- 2
--- . r_64 -- 2
--- * r_128 -- 2
--- . r_256 -- 2
+-- * r2 anga -- based on tala
+-- * r4 akshara -- basad on akshara type and jati
+-- * r8 nadai / gati -- variable
+-- . r16 -- 2
+-- * r32 -- 2
+-- . r64 -- 2
+-- * r128 -- 2
+-- . r256 -- 2
 labeledRanks :: Set Meter.Rank
 labeledRanks = Set.fromList [Meter.W, Meter.Q, Meter.E, Meter.T32, Meter.T128]
 
 talaToMeter :: Tala -> Nadai -> AbstractMeter
 talaToMeter tala nadai =
-    -- r_8, r_16, r_32, r_64, ...
+    -- r8, r16, r32, r64, ...
     Meter.subdivides [nadai, 2, 2, 2, 2, 2] $ D
-        -- r_2, r_4
+        -- r2, r4
         [ D (replicate (Tala.angaAksharas (Tala._jati tala) anga) T)
         | anga <- Tala._angas tala
         ]

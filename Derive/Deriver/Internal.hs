@@ -350,7 +350,7 @@ warp w
 
 -- ** track warp
 
--- | Start a new track warp for the current block_id.
+-- | Start a new track warp for the current blockId.
 --
 -- This must be called for each block, and it must be called after the tempo is
 -- warped for that block so it can install the new warp.
@@ -359,7 +359,7 @@ addNewTrackWarp maybeTrackId = do
     stack <- getStack
     blockId <- getCurrentBlockId
     start <- scoreToReal 0
-    -- Use block_event_end instead of block_logical_range.  Otherwise, the play
+    -- Use blockEventEnd instead of blockLogicalRange.  Otherwise, the play
     -- monitor can't go past the end of the ruler, while the player is
     -- perfectly happy to do so.
     end <- real =<< blockEventEnd blockId

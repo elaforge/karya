@@ -40,7 +40,7 @@ makeEvent args dyn start dur integrate flags = do
     makeEventControlVals cvmap args dyn start dur integrate flags
 
 -- | Specialized version of 'makeEvent' just so I can avoid calling
--- Derive.controls_at twice.
+-- Derive.controlsAt twice.
 makeEventControlVals :: ScoreT.ControlValMap -> Derive.PassedArgs a
     -> Derive.Dynamic -> RealTime -> RealTime -> Text -> Flags.Flags
     -> Derive.Deriver Score.Event
@@ -79,7 +79,7 @@ trimControlVals start = \case
     val -> val
 
 -- | Stash the dynamic value from the ControlValMap in
--- 'Controls.dynamicFunction'.  Gory details in NOTE [EnvKey.dynamic_val].
+-- 'Controls.dynamicFunction'.  Gory details in NOTE [EnvKey.dynamicVal].
 stashConvertValues :: ScoreT.ControlValMap -> RealTime -> Env.Environ
     -> Env.Environ
 stashConvertValues vals offset =

@@ -26,7 +26,7 @@ import           Util.Test
 
 test_block :: Test
 test_block = do
-    -- This also tests Derive.Call.Prelude.Block.lookup_note_call
+    -- This also tests Derive.Call.Prelude.Block.lookupNoteCall
     let run evts = DeriveTest.extract extract $
             DeriveTest.deriveBlocks
                 [ ("b1", [(">", evts)])
@@ -163,7 +163,7 @@ test_control_scope = do
         ]
 
 -- TODO this test is probably only relevant if I wind up replacing
--- Block.c_block.trim with oriented signals, or something else.
+-- Block.cBlock.trim with oriented signals, or something else.
 test_control_scope_negative_orientation :: Test
 test_control_scope_negative_orientation = do
     let run tDia sub = DeriveTest.extract extract $
@@ -211,7 +211,7 @@ test_control_scope_negative_orientation = do
     -- (4d) 5d 5d
 
     -- where
-    -- with = CallTest.with_note_generator "" DUtil.constant_pitch
+    -- with = CallTest.withNoteGenerator "" DUtil.constantPitch
 
 test_trim_controls_problem :: Test
 test_trim_controls_problem = do

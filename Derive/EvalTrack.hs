@@ -250,8 +250,8 @@ eventPrevNexts =
 
 -- | Derive one event on a control track.  Carrying previous values forward
 -- on a control track is a bit more complicated, because there is a separate
--- next_val and save_val.  The next_val should be the next event's prev_val,
--- and the save_val should be saved as the final next_val at the end of the
+-- nextVal and saveVal.  The nextVal should be the next event's prevVal,
+-- and the saveVal should be saved as the final nextVal at the end of the
 -- track.  The reason is that I only save a prev val if the event won't be
 -- derived again, e.g.  there's a future event <= the start of the next slice.
 -- Otherwise, a sliced event will see its own output as its previous val.

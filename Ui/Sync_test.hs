@@ -15,7 +15,7 @@
     bugs itself.
 
     Unless I can think of a better way to do these tests, they will
-    unfortunately remain io_human tests in here.
+    unfortunately remain ioHuman tests in here.
 -}
 module Ui.Sync_test where
 import qualified Control.Concurrent as Concurrent
@@ -67,8 +67,8 @@ import           Util.Test
 
 -- TODO
 -- test_error
--- set_block_title
--- set_track_scroll
+-- setBlockTitle
+-- setTrackScroll
 
 meta = Testing.moduleMeta
     { Testing.initialize = \test -> do

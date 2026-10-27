@@ -67,7 +67,7 @@ test_under_invert = do
             , ("c", [(0, 0, ".5")])
             ])
         ([[1]], [])
-    -- under_invert sees the inner "c".
+    -- underInvert sees the inner "c".
     equal (run True
             [ ("c", [(0, 0, "1")])
             , (">", [(0, 1, "t |")])
@@ -75,7 +75,7 @@ test_under_invert = do
             ])
         ([[0.5]], [])
 
-    -- under_invert works even with no inversion.
+    -- underInvert works even with no inversion.
     equal (run True
             [ ("c", [(0, 0, "1")])
             , (">", [(0, 1, "t |")])

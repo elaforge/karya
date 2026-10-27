@@ -100,10 +100,10 @@ prevVal = Derive.ctxPrevVal . context
 -- ** from 'Derive.statePrevVal'
 
 -- TODO do I really need so many ways to get the previous pitch?
--- prev_note_pitch :: Derive.Deriver (Maybe (RealTime, PSignal.Pitch))
--- prev_note_pitch = do
---     prev <- prev_note
---     return $ PSignal.last . Score.event_pitch =<< prev
+-- prevNotePitch :: Derive.Deriver (Maybe (RealTime, PSignal.Pitch))
+-- prevNotePitch = do
+--     prev <- prevNote
+--     return $ PSignal.last . Score.eventPitch =<< prev
 
 prevNotePitch :: RealTime -> Derive.Deriver (Maybe PSignal.Pitch)
 prevNotePitch start = justm prevNote $
@@ -175,7 +175,7 @@ lookupParsedPitchAt :: (Pitch.Note -> Maybe a) -> TrackTime
 lookupParsedPitchAt parsePitch pos =
     justm (lookupPitchAt pos) $ \pitch -> do
         rpos <- Derive.real pos
-        -- TODO transposes may be out of sync because state_pitch_map is in
+        -- TODO transposes may be out of sync because statePitchMap is in
         -- TrackTime.
         note <- Pitches.pitchNote =<< Derive.resolvePitch rpos pitch
         Just <$> Derive.require "unparseable pitch" (parsePitch note)
@@ -269,7 +269,7 @@ prevEvents = Derive.ctxPrevEvents . context
 
 -- ** modify
 
--- | Modify the duration of the ctx_event.  This is a hack, because calls run
+-- | Modify the duration of the ctxEvent.  This is a hack, because calls run
 -- in TrackTime, instead of using Derive.place.
 setDuration :: TrackTime -> PassedArgs a -> PassedArgs a
 setDuration dur args = args
@@ -308,7 +308,7 @@ realRangeOrNext args = (,) <$> Derive.real start <*> Derive.real end
 -- there's an 'EnvKey.noteStart' and it's past the event start, then this
 -- event isn't contained within the range of its parent note, which means that
 -- its expected note end has also passed.  In that case, it returns
--- (note_start, note_start), which should cause the call to just emit its final
+-- (noteStart, noteStart), which should cause the call to just emit its final
 -- sample at the note-start, which will both get the correct value for the
 -- event and not destroy the earlier track signal fragment.
 rangeOrNoteEnd :: PassedArgs a -> Derive.Deriver (TrackTime, TrackTime)
@@ -392,7 +392,7 @@ normalizedStart args = Derive.at (- start args)
     PSignal.Pitch))`.  However, this is problematic in its own way because
     it's actually threaded state, which is new.  This isn't actually so bad,
     because I would add it in a new Threaded state, and it's only making
-    explicit the already threaded nature of track derivation, due to prev_val.
+    explicit the already threaded nature of track derivation, due to prevVal.
     An additional problem is that, once again due to slicing, control events
     are evaluated twice, which means that the second evaluation gets the first
     evaluation's value as it's \"previous\" value.  An extra hack in

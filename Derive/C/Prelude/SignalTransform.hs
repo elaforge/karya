@@ -44,7 +44,7 @@ library = mconcat
         , ("smooth", cSmooth)
         , ("->", cRedirect Derive.DefaultMerge)
         -- TODO should I set to 1 at start and end, like
-        -- Control.multiply_signal?
+        -- Control.multiplySignal?
         , ("->+", cRedirect (Derive.Merge Derive.mergeAdd))
         ]
     ]

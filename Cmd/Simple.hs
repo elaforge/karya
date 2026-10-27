@@ -43,22 +43,22 @@ import           Types
 
 
 -- | Dump a score, or part of a score, to paste into a test.
--- (global_transform, allocations, blocks)
+-- (globalTransform, allocations, blocks)
 type State = (Text, Allocations, [Block])
 
--- | (id_name, title, tracks, skeleton)
+-- | (idName, title, tracks, skeleton)
 type Block = (Text, Text, [Maybe Track], [Skeleton.Edge])
 
--- | (id_name, title, events)
+-- | (idName, title, events)
 type Track = (Text, Text, [Event])
 
 -- | (start, duration, text)
 type Event = (Double, Double, Text)
 
--- | (start, duration, text, initial_nn)
+-- | (start, duration, text, initialNn)
 type ScoreEvent = (Double, Double, String, Maybe Pitch.NoteNumber)
 
--- | (inst, start, duration, initial_nn)
+-- | (inst, start, duration, initialNn)
 type PerfEvent = (String, Double, Double, Pitch.NoteNumber)
 
 -- | (instrument, (qualified, [(device, chan)]))

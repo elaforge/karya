@@ -248,7 +248,7 @@ explicitMovements :: Types.Config -> [(Title, [Types.Event])]
 explicitMovements config sections = forM sections $ \(title, events) -> do
     let (global, normal) = List.partition
             ((==Constants.lyGlobal) . Types.eventInstrument) events
-    -- TODO filter out the v_movements since I won't be using them?
+    -- TODO filter out the vMovements since I won't be using them?
     staves <- convertStaffGroups config 0 global normal
     pure (title, staves)
 
@@ -271,7 +271,7 @@ convertStaffGroups config start global events = do
     let staffGroups = splitEvents events
     let staffEnd = fromMaybe 0 $ Lists.maximum (map Types.eventEnd events)
     (meters, global) <- either warn pure $ parseMeters start staffEnd global
-    -- It would be nicer to partition_on Process.free_code so I don't have to
+    -- It would be nicer to partitionOn Process.freeCode so I don't have to
     -- re-parse it in each Process.process, but then process would have to
     -- take an Either FreeCode Event or something.
     let (globalCode, remain) = List.partition

@@ -34,7 +34,7 @@ import           Types
 -- interpolation on its own side like with im, but in practice SC patches
 -- are probably set up like MIDI ones.
 defaultSrate :: RealTime
-defaultSrate = 1 / 0.015 -- TODO set to PlayUtil.initial_environ[srate]
+defaultSrate = 1 / 0.015 -- TODO set to PlayUtil.initialEnviron[srate]
 
 -- | Convert Score events to Sc Notes.
 convert :: RealTime -> (ScoreT.Instrument -> Maybe Cmd.ResolvedInstrument)
@@ -97,7 +97,7 @@ convertControls srate patchControls start end =
     -- OSC.  Especially because I want just in dur range...  or I guess longer,
     -- to account for decay?
 
--- TODO same as Im.Convert.convert_pitch
+-- TODO same as Im.Convert.convertPitch
 convertPitch :: Log.LogMonad m => Score.Event -> m Signal.NoteNumber
 convertPitch event = do
     let (sig, warns) = Score.nnSignal event

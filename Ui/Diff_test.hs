@@ -77,7 +77,7 @@ diff state1 modify = Diff.diff update state1 state2
     where (_, state2, update) = expectRight $ Ui.runId state1 modify
 
 
--- * derive_diff
+-- * deriveDiff
 
 test_derive_diff :: Test
 test_derive_diff = do

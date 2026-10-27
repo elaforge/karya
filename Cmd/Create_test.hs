@@ -34,7 +34,7 @@ test_track_ruler = do
     equal (run [("1", [])] (f 1)) $ Right [("", []), ("1", [])]
 
 -- test_splice_above_all = do
---     let run = run_skel_point Create.splice_above_all
+--     let run = runSkelPoint Create.spliceAboveAll
 --     -- Splice the new track above 2.
 --     equal (run 2 [(1, 2)] 2) (Right ([('1', 'x'), ('x', '2')], []))
 --

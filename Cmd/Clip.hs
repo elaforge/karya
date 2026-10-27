@@ -104,7 +104,7 @@ cmdCopySelection = do
     selected <- getSelection =<< Selection.tracks
     reopenViews clipNamespace $ selectedToBlock clipBlockId selected
 
--- | (track_title, events) pairs for each copied track within the copied
+-- | (trackTitle, events) pairs for each copied track within the copied
 -- selection.
 type Selected = [(Text, Events.Events)]
 
@@ -175,7 +175,7 @@ cmdPasteSoftMerge = do
 cmdPasteInsert :: Cmd.M m => m ()
 cmdPasteInsert = do
     (start, end, trackEvents) <- pasteInfo
-    -- Only shift the tracks that are in clip_events.
+    -- Only shift the tracks that are in clipEvents.
     rulerEnd <- Ui.blockRulerEnd =<< Cmd.getFocusedBlock
     mapM_ (ModifyEvents.moveTrackEvents rulerEnd start (end-start) . fst)
         trackEvents

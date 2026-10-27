@@ -269,7 +269,7 @@ expectBytes bytes prefix
 hex :: ByteString -> String
 hex = unwords . map (\b -> Numeric.showHex b "") . B.unpack
 
--- | Extract substrings delimited by sox_byte and eox_byte.  Bytes not within
+-- | Extract substrings delimited by soxByte and eoxByte.  Bytes not within
 -- the delimeters are stripped.
 extractSysex :: ByteString -> [ByteString]
 extractSysex bytes
@@ -415,7 +415,7 @@ encodeByte rmap bits = do
     encode1 (name, (width, range)) rec = addName name $ do
         num <- encodeRange range rec
         pure $ if rangeSigned range then fromSigned width num
-            -- encode_range should have already checked the range of 'num'.
+            -- encodeRange should have already checked the range of 'num'.
             else fromIntegral num
 
 encodeRange :: Range -> Record -> Either String Int

@@ -51,7 +51,7 @@ import           Types
 -- curves.  If the tracklang srate is higher, then the MIDI output will be
 -- denser and more accurate.
 defaultSrate :: RealTime
-defaultSrate = 1 / 0.015 -- TODO set to PlayUtil.initial_environ[srate]
+defaultSrate = 1 / 0.015 -- TODO set to PlayUtil.initialEnviron[srate]
 
 data MidiLookup = MidiLookup
     { lookupScale :: Derive.LookupScale
@@ -180,7 +180,7 @@ convertPitchedKeymap :: Signal.Y -> Signal.Y -> Midi.Key
     -> PitchSignal -> PitchSignal
 convertPitchedKeymap low high lowPitch sig = clipped
     where
-    -- TODO warn about out_of_range
+    -- TODO warn about outOfRange
     (clipped, outOfRange) = MSignal.clipBounds low high $
         MSignal.scalarAdd (low - Midi.fromKey lowPitch) sig
 

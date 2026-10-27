@@ -206,7 +206,7 @@ highestHarmonic :: StringUtil.Harmonic
 highestHarmonic = 6
 
 -- | If string is given, try to find this pitch in the harmonics of that
--- string.  Otherwise, find the string from open_strings which has this as
+-- string.  Otherwise, find the string from openStrings which has this as
 -- its lowest harmonic.
 naturalHarmonic :: [StringUtil.String] -> Maybe StringUtil.String
     -> Pitch.NoteNumber -> Either Text (Pitch.NoteNumber, StringUtil.Harmonic)
@@ -325,7 +325,7 @@ setSustain = Call.withConstant Controls.sustainAbs . RealTime.toSeconds
 -- * misc
 
 -- | This is the same as 'cLengthen', but it's here for symmetry with
--- 'cSustain'.  Also, conceptually this is lower level, while c_lengthen
+-- 'cSustain'.  Also, conceptually this is lower level, while cLengthen
 -- is meant to be modified to whatever is locally appropriate.
 cSustainAbs :: Derive.Transformer Derive.Note
 cSustainAbs = Derive.transformer Module.prelude "sus-a" mempty

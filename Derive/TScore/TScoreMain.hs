@@ -324,7 +324,7 @@ derive uiState cmdState blockId = (Cmd.perfEvents perf, warns ++ logs)
     (perf, logs) = Performance.derive uiState cmdState blockId
     warns = filter ((>=Log.Warn) . Log.msgPriority) (Cmd.perfLogs perf)
 
--- Derived from Solkattu.Play.derive_to_disk.
+-- Derived from Solkattu.Play.deriveToDisk.
 performIm :: FilePath -> Cmd.State -> Ui.State -> Vector.Vector Score.Event
     -> BlockId -> IO ([Performance.Process], Vector.Vector Score.Event)
 performIm scorePath cmdState uiState events blockId = do

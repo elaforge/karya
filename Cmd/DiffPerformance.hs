@@ -91,7 +91,7 @@ diffPerformance showEvents name dir performance events =
 -- | Write files in the given directory and run the @diff@ command on them.
 diffLines :: String -> FilePath -> [Text] -> [Text]
     -> IO (Maybe Text, [FilePath])
-    -- ^ (abbreviated_diff, wrote_files)
+    -- ^ (abbreviatedDiff, wroteFiles)
 diffLines name dir expected got = do
     Directory.createDirectoryIfMissing True dir
     Files.writeLines expectedFn expected

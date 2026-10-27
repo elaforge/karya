@@ -68,7 +68,7 @@ initialize appName wantMessage app = do
             -- dance to get MIDI notifications to work in CoreMIDI.  It wants
             -- to send them on the current runloop when the client is created.
             -- But I don't use the OS X runloop, so I have to have
-            -- c_initialize enter one right after it creates the client.
+            -- cInitialize enter one right after it creates the client.
             --
             -- However, runloops on other threads apparently don't work unless
             -- the main runloop has been called at least once, which is what
@@ -140,8 +140,8 @@ readCallback wantMessage chan sourcep ctimestamp len bytesp = do
 
 notifyCallback :: Client -> NotifyCallback
 notifyCallback client namep _devId cIsAdded cIsRead = do
-    -- I could make connect_read_device and connect_write_device that take
-    -- the dev_id directly, but that's too much work.
+    -- I could make connectReadDevice and connectWriteDevice that take
+    -- the devId directly, but that's too much work.
     name <- FFI.peekCString namep
     case (Foreign.toBool cIsAdded, Foreign.toBool cIsRead) of
         (True, True) -> do

@@ -109,7 +109,7 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
         Sig.defaulted "keep-controls" (Set.fromList [Controls.dynamic])
             "Keep only these controls. Transposers are always kept."
     ) $ \keepControls _args deriver -> do
-        -- Similar to block_integrate, only collect an integration if this is
+        -- Similar to blockIntegrate, only collect an integration if this is
         -- at the toplevel.
         toplevel <$> Internal.getStack >>= \case
             Just (blockId, Nothing) -> Derive.throw $
@@ -126,7 +126,7 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 -- tracks.
                 events <- unwarpEvents =<< integrateDerive deriver
                 -- Always include transposers because they affect the pitches.
-                -- TODO: technically they should be from pscale_transposers,
+                -- TODO: technically they should be from pscaleTransposers,
                 -- but that's so much work to collect, let's just assume the
                 -- standards.
                 let keep = keepControls <> Controls.integrateKeep

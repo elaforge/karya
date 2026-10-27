@@ -177,18 +177,18 @@ noteTrill useAttributes neighbor config args
         next <- maybe (pure end) (Derive.score . fst) next
         pure $ SubT.EventT start (next-start) $
             Call.addConstant control transpose Call.note
-    -- trill_notes = do
-    --     neighbor <- neighbor_to_signal2 (Args.start args) neighbor
-    --     (transpose, control) <- get_trill_control2
-    --         (Args.range_or_next args) start_dir end_dir adjust hold
+    -- trillNotes = do
+    --     neighbor <- neighborToSignal2 (Args.start args) neighbor
+    --     (transpose, control) <- getTrillControl2
+    --         (Args.rangeOrNext args) startDir endDir adjust hold
     --         neighbor speed
     --     xs <- mapM (Derive.score . fst) transpose
     --     let end = snd $ Args.range args
     --     let notes = do
-    --             (x, maybe_next) <- Lists.zipNext xs
-    --             let next = fromMaybe end maybe_next
+    --             (x, maybeNext) <- Lists.zipNext xs
+    --             let next = fromMaybe end maybeNext
     --             return $ SubT.EventT x (next-x) Call.note
-    --     Call.add_control control (ScoreT.untyped transpose)
+    --     Call.addControl control (ScoreT.untyped transpose)
     --         (Sub.derive notes)
 
         -- TODO this is an implementation that directly uses the neighbor pitch
@@ -198,20 +198,20 @@ noteTrill useAttributes neighbor config args
         -- neighbor <- case neighbor of
         --     Right p -> return p
         --     Left control -> undefined
-        -- let neighbor_low = False -- TODO
-        -- (who_first, transitions) <- get_trill_transitions
-        --     (Args.range_or_next args) start_dir end_dir
-        --     adjust hold speed neighbor_low
-        -- base <- Call.get_pitch_here args
-        -- let pitches = cycle $ case who_first of
+        -- let neighborLow = False -- TODO
+        -- (whoFirst, transitions) <- getTrillTransitions
+        --     (Args.rangeOrNext args) startDir endDir
+        --     adjust hold speed neighborLow
+        -- base <- Call.getPitchHere args
+        -- let pitches = cycle $ case whoFirst of
         --         Unison -> [base, neighbor]
         --         Neighbor -> [neighbor, base]
         -- transitions <- mapM Derive.score transitions
         -- Sub.derive $ do
-        --     (pitch, (x, maybe_next)) <-
+        --     (pitch, (x, maybeNext)) <-
         --         zip pitches (Lists.zipNext transitions)
-        --     let next = fromMaybe (snd (Args.range args)) maybe_next
-        --     return $ SubT.EventT x (next-x) (Call.pitched_note pitch)
+        --     let next = fromMaybe (snd (Args.range args)) maybeNext
+        --     return $ SubT.EventT x (next-x) (Call.pitchedNote pitch)
 
 neighborToFunction :: ScoreTime -> Neighbor
     -> Derive.Deriver (ScoreT.Function, ScoreT.Control)
@@ -266,7 +266,7 @@ noteTrillLy style args neighbor = do
                     Types.Natural -> "^\\trNatural"
                     Types.Sharp -> "^\\trSharp"
                     Types.SharpSharp -> "^\\trSharpSharp"
-            -- TODO this should by Ly.note_append, but I can't put the \trFlat
+            -- TODO this should by Ly.noteAppend, but I can't put the \trFlat
             -- macros on a single pitch.
             Ly.addFirst (Ly.append Constants.All, code)
                 (Call.placedNote args)
@@ -829,7 +829,7 @@ smoothTrill :: ScoreT.Function -- ^ time to take make the transition,
     -> Derive.Deriver Signal.Control
 smoothTrill time curve transitions = do
     srate <- Call.getSrate
-    -- I used to optimize sig_function == const 0, but it probably doesn't make
+    -- I used to optimize sigFunction == const 0, but it probably doesn't make
     -- much difference.
     pure $ ControlUtil.smoothRelative curve srate time transitions
 

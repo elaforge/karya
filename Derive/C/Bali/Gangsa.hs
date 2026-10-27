@@ -136,7 +136,7 @@ library = mconcat
         -- This is k// but with sangsih above.
         -- TODO maybe a more natural way to express this would be to make k//
         -- understand sangsih=u?  But then I also need sangsih=d for k\\,
-        -- irregular_pattern support for sangsih direction, and they both become
+        -- irregularPattern support for sangsih direction, and they both become
         -- irregular.
         , ("k//^",   cKotekanRegular False (Just "2-12-12-") Telu)
 
@@ -186,7 +186,7 @@ cDeriveWith name withPolos withSangsih =
 
 -- | Variable mute for gangsa.  Intended for the 'Cmd.Cmd.instPostproc' field.
 -- This interprets 'Controls.mute' and turns it into either a @%mod@ control or
--- @mute_attr@.
+-- @muteAttr@.
 mutePostproc :: Attrs.Attributes -> Score.Event -> (Score.Event, [Log.Msg])
 mutePostproc muteAttr event = (,[]) $
     case Score.controlAt (Score.eventStart event) Controls.mute event of
@@ -202,7 +202,7 @@ mutePostproc muteAttr event = (,[]) $
             mute = ScoreT.valOf tval
     where
     setMod = Score.setControl Controls.mod . ScoreT.untyped . Signal.constant
-    -- Use the mute_attr above this threshold.
+    -- Use the muteAttr above this threshold.
     threshold = 0.85
 
 -- * ngoret
@@ -395,7 +395,7 @@ realizeNorot underThreshold noteDur initialStart exactEnd
         ]
         -- TODO should I throw an error if I wanted a pitch but couldn't get
         -- it?  I could make a NoteDeriver that throws when evaluated.
-    {- i = initial, t = prepare_this, s = sustain, n = prepare_next
+    {- i = initial, t = prepareThis, s = sustain, n = prepareNext
         0 1 2 3 4
         1 3 3 4 3
         i n-----n                s = (1, 1), n = (1, 5)
@@ -422,7 +422,7 @@ realizeNorot underThreshold noteDur initialStart exactEnd
     -- This is just sequencing the 4 sections, where sustain is stretchy, but
     -- it's complicated because they align to the end.  I'd lay them out
     -- forwards and then shift back, but the times need to be accurate for
-    -- get_cycle.
+    -- getCycle.
     initialT = min initialStart (thisT - noteDur)
     thisT = min start nextT
     sustainT = start + if Maybe.isJust prepareThis then prepDur else 0
@@ -800,7 +800,7 @@ realizeKotekanPattern initialFinal (start, end) orientation dur pitch
     -- TODO It should no longer be necessary to strip flags from
     -- 'Call.pitchedNote', because "" only puts flags on if the event is
     -- at the end of the track, and that shouldn't happen for these.  Still,
-    -- Call.pitched_note should use a lower level note call that doesn't do
+    -- Call.pitchedNote should use a lower level note call that doesn't do
     -- things like that.
 
 type Kernel = [Atom]
@@ -1007,7 +1007,7 @@ underThresholdFunction kotekan dur = do
 -- | Repeatedly call a cycle generating function to create notes.  The result
 -- will presumably be passed to 'realizeNotes' to convert the notes into
 -- NoteDerivers.
-realizePattern :: Repeat -- ^ Once will just call get_cycle at the start
+realizePattern :: Repeat -- ^ Once will just call getCycle at the start
     -- time.  Repeat will start the cycle at t+1 because t is the initial, so
     -- it's the end of the cycle.
     -> Types.Orientation -- ^ align to start or end

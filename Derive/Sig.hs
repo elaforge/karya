@@ -14,7 +14,7 @@
     1. Pass it explicitly.
 
     2. If it is omitted, or @_@ is passed explicitly, it will be sought in the
-    dynamic environ, under the name @\<call_name>-\<arg_name>@.  E.g. given
+    dynamic environ, under the name @\<callName>-\<argName>@.  E.g. given
     a call @generator \"name\" $ \\args -> call (required \"arg1\") ...@ then
     @name-arg1 = 42 | call _@ will get 42.  Note that it uses the call name,
     and not the symbol it happens to bound to in this scope.  This is because,
@@ -27,13 +27,13 @@
 
     In addition, an arg may be a 'DeriveT.VPControlRef' or
     'DeriveT.ControlRef', which introduces yet another way to provide the
-    value.  An argument @required_control \"c\"@ will pass
+    value.  An argument @requiredControl \"c\"@ will pass
     a 'DeriveT.Ref'.  Technically it's then up to the call to
     decide what to do with it, but it will likely look it up at its chosen
     point in time, which means you can provide the value by providing a @c@
     control track or binding it explicitly e.g. @%c = .5 | call@.
     TODO: out of date, there is no longer Typecheck ControlRef, they are
-    resolved by Typecheck.from_val
+    resolved by Typecheck.fromVal
 
     - To further complicate the matter, the control arg may itself have a
     default, to relieve the caller from always having to provide that control.
@@ -64,7 +64,7 @@
 
     On the subject of controls, controls (and numeric vals in general) have
     another layer of complexity since they carry types.  For example, here's
-    a gloriously complicated argument: @defaulted \"speed\" (typed_control
+    a gloriously complicated argument: @defaulted \"speed\" (typedControl
     \"tremolo-speed\" 10 ScoreT.Real)@.  This argument defaults to
     @%tremolo-speed,10s@.  If it's not given, it will have the value @10s@.  If
     the @%tremolo-speed@ control is in scope but untyped, its values will be
@@ -136,7 +136,7 @@ parser argDoc = Parser [argDoc]
 data State = State
     { stateArgs :: ![Arg]
     -- | This has to be incremented every time a Val is taken.  Pairing argnums
-    -- in state_args doesn't work because when I run out I don't know where
+    -- in stateArgs doesn't work because when I run out I don't know where
     -- I am.
     , stateArgnum :: !Int
     , stateCallName :: !CallName
@@ -227,7 +227,7 @@ parseVals parser ctx name vals = runParser parser . makeState <$> Derive.get
 
 -- | Now that the default can be any ToVal and may be a different type than the
 -- parser, it can get ambiguous, especially if it's a Nothing or [].  Since all
--- that matters is (show_val . to_val), and show_val of Nothing or [] is always
+-- that matters is (showVal . toVal), and showVal of Nothing or [] is always
 -- _ or (list), the type doesn't matter.  I could use Int, but I'll use this to
 -- explicitly mark that it doesn't matter.
 data Dummy

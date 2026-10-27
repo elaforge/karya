@@ -28,18 +28,18 @@ import           Global
 
 patches :: [Patch.Patch]
 patches = [gongPatch]
-    -- CUtil.simple_drum CUtil.MidiThru Nothing gong_strokes (sc_patch "gong")
-    -- : CUtil.simple_drum CUtil.MidiThru Nothing kempli_kajar_notes
-    --     (sc_patch "kempli")
-    -- : reyong_ks (ranged_patch Legong.reyong_range "reyong")
-    -- : ranged_patch Legong.trompong_range "trompong"
+    -- CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
+    -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
+    --     (scPatch "kempli")
+    -- : reyongKs (rangedPatch Legong.reyongRange "reyong")
+    -- : rangedPatch Legong.trompongRange "trompong"
     -- : concat
-    -- [ pasang True (range_of Legong.jegog) "jegog"
-    -- , pasang True (range_of Legong.calung) "calung"
-    -- , pasang True (range_of Legong.penyacah) "penyacah"
-    -- , tunggal False Legong.ugal_range "ugal"
-    -- , pasang False (range_of Legong.pemade) "pemade"
-    -- , pasang False (range_of Legong.kantilan) "kantilan"
+    -- [ pasang True (rangeOf Legong.jegog) "jegog"
+    -- , pasang True (rangeOf Legong.calung) "calung"
+    -- , pasang True (rangeOf Legong.penyacah) "penyacah"
+    -- , tunggal False Legong.ugalRange "ugal"
+    -- , pasang False (rangeOf Legong.pemade) "pemade"
+    -- , pasang False (rangeOf Legong.kantilan) "kantilan"
     -- ]
 
 gongPatch :: Patch.Patch

@@ -33,7 +33,7 @@ import           Global
 
 
 -- | Some instruments want to load their patches in elaborate slow ways, like
--- parsing a directory full of sysexes.  These patches can export a @make_db@
+-- parsing a directory full of sysexes.  These patches can export a @makeDb@
 -- function, which will do the slow parts and save the results in a cache file.
 -- The @load@ function will simply read the cache file, if present.
 saveSynth :: Path.AppDir -> InstT.SynthName -> [MidiInst.Patch] -> IO ()
@@ -78,7 +78,7 @@ dbPath :: Path.AppDir -> FilePath -> FilePath
 dbPath appDir name =
     Path.toAbsolute appDir Config.instrumentCacheDir </> name ++ ".db"
 
--- * generate_names
+-- * generateNames
 
 -- | 'Patch.instName' is the name as it appears on the synth, so it's not
 -- guaranteed to be unique.  Also, due to loading from sysexes, there may be

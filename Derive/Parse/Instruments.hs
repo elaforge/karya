@@ -15,7 +15,7 @@
     But the main thing is that Allocation corresponds only to a subset of
     the actual 'Ui.UiConfig.Allocation'.  The real source of truth is
     UiConfig.Allocation.  So the ky equivalent has to merge in any changes
-    that may have happened to the config (done in Parse.Ky.merge_instruments),
+    that may have happened to the config (done in Parse.Ky.mergeInstruments),
     which means automatically updating source, which is fiddly as usual.
 -}
 module Derive.Parse.Instruments (
@@ -155,7 +155,7 @@ substituteM env (offset, (allocLine, record)) = do
     die = ParseM.failAt offset . untxt
     Allocation name qualified config backend = allocLine
 
--- | Resolve variables parsed by p_equal.  So far it's just for scale.
+-- | Resolve variables parsed by pEqual.  So far it's just for scale.
 substitute :: Record -> Record -> Either Error Record
 substitute env record = case Map.lookup "scale" record of
     Just (Record.Val (DeriveT.VStr (Expr.Str name))) ->
@@ -171,10 +171,10 @@ substitute env record = case Map.lookup "scale" record of
         , ("key_to_nn", nns)
         ]
 
--- | Create the p_equal that 'substitute' replaces.
+-- | Create the pEqual that 'substitute' replaces.
 unScale :: Patch.Scale -> Text
 unScale scale =
-    -- TODO Historically scale_name had spaces.  They should no longer
+    -- TODO Historically scaleName had spaces.  They should no longer
     -- have them, but this is so old scores still load.
     unEqual (Text.replace " " "-" scale.scaleName) $
     Record.list $ map DeriveT.num $
@@ -204,7 +204,7 @@ merge config backend uiAlloc = do
                 | config == Patch.config [] -> Nothing
                 | otherwise -> Just config
             _ -> Nothing
-    -- The actual backend, line_backend, and record backend must all match,
+    -- The actual backend, lineBackend, and record backend must all match,
     -- though for non-midi there are no extra fields, so actual backend
     -- determines it.
     allocBackend <- case (backend, record) of
@@ -323,7 +323,7 @@ abbrRanges = map fmt . Lists.splitBetween (\x y -> x+1 /= y)
     fmt [] = ""
     fmt xs@(x:_) = showt x <> ".." <> showt (last xs)
 
--- ** p_equal
+-- ** pEqual
 
 type Symbol = Text
 

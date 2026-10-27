@@ -160,10 +160,10 @@ semisToPitch key semis = mkpitch $ case keySignature key of
     mkpitch (oct, degree) = Pitch.Pitch (octave + oct) degree
     -- The (Pitch.Degree (-1) 0) error value is icky, but here's why it should
     -- never happen: It happens when enharmonics is empty.  Since the values of
-    -- layout_enharmonics are never [] as per the definition of 'layout', it
+    -- layoutEnharmonics are never [] as per the definition of 'layout', it
     -- means the mod of semis is out of range for the array, which means the
-    -- sum of the intervals is larger than the length of layout_enharmonics.
-    -- That shouldn't happen because layout_enharmonics is initialized to
+    -- sum of the intervals is larger than the length of layoutEnharmonics.
+    -- That shouldn't happen because layoutEnharmonics is initialized to
     -- [..  | i <- intervals, a <- [0..i-1]].
     pickEnharmonic useSharps notes = fromMaybe (0, Pitch.Degree (-1) 0) $
         Lists.minimumOn (key . Pitch.degreeAccidentals . snd) notes
@@ -202,7 +202,7 @@ semisToPitchSharps layout semis = Pitch.Pitch (octave + oct) degree
 -- 'TheoryFormat.showOctave'.  But I was unsatisfied because it applied to
 -- all scales, and it seemed confusing to ask for a Pitch with octave 4 and get
 -- a note with octave 3.  TODO maybe the add/subtract octave should just go in
--- TheoryFormat.absolute_c?
+-- TheoryFormat.absoluteC?
 semisToNn :: Pitch.Semi -> Int
 semisToNn = (+12)
 

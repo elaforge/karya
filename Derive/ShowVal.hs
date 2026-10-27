@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DefaultSignatures #-}
-{-# OPTIONS_GHC -Wno-redundant-constraints #-} -- ShowVal.show_val
+{-# OPTIONS_GHC -Wno-redundant-constraints #-} -- ShowVal.showVal
 -- | The 'showVal' method turns haskell values back to tracklang expressions.
 -- It should be the inverse of 'Derive.Typecheck.fromVal' .
 -- 'Derive.Parse.parseVal'.
@@ -21,7 +21,7 @@ import           Global hiding (pretty)
 
 
 -- | Instances of ShowVal can be turned back into tracklang syntax.  Everything
--- produced by show_val should be parseable by "Derive.Parse", except values
+-- produced by showVal should be parseable by "Derive.Parse", except values
 -- that have no literal syntax, such as VPSignal.
 --
 -- At least one place that relies on this is 'Derive.Call.Note.inverting'.
@@ -35,7 +35,7 @@ class ShowVal a where
 hexPrefix :: Text
 hexPrefix = "`0x`"
 
--- | VNums have hex and decimal literals, and show_val produces the decimal
+-- | VNums have hex and decimal literals, and showVal produces the decimal
 -- one.  So I need a way to produce the hex literal.
 showHexVal :: Double -> Text
 showHexVal n

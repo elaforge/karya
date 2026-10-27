@@ -114,7 +114,7 @@ test_block_integrate_call_map = do
                 , []
                 )
     res <- start (uiState, cmdState) $ pure ()
-    -- prettyp (e_integrated res)
+    -- prettyp (eIntegrated res)
     equal (eTracks res)
         [ ( "b1 -- <<"
           , UiTest.instNoteTrack1 "i1"
@@ -122,7 +122,7 @@ test_block_integrate_call_map = do
           )
         , ( "b2"
           , UiTest.instNoteTrack1 "i1"
-            -- If I put the call map stuff back in Cmd.resolve_instrument,
+            -- If I put the call map stuff back in Cmd.resolveInstrument,
             -- these +attr2 etc. will go back.
             ["one -- 4c", "+attr2 -- 4d", "+attr3 -- 4e"]
           )

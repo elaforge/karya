@@ -21,16 +21,16 @@ test_format_score = do
             . ("%irama=lancar\n%laras=slendro-manyura\n"<>)
             -- Make sure there is a valid Meta.
     let eNotes = mconcatMap (pretty . T.mapNote T.notePitch)
-    -- normalize_name
+    -- normalizeName
     rightEqual (f T.blockNames "1235 kk [ > 1235 ]") [["kutuk-kuning"]]
     leftLike (f T.blockNames "1235 zz [ > 1235 ]") "unknown name"
-    -- normalize_hands
+    -- normalizeHands
     rightEqual (f (map eNotes . T.blockTracks) "1235 [ > 1235 > .5.3.2.1 ]")
         [["01.02.03.05.", ".05.03.02.01"]]
     leftLike (f id "1235 [ > 3333 > 1111 | 2222 ]")
         "left hand with no right hand"
     leftLike (f id "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
-    -- check_range
+    -- checkRange
     leftLike (f id "%instrument = gender-panerus\n1235 [ > ,1656 ]")
         "out of range for GenderPanerus: -25"
     leftLike (f id "%instrument = gender-panerus\n1235 [ > '1353 ]")
@@ -43,7 +43,7 @@ test_format_score = do
         (f id "%instrument = gender-panerus\n%laras = pelog-lima\n\
             \1235 [ > 1271 ]")
         "PelogLima doesn't have 7"
-    -- check_hands
+    -- checkHands
     rightEqual (f (const ()) "1235 [ > 2222 > .1.1.1.1 ]") ([()])
     leftLike (f (const ()) "1235 [ > 2212 > 1.1.1.1. ]") "left hand >= right"
 

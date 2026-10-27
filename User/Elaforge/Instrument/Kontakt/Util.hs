@@ -27,7 +27,7 @@ write fname = either errorIO $ \t -> do
     putStrLn $ "write " <> fname
     Text.IO.writeFile fname t
 
--- * tuning_ksp
+-- * tuningKsp
 
 -- | Create a script in Kontakt's hilariously incompetent KSP language to
 -- retune a 12TET patch to the given scale.
@@ -56,7 +56,7 @@ tuningTemplate =
     \    change_tune($EVENT_ID, %Pitches[$EVENT_NOTE], 0)\n\
     \end on\n"
 
--- * drum_mute_ksp
+-- * drumMuteKsp
 
 -- | Create KSP to handle sample stopping.  Each drum Note has a Group, and
 -- each Group can stop a set of other groups from sounding.
@@ -98,7 +98,7 @@ drumMuteValues strokes =
         unzip $ Map.toAscList keyswitchToStrokes
     -- If this instrument doesn't use keyswitches (it could use
     -- 'Patch.ControlSwitch'es), then they all wind up with 0.  I need
-    -- at least one keyswitch so pitch_to_group isn't empty, and pretending
+    -- at least one keyswitch so pitchToGroup isn't empty, and pretending
     -- there's one at 0 is fine since it never changes.  This is fine, assuming
     -- that overlapping groups all belong to the same stop gorup.
     keyswitchToStrokes = Maps.multimap
@@ -118,7 +118,7 @@ none = -1
 makeStopGroups :: [(Drums.Group, [Drums.Group])] -> [Drums.Group]
     -> Either Text [Int]
 makeStopGroups stopGroups groups = do
-    mapM_ (get . fst) stopGroups -- ensure all groups in stop_groups are known
+    mapM_ (get . fst) stopGroups -- ensure all groups in stopGroups are known
     concatMapM realize groups
     where
     ngroups = length groups

@@ -75,7 +75,7 @@ makeScaleSet config (Pitch.ScaleId prefix) doc =
     , BaliScales.makeScale (idWith "b") (scaleMap completeScaleBalinese)
     , Scales.addDoc "Use Javanese-style cipher notation." $
         -- TODO use 4 and 7 instead of 3# and 6#.
-        -- Use simple_scale like *wayang and *selesir?
+        -- Use simpleScale like *wayang and *selesir?
         BaliScales.makeScale (idWith "c") (scaleMap cipherScale)
     , instDoc "pemade" $ BaliScales.makeScale (idWith "pemade")
         (instScaleMap pemade)
@@ -147,14 +147,14 @@ intervals = [1, 1, 2, 1, 2]
 
 allKeys :: ChromaticScales.Keys
 allKeys = Map.fromList $ zipWith make [0..]
-    [ "selisir"         -- 123_45_  ioe_ua_
-    , "slendro-gede"    -- _234_67  _ioe_ua
-    , "baro"            -- 1_345_7  a_ioe_u
-    , "tembung"         -- 12_456_  ua_ioe_
-    , "sunaren"         -- _23_567  _ua_ioe
+    [ "selisir"         -- 123_45_  ioeUa_
+    , "slendro-gede"    -- _23467  _ioeUa
+    , "baro"            -- 1_345_7  aIoeU
+    , "tembung"         -- 12_456_  uaIoe_
+    , "sunaren"         -- _23567  _uaIoe
     -- hypothetical
-    , "pengenter-alit"  -- 1_34_67  e_ua_io
-    , "pengenter"       -- 12_45_7  oe_ua_i
+    , "pengenter-alit"  -- 1_34_67  eUaIo
+    , "pengenter"       -- 12_45_7  oeUaI
     ]
     where
     make tonic name =
@@ -333,7 +333,7 @@ makeInstrumentScale name keys takeRange laras tuning =
 -- | Emit from i3 on up.
 midiKeys :: [Midi.Key] -> [Midi.Key]
 midiKeys keys = trim $ concatMap octaveKeys [baseOctave + 1 ..]
-    -- base_octave + 1 because MIDI starts at octave -1
+    -- baseOctave + 1 because MIDI starts at octave -1
     where
     trim = take (5 * length keys + 1)
     octaveKeys oct = map (Midi.toKey (oct * 12) +) keys

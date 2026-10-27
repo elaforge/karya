@@ -57,7 +57,7 @@ modifyZoom :: Cmd.M m => ViewId -> (Zoom.Zoom -> Zoom.Zoom) -> m ()
 modifyZoom viewId modify = do
     Ui.modifyZoom viewId modify
     -- it's a no-op and Internal adds many deps
-    -- Internal.sync_zoom_status view_id
+    -- Internal.syncZoomStatus viewId
 
 -- * size
 

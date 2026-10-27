@@ -7,7 +7,7 @@ module LogView.Process (
     -- * state
     State(..), initialState, addMsg, stateMsgs
     , compileFilter
-    -- * process_msg
+    -- * processMsg
     , processMsg
     , CatchPattern, globalStatusPattern
     , renderStatus
@@ -108,7 +108,7 @@ clickableBraces =
 data StyledText = StyledText
     -- | UTF8-encoded text.
     { styleText :: B.ByteString
-    -- | 'Style' characters, same length as style_text.
+    -- | 'Style' characters, same length as styleText.
     , styleStyle :: B.ByteString
     } deriving (Eq, Show)
 
@@ -118,7 +118,7 @@ type ProcessM = State.StateT State Identity.Identity
 -- a colorized version.  Also possibly modify the app state for things like
 -- catch and timing.
 processMsg :: State -> Log.Msg -> (Maybe StyledText, State)
-processMsg state msg = run $ do -- suppress_last msg $ do
+processMsg state msg = run $ do -- suppressLast msg $ do
     filt <- State.gets stateFilter
     processCatch
     let styled = formatMsg msg
@@ -212,7 +212,7 @@ evalFilter :: Filter -> Log.Msg -> Text -> Bool
 evalFilter (Filter _ pred) msg text = pred msg text
 
 
--- * format_msg
+-- * formatMsg
 
 -- | Format and colorize a single Log.Msg.
 formatMsg :: Log.Msg -> StyledText
@@ -317,7 +317,7 @@ styleEmphasis = word 'D'
 styleDivider = word 'E'
 -- I lost calling function name when I switched from hspp to implicit call
 -- stacks.
--- style_func_name = word 'F'
+-- styleFuncName = word 'F'
 styleFilename = word 'F'
 styleFixed = word 'H'
 

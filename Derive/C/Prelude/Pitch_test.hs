@@ -17,7 +17,7 @@ import Types
 
 test_set_and_val_to_pitch :: Test
 test_set_and_val_to_pitch = do
-    -- This also tests Derive.Deriver.Lib.val_to_pitch, but they should have
+    -- This also tests Derive.Deriver.Lib.valToPitch, but they should have
     -- the same behaviour.
     let run modify notes pitches = DeriveTest.extract extract $
             DeriveTest.deriveTracks ""

@@ -107,7 +107,7 @@ run :: Ui.State -> Derive.Deriver a
     -> Either Text (a, Derive.State, [Log.Msg])
 run uiState m = run_ uiState (Internal.withStackBlock bid m)
     where
-    -- Make sure Derive.get_current_block_id, called by add_new_track_warp,
+    -- Make sure Derive.getCurrentBlockId, called by addNewTrackWarp,
     -- doesn't throw.
     bid = UiTest.bid "derive-test.run-fakeblock"
 
@@ -258,7 +258,7 @@ deriveBlockSetupM setup create =
     deriveBlockStandard (withEnviron defaultEnviron <> setup)
         defaultCmdState mempty mempty (UiTest.exec Ui.empty create)
 
--- | Derive the results of a "Cmd.Repl.LDebug".dump_block.
+-- | Derive the results of a "Cmd.Repl.LDebug".dumpBlock.
 deriveDump :: [MidiInst.Synth] -> Simple.State -> BlockId -> Derive.Result
 deriveDump synths dump@(_, simpleAllocs, _) =
     deriveBlockSetup (withSynths allocs synths) state
@@ -308,7 +308,7 @@ type Setup = SetupA (Stream.Stream Score.Event)
 
 -- | This file only ever uses 'Setup', but it loses polymorphism.  To reuse
 -- @with_*@ functions in a polymorphic way, I can use SetupA and pull them back
--- out with setup_deriver.
+-- out with setupDeriver.
 data SetupA a = Setup
     { setupUi :: Ui.State -> Ui.State
     , setupCmd :: Cmd.State -> Cmd.State
@@ -331,7 +331,7 @@ withCmd cmd = mempty { setupCmd = cmd }
 withDeriver :: (Derive.Deriver a -> Derive.Deriver a) -> SetupA a
 withDeriver deriver = mempty { setupDeriver = deriver }
 
--- ** setup_ui
+-- ** setupUi
 
 -- | Set the skeleton of the tracks to be linear, i.e. each track is the child
 -- of the one to the left.  This overrides the default behaviour of figuring
@@ -386,7 +386,7 @@ withMidiConfig inst qualified commonConfig midiConfig = withUi $
         (UiConfig.Allocation (InstT.parseQualified qualified)
             commonConfig (UiConfig.Midi midiConfig))
 
--- * setup_deriver
+-- * setupDeriver
 
 withKey :: Text -> SetupA a
 withKey key = withDeriver $ Derive.withVal EnvKey.key key
@@ -403,7 +403,7 @@ modifyConstant f = withDeriver $ \deriver -> do
     Derive.modify $ \st ->
         st { Derive.stateConstant = f (Derive.stateConstant st) }
     deriver
-    -- TODO replace with safe specific ones, e.g. with_damage
+    -- TODO replace with safe specific ones, e.g. withDamage
 
 -- | Not supposed to do this in general, but it's ok for tests.
 modifyDynamic :: (Derive.Dynamic -> Derive.Dynamic) -> Derive.Deriver ()
@@ -545,7 +545,7 @@ defaultConstant uiState cache damage = Derive.initialConstant uiState
 defaultDynamic :: Derive.Dynamic
 defaultDynamic = Derive.initialDynamic defaultEnviron
 
--- | This will replace Monad.initial_dynamic state_environ entirely.
+-- | This will replace Monad.initialDynamic stateEnviron entirely.
 defaultEnviron :: Env.Environ
 defaultEnviron = Env.fromList
     -- tests are easier to write and read with integral interpolation

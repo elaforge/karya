@@ -201,11 +201,11 @@ data Fallthrough = WantBackspace | NoBackspace
 fallthrough :: Cmd.M m => Fallthrough -> Msg.Msg -> m ()
 fallthrough wantBackspace msg = do
     keysDown <- fmap Map.keys Cmd.keysDown
-    when (any isMod keysDown) --  || Msg.key_down msg == Just Key.Backspace)
+    when (any isMod keysDown) --  || Msg.keyDown msg == Just Key.Backspace)
         Cmd.abort
     when (Msg.keyDown msg == Just Key.Backspace) $ case wantBackspace of
         -- When a range is selected, always let the global
-        -- Edit.cmd_clear_selected handle it.
+        -- Edit.cmdClearSelected handle it.
         WantBackspace -> whenM (not . Sel.isPoint <$> Selection.get) Cmd.abort
         NoBackspace -> Cmd.abort
     where

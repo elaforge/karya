@@ -87,7 +87,7 @@ melakartaRagams = zip melakartaNames $ do
     x |- y = not x || y
 
 -- | This is the same as 'melakartaRagams', but with intervals.  I should
--- probably derive melakarta_ragams from this.
+-- probably derive melakartaRagams from this.
 melakartaIntervals :: [(Name, [Pitch.Semi])]
 melakartaIntervals = zip melakartaNames $ do
     ma <- [ma1, ma2]
@@ -384,7 +384,7 @@ showRagam (name, ragam) = Lists.mapHead (++[name]) (showSwarams ragam)
 
 header :: [[Text]]
 header =
-    -- [ map Pretty.improperRatio (all_ratios ++ [2])
+    -- [ map Pretty.improperRatio (allRatios ++ [2])
     [ ["S", "R1", "R2", "R3", "",   "M1", "M2", "P", "D1", "D2", "D3", "", "S"]
     , ["",  "",   "G1", "G2", "G3", "",   "",   "",  "",   "N1", "N2", "N3"]
     ]

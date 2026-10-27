@@ -198,7 +198,7 @@ allowedDuration useDot meter start_ dur =
 -- | See 'allowedDuration'.
 allowedTime :: Meter -> Time -> Time
 allowedTime meter start = fromMaybe (measureTime meter) $ if isBinary meter
-    -- TODO is_binary in this part of the meter
+    -- TODO isBinary in this part of the meter
     then atRank (startRank - 2)
     else case atRank (startRank - 1) of
         Nothing -> Nothing

@@ -204,7 +204,7 @@ test_config_damage = do
             [ ("top", [(">i1", [(0, 1, "sub")])])
             , ("sub=ruler", [(">", [(0, 1, "")]), ("*", [(0, 0, "4c")])])
             ]
-    -- I can't change UiConfig.config_global_transform because that will
+    -- I can't change UiConfig.configGlobalTransform because that will
     -- invalidate the cache via changed stack.
     let (_, cached, uncached) = compareCached create $
             modifyAllocConfig UiTest.i1 $
@@ -727,7 +727,7 @@ test_tempo_damage = do
     let (_, cached, uncached) = compareCached create $
             insertEvent "top.t1" 2 0 "i 2"
     equal (diffEvents cached uncached) []
-    -- prettyp (DeriveTest.extract DeriveTest.e_note cached)
+    -- prettyp (DeriveTest.extract DeriveTest.eNote cached)
 
 test_extend_tempo_damage :: Test
 test_extend_tempo_damage = do
@@ -982,7 +982,7 @@ diffEvents r1 r2
     x2 = extract r2
     extract = fst . DeriveTest.extract simpleEvent
 
--- | (start, dur, pitch, initial_dyn)
+-- | (start, dur, pitch, initialDyn)
 type DiffEvent = (RealTime, RealTime, Text, Double)
 
 simpleEvent :: Score.Event -> DiffEvent

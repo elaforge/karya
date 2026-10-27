@@ -253,7 +253,7 @@ canShareChan old new = case (initialPitch old, initialPitch new) of
     where
     instOf = T.patchName . T.eventPatch
     start = T.eventStart new
-    -- Note that I add the control_lead_time to the decay of the old note
+    -- Note that I add the controlLeadTime to the decay of the old note
     -- rather than subtracting it from the start of the new one.  Subtracting
     -- would cause 'MSignal.pitchesShare' to check the pitch signal before
     -- the start of the note, which is going to be 0 and mess up sharing.
@@ -269,7 +269,7 @@ canShareChan old new = case (initialPitch old, initialPitch new) of
 
 {- | Are the controls equal in the given range?
 
-    Notes with differing @c_aftertouch@ can always share, since they are
+    Notes with differing @cAftertouch@ can always share, since they are
     addressed by MIDI key.  If the key is the same, they already can't share.
 
     Previously I insisted that the controls be identical, but now I check
@@ -355,7 +355,7 @@ data Allotted = Allotted
     { _allottedAddr :: Patch.Addr
     -- | End time for each allocated voice.
     , allottedVoices :: [RealTime]
-    -- | Maximum length for allotted_voices.
+    -- | Maximum length for allottedVoices.
     , _allottedVoiceCount :: Patch.Voices
     } deriving (Eq, Show)
 
@@ -451,7 +451,7 @@ type AddrInst = Map Patch.Addr T.Patch
 --
 -- Used to give leading cc times a little breathing room.
 --
--- It only needs to be 'min cc_lead (now - note_off)'
+-- It only needs to be 'min ccLead (now - noteOff)'
 type NoteOffMap = Map Patch.Addr RealTime
 
 -- | Pass an empty AddrInst because I can't make any assumptions about the
@@ -493,9 +493,9 @@ performNoteInChannel (addrInst, noteOffMap) nextNoteOn (event, addr) =
 
     If there's no chan state always emit msgs, since in general there's no way
     to know what state the synth is in.  If I do know (e.g. playback will
-    pass the current addr_inst) I can filter out expensive messages like
+    pass the current addrInst) I can filter out expensive messages like
     program change.
-    TODO implement playback with addr_inst when I implement pchange
+    TODO implement playback with addrInst when I implement pchange
 
     Another strategy would be to always emit msgs and rely on playback filter,
     but that would triple the number of msgs, which seems excessive.
@@ -512,7 +512,7 @@ adjustChanState addrInst addr event = case eventMidiKey event of
     inst = T.eventPatch event
     old = Map.lookup addr addrInst
 
--- | TODO support program change, I'll have to get ahold of patch_initialize.
+-- | TODO support program change, I'll have to get ahold of patchInitialize.
 chanStateMsgs :: Midi.Key -> Patch.Addr -> RealTime
     -> Maybe T.Patch -> T.Patch
     -> Either Text [Midi.WriteMessage]
@@ -565,7 +565,7 @@ keyswitchMessages midiKey maybeOldInst newInst wdev chan start =
     prevKsOff = Maybe.fromMaybe [] $ do
         old <- maybeOldInst
         guard (T.patchHoldKeyswitches old)
-        -- I apply the adjacent_note_gap to the ks note off too.  It's probably
+        -- I apply the adjacentNoteGap to the ks note off too.  It's probably
         -- unnecessary, but this way the note and the ks go off at the same
         -- time.
         pure $ mapMaybe (ksOff (start-adjacentNoteGap))
@@ -587,7 +587,7 @@ keyswitchMessages midiKey maybeOldInst newInst wdev chan start =
 
 -- | Emit MIDI for a single event.
 performNote :: RealTime -> Maybe RealTime -- ^ next note with the same addr
-    -> T.Event -> Patch.Addr -> (MidiEvents, RealTime) -- ^ (msgs, note_off)
+    -> T.Event -> Patch.Addr -> (MidiEvents, RealTime) -- ^ (msgs, noteOff)
 performNote prevNoteOff nextNoteOn event addr =
     case eventMidiKey event of
         Nothing ->
@@ -619,8 +619,8 @@ performNoteMsgs event (dev, chan) midiNn = (events, noteOff)
             Control.valToCval (T.eventEndVelocity event)
         ]
     noteOn = T.eventStart event
-    -- Subtract the adjacent_note_gap, but still have at least
-    -- min_note_duration.
+    -- Subtract the adjacentNoteGap, but still have at least
+    -- minNoteDuration.
     noteOff = max (noteOn + minNoteDuration)
         (T.eventEnd event - adjacentNoteGap)
     chanMsg pos msg = Midi.WriteMessage dev pos (Midi.ChannelMessage chan msg)
@@ -707,7 +707,7 @@ performControl cmap prevNoteOff start end midiKey (control, sig) =
         Just ctor -> ([(x, ctor y) | (x, y) <- posVals], clipWarns)
     where
     -- The signal should already be trimmed to the event range, except that,
-    -- as per the behaviour of MSignal.drop_before, it may have a leading
+    -- as per the behaviour of MSignal.dropBefore, it may have a leading
     -- sample.  I can drop that since it's handled specially by
     -- 'performSignal'.
     posVals = performSignal prevNoteOff start end clipped
@@ -719,7 +719,7 @@ performControl cmap prevNoteOff start end midiKey (control, sig) =
 -- within the note's start to end+decay are always emitted.  The end+decay is
 -- put into the 'NoteOffMap' so the next note will yield 'controlLeadTime' if
 -- necessary.  Samples after end+decay are also emitted, but trimmed so they
--- won't overlap the next note's start - control_lead_time.
+-- won't overlap the next note's start - controlLeadTime.
 --
 -- 'channelize' respects 'controlLeadTime', so I expect msgs to be
 -- scheduled on their own channels if possible.
@@ -857,8 +857,8 @@ analyzeMsg (Just (pbVal, cmap)) msg = case msg of
     _ -> (True, Nothing)
 
 -- | Sort almost-sorted MidiEvents.  Events may be out of order by
--- as much as control_lead_time.  This happens because 'performSignal' adds
--- events between 0--control_lead_time before the note, which can violate the
+-- as much as controlLeadTime.  This happens because 'performSignal' adds
+-- events between 0--controlLeadTime before the note, which can violate the
 -- precondition of 'Lists.mergeAscLists'.
 --
 -- I tried to come up with a way for the events to come out sorted even with

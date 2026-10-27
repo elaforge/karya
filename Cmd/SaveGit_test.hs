@@ -75,10 +75,10 @@ test_checkpoint = Git.initialize $ do
             }
     -- Make sure incremental loads work.
     ioEqual (loadFrom repo commit1 (Just commit2) state1)
-        -- UiTest.insert_event 1 (2, 2, "hi")
+        -- UiTest.insertEvent 1 (2, 2, "hi")
         (Right (state2, damage 1 2 4))
     ioEqual (loadFrom repo commit2 (Just commit3) state2)
-        -- destroy_track 2, create_track 2, but generate no updates
+        -- destroyTrack 2, createTrack 2, but generate no updates
         -- because normal diff will catch that.
         (Right (state3, mempty))
     ioEqual (loadFrom repo commit3 (Just commit4) state3)

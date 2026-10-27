@@ -77,7 +77,7 @@ commonFields tags common =
     -- info
     , ("Doc", doc)
     , ("Tags", showTags tags)
-    -- TODO lost the patch_file field
+    -- TODO lost the patchFile field
     ]
     where
     Derive.Scopes gen trans track val = Cmd.instCalls code

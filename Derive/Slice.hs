@@ -80,7 +80,7 @@ slice :: Bool -- ^ Omit events than begin at the start.
     -- 'sliceNotes' documents why this is necessary.
     -> ScoreTime -> ScoreTime -> Maybe InsertEvent
     -- ^ If given, insert an event at the bottom with the given text and dur.
-    -- The created track will have the given track_range, so it can create
+    -- The created track will have the given trackRange, so it can create
     -- a Stack.Region entry.
     -> TrackTree.EventsNode -> TrackTree.EventsNode
 slice excludeStart start end insertEvent (Tree.Node track subs) =
@@ -156,7 +156,7 @@ extractNoteEvents excludeStart start end events =
 
 extractControlEvents :: ScoreTime -> ScoreTime
     -> Events.Events -> ([Event.Event], Events.Events, [Event.Event])
-    -- ^ (descending_pre, within, ascending_post)
+    -- ^ (descendingPre, within, ascendingPost)
 extractControlEvents start end events = (pre, Events.fromList within, post2)
     where
     (pre, post1) = case Events.splitLists start events of
@@ -212,7 +212,7 @@ sliceNotes includeEnd start end tracks
             map (slice prevZero nStart nEnd Nothing) tree
         )
         where
-        -- exclude_start if 's' is still the original 'start', or if the
+        -- excludeStart if 's' is still the original 'start', or if the
         -- previous slice was zero dur and is the same as 'start', which means
         -- it already consumed any event at 'start'.
         prevZero = case prev of
@@ -230,7 +230,7 @@ sliceNotes includeEnd start end tracks
         }
         where move = Event.start_ %= subtract shift
 
--- | (parents, note_track, 'eventRanges', subs)
+-- | (parents, noteTrack, 'eventRanges', subs)
 type Sliced =
     ( [TrackTree.Track]
     , TrackTree.Track
@@ -250,7 +250,7 @@ data Track = Track
 -- the note tracks events below.
 eventRanges :: Bool -> TrackTime -> TrackTime -> TrackTree.EventsNode
     -> [(TrackTime, TrackTime, TrackTime)]
-    -- ^ [(start, end, next_start)]
+    -- ^ [(start, end, nextStart)]
 eventRanges includeEnd start end = nonoverlapping . toRanges
     where
     toRanges = Lists.mergeLists (\(s, _, _) -> s) . map trackEvents
@@ -266,7 +266,7 @@ eventRanges includeEnd start end = nonoverlapping . toRanges
     nonoverlapping (r:rs) = r : nonoverlapping (dropWhile (overlaps r) rs)
     overlaps (s1, e1, _) (s2, e2, _) = not $ e1 <= s2 || e2 <= s1
 
--- TODO maybe I can remove include_end if I require the next event to be
+-- TODO maybe I can remove includeEnd if I require the next event to be
 -- negative.
 eventsInRange :: Bool -> TrackTime -> TrackTime -> Events.Events
     -> Events.Events
@@ -346,7 +346,7 @@ checkOverlapping includeEnd start tracks
     | otherwise = Just $ "slice has overlaps: "
         <> Text.intercalate ", " (map showOverlap overlaps)
     -- TODO 'includeEnd' is used incorrectly, it becomes 'excludeStart'
-    -- need to fix find_overlapping
+    -- need to fix findOverlapping
     where overlaps = mapMaybe (findOverlapping includeEnd start) tracks
 
 {- | Slice overlaps are when an event overlaps the start of the slice range,

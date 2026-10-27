@@ -167,9 +167,9 @@ convertTrack (title, msgs) = (map (ScoreT.Instrument title,) tracks, warns)
     warns = if null stuckOn then []
         else [title <> ": omitted notes with no note-offs: " <> pretty stuckOn]
 
--- ** infer_keyswitches
+-- ** inferKeyswitches
 
--- TODO incomplete.  I need to modify convert_tracks to take [AttrMidi].
+-- TODO incomplete.  I need to modify convertTracks to take [AttrMidi].
 
 type AttrMidi = (RealTime, Either Attrs.Attributes Midi.Message)
 type KeyswitchMap = Map (Set Midi.Key) Attrs.Attributes
@@ -207,7 +207,7 @@ keyswitchMap (Common.AttributeMap amap) =
     keyOf (Patch.Keyswitch k) = Just k
     keyOf _ = Nothing
 
--- ** split_track
+-- ** splitTrack
 
 -- | Keep a cache of the end of the last event, to make it easier to find
 -- a free track.
@@ -273,7 +273,7 @@ showVal val = ShowVal.showHexVal $ d / 0x7f
     d :: Double
     d = fromIntegral val
 
--- ** collect_notes
+-- ** collectNotes
 
 -- | (start, end, key, vel, controls)
 type MidiNote = (RealTime, RealTime, Midi.Key, Midi.Velocity, [MidiControl])

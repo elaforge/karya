@@ -75,7 +75,7 @@ stringVal pitch val = do
 type Harmonic = Int
 
 -- | If string is given, try to find this pitch in the harmonics of that
--- string.  Otherwise, find the string from open_strings which has this as
+-- string.  Otherwise, find the string from openStrings which has this as
 -- its lowest harmonic.
 findHarmonic :: Bool -> Harmonic -> [String] -> Maybe String
     -> Pitch.NoteNumber -> Either Text (String, Harmonic)

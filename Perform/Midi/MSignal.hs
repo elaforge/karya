@@ -45,7 +45,7 @@ toPairs = TimeVector.toPairs
 scalarAdd :: Y -> Signal -> Signal
 scalarAdd y = TimeVector.mapY (+y)
 
--- * clip_bounds
+-- * clipBounds
 
 -- | Clip the signal's Y values to lie between (0, 1), inclusive.  Return the
 -- half-open ranges during which the Y was out of range, if any.
@@ -68,7 +68,7 @@ clipBounds low high sig = (clipped, reverse outOfRange)
         | y < low || y > high = state
         | otherwise = ((start, x) : accum, Nothing)
 
--- ** pitches_share
+-- ** pitchesShare
 
 {- | Can the pitch signals share a channel within the given range?
 

@@ -49,7 +49,7 @@ module Derive.Deriver.Monad (
     , Control, ControlDeriver, ControlArgs
     , Pitch, PitchDeriver, PitchArgs
 
-    -- * lookup_call
+    -- * lookupCall
     , lookupCall
 
     -- * state
@@ -112,7 +112,7 @@ module Derive.Deriver.Monad (
     , ValCall, makeValCall
 
     -- ** cache types
-    -- $cache_doc
+    -- $cacheDoc
     , Cache(..), CacheKey(..), Cached(..), cacheSize
     , CacheEntry(..), CallType(..)
     , BlockDeps(..)
@@ -125,7 +125,7 @@ module Derive.Deriver.Monad (
     , scoreToReal, realToScore
 
     -- * scale
-    -- $scale_doc
+    -- $scaleDoc
     , ScaleCall(..)
     , ScaleF
     , scaleCall
@@ -283,9 +283,9 @@ instance Pretty TypeErrorT where
                     ]
             Nothing -> case source of
                 -- Otherwise the error is confusing, subtracks don't have
-                -- error_received since they don't fit in a DeriveT.Val.
+                -- errorReceived since they don't fit in a DeriveT.Val.
                 -- But I only saw this due to Typecheck Maybe not propagating
-                -- from_subtrack.
+                -- fromSubtrack.
                 SubTrack _ ->
                     [" but subtrack didn't make it through from_subtrack"]
                 _ -> [" but got no value"]
@@ -488,7 +488,7 @@ initialState constant dynamic = State
 
 -- | State which is threaded linearly.  This destroys the ability to
 -- parallelize derivation, so it's not so great.  However, the only threaded
--- state is state_prev_val, which is only needed within a track, so sibling
+-- state is statePrevVal, which is only needed within a track, so sibling
 -- tracks can still be parallelized.
 data Threaded = Threaded
     -- | Keep track of the previous value for each track currently being
@@ -535,7 +535,7 @@ data Dynamic = Dynamic
         don't need it.
 
         The PSignal is in TrackTime, not RealTime.  This is because the call
-        may run in an altered Warp (e.g. integrate runs Internal.in_real_time)
+        may run in an altered Warp (e.g. integrate runs Internal.inRealTime)
         which would render the PSignal times inaccurate.
 
         This is cleared when evaluating for itself, so there's no recursion.
@@ -617,8 +617,8 @@ stripDynamic :: Dynamic -> Dynamic
 stripDynamic dyn = dyn { statePitchMap = Nothing }
 {-# INLINE stripDynamic #-}
 
--- TODO This could go into PlayUtil.initial_environ, but there are
--- already a bunch of tests that call initial_dynamic directly and
+-- TODO This could go into PlayUtil.initialEnviron, but there are
+-- already a bunch of tests that call initialDynamic directly and
 -- probably rely on these controls being in there.
 initialEnviron :: DeriveT.Environ
 initialEnviron = DeriveT.Environ $ Map.fromAscList
@@ -1262,9 +1262,9 @@ type TrackDynamic = Map (BlockId, TrackId) Dynamic
     necessary to find the duration.  The implementation is that each generator
     call has a 'gfuncScoreDuration' field.  When "Derive.Eval" is evaluating
     a generator call, if it sees that 'stateMode' is 'ScoreDurationQuery',
-    instead of calling 'gfuncF', it will call gfunc_score_duration and return
+    instead of calling 'gfuncF', it will call gfuncScoreDuration and return
     the result via 'collectScoreDuration'.  You shouldn't stick your fingers
-    into this machinery, but instead use @Derive.get_call_duration@ to do the
+    into this machinery, but instead use @Derive.getCallDuration@ to do the
     gefingerpoken for you.
 
     I'm not very happy with this implementation, but I tried several approaches
@@ -1339,8 +1339,8 @@ data Context val = Context
     -- they tend to want to interpolate from that value.
     --
     -- This used to be the only way a call could get the previous value, but
-    -- now if the prev val is unset, then "Derive.Args.prev_val" will evaluate
-    -- 'ctxPrevEvents'.  But checking ctx_prev_val is cheaper, so I'll keep
+    -- now if the prev val is unset, then "Derive.Args.prevVal" will evaluate
+    -- 'ctxPrevEvents'.  But checking ctxPrevVal is cheaper, so I'll keep
     -- it around.  The evaluation fallback has to exist because track slicing
     -- may snip off the previous event.
     --
@@ -1364,7 +1364,7 @@ data Context val = Context
     , ctxTrackShifted :: TrackTime
 
     -- | The track tree below note tracks.  Not given for control tracks.
-    -- TODO should this be Either with ctx_sub_events?  I don't think I ever
+    -- TODO should this be Either with ctxSubEvents?  I don't think I ever
     -- need both set.
     , ctxSubTracks :: TrackTree.EventsTree
     -- | If present, 'Derive.Sub.subEvents' will directly return these sub
@@ -1583,7 +1583,7 @@ generatorEvents module_ name tags doc (func, argDocs) =
 -- signal generator to return a Stream of events.  So wrap the generator result
 -- in a Stream singleton.
 --
--- TODO call this signal_generator?
+-- TODO call this signalGenerator?
 generator1 :: Module.Module -> CallName -> Tags.Tags -> Doc.Doc
     -> WithArgDoc (PassedArgs d -> Deriver d) -> Generator d
 generator1 module_ name tags doc (func, argDocs) =
@@ -1618,7 +1618,7 @@ makeValCall = makeCall
 
 -- ** cache types
 
--- $cache_doc
+-- $cacheDoc
 -- The cache types are nominally exported from "Derive.Cache", but must be
 -- defined here to avoid circular dependencies.
 
@@ -1836,7 +1836,7 @@ data Scale = Scale
     , scaleInputToNote :: DeriveT.Environ -> Pitch.Input
         -> Either DeriveT.PitchError Pitch.Note
     -- | Used by MIDI thru.  This is a shortcut for
-    -- @eval . note_to_call . input_to_note@ but can often be implemented more
+    -- @eval . noteToCall . inputToNote@ but can often be implemented more
     -- efficiently by the scale.
     --
     -- The ScoreTime is the time at which this pitch is evaluated.  If it
@@ -1872,7 +1872,7 @@ instance Show LookupScale where show _ = "((LookupScale))"
 -- it winds up getting repeated for 'scaleRead' and 'scaleShow', but I don't
 -- want to make the Key type concrete, since each scale has a different one.
 --
--- TODO could make the key an existential type and export scale_parse_key?
+-- TODO could make the key an existential type and export scaleParseKey?
 type Transpose = Transposition -> DeriveT.Environ -> Pitch.Step -> Pitch.Pitch
     -> Either DeriveT.PitchError Pitch.Pitch
 
@@ -2021,21 +2021,21 @@ errorToWarn (Error callStack stack errorVal) =
       in track eval?
     * Add serial field to Derive.Threaded.
     * Reset the seed in track eval, for each new UI event.
-      . I put it in EvalTrack.derive_event_stream, but why not in
-        derive_event_ctx?
+      . I put it in EvalTrack.deriveEventStream, but why not in
+        deriveEventCtx?
       . One thing is that this only resets the serial for the whole
         expression, but I don't actually need that since the stack will have
         different Calls.  I'd want to reset per call.  But does per-expression
-        hurt?  For per-call, I'd have to put it in Eval.eval_toplevel, and
+        hurt?  For per-call, I'd have to put it in Eval.evalToplevel, and
         then it would need a way to tell if it was called from a track.
-        . Well, since LPerf.control_vals has to pass 0 for the serial, using
+        . Well, since LPerf.controlVals has to pass 0 for the serial, using
           0 more often would make it more likely to be accurate.
       . What tests can I do to verify?
     * Include the serial in the seed calculation.
       . I need the seed when I look up cf-rnd-a, so it's in the note deriver?
-        Yeah, Note.get_start_offset
+        Yeah, Note.getStartOffset
       . So this means if I bump the serial at the end of
-        Note.make_event_control_vals then it will be reflected in subsequent
+        Note.makeEventControlVals then it will be reflected in subsequent
         notes.
     * Tests to verify serial is reset for each event.
       . Or rather, that I get different randomization for each note in

@@ -33,7 +33,7 @@ import           Types
     Unfortunately updates get in the way of the simple "list of states" model
     and make things a bit hard to understand.
 
-    The head of hist_past is called cur.  It starts with [] updates and when
+    The head of histPast is called cur.  It starts with [] updates and when
     a new history is recorded, cur gets its updates.  So each entry has the
     updates that took it to the future, which are also the updates needed to
     move to it from the future:
@@ -165,7 +165,7 @@ mergeUndoStates new old =
         (mergeView (Ui.stateViews old)) (Ui.stateViews new)
     , Ui.stateBlocks = Map.mapWithKey
         (mergeBlock (Ui.stateBlocks old)) (Ui.stateBlocks new)
-    -- Previously I would keep the old Ui.state_config.  I don't remember
+    -- Previously I would keep the old Ui.stateConfig.  I don't remember
     -- exactly why, but it turned out to be confusing when I couldn't undo
     -- config changes.
     }
@@ -257,7 +257,7 @@ bumpDamage :: Cmd.HistoryEntry -> [Cmd.HistoryEntry]
     -> (Cmd.HistoryEntry, [Cmd.HistoryEntry])
 bumpDamage oldCur [] = (oldCur, [])
 bumpDamage oldCur (newCur : news) =
-    -- All I want to do is bump the updates from new_cur to old_cur, but
+    -- All I want to do is bump the updates from newCur to oldCur, but
     -- suppressed records means there can be multiple histories recorded at
     -- once, which makes this a bit more of a hassle.
     (present, zipWith bump (newCur : entries) entries)

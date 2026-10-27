@@ -354,7 +354,7 @@ isViewUpdate = \case
 isScoreDamage :: UiDamage -> Bool
 isScoreDamage (UiDamage { _tracks, _rulers, _scoreDamage }) =
     -- This doesn't check _blocks, because those happen on any block change at
-    -- all, which includes UI-only things like Block.config_skel_box.
+    -- all, which includes UI-only things like Block.configSkelBox.
     _scoreDamage || not (Map.null _tracks) || not (Set.null _rulers)
 
 -- | Does an update imply a change which would require rederiving?

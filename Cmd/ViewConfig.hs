@@ -104,7 +104,7 @@ zoomByRank direction = do
         where rs = [Meter.W .. maxBound]
 
 -- | Set zoom to where text at the given timestep should be visible.
--- This means the timestep amount of score should get Config.event_text_height
+-- This means the timestep amount of score should get Config.eventTextHeight
 -- pixels.
 zoomToRank :: Cmd.M m => Meter.Rank -> m ()
 zoomToRank rank = do
@@ -174,8 +174,8 @@ setSuggestedTrackWidths viewId = do
 
 -- -- | Infer a tiling layout based on current window position, and move and
 -- -- resize them to fit.
--- auto_tile :: Cmd.M m => m ()
--- auto_tile = do
+-- autoTile :: Cmd.M m => m ()
+-- autoTile = do
 
 -- | Fit rectangles into a tiling pattern.  The algorithm is to sort them by
 -- X and Y, and place the first rectangle at (0, 0).  Then try to fit each
@@ -204,10 +204,10 @@ fitRects screen =
     -- screen.  I should run out eventually.
     redoOutside rects = rects
         -- - | null outside = inside
-        -- - | otherwise = fit_rects screen outside ++ inside
+        -- - | otherwise = fitRects screen outside ++ inside
         -- where
         -- (inside, outside) = List.partition
-        --     (Rect.contains_point screen . Rect.upper_left . snd) rects
+        --     (Rect.containsPoint screen . Rect.upperLeft . snd) rects
 
 cornersOf :: Rect.Rect -> [Rect.Rect] -> [(Int, Int)]
 cornersOf screen [] = [Rect.upperLeft screen]

@@ -45,7 +45,7 @@ charPc = \case
     '7' -> Just P7
     _ -> Nothing
 
--- TODO use the format_pitch one with dots?
+-- TODO use the formatPitch one with dots?
 instance Pretty Pitch where
     pretty (Pitch oct pc) = showt oct <> pretty pc
 instance Pretty PitchClass where pretty = txt . drop 1 . show
@@ -144,7 +144,7 @@ data Block pitch tracks = Block
     -- | Usually zero or one name, possibly with a modifier such as gede or
     -- cilik.
     , blockNames :: [Text]
-    -- | Like block_names, but inferred automatically.
+    -- | Like blockNames, but inferred automatically.
     , blockInferred :: [Text]
     , blockTracks :: tracks
     , blockPos :: Pos

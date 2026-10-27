@@ -44,11 +44,11 @@ library :: Library.Library
 library = mconcat
     [ Library.generators
         [ (Parse.unparsedCall, cPitchSequence)
-        -- , (Parse.unparsed_call, c_dyn_sequence)
+        -- , (Parse.unparsedCall, cDynSequence)
         ]
     , Library.transformers
         [ ("gamak", cImportPitch)
-        -- , ("dyn", c_import_dyn)
+        -- , ("dyn", cImportDyn)
         ]
     , Library.transformers
         [ ("sahitya", cSahitya :: Derive.Transformer Derive.Note)
@@ -392,7 +392,7 @@ pNn = chooseChar
 -- TODO alternately, ^v and ',.  But , looks a lot like .
 -- or maybe {} and []?  No, ] is taken.
 -- +? and ^v?
--- p_nn = choose_char
+-- pNn = chooseChar
 --     [ ('^', 1)
 --     , ('v', -1)
 --     , ('\'', 0.5)

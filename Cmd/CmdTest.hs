@@ -265,7 +265,7 @@ defaultEditState = Cmd.initialEditState
 
 -- ** cmds
 
--- | This has a hack where if post start_pos and cur_pos are negative, use a
+-- | This has a hack where if post startPos and curPos are negative, use a
 -- negative selection.
 setSel :: Cmd.M m => Types.TrackNum -> ScoreTime -> Types.TrackNum
     -> ScoreTime -> m ()

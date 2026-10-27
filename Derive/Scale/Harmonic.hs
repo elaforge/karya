@@ -26,7 +26,7 @@ import qualified Perform.Pitch as Pitch
 import           Global
 
 -- TODO There's no easy way to enter negative harmonics.  Maybe I'd need some
--- kind of alternate input mode that could affect input_to_note.
+-- kind of alternate input mode that could affect inputToNote.
 
 scales :: [Scale.Definition]
 scales = (:[]) $ Scale.Simple $ Scale.Scale
@@ -89,7 +89,7 @@ transpose _transposition _env steps (Pitch.Pitch oct (Pitch.Degree pc _)) =
 noteToCall :: PSignal.Scale -> Pitch.Note -> Maybe Derive.ValCall
 noteToCall scale note = do
     pitch <- either (const Nothing) Just $ readPitch note
-    -- Pass 0 for per_octave, since I'll be handling the octave here.
+    -- Pass 0 for perOctave, since I'll be handling the octave here.
     Just $ Scales.noteToCall 0 Nothing scale
         (semisToNn pitch) (semisToNote pitch)
     where

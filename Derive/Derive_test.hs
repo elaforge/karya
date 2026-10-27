@@ -163,7 +163,7 @@ test_attributes = do
     equal (DeriveTest.extract DeriveTest.eAttributes res)
         (["+a0+a1", "+a1+a2"], [])
     equal (map DeriveTest.showLog logs)
-        -- TODO re-enable when Convert.warn_unused_attributes is configurable
+        -- TODO re-enable when Convert.warnUnusedAttributes is configurable
         -- ["attrs have no match in keyswitches or keymap of >s/ks: +a1"]
         []
     -- Attrs get the proper keyswitches and keymap keys.
@@ -271,9 +271,9 @@ test_subderive = do
         [[b0 0], [b0 4], [b0 8, sub 0], [b0 12, sub 1], [b0 16, sub 2], []]
 
     -- For eyeball verification.
-    -- pprint (r_events res)
-    -- pprint $ zip [0,2..] $ map (inv_tempo res) (Lists.range 0 10 2)
-    -- pprint $ Derive.state_track_warps state
+    -- pprint (rEvents res)
+    -- pprint $ zip [0,2..] $ map (invTempo res) (Lists.range 0 10 2)
+    -- pprint $ Derive.stateTrackWarps state
 
 test_subderive_timing :: Test
 test_subderive_timing = do
@@ -531,7 +531,7 @@ test_fractional_pitch = do
     -- A pitch that requires pitch bends should distribute across multiple
     -- channels.  Yes, this is also tested in Perform.Midi.Perform, but this
     -- also tests that the pitch signal is trimmed properly by
-    -- Note.trim_pitches.
+    -- Note.trimPitches.
     let ((_perfEvents, mmsgs), logs) =
             DeriveTest.performResult DeriveTest.performDefaults $
                 DeriveTest.deriveTracks ""

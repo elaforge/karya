@@ -12,8 +12,8 @@
 
     If loading is expensive, then it also exports:
 
-    > synth_name :: InstT.SynthName
-    > make_db :: MidiInst.MakeDb
+    > synthName :: InstT.SynthName
+    > makeDb :: MidiInst.MakeDb
     > load :: MidiInst.Load
 -}
 module User.Elaforge.Instrument (midiSynths, allLoads) where

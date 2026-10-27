@@ -81,7 +81,7 @@ test_transpose_smooth = do
     let [nns] = map (Lists.dropDups id . map snd) (fst run)
         diffs = zipWith (-) (drop 1 nns) nns
     -- Diatonic transpose changes pitch smoothly.  This tests the bug fixed
-    -- by split_fraction.
+    -- by splitFraction.
     check ("all >0: " <> pretty diffs) $ all (>0) diffs
 
 test_note_to_call_relative :: Test

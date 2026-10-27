@@ -238,11 +238,11 @@ groupCoincident key = go . Stream.toList
 
 -- | Filter out events that fall at and before the 'EnvKey.suppressUntil'
 -- range of an event with the same (instrument, hand).  Only events that don't
--- have a suppress_until are suppressed.
+-- have a suppressUntil are suppressed.
 --
 -- This is complicated by the fact that an event should suppress coincident
 -- events even if the supressor follows the suppressee in the list, so I have
--- to look into the future for the greatest suppress_until.
+-- to look into the future for the greatest suppressUntil.
 suppressNotes :: Stream.Stream Score.Event -> Stream.Stream Score.Event
 suppressNotes =
     snd . Post.emap go Map.empty . Stream.zipOn Post.nexts
@@ -370,8 +370,8 @@ adjustOffset minDur prev next offset start
             -- <-------|
             -- (   <-------|
         Just (prevOffset, prevStart)
-            -- If the prev_offset is positive, then it will have already given
-            -- the min_dur space.
+            -- If the prevOffset is positive, then it will have already given
+            -- the minDur space.
             | overlap <= 0 -> if prevOffset > 0
                 then offset
                 else max (prevEnd + minDur) end - start
@@ -383,7 +383,7 @@ adjustOffset minDur prev next offset start
 
 -- | Change the duration based on the movement of the next event.
 --
--- If the event end touches the next start, then adjust dur by next_offset.  If
+-- If the event end touches the next start, then adjust dur by nextOffset.  If
 -- it's less, then shorten but don't lengthen.  If it overlaps the next note,
 -- then leave it alone.
 adjustDuration :: RealTime -> RealTime -> Score.Event -> RealTime

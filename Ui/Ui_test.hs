@@ -37,7 +37,7 @@ test_modify_integrated_tracks = do
         , (UiTest.mkTid 2, [("a", False)])
         ]
 
--- This is all pretty complicated just for modify_integrated_tracks, maybe
+-- This is all pretty complicated just for modifyIntegratedTracks, maybe
 -- I should use this technique in Integrate_test.
 extractTracks :: Ui.State -> [(TrackId, [(Text, Bool)])]
 extractTracks = map (second extract) . Map.toList . Ui.stateTracks

@@ -199,20 +199,20 @@ getPrevPitch = Args.prevNotePitch
 
 -- TODO this is how it used to work, which is complicated, and only mostly
 -- worked.  If I move to *_above, then maybe I can get rid of this entirely.
--- get_prev_pitch_old :: RealTime -> Derive.Deriver (Maybe PSignal.Pitch)
--- get_prev_pitch_old start = do
+-- getPrevPitchOld :: RealTime -> Derive.Deriver (Maybe PSignal.Pitch)
+-- getPrevPitchOld start = do
 --     -- If this is the first call in this note, then I have to look in the
 --     -- previous slice.
---     prev_event_pitch <- Args.prev_note_pitch start
+--     prevEventPitch <- Args.prevNotePitch start
 --     -- TODO gives different results for test_prev_pitch, but I don't understand
 --     -- which is right.
---     -- pitch_signal <- PSignal.last . PSignal.drop_after start <$> Derive.get_pitch
---     pitch_signal <- before start <$> Derive.get_pitch
---     return $ case (prev_event_pitch, pitch_signal) of
+--     -- pitchSignal <- PSignal.last . PSignal.dropAfter start <$> Derive.getPitch
+--     pitchSignal <- before start <$> Derive.getPitch
+--     return $ case (prevEventPitch, pitchSignal) of
 --         (Just a, Just b) -> Just $ snd $ Lists.maxOn fst a b
 --         (a, b) -> snd <$> (a <|> b)
 --     -- Getting the previous pitch is kind of ridiculously complicated.
---     -- First, Args.prev_pitch means there was a preceding pitch call, so
+--     -- First, Args.prevPitch means there was a preceding pitch call, so
 --     -- I take that one if present.  Otherwise, the pitch can come from
 --     -- either the previous event, or the previous pitch on the current
 --     -- pitch signal, whichever is newer.  The current pitch signal will

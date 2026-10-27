@@ -220,7 +220,7 @@ test_select_pattern = do
     -- TODO test that
     leftLike (f 0.1 0 0) "no patterns fit"
 
--- * c_byong
+-- * cByong
 
 test_c_byong :: Test
 test_c_byong = do
@@ -257,32 +257,32 @@ test_c_infer_damp = do
 {-
 test_infer_damp_integrate :: Test
 test_infer_damp_integrate = do
-    -- let run = extract $ DeriveTest.derive_tracks "" $
-    --         UiTest.note_spec
-    --             ( " | < | voices=1 | " <> title_damp 1.5
+    -- let run = extract $ DeriveTest.deriveTracks "" $
+    --         UiTest.noteSpec
+    --             ( " | < | voices=1 | " <> titleDamp 1.5
     --             , [(0, 1, "4i"), (3, 1, "4o")]
     --             , []
     --             )
-    let run integrate = extract $ DeriveTest.derive_tracks ""
+    let run integrate = extract $ DeriveTest.deriveTracks ""
             [ ("tempo", [(0, 0, ".5")])
             , ( "> " <> (if integrate then "| < " else "")
-                <> "| voices=1 | " <> title_damp 1.2
+                <> "| voices=1 | " <> titleDamp 1.2
               , [(0, 8, "k")]
               )
             , ("*", [(0, 0, "4i")])
             ]
-        extract r = (map e_integrated $ Derive.r_integrated r, es, logs)
-            where (es, logs) = DeriveTest.extract e_damped_event2 r
-        e_integrated = map e_damped_event2 . Stream.events_of
-            . Derive.integrated_events
-        -- e_integrated (Derive.Integrated source events) =
-        --     (source, map e_note (Stream.events_of events))
-        -- e_note e = (DeriveTest.e_start_note e, DeriveTest.e_attributes e)
-        -- e_note e =
-        --     ( Score.event_start e
-        --     , DeriveTest.e_pitch e <> if mute then "+" else ""
+        extract r = (map eIntegrated $ Derive.rIntegrated r, es, logs)
+            where (es, logs) = DeriveTest.extract eDampedEvent2 r
+        eIntegrated = map eDampedEvent2 . Stream.eventsOf
+            . Derive.integratedEvents
+        -- eIntegrated (Derive.Integrated source events) =
+        --     (source, map eNote (Stream.eventsOf events))
+        -- eNote e = (DeriveTest.eStartNote e, DeriveTest.eAttributes e)
+        -- eNote e =
+        --     ( Score.eventStart e
+        --     , DeriveTest.ePitch e <> if mute then "+" else ""
         --     )
-        --     where mute = Score.has_attribute Attrs.mute e
+        --     where mute = Score.hasAttribute Attrs.mute e
     equal (run False)
         ( []
         , [ (0, "4u"), (1, "4e"), (2, "4u")

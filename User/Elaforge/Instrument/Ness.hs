@@ -73,7 +73,7 @@ showStr = bimap (Log.msg Log.Warn Nothing . pretty) Pitch.noteText
 makeString :: Guitar.String -> REnv.ConstantPitch
 makeString str = REnv.ConstantPitch Twelve.scaleId
     (Pitch.Note (Guitar.sName str)) (Guitar.sNn str)
-    -- TODO Twelve.scale_id may well be wrong, which can cause parsing errors.
+    -- TODO Twelve.scaleId may well be wrong, which can cause parsing errors.
     -- The string should also give the scale.
 
 control :: Control.Control -> ScoreT.Control

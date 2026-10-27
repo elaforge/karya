@@ -277,7 +277,7 @@ lookupCallDuration transformers call = do
         Right Derive.Unknown -> pure Nothing
         Right (Derive.CallDuration dur) -> pure $ Just dur
     where
-    -- with_default_imported has to be outside global_transform, since GLOBAL
+    -- withDefaultImported has to be outside globalTransform, since GLOBAL
     -- is itself a ky definition, and hence in Module.local.
     deriver = Derive.withDefaultImported $
         Prelude.Block.globalTransform $
@@ -300,7 +300,7 @@ lookupCallDuration transformers call = do
     just rename the block, not modify any events.
 
     A block is a rename of another one if:
-    - I am its source: An existing one has integrated_manual = "tscore"
+    - I am its source: An existing one has integratedManual = "tscore"
     - With NoteDestinations equal to the ones I would produce.
     - It was deleted: BlockId is not in current blocks.
 
@@ -315,7 +315,7 @@ findBlockRenames oldBlocks newBlocks = mapMaybe renamed newBlocks
         Nothing -> Nothing
         Just (oldBlockId, _) -> Just (oldBlockId, _blockId newBlock)
         where converted = map stripTitle $ convertTracks newBlock
-    -- See convert_destination below.
+    -- See convertDestination below.
     stripTitle (note, controls) = (note { Convert.trackTitle = "" }, controls)
     candidates :: [(BlockId, [(Convert.Track, [Convert.Track])])]
     candidates = map (second (map convertDestination)) $
@@ -588,7 +588,7 @@ convertTracks block =
 sourceKey :: Block.SourceKey
 sourceKey = "tscore"
 
--- * ui_state
+-- * uiState
 
 scoreToUi :: MakeExternalCallDuration -> T.Score -> Either [T.Error] Ui.State
 scoreToUi makeExtDur score = do
@@ -615,7 +615,7 @@ uiBlock block = do
             | tid <- trackIds
             ]
     -- No longer necessary with Block.Implicit.
-    -- Ui.setSkeleton block_id $ uiSkeleton tracks
+    -- Ui.setSkeleton blockId $ uiSkeleton tracks
     Ui.createBlock (Id.unpackId (_blockId block))
         (_blockTitle block)
         (Block.track (Block.RId rulerId) Config.rulerWidth : btracks)
@@ -637,7 +637,7 @@ uiRuler block = RulerUtil.replace (_blockId block) $ const $ Right $
     (config, Meter.MSection perSection measureDur meter) = _meter block
     end = trackTime $ maximum $ 0 : map _end (_tracks block)
 
--- * make_blocks
+-- * makeBlocks
 
 newtype ScoreConfig = ScoreConfig { configKy :: Text } deriving (Eq, Show)
 

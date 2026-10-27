@@ -128,7 +128,7 @@ defaultCallDoc = Scales.scaleDegreeDoc $ \scale ->
     ScaleDegree.scaleDegreeJust scale defaultNamedIntervals 0
 
 -- | Group keys and format them into fields suitable to pass to 'makeScale'.
--- The 'Key's are expected to be relative, so their 'key_tonic's are ignored.
+-- The 'Key's are expected to be relative, so their 'keyTonic's are ignored.
 groupRelativeKeys :: [(Pitch.Key, Key)] -> [(Doc.Doc, Doc.Doc)]
 groupRelativeKeys = mapMaybe fmt . Lists.groupStable snd
     where
@@ -157,7 +157,7 @@ justDoc =
     \\nIf the scale has tuning variations, they are set with the "
     <> ShowVal.doc EnvKey.tuning <> " env var."
 
--- * input_to_note
+-- * inputToNote
 
 enharmonics :: Theory.Layout -> TheoryFormat.Format -> Derive.Enharmonics
 enharmonics layout fmt env note = do
@@ -181,7 +181,7 @@ transpose fmt _transposition _key steps pitch =
     pure $ Pitch.addPc perOct steps pitch
     where perOct = TheoryFormat.fmtPcPerOctave fmt
 
--- * note_to_call
+-- * noteToCall
 
 -- | To modulate to another scale: @just-base = (hz (4g)) | key = g-maj@
 -- The order is important, so the @(hz (4g))@ happens in the context of the old
@@ -271,7 +271,7 @@ degreeToHz :: Ratios -> Pitch.Hz
 degreeToHz ratios baseHz pitch = base * realToFrac ratio
     where
     base = adjustedBase * 2 ^^ Pitch.pitchOctave pitch
-    -- Normalize the base_hz to lie within the first octave.
+    -- Normalize the baseHz to lie within the first octave.
     -- Add an octave because of NOTE [middle-c].
     adjustedBase = Pitch.nnToHz $ Pitch.hzToNn baseHz `Num.fmod` 12 + 12
     ratio = indexMod ratios $ Pitch.degreePc (Pitch.pitchDegree pitch)
@@ -342,18 +342,18 @@ defaultNamedIntervals = Map.fromList
 {- Retuning scales:
 
     build :: Ratios -> Pitch.Degree -> Pitch.Degree -> Pitch.Hz -> [Pitch.Hz]
-    build ratios per_oct degree base =
+    build ratios perOct degree base =
         List.sort $ map calc (zip [degree..] (Vector.toList ratios))
         where
         calc (d, rat)
-            | d >= per_oct = f / 2
+            | d >= perOct = f / 2
             | otherwise = f
             where f = base * realToFrac rat
 
-    interpolated ratios per_oct degree from_base to_base frac =
+    interpolated ratios perOct degree fromBase toBase frac =
         where
-        v1 = build ratios per_oct degree from_base
-        v2 = build ratios per_oct degree to_base
+        v1 = build ratios perOct degree fromBase
+        v2 = build ratios perOct degree toBase
 
              A       B       C       D       E       F       G       A
     A440     440     495     550     586.6   660     773.3   825     880
@@ -368,13 +368,13 @@ defaultNamedIntervals = Map.fromList
     (-base = 440, -from = 'a', -to = 550, %-frac = %)
     (-base = 550, -from = 'c', -to = 458.3, %-frac = %)
 
-    What I really need is base_from and base_to, where base is always A.  So
+    What I really need is baseFrom and baseTo, where base is always A.  So
     if the tuning pitch says C then I have to figure out the A of C, based on
     the previous frequency.  I think I can do this if
 
     But how could this work if pitches are moving up and down?
 
-    f0 = build major_ratios 7
+    f0 = build majorRatios 7
     b1 = f0 0 440
     b2 = f0 2 550
     b3 = f0 0 (458 + 1/3)

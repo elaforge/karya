@@ -225,7 +225,7 @@ pHsString =
 
 pExpr :: Bool -> A.Parser DeriveT.Expr
 pExpr toplevel = do
-    -- It definitely matches at least one, because p_null_call always matches.
+    -- It definitely matches at least one, because pNullCall always matches.
     c : cs <- A.sepBy1 (pToplevelCall toplevel) pPipe
     pure $ c :| cs
 
@@ -278,7 +278,7 @@ pEqualOperator :: A.Parser (Maybe Char)
 pEqualOperator = A.char '=' *> optional (A.satisfy (A.inClass mergeSymbols))
 
 -- | Valid symbols after =.  This should correspond to the keys in
--- Equal.symbol_to_merge.  It could have more symbols, but then that syntax
+-- Equal.symbolToMerge.  It could have more symbols, but then that syntax
 -- becomes unavailable.  E.g. previously % was in the list, but then
 -- @x=%control@ has to be written @x = %control@.
 mergeSymbols :: [Char]
@@ -334,8 +334,8 @@ pNum = do
 
 pUntypedNum :: A.Parser Signal.Y
 pUntypedNum = pRatio <|> ParseA.pFloat
-    -- It may seem as if this should include p_hex, but I don't want it
-    -- for p_num, because none of the type codes make sense for a 0-1
+    -- It may seem as if this should include pHex, but I don't want it
+    -- for pNum, because none of the type codes make sense for a 0-1
     -- normalized value.
 
 pRatio :: A.Parser Signal.Y

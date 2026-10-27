@@ -89,15 +89,15 @@ instance Semigroup (Stream Score.Event) where
     s1 <> s2 =
         fromSortedList $ Lists.mergeOn leventKey (toList s1) (toList s2)
     -- Stream s1 e1 <> Stream s2 e2 = case (s1, s2) of
-    --     (Sorted, Sorted) -> from_sorted_list $ Lists.mergeOn levent_key e1 e2
-    --     _ -> from_list (e1 <> e2)
+    --     (Sorted, Sorted) -> fromSortedList $ Lists.mergeOn leventKey e1 e2
+    --     _ -> fromList (e1 <> e2)
 instance Monoid (Stream Score.Event) where
     mempty = fromSortedList mempty
     mappend = (<>)
     mconcat = fromSortedList . Lists.mergeLists leventKey . map toList
-    -- mconcat streams = from_sorted_list groups
+    -- mconcat streams = fromSortedList groups
     --     where
-    --     groups = Lists.mergeLists levent_key
+    --     groups = Lists.mergeLists leventKey
     --         [events | Stream _ events <- map sort streams]
 
 -- To my surprise, GHC will accept an overlapping instance Monoid (Stream a).
@@ -195,7 +195,7 @@ catMaybes = emap go
 sort :: Stream Score.Event -> Stream Score.Event
 -- sort s@(Stream Sorted _) = s
 -- sort (Stream Unsorted events) =
---     from_sorted_list $ Lists.sortOn levent_key events
+--     fromSortedList $ Lists.sortOn leventKey events
 sort (Stream events) = fromSortedList $ Lists.sortOn leventKey events
 
 -- | Merge sorted lists of events.  If the lists themselves are also sorted,

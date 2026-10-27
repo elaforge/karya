@@ -180,7 +180,7 @@ realizeNruk deriver notes = Sub.derive
     ]
 
 -- | Decrease dyn as note duration decreases.  Over a threshold, dyn is 1.
--- Under that it approaches @low_dyn@ as the dur approaches 0.
+-- Under that it approaches @lowDyn@ as the dur approaches 0.
 dynFromDuration :: Signal.Y -> [RealTime] -> [Signal.Y]
 dynFromDuration lowDyn = map dynAt . durations
     where

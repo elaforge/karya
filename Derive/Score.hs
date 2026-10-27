@@ -254,7 +254,7 @@ removeAttributes attrs event
 instance DeepSeq.NFData Event where
     rnf (Event start dur _text _integrate pitch _ _ _ _ flags
             _delayedArgs logs) =
-        -- I can't force Dynamic, so leave off _delayed_args.
+        -- I can't force Dynamic, so leave off _delayedArgs.
         rnf (start, dur, pitch, flags, logs)
 
 instance Pretty Event where
@@ -378,7 +378,7 @@ eventControl (ScoreT.Control control) = asSignal <=< lookupVal control
 
 initialDynamic :: Event -> Signal.Y
 initialDynamic event = maybe 0 ScoreT.valOf $
-     -- Derive.initial_controls should mean this is never Nothing.
+     -- Derive.initialControls should mean this is never Nothing.
     controlAt (eventStart event) Controls.dynamic event
 
 -- | Use this instead of 'modifyControlVals' because it also sets
@@ -450,7 +450,7 @@ eventNamedPitch pcontrol event
 -- applied.  This is because callers expect to get the actual pitch, not the
 -- pitch plus some homework to do on the pitch.  If you use this pitch to emit
 -- another pitch you proabbly need the raw pitch, but so far everyone doing
--- that is at the Derive level, not postproc, so they use Derive.pitch_at.
+-- that is at the Derive level, not postproc, so they use Derive.pitchAt.
 {-# SCC transposedAt #-}
 transposedAt :: RealTime -> Event -> Maybe PSignal.Transposed
 transposedAt pos event = PSignal.applyConfig config <$> pitchAt pos event

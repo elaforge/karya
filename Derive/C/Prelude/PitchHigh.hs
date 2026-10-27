@@ -186,7 +186,7 @@ pitchFade align curve pitch pitchDir interval
 -- | Create envelope start and end times for pitch and fade as follows:
 --
 -- @
---     --------     align   align_fade
+--     --------     align   alignFade
 --     ffff         Start   Start
 --     pp-->
 --     ffff         Start   End

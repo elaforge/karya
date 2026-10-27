@@ -70,13 +70,13 @@ data UiUpdate
     | UpdateTimeScroll !ScoreTime
     -- | Size of entire block window, and padding.
     | UpdateViewResize !Rect.Rect !Block.Padding
-    -- | TrackWidth.width, TrackWidth.suggested_width
+    -- | TrackWidth.width, TrackWidth.suggestedWidth
     | UpdateTrackWidth !Types.Width !Types.Width
     -- | The given view was closed.
     | UpdateClose
     deriving (Eq, Ord, Show)
 
--- | MsgType.msg_event, which is a fltk event.
+-- | MsgType.msgEvent, which is a fltk event.
 data MsgEvent
     = Mouse !MouseEvent
     -- | The Char is the text that this key wants to enter, if any.  The Key is
@@ -86,7 +86,7 @@ data MsgEvent
     | Unhandled Int
     deriving (Eq, Ord, Show)
     -- The presence of [Key.Modifier] in Kbd and Mouse is ugly because it's
-    -- only for cmd_record_keys.  All the rest should use Cmd.state_keys_down.
+    -- only for cmdRecordKeys.  All the rest should use Cmd.stateKeysDown.
     -- TODO maybe this should move to MsgEvent so FOCUS can update the
     -- modifiers?  Doesn't matter as long as fltk doesn't support it.
 

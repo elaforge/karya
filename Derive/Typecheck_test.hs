@@ -48,7 +48,7 @@ test_coerce_numeric = do
     let d = Proxy @Double
     equal (runType d [("c", [(0, 0, "3")])] "%c")
         (Just "3", [])
-    -- This winds up at resolve_function, which then gets evaluated at event
+    -- This winds up at resolveFunction, which then gets evaluated at event
     -- time.
     equal (runType d [("c", [(0, 0, "3"), (1, 0, "4")])] "%c")
         (Just "4", [])
@@ -70,9 +70,9 @@ test_coerce_nn = do
 
     -- TODO need to evaluate a pitch in Typecheck for this.
     -- -- coerce constant VPSignal to NoteNumber
-    -- equal (run_type nn [] "(4c)") (Just "60nn", [])
+    -- equal (runType nn [] "(4c)") (Just "60nn", [])
     -- -- pitch controls can be coerced to pitch
-    -- equal (run_type nn [("*", [(0, 0, "4c")])] "#") (Just "60nn", [])
+    -- equal (runType nn [("*", [(0, 0, "4c")])] "#") (Just "60nn", [])
 
 test_coerce_pitch :: Test
 test_coerce_pitch = do
@@ -127,8 +127,8 @@ test_resolve_signal = do
             (ref "a")) $
         Just (mksig 2)
     -- This will loop, no cycle detection!  TODO
-    -- right_equal
-    --     (f (Derive.with_val "a" (ref "b") . Derive.with_val "b" (ref "a"))
+    -- rightEqual
+    --     (f (Derive.withVal "a" (ref "b") . Derive.withVal "b" (ref "a"))
     --         (ref "a")) $
     --     Just (mksig 2)
 
@@ -178,7 +178,7 @@ capture showVal controls arg =
     cCapture :: Derive.Generator Derive.Note
     cCapture = Derive.generator CallTest.module_ "capture" mempty "" $
         Sig.call (Sig.required "val" "Val.") $ \val _args -> do
-            -- srate <- Call.get_srate
-            -- srate <- Derive.get_val EnvKey.srate
+            -- srate <- Call.getSrate
+            -- srate <- Derive.getVal EnvKey.srate
             -- Debug.traceM "srate" (srate :: Double)
             Derive.withVal "capture" (maybe "?" showVal val) Call.note

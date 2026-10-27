@@ -511,7 +511,7 @@ generateMtc :: FrameRate -> Frames -> [(Double, Message)]
 generateMtc rate frame = zip times (concatMap msgs (Lists.range_ frame 2))
     where
     -- Round up to the previous whole frame, then step forward frames and time
-    -- together.  frame_to_smpte will take care of drop frame.
+    -- together.  frameToSmpte will take care of drop frame.
     msgs frame = map (RealtimeMessage . MtcQuarterFrame) $
         mtcFragments rate (frameToSmpte rate frame)
     times = Lists.range_ start fragment

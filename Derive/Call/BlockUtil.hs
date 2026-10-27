@@ -154,7 +154,7 @@ deriveTree blockRange tree
     | Just node <- hasTopTempoTrack tree = deriveTrack True node
     | otherwise = do
         -- Every block must have a tempo track as the topmost track.  This is
-        -- because Tempo.with_tempo sets up some stuff that every block needs,
+        -- because Tempo.withTempo sets up some stuff that every block needs,
         -- and because I need a TrackWarp for the tracks below.
         tempo <- getTempo
         Tempo.withTempo True (Just blockRange) Nothing (Signal.constant tempo)

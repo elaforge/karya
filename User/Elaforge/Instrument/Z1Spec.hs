@@ -28,7 +28,7 @@ import Global
 
 -- TODO
 -- * finish the effects
--- - put them in patch_spec and multiset_spec
+-- - put them in patchSpec and multisetSpec
 -- - finish osc types
 
 config :: Sysex.Config

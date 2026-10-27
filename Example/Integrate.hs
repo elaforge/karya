@@ -75,7 +75,7 @@ integrateScore name score = do
 -- part of ModifyNotes, which is a general way to do score transformations,
 -- and it expects its caller 'ModifyNotes.selection' to have cleared the old
 -- notes.
--- insert_at_selection :: Cmd.M m => FilePath -> m ()
+-- insertAtSelection :: Cmd.M m => FilePath -> m ()
 insertAtSelection :: FilePath -> Cmd.CmdT IO ()
 insertAtSelection fname = do
     score <- readScore fname

@@ -35,7 +35,7 @@ test_offline_time = do
     -- context: setting to 128
     --
     -- I don't know why and the interaction seems correct.
-    -- io_equal (f (toSamples @22050 @2) 0.5 600) 600
+    -- ioEqual (f (toSamples @22050 @2) 0.5 600) 600
 
 manualTest :: IO ()
 manualTest = write "out.wav" $ Rubberband.offline (config 0.5 2) $

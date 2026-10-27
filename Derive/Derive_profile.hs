@@ -40,8 +40,8 @@ import           Util.Test
 -- q=90 means 1.5 quarters / sec
 -- So 3 8ths, 6 16ths, 12 32nds
 -- 32 * 60 * 60 * 2 = 230400 for 2 hours
--- two_hours = 230400
--- time_minutes events = events / 32 / 60
+-- twoHours = 230400
+-- timeMinutes events = events / 32 / 60
 profileTransform32 :: Profile
 profileTransform32 = runProfileTransform 32 20000
 
@@ -84,7 +84,7 @@ profileShared = deriveProfile "shared" $ makeSharedControl 2000
 makeSharedControl size =
     mkblock $ makeTempo size
         : trackTake size modTrack
-        : trackSet 0 ++ trackSet 2 -- ++ track_set 4
+        : trackSet 0 ++ trackSet 2 -- ++ trackSet 4
     where
     trackSet offset = map (trackTake size . trackDrop offset)
         [ simplePitchTrack
@@ -125,11 +125,11 @@ profileNestedNocontrol = deriveProfile "nested nocontrol" $
 profileSize :: Profile
 profileSize = deriveSize $ makeNestedControls 10 3 60
 
--- profile_bloom_derive = derive_saved False "data/bloom"
--- profile_bloom_perform = derive_saved True "data/bloom"
--- profile_pnovla_derive = derive_saved False "data/pnovla"
--- profile_pnovla_perform = derive_saved True "data/pnovla"
--- profile_viola_sonata_perform = derive_saved True "data/viola-sonata"
+-- profileBloomDerive = deriveSaved False "data/bloom"
+-- profileBloomPerform = deriveSaved True "data/bloom"
+-- profilePnovlaDerive = deriveSaved False "data/pnovla"
+-- profilePnovlaPerform = deriveSaved True "data/pnovla"
+-- profileViolaSonataPerform = deriveSaved True "data/viola-sonata"
 
 profileBloom = profileFile "data/bloom"
 profilePnovla = profileFile "data/pnovla"

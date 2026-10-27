@@ -142,8 +142,8 @@ test_load_previous_history = Git.initialize $ do
     res <- saveGit repo $ ResponderTest.mkstates [(">", [(0, 1, "1")])]
     res <- next res $ Cmd.name "+x" $ insertEvent 0 "x"
     res <- next res $ Cmd.name "+y" $ insertEvent 1 "y"
-    -- pprint (e_commits res)
-    -- pprint (e_hist_damage res)
+    -- pprint (eCommits res)
+    -- pprint (eHistDamage res)
 
     equal (extractUi res) "xy"
     res <- ResponderTest.respondCmd (ResponderTest.mkstates []) $

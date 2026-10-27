@@ -58,7 +58,7 @@ interpolatorCall nameSuffix (ControlUtil.CurveD name getArg curve)
     where
     doc = Doc.Doc $ "Interpolate from the previous value to the given one."
         <> either (const "") ((" "<>) . snd) interpolatorTime
-    -- The only difference between this and ControlUtil.interpolator_call is
+    -- The only difference between this and ControlUtil.interpolatorCall is
     -- the 'interpolate' call and 'pitchArg'.
 
 pitchArg :: Sig.Parser PitchOrTranspose

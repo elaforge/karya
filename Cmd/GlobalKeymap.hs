@@ -209,8 +209,8 @@ mouseBindings = concat
     , bindClick [PrimaryCommand] btn Cmd.OnTrack 2 "open block"
         (const (BlockConfig.cmdOpenBlock True))
 
-    -- TODO without a track_drag equivalent for skeleton clicks, this
-    -- will interfere with the OnTrack bind_drag when you drag into the
+    -- TODO without a trackDrag equivalent for skeleton clicks, this
+    -- will interfere with the OnTrack bindDrag when you drag into the
     -- track.
     , bindDrag [] btn Cmd.OnSkeleton "select track"
         (Selection.cmdSelectTrack btn)

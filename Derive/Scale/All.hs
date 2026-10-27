@@ -41,7 +41,7 @@ lookupScale = Scale.LookupScale lookup
     make _ (Scale.Simple scale) = Right scale
     make env (Scale.Make _ _ make) = make env lookupScale
 
--- | (scale_id, pattern, doc)
+-- | (scaleId, pattern, doc)
 docs :: [(Pitch.ScaleId, Text, Derive.DocumentedCall)]
 docs = map extract (Map.elems scales)
     where

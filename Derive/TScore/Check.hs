@@ -255,11 +255,11 @@ resolveRepeats =
     resolveTie (T.TNote pos note, Just next)
         | strip next == Parse.tieNote = T.TNote pos $ setTie True note
     resolveTie (T.TNote pos note, _)
-        -- Normalize Parse.tie_note to a Parse.dot_note, since the tie part has
+        -- Normalize Parse.tieNote to a Parse.dotNote, since the tie part has
         -- been handled in the previous equation.  It's important to do this
-        -- here, so I only normalize "original" 'Parse.tie_note's, not tied
+        -- here, so I only normalize "original" 'Parse.tieNote's, not tied
         -- notes created by the previous equation, which is what happens with
-        -- two 'Parse.tie_note's in a row.
+        -- two 'Parse.tieNote's in a row.
         | strip note == Parse.tieNote = T.TNote pos Parse.dotNote
     resolveTie (token, _) = token
     -- x ~ .    (tie, no, no)
@@ -320,7 +320,7 @@ data Meter = Meter
     -- TODO has no effect yet, not even sure what it would be for
     , meterNegative :: Bool
     -- | Meter as used by the UI.
-    -- TODO redundant with meter_pattern, merge them?
+    -- TODO redundant with meterPattern, merge them?
     , meterUi :: (Meter.Config, Meter.MSection)
     } deriving (Eq, Show)
 
@@ -470,7 +470,7 @@ isTied (T.TNote _ note) = snd $ T.noteDuration note
 isTied (T.TRest _ (T.Rest (_, tied))) = tied
 isTied _ = False
 
--- ** check_barlines
+-- ** checkBarlines
 
 checkBarlines :: Meter
     -> Stream (Token call pitch (T.Time, tie))
@@ -493,7 +493,7 @@ checkBarlines meter =
         Just err -> Just $ mkerror pos $ warn i $
             "beat " <> pretty beat <> ": " <> err
         where beat = now `Num.fmod` cycleDur
-    -- resolve_time will turn this into 'AssertCoincident'.
+    -- resolveTime will turn this into 'AssertCoincident'.
     check _ _ _ T.AssertCoincident = Nothing
     cycleDur = meterDuration meter
     beatRank = Map.fromList $ filter ((>0) . snd) $

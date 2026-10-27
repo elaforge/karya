@@ -175,8 +175,8 @@ test_write_ratios = do
     -- No work, all chunks reused.
     ioEqual (write notes) (Right (0, 5))
     -- rmPrefixes (dir </> "checkpoint") ["002", "003", "004"]
-    -- io_equal (write notes) (Right (3, 5))
-    -- io_equal (readSamples dir) expected
+    -- ioEqual (write notes) (Right (3, 5))
+    -- ioEqual (readSamples dir) expected
 
     -- frame   0   .   4   .   8   .  12   .  16   .  20
     -- input   1 2 3 4 3 2 1 0

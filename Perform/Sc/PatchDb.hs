@@ -64,7 +64,7 @@ loadDir dir = Exceptions.ignoreEnoent (Files.list dir) >>= \case
     Just fnames -> do
         (errors, patches) <- Either.partitionEithers <$> mapM loadFile fnames
         mapM_ Log.warn errors
-        -- If you ran normalize_patches, there should be no collisions, since
+        -- If you ran normalizePatches, there should be no collisions, since
         -- the filesystem disallows them.
         pure $ Just $ Map.unions patches
 

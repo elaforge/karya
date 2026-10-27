@@ -46,7 +46,7 @@ tracks blockId f = do
 mapStateIds :: (Id.Id -> Id.Id) -> Ui.State -> Either Ui.Error Ui.State
 mapStateIds f state = Ui.exec state (mapIds f)
 
--- | Transform IDs, but don't update view_id pointer map.  So only use this
+-- | Transform IDs, but don't update viewId pointer map.  So only use this
 -- when you are sure there are no visible views (\"invisible\" views occur
 -- after they are created but before the sync).  This should probably only be
 -- used by 'mapStateIds'.

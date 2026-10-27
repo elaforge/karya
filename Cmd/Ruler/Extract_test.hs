@@ -31,8 +31,8 @@ test_pull_up = do
     let statePost = UiTest.exec statePre $ do
             meter <- Extract.pullUp top (UiTest.mkTidBlock top 1)
             RulerUtil.setMeter topRid meter
-        -- extract = map (second Mark.mark_rank) . Meter.Make.make_measures
-        -- extract (t, m) = (Mark.mark_rank m, Mark.mark_duration m)
+        -- extract = map (second Mark.markRank) . Meter.Make.makeMeasures
+        -- extract (t, m) = (Mark.markRank m, Mark.markDuration m)
     equal (UiTest.eRulers statePre)
         [ ("b1", "1 .2 .3 .4 2 .2 .3 .4 3 .2 4")
         , ("b2", "1 .2 .3 2 .2 .3 3")
@@ -65,7 +65,7 @@ test_push_down = do
         ]
     equal (UiTest.eRulers statePost)
         [ ("b1", "1 .2 .3 .4 2 .2 .3 .4 3 .2 4")
-        -- TODO previously would set Meter.config_start_measure
+        -- TODO previously would set Meter.configStartMeasure
         -- , (UiTest.bid "b2", ".3 .4 4 .2 .3 .4 5")
         , ("b2", "1 .2 2 .2 .3 .4 3")
         , ("top", "1 .2 .3 .4 2 .2 .3 .4 3 .2 .3 .4 4 .2 .3 .4 5")

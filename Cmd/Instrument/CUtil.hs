@@ -81,9 +81,9 @@ strokesToCalls strokes =
 -- code, the Cmd and Derive code in here doesn't care about MIDI vs. im...
 -- except for thru.
 data Thru = MidiThru | ImThru !Thru.ThruFunction | NoThru
-    -- WRT ImThru, I can't just delegate to MidiThru.cmd_midi_thru because it
+    -- WRT ImThru, I can't just delegate to MidiThru.cmdMidiThru because it
     -- doesn't know about the attrs, since it uses
-    -- Cmd.get_instrument_attributes.
+    -- Cmd.getInstrumentAttributes.
 
 -- | Create a custom kbd entry cmd that inserts tracklang expressions at
 -- the insertion point.  Since this shadows the default note entry cmd, it
@@ -105,7 +105,7 @@ insertExpr thru noteEntryMap = handler $ \msg -> do
             -- TODO another possibly cleaner way to accomplish this would be to
             -- put the NoteEntry stuff in as a default instrument cmd, so I
             -- could just replace it entirely.  But I still want to mask out
-            -- those PhysicalKey.pitch_map keys because it seems to confusing
+            -- those PhysicalKey.pitchMap keys because it seems to confusing
             -- to fall through to an editing key.
             | Map.member char PhysicalKey.pitchMap -> pure Cmd.Done
             | otherwise -> pure Cmd.Continue
@@ -309,7 +309,7 @@ imDrumPatch strokes =
 -- strategy of assigning pitch ranges to each drum stroke.
 type PitchedStrokes = [(Drums.Stroke, KeyswitchRange)]
 
--- | (keyswitch, low, high, root_pitch).  The root pitch is the pitch at the
+-- | (keyswitch, low, high, rootPitch).  The root pitch is the pitch at the
 -- bottom of the key range, and winds up in 'Patch.PitchedKeymap'.
 type KeyswitchRange = ([Patch.Keyswitch], Midi.Key, Midi.Key, Midi.Key)
 
@@ -375,7 +375,7 @@ makeCallMap = Map.fromList . map (\n -> (Drums._attributes n, Drums._name n))
 pitchedAttributeMap :: PitchedStrokes -> Patch.AttributeMap
 pitchedAttributeMap strokes = Common.attributeMap $ Lists.unique
     -- It's ok to have Notes with the same (attr, keyswitch), for instance if
-    -- there are loud and soft versions, but pitched_attribute_map will see them
+    -- there are loud and soft versions, but pitchedAttributeMap will see them
     -- as overlapping attrs, so filter out duplicates.
     [ (Drums._attributes stroke, (ks, Just (Patch.PitchedKeymap low high root)))
     | (stroke, (ks, low, high, root)) <- strokes
@@ -487,7 +487,7 @@ applyTuningControl args control deriver = do
 -- the given dynamic.
 resolveStrokes :: Signal.Y -> Map Attrs.Attributes KeyswitchRange
     -> [(Char, Expr.Symbol, Attrs.Attributes, Drums.Group)]
-    -- ^ (key_binding, emits_text, call_attributes, stop_group)
+    -- ^ (keyBinding, emitsText, callAttributes, stopGroup)
     -> (PitchedStrokes, [Text]) -- ^ also return errors
 resolveStrokes softDyn keymap =
     checkDups . Either.partitionEithers . map resolve

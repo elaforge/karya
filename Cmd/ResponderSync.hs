@@ -28,7 +28,7 @@ import           Global
 type Sync = Track.TrackSignals -> Track.SetStyleHigh -> Ui.State
     -> [Update.DisplayUpdate] -> IO (Maybe Ui.Error)
 
--- | Sync @ui_to@ to the UI.
+-- | Sync @uiTo@ to the UI.
 --
 -- Returns both UI state and cmd state since verification may clean up the UI
 -- state, and this is where the undo history is stored in Cmd.State.
@@ -55,9 +55,9 @@ sync syncFunc uiFrom uiTo cmdTo uiDamage playMonitorState = do
     let (uiUpdates, displayUpdates) = Diff.diff uiDamage uiFrom uiTo
     Trace.force (uiUpdates, displayUpdates)
     Trace.trace "sync.diff"
-    -- Debug.fullM (Debug.putp "ui_damage") ui_damage
-    -- Debug.fullM (Debug.putp "ui_updates") ui_updates
-    -- Debug.fullM (Debug.putp "display_updates") display_updates
+    -- Debug.fullM (Debug.putp "uiDamage") uiDamage
+    -- Debug.fullM (Debug.putp "uiUpdates") uiUpdates
+    -- Debug.fullM (Debug.putp "displayUpdates") displayUpdates
 
     (uiTo, uiUpdates, displayUpdates) <-
         case Integrate.scoreIntegrate uiUpdates uiTo of

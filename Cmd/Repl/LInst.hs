@@ -88,7 +88,7 @@ listLike pattern = do
     lookupInst <- Cmd.getLookupInst <$> Cmd.get
     let instEnv = maybe mempty (Common.commonEnviron . Inst.instCommon)
             . lookupInst . UiConfig.allocQualified
-    -- TODO show inherited Midi.Patch and common_flags?
+    -- TODO show inherited Midi.Patch and commonFlags?
     let (names, allocs) = unzip $ Map.toAscList allocMap
     pure $ Text.unlines $ Texts.columns 1
         [ prettyAlloc name (instEnv alloc) alloc
@@ -213,7 +213,7 @@ find substr = do
         , inst <- Map.keys $ Inst.synthInsts s
         ]
 
--- * change_instrument
+-- * changeInstrument
 
 -- | Look up the patch and send MIDI patch initialization, inferring
 -- channels from selected note track.  This is intended for hardware synths

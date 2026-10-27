@@ -55,7 +55,7 @@ test_move_to = do
                 TimeStep.timeStep (TimeStep.Duration 1) }
             StepPlay.cmdSet False
         pure (eMidi res, CmdTest.extractUi getSel res)
-    -- Ensure that cmd_set picks the previous step pos, rounding downward
+    -- Ensure that cmdSet picks the previous step pos, rounding downward
     -- if the match isn't exact.
     ioEqual (selFrom 2) ([Midi.NoteOn Key.d4 127], Right ((Just 1), []))
     ioEqual (selFrom 1) ([Midi.NoteOn Key.c4 127], Right ((Just 0), []))
@@ -65,7 +65,7 @@ test_move_to = do
 test_move :: Test
 test_move = do
     res <- prepareBlocks UiTest.defaultBlockName simpleBlock
-    -- run cmd_set, verify selection is there
+    -- run cmdSet, verify selection is there
     res <- pure $ CmdTest.runAgain res $ do
         CmdTest.setPointSel 1 3
         StepPlay.cmdSet False
@@ -100,7 +100,7 @@ test_move_tracks = do
     res <- prepareBlocks UiTest.defaultBlockName
         [(UiTest.defaultBlockName,
             noteTrack ["4c", "4d", "4e"] ++ noteTrack ["5c", "5d", "5e"])]
-    -- run cmd_set, verify selection is there
+    -- run cmdSet, verify selection is there
     res <- pure $ CmdTest.runAgain res $ do
         CmdTest.setPointSel 2 3
         StepPlay.cmdSet True

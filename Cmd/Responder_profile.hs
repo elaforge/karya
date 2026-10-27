@@ -40,7 +40,7 @@ profileEditsMiddle = do
     let cmdState = modifyEditState
             (ResponderTest.mkCmdState uiState viewId) $ \st ->
                 st { Cmd.stateEditMode = Cmd.ValEdit }
-    -- pprint (UiTest.extract_tracks_of edit_block_id ui_state)
+    -- pprint (UiTest.extractTracksOf editBlockId uiState)
 
     let wait = [(CmdTest.makeKey UiMsg.KeyDown Key.ShiftL, 0.1),
             (CmdTest.makeKey UiMsg.KeyUp Key.ShiftL, 4)]

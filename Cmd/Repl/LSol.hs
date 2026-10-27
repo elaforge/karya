@@ -6,10 +6,10 @@
 -- find pre-defined korvais.
 --
 -- E.g.:
--- > return $ LSol.search $ LSol.hasInstrument "kendang_tunggal"
+-- > return $ LSol.search $ LSol.hasInstrument "kendangTunggal"
 -- > return $ LSol.search $ LSol.aroundDate (LSol.date 2017 7 10) 10
 -- > 59: .... etc
--- > LSol.insert_k1 True 1 59 0
+-- > LSol.insertK1 True 1 59 0
 module Cmd.Repl.LSol (
     module Cmd.Repl.LSol
     , module Solkattu.Db
@@ -76,7 +76,7 @@ insertSargam :: Cmd.M m => TrackTime -> ScoreIndex -> SectionIndex -> m ()
 insertSargam = insert Korvai.ISargam True
 
 -- | Insert the korvai at the selection.
--- TODO implement ModifyNotes.replace_tracks to clear existing notes first
+-- TODO implement ModifyNotes.replaceTracks to clear existing notes first
 insert :: (Cmd.M m, Solkattu.Notation stroke,
         Expr.ToExpr (Realize.Stroke stroke), Ord stroke)
      => Korvai.Instrument stroke -> Bool -> TrackTime -> ScoreIndex
@@ -182,7 +182,7 @@ reintegrate :: Ui.M m => Block.SourceKey -> m ()
 reintegrate key = do
     (korvai, index, inst) <- Ui.require ("no korvai for " <> showt key) $
         getByKey key
-    -- TODO I need to store realize_patterns and akshara_dur somewhere.
+    -- TODO I need to store realizePatterns and aksharaDur somewhere.
     (note, controls) <- Manual.convertNoteTrack key <$> case inst of
         Korvai.GInstrument inst ->
             realize inst True korvai index aksharaDur start

@@ -284,7 +284,7 @@ data Scale = Scale
     --
     -- They are stored here because they're needed by 'toNn'.  I could
     -- store them separately, e.g. in the 'Score.Event' alongside the
-    -- event_pitch, but the scale at event creation time is not guaranteed to
+    -- eventPitch, but the scale at event creation time is not guaranteed to
     -- be the same as the one when the pitch was created, so the safest thing
     -- to do is keep it with the pitch itself.
     , pscaleTransposers :: Set ScoreT.Control
@@ -550,13 +550,13 @@ valsEqual x y = case (x, y) of
     (VPSignal sig1, VPSignal sig2)
         | Just p1 <- constantPitch sig1, Just p2 <- constantPitch sig2 ->
             Just $ pitchesEqual p1 p2
-        -- I'm not going to implement this right now.  vals_equal is only used
+        -- I'm not going to implement this right now.  valsEqual is only used
         -- in Conditional anyway, and who is going to be comparing pitch
         -- signals?
         | otherwise -> Nothing
     (VAttributes a, VAttributes b) -> Just $ a == b
     (VControlRef a, VControlRef b) -> Just $ a == b
-    -- This could use pitches_equal, but don't bother until I have a need for
+    -- This could use pitchesEqual, but don't bother until I have a need for
     -- it.
     (VPControlRef _, VPControlRef _) -> Nothing
     (VNotePitch a, VNotePitch b) -> Just $ a == b
@@ -672,7 +672,7 @@ instance DeepSeq.NFData Val where
 newtype Quoted = Quoted Expr deriving (Show)
 
 -- | Unlike Exprs in general, a Quoted Expr should be representable with
--- show_val.  This is because a Quoted has only been parsed, not evaluated,
+-- showVal.  This is because a Quoted has only been parsed, not evaluated,
 -- so it shouldn't have anything unshowable, like pitches.
 instance ShowVal.ShowVal Quoted where
     showVal (Quoted expr) = "\"(" <> ShowVal.showVal expr <> ")"
@@ -741,7 +741,7 @@ instance (Serialize.Serialize control, Serialize.Serialize val) =>
             ControlSignal val
             | DefaultedControl control val
             | LiteralControl control
-        get = Serialize.get_tag >>= \case
+        get = Serialize.getTag >>= \case
             0 -> ControlSignal <$> Serialize.get
             1 -> DefaultedControl <$> Serialize.get <*> Serialize.get
             2 -> LiteralControl <$> Serialize.get
@@ -862,7 +862,7 @@ data CFunction = CFunction
 
         The function may be created before the signal it modifies, e.g.
         @dyn=(cf-rnd .2)@ will apply to whatever values the @dyn@ signal later
-        takes. There is special hackery in Env.put_val to merge a signal into a
+        takes. There is special hackery in Env.putVal to merge a signal into a
         CFunction if present.  The signal should start at const 0 by
         convention, since many functions make sense against 0 too, and it would
         be annoying to plumb out an error from 'callCfunction'.

@@ -70,9 +70,9 @@ cmdToggleEdge msg = do
     -- The shift below is incorrect.  Anyway, a common case is to splice
     -- a track above and then delete the unwanted edges, and moving the
     -- selection makes that inconvenient.
-    -- let shift = clicked_tracknum - sel_tracknum
+    -- let shift = clickedTracknum - selTracknum
     -- if success
-    --     then Selection.cmd_shift_selection Config.insert_selnum shift False
+    --     then Selection.cmdShiftSelection Config.insertSelnum shift False
     --     else Log.warn $ "refused to add cycle-creating edge: " ++ show edge
 
 clickedTrack :: Msg.Msg -> Maybe TrackNum

@@ -52,11 +52,11 @@ test_write_silent_chunk = do
 
     -- TODO disabled, see useLeadingSilence = False.
     -- -- skip 2 chunks
-    -- io_equal (write [mkNote "test" 2.5 2 42]) (Right (5, 5))
+    -- ioEqual (write [mkNote "test" 2.5 2 42]) (Right (5, 5))
     -- sizes <- fmap (map Sndfile.frames) . mapM File.getInfo =<< listWavs dir
     -- equal sizes [0, 0, 8, 8, 8]
     -- -- The first two chunks are empty, so they get skipped.
-    -- io_equal (readSamples1 dir)
+    -- ioEqual (readSamples1 dir)
     --     (replicate 4 0 ++ replicate 16 42 ++ replicate 4 0)
 
 test_write_incremental :: Test

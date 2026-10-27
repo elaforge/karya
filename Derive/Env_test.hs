@@ -26,7 +26,7 @@ test_put_val = do
     rightEqual (put1 (0 :: ScoreTime) (1 :: ScoreTime))
         (Typecheck.toVal (1 :: ScoreTime))
     -- I used to disallow this but simplified checking.
-    -- left_like (put1 (0 :: ScoreTime) (1 :: RealTime))
+    -- leftLike (put1 (0 :: ScoreTime) (1 :: RealTime))
     --     "expected Num (ScoreTime) but got Num (RealTime"
     rightEqual (put1 (0 :: ScoreTime) (1 :: RealTime)) (numt ScoreT.Real 1)
 
@@ -44,7 +44,7 @@ test_put_val = do
             (DeriveT.VSignal (ScoreT.Typed ScoreT.Real (Signal.constant 1)))
             (2 :: ScoreTime))
         (numt ScoreT.Score 2)
-    -- left_like (put1
+    -- leftLike (put1
     --         (DeriveT.VSignal (ScoreT.Typed ScoreT.Real (Signal.constant 1)))
     --         (2 :: ScoreTime))
     --     "expected Signal (RealTime) but got Num (ScoreTime"
@@ -52,7 +52,7 @@ test_put_val = do
     -- remove with VNotGiven
     rightEqual (putEnv "k" DeriveT.VNotGiven []) mempty
     rightEqual (putEnv "k" DeriveT.VNotGiven [("k", DeriveT.num 1)]) mempty
-    -- untested: hardcoded_types
+    -- untested: hardcodedTypes
 
 test_checked_val :: Test
 test_checked_val = do

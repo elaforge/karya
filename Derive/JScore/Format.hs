@@ -152,14 +152,14 @@ formatTokens fmtPos bias = mconcat . go
 formatToken :: (pos -> Text -> Text) -> Bool -> Token pos dur T.Rest -> Text
 formatToken fmtPos onBeat = \case
     T.TBarline {} -> " | "
-    -- T.TBarline {} -> " " <> vertical_line <> " "
+    -- T.TBarline {} -> " " <> verticalLine <> " "
     T.TRest pos (T.Rest { restSustain })
         | onBeat -> fmtPos pos $ if restSustain then "." else "_"
         | otherwise -> " "
     T.TNote pos n -> fmtPos pos $ formatPitch (T.notePitch n)
         <> if T.noteZeroDuration n then slash else ""
     where
-    -- vertical_line = "\x007c" -- VERTICAL LINE
+    -- verticalLine = "\x007c" -- VERTICAL LINE
     slash = if useSlash
         then "\x0338" -- COMBINING LONG SOLIDUS OVERLAY
         else "\x0336" -- COMBINING LONG STROKE OVERLAY

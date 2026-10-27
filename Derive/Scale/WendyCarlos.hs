@@ -109,7 +109,7 @@ noteToCall :: PSignal.Scale -> Degrees -> Pitch.Note
     -> Maybe Derive.ValCall
 noteToCall scale degrees note = do
     pitch <- either (const Nothing) Just $ readPitch perOctave note
-    -- Pass 0 for per_octave, since I'll be handling the octave here.
+    -- Pass 0 for perOctave, since I'll be handling the octave here.
     Just $ Scales.noteToCall 0 (Just maxSemi) scale
         (semisToNn pitch) (semisToNote pitch)
     where

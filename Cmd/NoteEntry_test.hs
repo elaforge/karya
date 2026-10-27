@@ -49,7 +49,7 @@ test_cmds_with_input = do
         ctrlKey = CmdTest.makeKeyMods [Key.Control] UiMsg.KeyDown
         run cstate cmd = CmdTest.extract id $ CmdTest.run Ui.empty cstate cmd
         input = Msg.InputNote
-        -- key passed through to cmd_dummy
+        -- key passed through to cmdDummy
         through msg = Right (Just Cmd.Done, [showt msg])
     let f kbdEntry msg = NoteEntry.cmdsWithInput kbdEntry Nothing
             [cmdDummy] msg
@@ -64,7 +64,7 @@ test_cmds_with_input = do
             [ kbdNoteOn 71 5 0 (-1), kbdNoteOn 72 5 0 0
             , kbdNoteOn 73 5 0 1, kbdNoteOn 74 5 1 0
             ]
-    -- With kbd_entry=False, it stays as a keydown.
+    -- With kbdEntry=False, it stays as a keydown.
     equal (run st (f False (CmdTest.keyDown highC))) $
         through $ CmdTest.keyDown highC
 
@@ -81,14 +81,14 @@ test_cmds_with_input = do
             { Cmd.stateKbdEntryOctave = 5 } }
     equal (run oct5 (f True (CmdTest.keyDown highC)))
         (through $ input (kbdNoteOn 84 6 0 0))
-    -- with kbd_entry off, keys don't get mapped
+    -- with kbdEntry off, keys don't get mapped
     equal (run st (f False (CmdTest.keyDown highC)))
         (through (CmdTest.keyDown highC))
 
-    -- test midi_entry (details tested in InputNote_test)
+    -- test midiEntry (details tested in InputNote_test)
     equal (run st (f True (CmdTest.makeMidi (Midi.NoteOn 25 127))))
         (through $ input (CmdTest.noteOnNn 25))
-    -- Doesn't require kbd_entry.
+    -- Doesn't require kbdEntry.
     equal (run st (f False (CmdTest.makeMidi (Midi.NoteOn 25 127))))
         (through $ input (CmdTest.noteOnNn 25))
     equal (run st (f False (CmdTest.makeMidi (Midi.NoteOff 25 127))))

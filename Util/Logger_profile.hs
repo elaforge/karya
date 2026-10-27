@@ -11,8 +11,8 @@ import qualified Util.Logger as Logger
 depth = 10
 
 -- type Logs a = [a]
--- to_logs = (:[])
--- from_logs = id
+-- toLogs = (:[])
+-- fromLogs = id
 
 profileNoAnything = runprof (pure ())
 profileLoggingNoState = runprof (Logger.log 1)

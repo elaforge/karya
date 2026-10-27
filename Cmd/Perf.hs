@@ -142,8 +142,8 @@ deriveEvent :: Derive.CallableExpr d => EvalTrack.TrackInfo d -> Event.Event
 deriveEvent tinfo event = EvalTrack.deriveEvent ctx event
     where ctx = EvalTrack.context tinfo Nothing [] event []
     -- TODO get prev and next events
-    -- Also, BlockUtil does 'Derive.with_val EnvKey.block_end' and possibly
-    -- does Tempo.with_tempo.  If those things turn out to be important,
+    -- Also, BlockUtil does 'Derive.withVal EnvKey.blockEnd' and possibly
+    -- does Tempo.withTempo.  If those things turn out to be important,
     -- I should be able to factor that out of BlockUtil.
 
 findTrack :: Cmd.M m => BlockId -> TrackId -> m TrackTree.EventsNode
@@ -353,7 +353,7 @@ inferInstrument trackId =
 lookupDefaultEnviron :: (Typecheck.Typecheck a, Cmd.M m) =>
     Env.Key -> m (Maybe a)
 lookupDefaultEnviron name = do
-    -- Eval.eval_transform_expr only applies to things in Derived, so I have to
+    -- Eval.evalTransformExpr only applies to things in Derived, so I have to
     -- do this gross hack where I stash the result in a Score.Event.
     -- Ultimately it's because I use the return type to infer the lookup
     -- function, and I want to use Score.Event transformers.  It might be
@@ -423,7 +423,7 @@ findPlayPos invTempo = blockPosToPlayPos . invTempo Transport.StopAtEnd
 -- blocks and tracks to the view-oriented views and tracknums.
 --
 -- This function has to be careful to not throw on non-existent IDs, because
--- it's called from the monitor_loop.
+-- it's called from the monitorLoop.
 blockPosToPlayPos :: Ui.M m => [(BlockId, [(TrackId, ScoreTime)])]
     -> m [(ViewId, [(TrackNum, ScoreTime)])]
 blockPosToPlayPos = concatMapM convert
@@ -456,5 +456,5 @@ subPos blockId trackId pos = fmap (fromMaybe []) $
     justm (lookupRealtime perf blockId (Just trackId) pos) $ \real ->
     pure $ Just $ filter ((/=blockId) . fst) $
         Cmd.perfInvTempo perf Transport.StopAtEnd real
-    -- lookup_realtime gives Nothing if there's no tempo available which is
+    -- lookupRealtime gives Nothing if there's no tempo available which is
     -- likely for a newly added track.  Return [] in that case.

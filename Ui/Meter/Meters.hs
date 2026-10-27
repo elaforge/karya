@@ -38,7 +38,7 @@ simple num denom = case (num, denom) of
     (8, 8) -> Just m44
     _ -> Nothing
     -- TODO I can't just enumerate everything.  Isn't there some way I can
-    -- automatically derive the regular_subdivision?
+    -- automatically derive the regularSubdivision?
     -- Barline duration is: num/denom
     -- The problem is I have to use integral subdivisions.
 
@@ -48,7 +48,7 @@ m444 = Meter.repeat 4 m44
 
 -- | 4 sections of 4/4 bars.
 --
--- @LRuler.modify =<< LRuler.fit_to_end Meters.m44_block block_id@
+-- @LRuler.modify =<< LRuler.fitToEnd Meters.m44Block blockId@
 m44Block :: [AbstractMeter]
 m44Block = replicate 4 m444
 

@@ -32,7 +32,7 @@ import Types
 
 
 -- | Collected warp for a single track.
--- start end warp block_id (tempo track if there is one)
+-- start end warp blockId (tempo track if there is one)
 data Track = Track !RealTime !RealTime !Warp.Warp !BlockId !(Maybe TrackId)
     deriving (Show)
 
@@ -178,7 +178,7 @@ inverseTempoFunc trackWarps stop realtime = do
     -- time.  But if this function returns [] the play monitor thread will take
     -- that to mean the performance is over.
     ts = max 0 realtime
-    -- ts <= tw_end means that you can get the ScoreTime for the end of
+    -- ts <= twEnd means that you can get the ScoreTime for the end of
     -- a block.  This is useful because then "Cmd.StepPlay" can step to the
     -- very end.
     trackPos =

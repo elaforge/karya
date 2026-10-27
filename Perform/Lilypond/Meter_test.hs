@@ -76,10 +76,10 @@ test_allowed_duration = do
     -- I used to break the middle of 6/8, but I'm more lenient in non-binary
     -- meters now.  This means a 6/8 will happily spell q q q, but I guess
     -- that's not exactly hard to read, so ok.
-    -- equal_durs "6/8" (d D4) [d D4] [[nd D8 False, nd D8 False]]
+    -- equalDurs "6/8" (d D4) [d D4] [[nd D8 False, nd D8 False]]
 
 -- TODO this used to be in Meter, so I tested it.  It's no longer necessary,
--- so I should probably move to directly testing Meter.allowed_duration, but
+-- so I should probably move to directly testing Meter.allowedDuration, but
 -- it's too much bother right now.
 convertDuration :: Meter.Meter -> Bool -> Types.Time -> Types.Time
     -> [Types.NoteDuration]

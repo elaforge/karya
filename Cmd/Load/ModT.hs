@@ -156,8 +156,8 @@ carryZeroes =
         cmds = map (setDefault prevCmds) (_commands line)
     setDefault prevCmds cmd =
         fromMaybe cmd $ msum (map (flip carryArg cmd) prevCmds)
-    -- If the prev_cmd was the same type, and this one has a 0, then
-    -- replace with the prev_cmd.
+    -- If the prevCmd was the same type, and this one has a 0, then
+    -- replace with the prevCmd.
     carryArg (Command c1 arg) (Command c2 0) | c1 == c2 = Just $ Command c1 arg
     carryArg (VolumeSlide arg) (VolumeSlide 0) = Just $ VolumeSlide arg
     carryArg _ _ = Nothing

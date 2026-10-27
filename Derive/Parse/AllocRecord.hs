@@ -86,7 +86,7 @@ pControls r = do
     fields <- pRecord r
     Map.fromList <$> mapM parse fields
     where parse (k, v) = (ScoreT.Control k, ) <$> pNum v
-    -- traverse p_num $ Map.mapKeys ScoreT.Control fields
+    -- traverse pNum $ Map.mapKeys ScoreT.Control fields
 
 pBackend :: Parse UiConfig.Backend
 pBackend = UiConfig.Midi <$> pMidiConfig
@@ -142,9 +142,9 @@ unBackend = \case
             (Record.Val . DeriveT.VList . map unEnum . Set.toList)
             configFlags
         -- Save it as just the name.  It should be factored out into an
-        -- assignment by Instruments.un_instruments.
+        -- assignment by Instruments.unInstruments.
         , maybeField "scale"
-            -- TODO Historically scale_name had spaces.  They should no longer
+            -- TODO Historically scaleName had spaces.  They should no longer
             -- have them, but this is so old scores still load.
             (Record.Val . DeriveT.str . Text.replace " " "-" . Patch.scaleName)
             configScale

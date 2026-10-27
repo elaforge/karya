@@ -279,7 +279,7 @@ tumpukPatterns = expectRight $ mapM (firstA parseTumpuk)
     expectRight = either (errorStack . ("tumpuk_patterns: "<>)) id
     firstA f (a, c) = (,) <$> f a <*> pure c
 
--- * c_byong
+-- * cByong
 
 cByong :: Derive.Generator Derive.Note
 cByong = Derive.generator module_ "byong" Tags.inst
@@ -516,8 +516,8 @@ type Voice = Int
 realizeNote :: (Pitch.Pitch -> Maybe Pitch.Note) -> Voice -> ScoreTime
     -> Note -> Derive.NoteDeriver
 realizeNote showPitch voice start (pitch, attrs) =
-    -- TODO I could maybe get rid of all the show_pitch args by using
-    -- Call.eval_pitch_, but would that be inefficient?
+    -- TODO I could maybe get rid of all the showPitch args by using
+    -- Call.evalPitch_, but would that be inefficient?
     Call.addAttributes attrs $ Derive.withVal EnvKey.voice voice $
         Call.transposedPitchedNote =<< Call.evalPitch showPitch start pitch
 
@@ -765,7 +765,7 @@ cInferDamp = Derive.transformer module_ "infer-damp" Tags.postproc
             "Damp this much before the next note, if it would be simultaneous\
             \ with the next start."
     ) $ \(insts, dur, early) _args deriver ->
-        -- infer_damp preserves order, so Post.apply is safe.  TODO Is there a
+        -- inferDamp preserves order, so Post.apply is safe.  TODO Is there a
         -- way to express this statically?
         Post.applyM
             (Derive.runLogs . inferDampVoices (Set.fromList insts) dur early)

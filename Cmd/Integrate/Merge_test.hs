@@ -232,36 +232,36 @@ test_score_integrate = do
     equal (UiTest.extractSkeleton state) [(1, 2), (3, 4)]
 
     -- TODO score integrate is a bit broken, so the below doesn't work.
-    -- let block_id = UiTest.default_block_id
+    -- let blockId = UiTest.defaultBlockId
     -- -- Add a new control and an integrated version is also created.
     -- state <- run state $ do
-    --     Create.empty_track block_id 2
-    --     Ui.splice_skeleton_below block_id 2 1
+    --     Create.emptyTrack blockId 2
+    --     Ui.spliceSkeletonBelow blockId 2 1
     -- equal (extract state)
     --     [ (">", events "ax"), ("", []), ("c1", events "12")
     --     , (">", events "axz"), ("", []), ("c1", events "12")
     --     ]
-    -- equal (UiTest.extract_skeleton state) [(1, 2), (2, 3), (4, 5), (5, 6)]
-    -- equal (e_integrate_skeleton state)
-    --     [(Config.score_integrate_skeleton, [(1, 4)])]
+    -- equal (UiTest.extractSkeleton state) [(1, 2), (2, 3), (4, 5), (5, 6)]
+    -- equal (eIntegrateSkeleton state)
+    --     [(Config.scoreIntegrateSkeleton, [(1, 4)])]
     --
     -- -- The new destination should be linked to the new source.
     -- state <- run state $ do
-    --     t1 <- Ui.require "track" =<< Ui.event_track_at block_id 2
-    --     Ui.set_track_title t1 "new"
-    --     Ui.insert_event t1 (Event.event 0 0 "1.5")
+    --     t1 <- Ui.require "track" =<< Ui.eventTrackAt blockId 2
+    --     Ui.setTrackTitle t1 "new"
+    --     Ui.insertEvent t1 (Event.event 0 0 "1.5")
     -- equal (extract state)
     --     [ (">", events "ax"), ("new", [(0, 0, "1.5")]), ("c1", events "12")
     --     , (">", events "axz"), ("new", [(0, 0, "1.5")]), ("c1", events "12")
     --     ]
     --
     -- -- Deleting the control deletes the destination.
-    -- state <- run state $ Ui.remove_track block_id 2
+    -- state <- run state $ Ui.removeTrack blockId 2
     -- equal (extract state)
     --     [ (">", events "ax"), ("c1", events "12")
     --     , (">", events "axz"), ("c1", events "12")
     --     ]
-    -- equal (UiTest.extract_skeleton state) [(1, 2), (3, 4)]
+    -- equal (UiTest.extractSkeleton state) [(1, 2), (3, 4)]
 
 eIntegrateSkeleton :: Ui.State -> [(Color.Color, [(TrackNum, TrackNum)])]
 eIntegrateSkeleton =

@@ -142,7 +142,7 @@ stops :: [(Drums.Group, [Drums.Group])]
     soft = Attrs.soft
     stops =
         [ (leftClosed, [leftOpen])
-        -- TODO this should be (left_semiclosed, [left_open, left_semiclosed]),
+        -- TODO this should be (leftSemiclosed, [leftOpen, leftSemiclosed]),
         -- but the ksp doesn't understand cc switching.
         , (leftOpen, [leftOpen])
         , (rightClosed, [rightOpen])

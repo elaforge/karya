@@ -169,7 +169,7 @@ data Format = Format
     -- 'fmtToAbsolute'.
     , fmtRead :: A.Parser RelativePitch
     -- | I need the key to parse the pitch, but that can't happen unless I want
-    -- to give all pattern_lookup calls access to the env in scope.  But
+    -- to give all patternLookup calls access to the env in scope.  But
     -- I don't need the env to recognize if it's a valid call or not.
     , fmtToAbsolute :: Maybe Pitch.Key -> RelativePitch
         -> Either DeriveT.PitchError Pitch.Pitch
@@ -254,7 +254,7 @@ readPitch fmt key = fmtToAbsolute fmt key <=< readRelativePitch fmt
 readRelativePitch :: Format -> Pitch.Note
     -> Either DeriveT.PitchError RelativePitch
 readRelativePitch fmt note = justErr (DeriveT.UnparseableNote note) $
-    -- Debug.traceRet "read_rel" note $
+    -- Debug.traceRet "readRel" note $
     ParseA.maybeParse (fmtRead fmt) $
     Pitch.noteText note
 
@@ -339,7 +339,7 @@ showDegreeChromatic :: ShowDegree Theory.Key
 showDegreeChromatic key showOctave degrees accFmt degreePitch =
     Pitch.Note $ case degreePitch of
         Left _ -> pcText <> accText
-        Right (Pitch.Pitch oct _) -> -- Debug.trace "show_degree_chromatic" $
+        Right (Pitch.Pitch oct _) -> -- Debug.trace "showDegreeChromatic" $
             showOctave (oct + pcOct) (pcText <> accText)
     where
     Pitch.Degree pc acc = either id Pitch.pitchDegree degreePitch
@@ -349,7 +349,7 @@ showDegreeChromatic key showOctave degrees accFmt degreePitch =
 
 chromaticToAbsolute :: ToAbsolute Theory.Key
 chromaticToAbsolute key degrees (RelativePitch octave pc maybeAcc) =
-    -- Debug.traceRet "ch to abs" (tonic, (pc, maybe_acc)) $
+    -- Debug.traceRet "ch to abs" (tonic, (pc, maybeAcc)) $
         Pitch.Pitch (octave + oct) (Pitch.Degree pc2 acc2)
     where
     -- sa in D is D, so add 1 PC for the tonic.

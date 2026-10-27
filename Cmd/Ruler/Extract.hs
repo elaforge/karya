@@ -17,7 +17,7 @@ import           Global
 import           Types
 
 
--- * pull_up
+-- * pullUp
 
 -- | Extract the meter marklists from the sub-blocks called on the given
 -- track and concatenate them.
@@ -34,7 +34,7 @@ blockCalls blockId trackId = map (second NonEmpty.head) <$>
     NoteTrackParse.trackBlockCalls False blockId trackId
 
 
--- * push_down
+-- * pushDown
 
 -- | The inverse of 'pullUp': find callee blocks, and copy the ruler from the
 -- given block to them.  This sets the 'Ruler.configStartMeasure'
@@ -85,7 +85,7 @@ subMeters blockId trackId = do
 extractMeter :: Ui.M m => BlockId -> TrackTime -> TrackTime -> m Meter.Meter
 extractMeter blockId start end = do
     meter <- RulerUtil.getMeter =<< Ui.rulerOf blockId
-    -- TODO previously I would set config_start_measure to attempt to make the
+    -- TODO previously I would set configStartMeasure to attempt to make the
     -- sub-meter start at an appropriate count, but now I won't bother unless I
     -- need it.
     pure $ Meter.modifySections (RulerUtil.extract start end) meter

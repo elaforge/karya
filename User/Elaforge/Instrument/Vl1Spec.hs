@@ -265,7 +265,7 @@ controlsSpec =
 
     -- I think if the control is 127, then this control is disabled and
     -- the rest can be ignored.
-    -- c_control = ("control", unsigned 127) -- 124)
+    -- cControl = ("control", unsigned 127) -- 124)
     cControl = ("control", unsigned 124)
     cValue = ("value", unsigned 127)
     cMode = ("mode", enum ["mode1", "mode2"]) -- TODO what are these really?

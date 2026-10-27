@@ -4,7 +4,7 @@
 
 {- | Utilities for calls.
 
-    The convention for calls is that there is a function @c_something@ which
+    The convention for calls is that there is a function @cSomething@ which
     is type NoteCall or ControlCall or whatever.  It then extracts what is
     needed from the PassedArgs and passes those values to a function
     @something@ which is of type NoteDeriver or ControlDeriver or whatever.
@@ -76,7 +76,7 @@ getPitchHere = getPitch <=< Args.realStart
 getParsedPitch :: (Pitch.Note -> Maybe Pitch.Pitch)
     -- ^ Parse pitch function, as returned by 'getPitchFunctions'.
     -- It's passed separately to avoid the overhead of calling
-    -- get_pitch_functions multiple times.
+    -- getPitchFunctions multiple times.
     -> RealTime -> Derive.Deriver Pitch.Pitch
 getParsedPitch parse = parsePitch parse <=< getTransposed
 
@@ -374,8 +374,8 @@ normal stddev = makeNormal stddev <$> randoms
     . normalCumulative mean stddev x =
           SpecFunctions.erfc ((mean - x) / ndCdfDenom) / 2
           where
-          ndCdfDenom = Constants.m_sqrt_2 * stddev
-    . Make a with_variation, so the choice is in the call, not the patch.
+          ndCdfDenom = Constants.mSqrt2 * stddev
+    . Make a withVariation, so the choice is in the call, not the patch.
     . I want to give center and width, and then pick according to that
       distribution.  Alternately, if I can map a uniform 0-1.
     . Truncated normal distribution seems best, and I can map a uniformly

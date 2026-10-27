@@ -93,9 +93,9 @@ test_exponential = do
 
 test_nested :: Test
 test_nested = do
-    -- This used to get the wrong result thanks to drop_discontinuity_at
+    -- This used to get the wrong result thanks to dropDiscontinuityAt
     -- dropping a non-discontinuity with equal samples.
-    -- TODO remove when I can get rid of drop_discontinuity_at.
+    -- TODO remove when I can get rid of dropDiscontinuityAt.
     let run = DeriveTest.extract extract
             . DeriveTest.deriveBlocks
         extract e = (DeriveTest.eStartDur e, DeriveTest.eDyn e)

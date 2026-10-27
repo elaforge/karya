@@ -589,7 +589,7 @@ data State = State
     , stateHistoryCollect :: HistoryCollect
     , stateSelectionHistory :: SelectionHistory
 
-    -- | Map of keys held down.  Maintained by cmd_record_keys and accessed
+    -- | Map of keys held down.  Maintained by cmdRecordKeys and accessed
     -- with 'keysDown'.
     -- The key is the modifier stripped of extraneous info, like mousedown
     -- position.  The value has complete info.
@@ -802,7 +802,7 @@ data Config = Config
     , configBuiltins :: Derive.Builtins
     , configHighlightColors :: Map Color.Highlight Color.Color
     , configIm :: Shared.Config.Config
-    -- | If True, play im audio directly instead of via the play_cache VST.
+    -- | If True, play im audio directly instead of via the playCache VST.
     -- This means you don't need a DAW, but if you have MIDI instruments
     -- they probably won't be very in sync.
     , configImPlayDirect :: Bool
@@ -1417,7 +1417,7 @@ getPerformance :: M m => BlockId -> m Performance
 getPerformance blockId = abortUnless =<< lookupPerformance blockId
 
 -- | Clear all performances, which will cause them to be rederived.
--- This is stronger than 'Ui.updateAll', because Ui.update_all will simply
+-- This is stronger than 'Ui.updateAll', because Ui.updateAll will simply
 -- cause diff to look at the blocks for diffs, while this will force a
 -- re-derivation even if there are no apparent diffs.
 invalidatePerformances :: M m => m ()
@@ -1648,7 +1648,7 @@ resolveInstrument db alloc = do
         (instBackend, allocBackend) -> Left $
             "inconsistent backends: " <> pretty (instBackend, allocBackend)
     pure $ ResolvedInstrument
-        { instInstrument = inst -- merge_attr_calls backend inst
+        { instInstrument = inst -- mergeAttrCalls backend inst
         , instQualified = qualified
         , instCommonConfig =
             mergeEnviron (Inst.instCommon inst) (UiConfig.allocConfig alloc)

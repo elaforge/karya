@@ -139,7 +139,7 @@ showInfo chan win db qualified = Fltk.action chan $ BrowserC.setInfo win info
     tags = fromMaybe [] $ Search.tagsOf (dbIndex db) qualified
 
 -- | Send the chosen instrument to the sequencer.  This will send
--- @change_instrument \"synth/inst\"@ to the REPL port.
+-- @changeInstrument \"synth/inst\"@ to the REPL port.
 chooseInstrument :: InstT.Qualified -> IO ()
 chooseInstrument qualified = do
     let cmd = selectCommand <> " "

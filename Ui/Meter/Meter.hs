@@ -96,7 +96,7 @@ meter config sections =
     modifyConfig (const config) emptyMeter
 
 -- Called MSection due to annoying name clash with Rank Section.
--- If I change that one, then the change to rank_names affects parsing.
+-- If I change that one, then the change to rankNames affects parsing.
 data MSection = MSection
     -- | The section contains this many measures.
     { sectionMeasures :: Measures

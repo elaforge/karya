@@ -133,7 +133,7 @@ evalTerm ctx (RValCall call terms) = do
 
 -- | Substitute the given Vals into the non-'Given' Args.
 substituteVars :: [DeriveT.Val] -> [Arg] -> ([DeriveT.Val], [ResolvedTerm])
-    -- ^ (remaining_vals, substituted)
+    -- ^ (remainingVals, substituted)
 substituteVars allVals args = run (mapM substArg args)
     where
     substArg arg = case arg of

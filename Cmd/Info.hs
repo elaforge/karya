@@ -211,7 +211,7 @@ setInstrumentStatus blockId tracknum = do
     Cmd.setStatus Config.statusInstrument status
 
 -- | Looks like:
--- title (tracknum): inst_name, allocation, [control tracks]
+-- title (tracknum): instName, allocation, [control tracks]
 -- fm8/inst1 at 1: fm8:0,1,2, [vel {collapse 2}, pedal {expand 3}]
 getTrackStatus :: Cmd.M m => BlockId -> TrackNum -> m (Maybe Text)
 getTrackStatus blockId tracknum = do

@@ -256,7 +256,7 @@ scaleToTitle scaleId =
 
 isPitchTrack :: Text -> Bool
 isPitchTrack = ("*" `Text.isPrefixOf`)
-    -- Previously it was 'Maybe.isJust . title_to_scale', but this is called
+    -- Previously it was 'Maybe.isJust . titleToScale', but this is called
     -- a lot during slicing so efficiency matters.
 
 pitchTrack :: Text

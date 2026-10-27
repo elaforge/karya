@@ -191,7 +191,7 @@ indicesOf integrated integratedTracks =
     deriveIndices (Block.NoteDestination _ note controls) =
         note : Map.elems controls
 
--- | This is always going to be empty because cache strips collect_integrated.
+-- | This is always going to be empty because cache strips collectIntegrated.
 -- That's too bad because sometimes I want to see the original events, for
 -- debugging.
 integrated :: Cmd.M m => m Text

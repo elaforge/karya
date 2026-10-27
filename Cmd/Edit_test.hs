@@ -359,7 +359,7 @@ test_cmd_invert_orientation = do
     let run tracks = CmdTest.eTracks $ CmdTest.runTracks tracks $ do
             CmdTest.setSel 1 1 2 1
             Edit.cmdInvertOrientation
-    -- invert_notes
+    -- invertNotes
     equal (run [(">", [(0, 2, "1")])]) (Right ([(">", [(2, -2, "1")])], []))
     equal (run [(">", [(2, -2, "1")])]) (Right ([(">", [(0, 2, "1")])], []))
 
@@ -376,7 +376,7 @@ test_cmd_invert_orientation = do
     equal (run [(">", [(0, 2, "1")]), ("*", [(1, 0, "4d")])])
         (Right ([(">", [(2, -2, "1")]), ("*", [(1, 0, "4d")])], []))
 
-    -- invert_events
+    -- invertEvents
     equal (run [("c", [(1, 0, "1")])]) (Right ([("c", [(1, -0, "1")])], []))
     case run [("c", [(1, 0, "1")])] of
         Right ([("c", [(1, dur, "1")])], _) ->

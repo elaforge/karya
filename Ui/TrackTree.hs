@@ -145,7 +145,7 @@ data Track = Track
     -- a track and certain track-level things should be skipped.
     , trackSliced :: !Sliced
     -- | These events are not evaluated, but go in
-    -- 'Derive.Derive.ctxPrevEvents' and ctx_next_events.  This is so that
+    -- 'Derive.Derive.ctxPrevEvents' and ctxNextEvents.  This is so that
     -- sliced calls (such as inverting calls) can see previous and following
     -- events.  Shifted along with 'trackEvents'.
     , trackAround :: !([Event.Event], [Event.Event])
@@ -196,7 +196,7 @@ makeTrack title events end = Track
 data Sliced
     -- | An intact track, unchanged from the score.
     --
-    -- It's confusing to say track_sliced track == NotSliced, and I could pick
+    -- It's confusing to say trackSliced track == NotSliced, and I could pick
     -- something like Intact, but there's no precedent for that terminology.
     = NotSliced
     -- | A "Derive.Slice"d fragment, and certain track-level things should be
@@ -239,9 +239,9 @@ blockEventsTree :: Ui.M m => BlockId -> m EventsTree
 blockEventsTree blockId = do
     infoTree <- stripDisabledTracks blockId =<< trackTreeOf blockId
     -- This is the end of the last event or ruler, not
-    -- Ui.block_logical_range.  The reason is that functions that look at
-    -- track_end are expecting the physical end, e.g.
-    -- Control.derive_control uses it to put the last sample on the tempo
+    -- Ui.blockLogicalRange.  The reason is that functions that look at
+    -- trackEnd are expecting the physical end, e.g.
+    -- Control.deriveControl uses it to put the last sample on the tempo
     -- track.
     end <- Ui.blockEnd blockId
     eventsTree blockId end infoTree

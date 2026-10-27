@@ -39,7 +39,7 @@ profileNormal = do
 profileSmall = do
     let uiState = UiTest.exec Ui.empty
             (Derive_profile.makeNestedControls 4 3 128)
-    -- pprint (Map.keys (Ui.state_tracks ui_state))
+    -- pprint (Map.keys (Ui.stateTracks uiState))
     rederive uiState [modifyPitch "b1.0.0.t1" 2]
 
 modifyNote :: Ui.M m => Text -> Text -> ScoreTime -> m ()

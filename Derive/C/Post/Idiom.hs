@@ -130,7 +130,7 @@ nextSamePitch = Post.emap1_ check . Stream.zipOn Post.nexts
 
 -- * zero dur mute
 
--- | See DUtil.zero_duration for a version that can apply any kind of
+-- | See DUtil.zeroDuration for a version that can apply any kind of
 -- transformation.  This one is limited to attrs because it's a postproc, and
 -- it's a postproc because otherwise it's hard to tell if a note is really
 -- zero duration and not just an infer-duration note.

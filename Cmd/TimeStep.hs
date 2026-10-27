@@ -181,7 +181,7 @@ snap :: Ui.M m => TimeStep -> BlockId -> TrackNum
     -- 'Duration' and 'RelativeMark'.
     -> TrackTime -> m TrackTime
 snap tstep blockId tracknum prevPos pos =
-    -- I only need to step from prev_pos if there's a RelativeMark in the tstep.
+    -- I only need to step from prevPos if there's a RelativeMark in the tstep.
     -- Otherwise, I can be a bit more efficient and snap pos directly.
     fromMaybe pos <$> snapFrom (if any isRelative (toList tstep)
         then fromMaybe pos prevPos else pos)

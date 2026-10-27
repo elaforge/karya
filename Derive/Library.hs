@@ -146,7 +146,7 @@ instance ToLibrary Derive.ValCall where
 
 -- * compile
 
--- | Warnings for shadowed symbols.  ((call_type, module), symbols)
+-- | Warnings for shadowed symbols.  ((callType, module), symbols)
 type Shadowed = ((Text, Module.Module), [(Expr.Symbol, [Derive.CallName])])
 -- type Shadowed = ((Text, Module.Module), [Expr.Symbol])
 

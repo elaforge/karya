@@ -69,7 +69,7 @@ bottoms (Tree.Node x []) = [x]
 bottoms (Tree.Node _ subs) = concatMap bottoms subs
 
 
--- * apply_updates
+-- * applyUpdates
 
 -- | To insert time: remove the given event, move everything below on the same
 -- track down, then reinsert.
@@ -116,7 +116,7 @@ mergeUpdates delta =
         ]
 
 
--- * caller_updates
+-- * callerUpdates
 
 -- | The track times are splice point offsets, relative to the Event.starts.
 type Update = (BlockId, (TrackId, ([TrackTime], [Event.Event])))
@@ -160,7 +160,7 @@ callersOf callee = strip <$> do
 isNoteTrack :: Ui.M m => TrackId -> m Bool
 isNoteTrack = fmap ParseTitle.isNoteTrack . Ui.getTrackTitle
 
--- * update_rulers
+-- * updateRulers
 
 {- | For a positive delta, copy the ruler from the callee block to its
     corresponding times in the top blocks, or delete time for a negative delta.

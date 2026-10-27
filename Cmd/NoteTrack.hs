@@ -137,12 +137,12 @@ cmdValEdit msg = Cmd.suppressHistory Cmd.ValEdit "note track val edit" $ do
 
 -- | Find the next available control track.  Available means it is the given
 -- track or is to its right, has either the same instrument or has the default
--- instrument, and doesn't already have a note_id associated with it.
+-- instrument, and doesn't already have a noteId associated with it.
 --
 -- If none is found, return the tracknum at which one should be created.
 nextControlTrack :: Cmd.M m => BlockId -> TrackNum -> (Text -> Bool)
     -> m (ControlTrack, Bool, Maybe TrackNum)
-    -- ^ (selected_track_pair, should_create, next_control_track)
+    -- ^ (selectedTrackPair, shouldCreate, nextControlTrack)
 nextControlTrack blockId tracknum isControl = do
     wdev <- Cmd.getWdevState
     let associated =

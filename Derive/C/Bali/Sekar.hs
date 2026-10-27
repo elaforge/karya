@@ -171,8 +171,8 @@ sekarDirectArrive range patterns events_ =
     Sub.derive $ addFlags $ align $ map (SubT.stretch factor) $
         Sub.stripRests realized
     where
-    -- The first event should be a rest, since I passed end_bias=True to
-    -- Sub.sub_rest_events.  The stretch factor assumes the event durations add
+    -- The first event should be a rest, since I passed endBias=True to
+    -- Sub.subRestEvents.  The stretch factor assumes the event durations add
     -- up to 'range'.  For that to be true, I have to give the initial rest
     -- duration to the destination note.
     events = case events_ of

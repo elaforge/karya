@@ -200,7 +200,7 @@ applyControls cmap psig = case Lists.head (toPairs psig) of
         mapMaybe make $ zip3 xs pitchResamples controlResamples
         where
         -- Discard transpose samples before the pitch starts.  The
-        -- Signal.at_after below should ensure there is at most one of these,
+        -- Signal.atAfter below should ensure there is at most one of these,
         -- plus one for the transition from zero added by
         -- 'Segment.addZeroTransition'.
         make (_, Nothing, _) = Nothing
@@ -311,7 +311,7 @@ constantPitch :: Pitch.ScaleId -> Pitch.Note -> Pitch.NoteNumber -> Pitch
 constantPitch scaleId note nn =
     pitch (Scale scaleId mempty) (const (Right nn)) (const (Right note)) mempty
 
--- | Like 'constantPitch', but easier to use, but uses no_scale, which means
+-- | Like 'constantPitch', but easier to use, but uses noScale, which means
 -- the result will be unparseable.
 nnPitch :: Pitch.NoteNumber -> Pitch
 nnPitch nn =

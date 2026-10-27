@@ -164,8 +164,8 @@ test_slice_notes_zero_dur = do
 
 test_slice_notes_shift :: Test
 test_slice_notes_shift = do
-    -- Verify that shifting and slicing modify track_start, track_end and
-    -- track_shifted properly.
+    -- Verify that shifting and slicing modify trackStart, trackEnd and
+    -- trackShifted properly.
     let f s e = map snd . extractNotes extract . Slice.sliceNotes False s e
         extract t = ((TrackTree.trackStart t, TrackTree.trackEnd t),
             TrackTree.trackShifted t)
@@ -176,8 +176,8 @@ test_slice_notes_shift = do
             }
     -- No shift, so the values remain the same.
     equal (f 0 1 [tree 0 1]) [[(0, 1, [Node ((0, 1), 1) []])]]
-    -- Shifted by 1.  track_range goes up by one but I'm not sure why.
-    -- track_end moves back so it's still at Event.end event + 1.
+    -- Shifted by 1.  trackRange goes up by one but I'm not sure why.
+    -- trackEnd moves back so it's still at Event.end event + 1.
     equal (f 1 2 [tree 1 2]) [[(1, 1, [Node ((0, 1), 2) []])]]
     equal (f 0 32 [tree 0 32]) [[(0, 1, [Node ((0, 32), 1) []])]]
     -- The end is shorter by 1 because of the shift.
@@ -357,7 +357,7 @@ test_overlaps = do
             [ (">", [(1, 1, "+a")])
             , (">", [(0, 2, "+b")])
             ] ++ UiTest.regularNotes 2
-    -- ("3c", "+b") doesn't happen because derive_orphans is not isolated from
+    -- ("3c", "+b") doesn't happen because deriveOrphans is not isolated from
     -- the event derive when it throws.  Not a big deal.
     equal events []
     stringsLike logs [overlappingLog]

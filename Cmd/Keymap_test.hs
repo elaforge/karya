@@ -58,7 +58,7 @@ test_make_cmd = do
     equal (CmdTest.extract id (runCmd cmd [Cmd.MouseMod 1 Nothing]
             (CmdTest.mouse False 2 0 0)))
         (Right (Just Cmd.Continue, []))
-    -- bind_drag binds both the click and the drag
+    -- bindDrag binds both the click and the drag
     equal (run [Cmd.MouseMod 3 Nothing] (CmdTest.mouse True 3 0 0))
         (didRun "drag-3" "cmd1")
     equal (run [Cmd.MouseMod 3 Nothing] (CmdTest.drag 3 0 0))

@@ -208,7 +208,7 @@ remove range events = emap (`Map.difference` within) events
 -- ** lookup
 
 -- | An event exactly at the given pos, or Nothing.
--- TODO this is just in_range (Point ...), merge them?
+-- TODO this is just inRange (Point ...), merge them?
 at :: ScoreTime -> Types.Orientation -> Events -> Maybe Event.Event
 at pos orient = Map.lookup (Key pos orient) . get
 
@@ -395,7 +395,7 @@ merge (Events evts1) (Events evts2)
     -- but I moved that to 'insert'.  Perhaps it's a bit more elegant here, but
     -- I think I'm never really merging large Events, just inserting small
     -- lists into a large EventMap.  And in any case, EventMaps never get very
-    -- big.  Also, putting it in 'insert' avoids having to clip_events an extra
+    -- big.  Also, putting it in 'insert' avoids having to clipEvents an extra
     -- time to create the new Events.
 
 mergeAndClip :: [(Key, Event.Event)] -> [(Key, Event.Event)] -> Events

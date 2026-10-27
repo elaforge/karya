@@ -98,7 +98,7 @@ play state pnotes repeatAt_ = do
     now <- Time.getCurrentTime
     Transport.playerStarted (_players state)
     let startId = timeToId now
-    -- repeat_at_ has already had the shift and stretch applied, which is
+    -- repeatAt_ has already had the shift and stretch applied, which is
     -- confusing.  TODO stop doing that.  But on the other hand, all the other
     -- stuff in PlayArgs had shift and stretch applied...
     let repeatAt = (+ Note.shift pnotes) . (/ Note.stretch pnotes) <$>
@@ -315,7 +315,7 @@ noteOn patch triggered noteId nn dyn =
             , (Controls.dynamic, dyn)
             ]
     ) : if triggered
-        -- TODO Should osc_thru should put a bit of space in between these?
+        -- TODO Should oscThru should put a bit of space in between these?
         -- Or is separate packets enough separation for sc?
         then [nSet (noteToNode noteId) [(Note.gateId, 0)]]
         else []

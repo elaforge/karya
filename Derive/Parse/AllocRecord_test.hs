@@ -32,7 +32,7 @@ test_p_allocation :: Test
 test_p_allocation = do
     let parse = AllocRecord.pAllocation allocQualified . Map.fromList
             <=< pRecord
-    -- pprint (p_record alloc_expr)
+    -- pprint (pRecord allocExpr)
     rightEqual (parse allocExpr) allocation
 
 allocQualified :: InstT.Qualified

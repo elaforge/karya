@@ -7,7 +7,7 @@
     E.g.:
 
     > LTuning.realtime "pno" =<< LTuning.selection True
-    > LTuning.write_ksp (Just "wayang") "charu.ksp"
+    > LTuning.writeKsp (Just "wayang") "charu.ksp"
     >       =<< LTuning.scale True "raga" "key=charukesi"
 
     nrpn tuning is a lot less hassle than copy pasting KSP everywhere:

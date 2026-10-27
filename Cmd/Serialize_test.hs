@@ -30,7 +30,7 @@ test_serialize = do
             UiTest.runMkview [("track", [(0, 1, "e0"), (1, 1, "e1")])]
     let run f = (recode (f state), f state)
     let strip c = c
-            -- config_allocations is now a cache where the source of truth is
+            -- configAllocations is now a cache where the source of truth is
             -- the ky file, so it isn't saved.
             { UiConfig.configAllocations = mempty
             -- And now ky and tscore are in an external file.

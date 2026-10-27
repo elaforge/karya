@@ -506,9 +506,9 @@ renderSections = bBuilder . renderSectionsB
 -- TODO 'findBreak' should probably be integrated into this.
 spanLine :: Width -> Width -> [Section]
     -> (Text, Bool, [Section], [Section])
-    -- ^ (log, break, pre_break, post_break).  If break is False, then pre_break
+    -- ^ (log, break, preBreak, postBreak).  If break is False, then preBreak
     -- can be emitted as-is.  If break is True, then the line went over the
-    -- maxWidth and must be broken.  pre_break will then have one Section past
+    -- maxWidth and must be broken.  preBreak will then have one Section past
     -- the break point.  This is so 'findBreak' can know what the next indent
     -- break is, so it can know if it's ok to break there.
 spanLine _ _ [] = ("out of sections", False, [], [])

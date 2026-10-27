@@ -18,7 +18,7 @@ synth =
 -- overwritten by level-dif.  It toggles between 2 and 12.
 --
 -- Since it's open source if I wanted to I could probably patch it to support
--- Midi.pitch_bend_range.
+-- Midi.pitchBendRange.
 pbRange :: (Int, Int)
 pbRange = (-2, 2)
 

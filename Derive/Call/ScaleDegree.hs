@@ -71,10 +71,10 @@ addAbsoluteTransposers config nn =
 -- expression, but just the call part of the expression.  Other functions want
 -- to parse it, and they're not expecting spaces in there.  What this should
 -- actually do is return a real @Expr Text@, or a specialized version where
--- the Call is known to be a Pitch.Note.  But for that, scale_input_to_note
+-- the Call is known to be a Pitch.Note.  But for that, scaleInputToNote
 -- would have to change, and that would probably touch a lot of things.  So
 -- for the moment, I leave this function in place to document where a
--- hypothetical pitch_expr should be called, but it doesn't actually do
+-- hypothetical pitchExpr should be called, but it doesn't actually do
 -- anything.
 pitchExpr :: Double -> Pitch.Note -> Pitch.Note
 pitchExpr _frac note = note

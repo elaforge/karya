@@ -116,7 +116,7 @@ modifySelected collapsed modify selected = do
     blockId <- Cmd.getFocusedBlock
     modifySelectedBlock collapsed modify blockId selected
 
--- It would be nice to make this a ctx_ function, but modify_selected is called
+-- It would be nice to make this a ctx_ function, but modifySelected is called
 -- with different selections.
 modifySelectedBlock :: Ui.M m => Collapsed
     -> Tracks m -> BlockId -> Selection.SelectedEvents -> m ()

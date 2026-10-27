@@ -386,7 +386,7 @@ test_no_pitch = do
     equal (map Midi.wmsgMsg midi) []
     equal logs ["event has no valid pitches"]
 
--- * perform_note
+-- * performNote
 
 test_min_duration :: Test
 test_min_duration = do
@@ -422,7 +422,7 @@ test_pitch_curve = do
             where
             msgs = LEvent.eventsOf $ fst $
                 Perform.performNote (secs prev) Nothing evt (dev1, 1)
-    -- Try to use the control_lead_time unless the previous note is too close.
+    -- Try to use the controlLeadTime unless the previous note is too close.
     equal (head (notes 0 (event [(1, 42.5)])))
         (0.9, Midi.ChannelMessage 1 (Midi.PitchBend 0.5))
     equal (head (notes 1 (event [(1, 42.5)])))
@@ -689,7 +689,7 @@ test_perform_control = do
 
 test_control_overlap :: Test
 test_control_overlap = do
-    -- Ensure that a control that falls within the adjacent_note_gap won't
+    -- Ensure that a control that falls within the adjacentNoteGap won't
     -- mess up the next note.
     let events =
             [ (mkevent (patch2, "a", 0, 1, []))
@@ -789,7 +789,7 @@ test_can_share_chan = do
     equal (f (0, 2, [(0, 60)], []) (e0End2, 2, [(e0End2, 60.5)], [])) True
 
     -- First pitch can't share because it's bent from its original pitch.
-    -- Actually they could if the bend is integral and perform_note were
+    -- Actually they could if the bend is integral and performNote were
     -- smart enough to subtract the bent amount from the second note's note on.
     equal (f (0, 2, [(0, 60), (1, 61)], []) (2, 2, [(2, 62)], [])) False
 

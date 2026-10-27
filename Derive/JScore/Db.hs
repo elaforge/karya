@@ -209,10 +209,10 @@ updateTags entry = entry
 
 -- d0 = do
 --     es <- _load1
---     Text.IO.putStr $ diff_entries (es !! 54) (es !! 56)
+--     Text.IO.putStr $ diffEntries (es !! 54) (es !! 56)
 -- d1 = do
 --     es <- _load1
---     Text.IO.putStr $ diff_entries (es !! 53) (es !! 56)
+--     Text.IO.putStr $ diffEntries (es !! 53) (es !! 56)
 
 d2 = do
     es <- _load1
@@ -283,7 +283,7 @@ extractCommon ms = (common, map (`Map.withoutKeys` keys) ms)
 
 -- -- intersection where key and values are equal.
 -- -- could do Set (Key, Val), then intersect
--- t0 = extract_common
+-- t0 = extractCommon
 --     [ Map.fromList [('a', 1), ('b', 2)]
 --     , Map.fromList [('a', 1), ('b', 3), ('c', 3)]
 --     ]

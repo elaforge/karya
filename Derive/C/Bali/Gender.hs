@@ -254,7 +254,7 @@ weak strength args = do
 weakCall :: Derive.PassedArgs a -> Derive.NoteDeriver
 weakCall args = do
     -- TODO This is nonstandard, because usually signals are resolved
-    -- implicitly as arguments.  But DUtil.zero_duration doesn't really plug
+    -- implicitly as arguments.  But DUtil.zeroDuration doesn't really plug
     -- into Sig.call.  Maybe it should reapply `weak` instead of calling it
     -- directly?  In any case, I think the result should be the same.
     strength <- fmap (maybe 0.5 ScoreT.valOf) $

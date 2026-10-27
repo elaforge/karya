@@ -257,7 +257,7 @@ clipAfter, clipBefore :: X -> Signal kind -> Signal kind
 clipAfter x = modify $ Segment.numClipAfter False x
 clipBefore x = modify $ Segment.clipBefore Segment.numInterpolate x
 
--- TODO if Segment.clip_before_samples is the same as Segment.clip_before,
+-- TODO if Segment.clipBeforeSamples is the same as Segment.clipBefore,
 -- then this is the same as 'clipBefore'.
 clipBeforeSegments :: X -> Signal kind -> [Segment.Segment Y]
 clipBeforeSegments x = Segment.samplesToSegments
@@ -403,7 +403,7 @@ integrateInverse = integrate . mapY tempoSrate (1/)
 -- track.  So it can probably be fairly low resolution before having
 -- a noticeable impact.
 --
--- TODO this is only called after map_y at srate, so it's already been
+-- TODO this is only called after mapY at srate, so it's already been
 -- resampled.  Maybe it would be more efficient to remove srate from
 -- Segment.integrate.
 integrate :: Tempo -> Warp

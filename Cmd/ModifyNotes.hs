@@ -203,7 +203,7 @@ removeRanges = concatMap range . Lists.groupSnd
         start = minimum $ map noteMin notes
         end = maximum $ map noteMax notes
         -- All Notes with the same TrackId should also have the same
-        -- note_control_track_ids.
+        -- noteControlTrackIds.
 
 -- | Find the top-level note tracks in the selection, and reduce them down to
 -- Notes.
@@ -387,7 +387,7 @@ extractNoteTrees blockId trackIds =
 mergeControls :: Ui.M m => BlockId -> TrackId -> TrackTree.TrackTree
     -> [(Control, Events.Events)] -> m ()
 mergeControls blockId noteTrackId tree controls = do
-    -- Don't use Ui.track_tracknum because it will be out of date if
+    -- Don't use Ui.trackTracknum because it will be out of date if
     -- an earlier merge inserted a new track.
     nextTracknum <- tracknumAfter blockId $
         noteTrackId : map Ui.trackId tracks

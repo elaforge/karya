@@ -21,7 +21,7 @@
     implementation, but for complicated scales falls back on derivation.
 
     An implementation that fully reuses deriver and performer is in
-    "Cmd.Instrument.CUtil".insert_expr.
+    "Cmd.Instrument.CUtil".insertExpr.
 
     This is a very complicated thru and might be too slow.  It has to deal
     with:
@@ -55,7 +55,7 @@
 
     - Duplicate NoteInput conversions.
 
-    - Instrument is looked up on every msg just for pb_range, so cache that.
+    - Instrument is looked up on every msg just for pbRange, so cache that.
     Effectively, the short-circuit thread is another way to cache this.
 -}
 module Cmd.MidiThru (
@@ -162,7 +162,7 @@ inputToOsc patch flags = pure . \case
 -- But it turns out I don't actually know the state of the MIDI channel, so
 -- now I always send PitchBend.  I'm not sure why I ever thought it could work.
 -- I could still do this by tracking channel state at the Midi.Interface level.
--- I actually already do that a bit of tracking with note_tracker, but it's
+-- I actually already do that a bit of tracking with noteTracker, but it's
 -- simpler to just always send PitchBend, unless it becomes a problem.
 midiThru :: Patch.Patch -> Patch.Config -> ScoreT.Instrument
     -> Cmd.ThruFunction
@@ -317,7 +317,7 @@ mergeState newState old = case newState of
         , Cmd.wdevSerial = Cmd.wdevSerial old + 1
         }
 
--- | If the note_id is already playing in an addr, return that one.  Otherwise,
+-- | If the noteId is already playing in an addr, return that one.  Otherwise,
 -- if it's not NoteOn or NoteOff, abort.  If it is, pick a free addr, and if
 -- there is no free one, pick the oldest one.  Update the wdev state and assign
 -- the note id to the addr.

@@ -77,8 +77,8 @@ test_keyed_to_nn = do
     equal (run "4b`#`") ([Just NN.c5], [])
 
     -- TODO should preserve the natural
-    -- let runp = DeriveTest.extract Score.initial_note
-    --         . derive_pitch "twelve-k" "d-min"
+    -- let runp = DeriveTest.extract Score.initialNote
+    --         . derivePitch "twelve-k" "d-min"
     -- equal (runp "4b`n`") ([Just "4b`n`"], [])
 
 test_keyed_input_to_note :: Test

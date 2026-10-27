@@ -233,7 +233,7 @@ instance Read NoteNumber where
 
 instance ShowVal.ShowVal NoteNumber where
     showVal (NoteNumber nn) = ShowVal.showVal nn <> "nn"
-    -- The suffix should be the same as DeriveT.type_to_code Nn
+    -- The suffix should be the same as DeriveT.typeToCode Nn
 
 instance Pretty NoteNumber where
     pretty (NoteNumber nn) = Num.showFloat0 (Just 3) nn <> "nn"
@@ -262,7 +262,7 @@ nnsClose cents nn1 nn2 = abs (nnToCents nn1 - nnToCents nn2) <= cents
 type Hz = Double
 
 addHz :: Hz -> NoteNumber -> NoteNumber
-addHz 0 nn = nn -- hz_to_nn . nn_to_hz adds a tiny bit of inaccuracy
+addHz 0 nn = nn -- hzToNn . nnToHz adds a tiny bit of inaccuracy
 addHz hz nn = hzToNn (hz + nnToHz nn)
 
 modifyHz :: (Hz -> Hz) -> NoteNumber -> NoteNumber
@@ -292,17 +292,17 @@ middleCHz = nnToHz 60
 -- Alternate implementation that also introduces a bit of imprecision.  Seems
 -- to be about the same as the one above.
 --
--- nn_to_hz :: NoteNumber -> Hz
--- nn_to_hz (NoteNumber nn) = a_hz * rt12 ** (nn - a_nn)
+-- nnToHz :: NoteNumber -> Hz
+-- nnToHz (NoteNumber nn) = aHz * rt12 ** (nn - aNn)
 --     where rt12 = 2**(1/12)
 --
--- hz_to_nn :: Hz -> NoteNumber
--- hz_to_nn hz = NoteNumber $ logBase rt12 (hz / a_hz * (rt12**a_nn))
+-- hzToNn :: Hz -> NoteNumber
+-- hzToNn hz = NoteNumber $ logBase rt12 (hz / aHz * (rt12**aNn))
 --     where rt12 = 2**(1/12)
 --
--- a_hz, a_nn :: Double
--- a_hz = 440
--- a_nn = 69
+-- aHz, aNn :: Double
+-- aHz = 440
+-- aNn = 69
 
 
 -- * scale

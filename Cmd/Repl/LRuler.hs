@@ -28,7 +28,7 @@
 
     - Start at a different measure number:
 
-        > LRuler.modify $ LRuler.set_start_measure 4
+        > LRuler.modify $ LRuler.setStartMeasure 4
 
     - Bali: 8 gongs with 4 jegogans per gong.  Since counts are on calung, and
     there are 2 calung per jegogan, this is basically an 8 beat cycle:
@@ -49,12 +49,12 @@
     - Change the selected tracks to 8 avartanams of tisram:
 
         > LRuler.local $ LRuler.tracks $ LRuler.ruler $
-        >   Tala.simple Tala.adi_tala 3 8
+        >   Tala.simple Tala.adiTala 3 8
 
     - Slow and fast rupaka, chatusra nadai:
 
-        > LRuler.local $ LRuler.ruler $ Tala.simple Tala.rupaka_tala 4 8
-        > LRuler.local $ LRuler.ruler $ Tala.simple Tala.rupaka_fast 4 8
+        > LRuler.local $ LRuler.ruler $ Tala.simple Tala.rupakaTala 4 8
+        > LRuler.local $ LRuler.ruler $ Tala.simple Tala.rupakaFast 4 8
 
     - Set a block to 8 avartanams of adi talam, then select tracks and set them
     to chatusram-tisram:
@@ -268,8 +268,8 @@ upgradeGong mlist = (Gong.until (Mark.end mlist), "")
 type Upgrade = Mark.Marklist -> (Meter.Meter, String)
 
 -- |
--- > LRuler.replace_meters False LRuler.upgrade_gong
--- > LRuler.replace_meters False (LRuler.upgrade_infer Meters.m44)
+-- > LRuler.replaceMeters False LRuler.upgradeGong
+-- > LRuler.replaceMeters False (LRuler.upgradeInfer Meters.m44)
 replaceMeters :: Ui.M m => Bool -> Upgrade -> m String
 replaceMeters force upgrade = do
     rulerIds <- Ui.allRulerIds
@@ -328,20 +328,20 @@ replaceRange start end insert = Meter.modifySections $ \ss ->
     in pre <> insert <> post
 
 -- -- | Replace the selected region with another marklist.
--- replace_range :: TrackTime -> TrackTime -> Meter.LabeledMeter
+-- replaceRange :: TrackTime -> TrackTime -> Meter.LabeledMeter
 --     -> Meter.LabeledMeter -> Meter.LabeledMeter
--- replace_range start end insert meter =
---     before <> Meter.take_before (end - start) insert <> after
+-- replaceRange start end insert meter =
+--     before <> Meter.takeBefore (end - start) insert <> after
 --     where
---     before = Meter.take_before start meter
---     after = Meter.drop_until end meter
+--     before = Meter.takeBefore start meter
+--     after = Meter.dropUntil end meter
 
 -- TODO This is no longer possible since that's now hardcoded at the Meter.Make
 -- level.  Having to do it at all is no good though, I should not have to pay
 -- for marks which are not visible.
--- strip_ranks :: Cmd.M m => Meter.Rank -> m Modify
--- strip_ranks max_rank =
---     modify_selected $ Meter.strip_ranks (Meter.name_to_rank max_rank)
+-- stripRanks :: Cmd.M m => Meter.Rank -> m Modify
+-- stripRanks maxRank =
+--     modifySelected $ Meter.stripRanks (Meter.nameToRank maxRank)
 
 type Sections = Int
 type Measures = Int
@@ -370,7 +370,7 @@ concat blockIds = do
     sections <- mconcat <$> mapM getSections blockIds
     modifySections (const sections)
 
--- * pull_up, push_down
+-- * pullUp, pushDown
 
 -- | Extract the meter marklists from the sub-blocks called on the given
 -- track, concatenate them, and replace the current meter with it.
@@ -405,7 +405,7 @@ block modify = do
 
 -- | Enough information to modify a ruler.
 --
--- TODO I could also include entire block, and then add_cue etc. could use it,
+-- TODO I could also include entire block, and then addCue etc. could use it,
 -- in addition to being able to clip the entire block.
 data Modify = Modify
     { mBlockId :: !BlockId
@@ -513,29 +513,29 @@ TODO I can't restore this unless I expose Make config
 -- * colors
 
 -- | Used to adjust mark colors interactively.
-reset_colors :: Cmd.CmdL ()
-reset_colors = do
-    block_id <- Cmd.get_focused_block
-    ruler_id <- Ui.ruler_of block_id
-    Ui.modify_ruler ruler_id (Right . set_colors meter_ranks)
+resetColors :: Cmd.CmdL ()
+resetColors = do
+    blockId <- Cmd.getFocusedBlock
+    rulerId <- Ui.rulerOf blockId
+    Ui.modifyRuler rulerId (Right . setColors meterRanks)
 
-set_colors :: [(Color.Color, Make.MarkWidth, Int)] -> Ruler.Ruler
+setColors :: [(Color.Color, Make.MarkWidth, Int)] -> Ruler.Ruler
     -> Ruler.Ruler
-set_colors ranks ruler =
-    Ruler.set_meter config
+setColors ranks ruler =
+    Ruler.setMeter config
         (Ruler.marklist $ map (second set) $ Mark.ascending 0 mlist)
         ruler
     where
-    (config, mlist) = Ruler.get_meter ruler
-    set mark = case Lists.at ranks (Mark.mark_rank mark) of
-        Nothing -> error $ "no color for rank: " <> show (Mark.mark_rank mark)
+    (config, mlist) = Ruler.getMeter ruler
+    set mark = case Lists.at ranks (Mark.markRank mark) of
+        Nothing -> error $ "no color for rank: " <> show (Mark.markRank mark)
         Just (color, width, _) -> mark
-            { Mark.mark_color = color
-            , Mark.mark_width = width
+            { Mark.markColor = color
+            , Mark.markWidth = width
             }
 
-meter_ranks :: [(Color.Color, Make.MarkWidth, Int)]
-meter_ranks =
+meterRanks :: [(Color.Color, Make.MarkWidth, Int)]
+meterRanks =
     [ (a3 0.0 0.0 0.0, 3, 8)    -- section
     , (a3 0.2 0.1 0.0, 2, 8)    -- measure / whole
 

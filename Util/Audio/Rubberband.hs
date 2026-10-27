@@ -109,7 +109,7 @@ offlineStream :: Audio.Rate -> Audio.Channels -> Config -> [Samples]
 offlineStream _ _ _ [] = pure ()
 offlineStream srate chan config inputs@(input0:_) = do
     (key, state) <- lift $ Resource.allocate new RubberbandC.rubberband_delete
-    -- Debug.traceM "set_expected" totalFrames
+    -- Debug.traceM "setExpected" totalFrames
     liftIO $ RubberbandC.rubberband_set_expected_input_duration state
         totalFrames
     -- Debug.traceM "study" ()

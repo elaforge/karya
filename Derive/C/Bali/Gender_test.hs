@@ -92,7 +92,7 @@ test_past_end :: Test
 test_past_end = do
     let run = DeriveTest.extract DeriveTest.eNote . DeriveTest.deriveBlocks
     -- A grace note right at the end doesn't cause an error.  Previously this
-    -- would fail because Derive.score_to_real on a ScoreTime past the end of
+    -- would fail because Derive.scoreToReal on a ScoreTime past the end of
     -- the tempo track would fail.
     equal (run
             [ ("top=ruler -- import bali.gender",

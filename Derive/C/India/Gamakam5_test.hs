@@ -44,16 +44,16 @@ test_sequence = do
 -- TODO this is just test_prev_pitch
 -- test_sequence_multiple = do
 --     -- Test multiple sequence calls under one note.
---     let run = derive_tracks False
+--     let run = deriveTracks False
 --     let note = [(">", [(0, 4, "")]), ("*", [(0, 0, "4c")])]
 --     -- 4c------
 --     -- !-1 !0  |
 --     -- Prev pitch is from the previous sequence call.
---     equal (run DeriveTest.e_nns $
+--     equal (run DeriveTest.eNns $
 --             note ++ [("t-nn | gamak", [(0, 2, "!-1"), (2, 2, "!0")])])
 --         ([[(0, 60), (1, 59.5), (2, 59), (3, 59.5), (4, 60)]], [])
 --     -- Same for dyn.
---     equal (run DeriveTest.e_dyn_literal $
+--     equal (run DeriveTest.eDynLiteral $
 --             note ++ [("dyn | dyn", [(0, 2, "!<4"), (2, 0, "!>")])])
 --         ([[(0, 0), (1, 0.37), (2, 0.44), (3, 0.37), (4, 0)]], [])
 
@@ -149,17 +149,17 @@ eClippedNns e =
         e { Score.eventPitch = clip (Score.eventPitch e) }
     where clip = PSignal.clipBefore (Score.eventStart e)
 
--- get_state :: Derive.Generator Derive.Control
--- get_state = CallTest.generator $ \args -> do
---     state <- Derive.require "initial_pitch_state" $
---         Gamakam.initial_pitch_state 0 args
---     Call.placed_note args
+-- getState :: Derive.Generator Derive.Control
+-- getState = CallTest.generator $ \args -> do
+--     state <- Derive.require "initialPitchState" $
+--         Gamakam.initialPitchState 0 args
+--     Call.placedNote args
 
 -- broken by 'gamakam: set t-nn to 0 when there isn't a following gamakam'
 -- But I don't care much.
 -- test_prev_pitch2 = do
---     let run ns ps gs = derive_tracks False DeriveTest.e_nns $
---             note_pitch_gamakam0 ns ps gs
+--     let run ns ps gs = deriveTracks False DeriveTest.eNns $
+--             notePitchGamakam0 ns ps gs
 --     equal (run [(0, 1), (1, 1)] [(0, "4c"), (1, "4d")] [(1, "!=")])
 --         ([[(0, NN.c4), (1, NN.c4)], [(1, NN.c4)]], [])
 --     -- broken, but should work
@@ -167,18 +167,18 @@ eClippedNns e =
 --     --     ([[(0, NN.c4), (1, NN.c4)], [(1, NN.c4)]], [])
 
 -- test_prev_pitch = do
---     let run = derive_tracks False DeriveTest.e_nns
+--     let run = deriveTracks False DeriveTest.eNns
 --     -- Prev pitch comes from previous call.
---     equal (run $ note_pitch_gamakam
+--     equal (run $ notePitchGamakam
 --             [(0, 2, "")]
 --             [(0, 0, "4c")]
 --             [(0, 0, "!T1="), (1, 0, "!=")])
 --         ([[(0, NN.cs4), (1, NN.cs4)]], [])
 --     -- Prev pitch comes from prev event.
---     equal (run (make_2notes (4, "--|") (2, "!-1")))
+--     equal (run (make2notes (4, "--|") (2, "!-1")))
 --         ([[(0, NN.c4), (4, NN.c4)], [(4, NN.c4), (6, NN.c4)], [(6, NN.e4)]], [])
 --     -- Prev pitch comes from the parent pitch track.
---     equal (run $ note_pitch_gamakam
+--     equal (run $ notePitchGamakam
 --             [(0, 1, ""), (1, 2, "")]
 --             [(0, 0, "4c"), (1, 0, "4d"), (2, 0, "4e")]
 --             [(0, 0, "!T1="), (2, 0, "!0")])
@@ -190,7 +190,7 @@ eClippedNns e =
 --         )
 
     -- TODO
-    -- equal (run $ note_pitch_gamakam
+    -- equal (run $ notePitchGamakam
     --         [(0, 3, ""), (3, 2, "")]
     --         [(0, 0, "4d"), (1, 0, "4e"), (2, 0, "4d"),
     --             (3, 0, "4c"), (4, 0, "4d")]
@@ -199,7 +199,7 @@ eClippedNns e =
     --         [(3, NN.c4), (4, NN.c4), (5, NN.c4)]], [])
 
     -- TODO
-    -- let (result, logs) = run $ note_pitch_gamakam
+    -- let (result, logs) = run $ notePitchGamakam
     --         [(0, 3, ""), (3, 1, "")]
     --         [(0, 0, "2d"), (1, 0, "4c"), (2, 0, "4d"), (4, 0, "4c")]
     --         [(0, 0, "!^20"), (1, 0, "!0="), (4, 0, "!=")]
@@ -221,8 +221,8 @@ test_resolve_pitch_calls = do
 -- broken by 'gamakam: set t-nn to 0 when there isn't a following gamakam'
 -- But I don't care much.
 -- test_note_end = do
---     let run = DeriveTest.derive_tracks_setup with_tsig "import india.gamakam5"
---         with_tsig = DeriveTest.with_tsig_tracknums [4]
+--     let run = DeriveTest.deriveTracksSetup withTsig "import india.gamakam5"
+--         withTsig = DeriveTest.withTsigTracknums [4]
 --     let result = run
 --             [ (">", [(0, 4, ""), (4, 4, "")])
 --             , ("*", [(0, 0, "4c")])
@@ -230,16 +230,16 @@ test_resolve_pitch_calls = do
 --             , ("dyn | dyn", [(0, 0, "!<")])
 --             ]
 --     -- Transition is up to 4, not 8, because the note ends at 4.
---     equal (DeriveTest.extract DeriveTest.e_nns result)
+--     equal (DeriveTest.extract DeriveTest.eNns result)
 --         ( [ [(0, 60), (1, 60.5), (2, 61), (3, 61.5), (4, 62)]
 --           , [(0, 60), (4, 60), (4, 62)]
 --           ]
 --         , []
 --         )
 --     -- Track signals come out right.
---     let round_vals = map $ second $ map $ second $ Num.roundDigits 2
---     equal (round_vals (DeriveTest.e_tsigs result))
---         [((UiTest.default_block_id, UiTest.mk_tid 4),
+--     let roundVals = map $ second $ map $ second $ Num.roundDigits 2
+--     equal (roundVals (DeriveTest.eTsigs result))
+--         [((UiTest.defaultBlockId, UiTest.mkTid 4),
 --             [(0, 0), (1, 0.58), (2, 0.84), (3, 0.96), (4, 1)])]
 
 test_sequence_interleave :: Test

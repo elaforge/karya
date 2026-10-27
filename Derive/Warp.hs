@@ -11,7 +11,7 @@ module Derive.Warp (
     , tempoAt
     -- * utils
     , unwarpSignal
-    -- * compose_hybrid
+    -- * composeHybrid
     , composeHybrid
 ) where
 import qualified Control.DeepSeq as DeepSeq
@@ -193,7 +193,7 @@ toReal :: ScoreTime -> RealTime
 toReal = RealTime.fromScore
 
 
--- * compose_hybrid
+-- * composeHybrid
 
 -- TODO I'll need a different approach.  Can't I modify the signal and then
 -- compose normally?
@@ -207,12 +207,12 @@ composeHybrid _ _ = identity
 -- is special cased to force the output to a 1\/1 line.  In effect, it's as
 -- if the flat segment has whatever slope is necessary to to generate a slope
 -- of 1 when composed with the first signal.
-compose_hybrid :: Warp -> Warp -> Warp
-compose_hybrid f g = Signal $ run initial $ Vector.generateM (length g) gen
+composeHybrid :: Warp -> Warp -> Warp
+composeHybrid f g = Signal $ run initial $ Vector.generateM (length g) gen
     where
     -- If 'g' starts with a flat segment, I need to start the linear bit in the
     -- right place.
-    initial = (at_linear (y_to_x y) f, 0)
+    initial = (atLinear (yToX y) f, 0)
         where y = maybe 0 snd (head g)
     run state m = Identity.runIdentity $ Monad.State.evalStateT m state
     -- Where h = f•g:
@@ -227,22 +227,22 @@ compose_hybrid f g = Signal $ run initial $ Vector.generateM (length g) gen
     --
     -- So the state is (h(x_t-1), offset).
     gen i
-        | gy0 == gy = gen_flat gx gx0 gy0
-        | otherwise = gen_normal gx gy
+        | gy0 == gy = genFlat gx gx0 gy0
+        | otherwise = genNormal gx gy
         where
-        Sample gx gy = Vector.unsafeIndex (sig_vec g) i
+        Sample gx gy = Vector.unsafeIndex (sigVec g) i
         Sample gx0 gy0
             | i == 0 = Sample 0 0
-            | otherwise = Vector.unsafeIndex (sig_vec g) (i-1)
-    gen_flat gx gx0 gy0 = do
+            | otherwise = Vector.unsafeIndex (sigVec g) (i-1)
+    genFlat gx gx0 gy0 = do
         (y0, _) <- Monad.State.get
-        let y = y0 + x_to_y (gx - gx0)
-            offset = inverse_at_extend y f - y_to_x gy0
+        let y = y0 + xToY (gx - gx0)
+            offset = inverseAtExtend y f - yToX gy0
         Monad.State.put (y, offset)
         return $ Sample gx y
-    gen_normal gx gy = do
+    genNormal gx gy = do
         (_, offset) <- Monad.State.get
-        let y = at_linear (y_to_x gy + offset) f
+        let y = atLinear (yToX gy + offset) f
         Monad.State.put (y, offset)
         return $ Sample gx y
 
@@ -255,15 +255,15 @@ compose_hybrid f g = Signal $ run initial $ Vector.generateM (length g) gen
 -- The rules for extension are the same as 'atLinearExtend', and this
 -- function should be the inverse of that one.  This ensures that if you warp
 -- and then unwarp a time, you get your original time back.
-inverse_at_extend :: Y -> Warp -> X
-inverse_at_extend y (Signal vec)
-    | TimeVector.null vec = y_to_x y
+inverseAtExtend :: Y -> Warp -> X
+inverseAtExtend y (Signal vec)
+    | TimeVector.null vec = yToX y
     -- Nothing means the line is flat and will never reach Y.  I pick a big
     -- X instead of crashing.
-    | otherwise = fromMaybe RealTime.large $ TimeVector.x_at x0 y0 x1 y1 y
+    | otherwise = fromMaybe RealTime.large $ TimeVector.xAt x0 y0 x1 y1 y
     where
     -- Has to be the highest index, or it gets hung up on a flat segment.
-    i = index_above_y y vec
+    i = indexAboveY y vec
     (Sample x0 y0, Sample x1 y1)
         | len == 1 =
             let at0@(Sample x0 y0) = index 0
@@ -274,8 +274,8 @@ inverse_at_extend y (Signal vec)
         where len = TimeVector.length vec
     index = TimeVector.index vec
 
-index_above_y :: Y -> TimeVector.Unboxed -> Int
-index_above_y y vec = go 0 (TimeVector.length vec)
+indexAboveY :: Y -> TimeVector.Unboxed -> Int
+indexAboveY y vec = go 0 (TimeVector.length vec)
     where
     go low high
         | low == high = low

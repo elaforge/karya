@@ -24,7 +24,7 @@
     the input is converted back to MIDI it may wind up sharing a channel
     anyway, at which point the control will go back to being channel global,
     but if the instrument has multiple channels, I try to distribute between
-    them to keep note_ids on separate channels.  This way, multiple channel
+    them to keep noteIds on separate channels.  This way, multiple channel
     emitting controls can be mapped to multiple channel using instruments.
 
     This is basically a simplified version of the channel allocation algorithm
@@ -41,14 +41,14 @@ module Cmd.InputNote (
     , offsetNoteId
     , NoteId(..)
 
-    -- * from_midi
+    -- * fromMidi
     , ReadDeviceState
     , emptyRdevState
     , fromMidi
     , nnToInput
-    -- * from_ascii
+    -- * fromAscii
     , fromAscii
-    -- * to_midi
+    -- * toMidi
     , toMidi
 #ifdef TESTING
     , module Cmd.InputNote
@@ -165,7 +165,7 @@ nextState rdev cstate (ReadDeviceState state) =
 
 -- | The state of one 'Midi.ReadDevice'.
 data ControlState = ControlState
-    { stateNoteId :: Map Addr NoteId -- ^ last note_id
+    { stateNoteId :: Map Addr NoteId -- ^ last noteId
     , statePb :: Map Addr Midi.PitchBendValue -- ^ last pb
     , statePbRange :: Control.PbRange
     } deriving (Eq, Show)

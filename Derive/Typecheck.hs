@@ -248,7 +248,7 @@ eval parse val = Eval $ \_ -> case fromValSimple val of
 class ToVal a where
     toVal :: a -> Val
     -- This has overly constrictive constraints because generally only TEnum
-    -- types correspond to a Str via show_val.
+    -- types correspond to a Str via showVal.
     default toVal :: TEnum a => a -> Val
     toVal = VStr . Expr.Str . ShowVal.showVal
 
@@ -295,7 +295,7 @@ instance Typecheck a => Typecheck (Maybe a) where
     fromVal VNotGiven = success Nothing
     fromVal a = Just <$> fromVal a
     toType _ = ValType.TMaybe $ toType (Proxy :: Proxy a)
-    -- Propagate from_subtrack through a Maybe, so they can be optional.
+    -- Propagate fromSubtrack through a Maybe, so they can be optional.
     fromSubtrack = fmap Just . fromSubtrack
 instance ToVal a => ToVal (Maybe a) where
     toVal = maybe VNotGiven toVal
@@ -789,9 +789,9 @@ coerceToScalar :: (ScoreT.Typed Signal.Y -> Maybe a) -> Val -> Checked a
 coerceToScalar check val
     -- It's important that constant VSignals remain Val, which means they don't
     -- need Eval, which means they don't need a time.  This is because
-    -- non-signal constants in the environ like srate use from_val_simple,
+    -- non-signal constants in the environ like srate use fromValSimple,
     -- which ignores Eval.  TODO if I want all numeric values to be variable,
-    -- then I should merge control_at with Derive.get_val, so it takes a time.
+    -- then I should merge controlAt with Derive.getVal, so it takes a time.
     | Just num <- DeriveT.constantVal val =
         Val $ maybe Failure Success $ check num
     | otherwise = case valToFunction val of
@@ -820,18 +820,18 @@ valToFunction = \case
     VPFunction f -> Just $ Right $ DeriveT.pfFunction f
     _ -> Nothing
 
--- | Unfortunately Internal.get_control_function_dynamic is non-trivial,
+-- | Unfortunately Internal.getControlFunctionDynamic is non-trivial,
 -- so it makes sense to do it only once when converting many.
 --
 -- TODO does it really?  It seems like a bogus tradeoff to have to make.
 -- I could cache it, but is that not what this is?
--- If it's cheap to call Internal.get_control_function_dynamic and only
+-- If it's cheap to call Internal.getControlFunctionDynamic and only
 -- expensive to force it, then I should always pass it, and rely on laziness.
 valToFunctionDyn :: DeriveT.Dynamic -> Val
     -> Maybe (Either (Derive.Deriver ScoreT.TypedFunction) ScoreT.TypedFunction)
 valToFunctionDyn cfDyn = \case
     VSignal sig -> Just $ Right $ Signal.at <$> sig
-    -- TODO propagate cf_dyn through
+    -- TODO propagate cfDyn through
     VControlRef ref -> Just $ Left $ resolveFunction ref
     VCFunction cf -> Just $ Right $ DeriveT.callCfunction cfDyn cf
     _ -> Nothing
@@ -942,7 +942,7 @@ lookupPitchSignal pcontrol
     where
     -- This is recursive, because if a PControl resolves to a VPControlRef
     -- it will trigger another lookup.  If the refs point to each other then
-    -- we will loop, so don't do that!  This also re-implements Env.checked_val
+    -- we will loop, so don't do that!  This also re-implements Env.checkedVal
     -- to avoid circular import.
     get val = case valToPitchSignal val of
         Nothing -> Derive.throw $

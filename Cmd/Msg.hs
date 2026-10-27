@@ -64,7 +64,7 @@ showShort = \case
     Midi midi -> pretty midi
     InputNote note -> pretty note
     Transport status -> pretty status
-    -- show_short is used for timing, and Show DeriveStatus can force stuff in
+    -- showShort is used for timing, and Show DeriveStatus can force stuff in
     -- Performance, so let's avoid the Show instance.
     DeriveStatus bid status -> Id.identText bid <> ":" <> case status of
         OutOfDate -> "OutOfDate"
@@ -137,7 +137,7 @@ instance Pretty ImStatus where
     future.
 
     Unlike other records, the fields here are all lazy.  This is because I need
-    to put an unevaluated Performance into Cmd.state_current_performances, and
+    to put an unevaluated Performance into Cmd.stateCurrentPerformances, and
     then force the fields in a separate thread.  Also I need to modify
     'perfDamage' without forcing any of the others.
 -}
@@ -161,7 +161,7 @@ data Performance = Performance
     , perfTrackSignals :: ~Track.TrackSignals
     , perfBlockDeps :: ~Derive.BlockDeps
     -- | Map each track to the instruments on it.  This tries to remain lazy,
-    -- since it's only used by muted_im_instruments.
+    -- since it's only used by mutedImInstruments.
     , perfTrackInstruments :: ~(Map TrackId (Set ScoreT.Instrument))
     -- | This is the score state at the time of the performance.  It's needed
     -- to interpret 'perfTrackSignals', because at the time signals are sent

@@ -181,16 +181,16 @@ rightFst fmt = either (const "") (fmt . fst)
 
 -- * monadic mk- functions
 
--- | (block_id, tracks)
+-- | (blockId, tracks)
 --
 -- If the name ends with @=ruler@, then the length of the ruler is derived from
 -- the events inside, rather than being hardcoded.  This is convenient for
--- tests and lets them avoid hardcoding the default_ruler end.
+-- tests and lets them avoid hardcoding the defaultRuler end.
 --
 -- Also, if the name contains @--@, the text after it becomes the block title.
 type BlockSpec = (Text, [TrackSpec])
 
--- | (track_title, events)
+-- | (trackTitle, events)
 type TrackSpec = (Text, [EventSpec])
 
 -- | (start, dur, text)
@@ -319,7 +319,7 @@ createBlock blockId title tracks =
     Ui.createConfigBlock blockId $ Block.block config title
         [Block.track tid 30 | tid <- tracks]
     where
-    -- TODO use Implicit and remove the parse_skeleton stuff.
+    -- TODO use Implicit and remove the parseSkeleton stuff.
     config = Block.defaultConfig { Block.configSkeleton = Block.Explicit }
 
 parseSkeleton :: Ui.M m => BlockId -> m Skeleton.Skeleton
@@ -540,12 +540,12 @@ dumpBlock blockId state =
     convert (start, dur, text) =
         (ScoreTime.fromDouble start, ScoreTime.fromDouble dur, text)
 
--- extract_rulers :: Ui.State -> [(RulerId, [Meter.Make.LabeledMark])]
--- extract_rulers =
---     map (second (map strip . Meter.ruler_meter)) . Map.toList . Ui.state_rulers
+-- extractRulers :: Ui.State -> [(RulerId, [Meter.Make.LabeledMark])]
+-- extractRulers =
+--     map (second (map strip . Meter.rulerMeter)) . Map.toList . Ui.stateRulers
 --     where
 --     strip m = m
---         { Meter.Make.m_label = Meter.Make.strip_markup (Meter.Make.m_label m) }
+--         { Meter.Make.mLabel = Meter.Make.stripMarkup (Meter.Make.mLabel m) }
 
 -- * view
 

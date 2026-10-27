@@ -81,7 +81,7 @@ dControlTrack config track deriver
     where
     title = TrackTree.trackTitle track
 
--- * eval_track
+-- * evalTrack
 
 evalTrack :: Config -> TrackTree.Track -> [DeriveT.Call]
     -> ParseTitle.ControlType -> Derive.NoteDeriver -> Derive.NoteDeriver
@@ -107,7 +107,7 @@ evalTrack config track expr ctype deriver = case ctype of
     ParseTitle.Pitch scaleId pcontrolTcall -> case pcontrolTcall of
         Right pcontrol -> pitchCall config track pcontrol scaleId
             transform deriver
-        -- TODO have to refactor pitch_call
+        -- TODO have to refactor pitchCall
         Left _tcall -> Derive.throw "unimplemented"
     where
     transform :: Derive.CallableExpr d => Derive.Deriver (Stream.Stream d)
@@ -207,7 +207,7 @@ controlCall track control merger (signal, logs) deriver = do
         withMerger control merger signal deriver
     -- I think this forces sequentialness because 'deriver' runs in the state
     -- from the end of 'sigDeriver'.  To make these parallelize, I need to
-    -- run sig_deriver as a sub-derive, then mappend the Collect.
+    -- run sigDeriver as a sub-derive, then mappend the Collect.
     where
     withDamage = withControlDamage
         (TrackTree.blockTrackId track) (TrackTree.trackRange track)
@@ -329,7 +329,7 @@ deriveTrack tinfo transform = do
     pure (mconcat signalChunks, logs)
     where
     -- Merge the signal here so it goes in the cache as one signal event.
-    -- I can use concat instead of merge_asc_events because the signals
+    -- I can use concat instead of mergeAscEvents because the signals
     -- will be merged with Signal.merge and the logs extracted.
     compact events = Stream.fromEventLogs (mconcat sigs) logs
         where (sigs, logs) = LEvent.partition events
@@ -373,7 +373,7 @@ isNormalMode = Derive.getMode >>= \mode -> pure $ case mode of
 stashSignalFragment :: BlockId -> TrackId -> TrackTime -> Signal.Control
     -> Derive.Deriver ()
 stashSignalFragment blockId trackId sliceEnd sig =
-    -- TODO I think this is faster than Internal.merge_collect, but I haven't
+    -- TODO I think this is faster than Internal.mergeCollect, but I haven't
     -- profiled so I don't know
     Internal.modifyCollect $ \collect -> collect
         { Derive.collectSignalFragments =

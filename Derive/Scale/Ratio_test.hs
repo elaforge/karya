@@ -22,7 +22,7 @@ test_ratio = do
             , ("*twelve #ratio-source", [(0, 0, base)])
             , ("*ratio", [(0, 0, ratio)])
             ]
-    -- Bah, 'hz_to_nn . nn_to_hz' introduces imprecision.
+    -- Bah, 'hzToNn . nnToHz' introduces imprecision.
     equalf 0.001 (eNns $ run "1/1" "4c") ([[(0, 60)]], [])
     equalf 0.001 (eNns $ run "2/1" "4c") ([[(0, 72)]], [])
     equalf 0.001 (eNns $ run "-2/1" "4c") ([[(0, 48)]], [])
@@ -34,5 +34,5 @@ test_ratio = do
     equal (eNns $ DeriveTest.deriveTracks "" tracks)
         ([[]], ["no named pitch #ratio-source"])
 
-    -- This actually tests that Control.eval_signal sets the scale properly.
+    -- This actually tests that Control.evalSignal sets the scale properly.
     equalf 0.001 (eTsig $ run "2/1" "4c") (Just [(0, 72)], [])

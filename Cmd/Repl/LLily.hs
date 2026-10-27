@@ -11,10 +11,10 @@
     Set 1t to equal one quarter note, quantize to 16th notes.  Configure
     \"inst\" with short and long names, then change them.
 
-    > LLily.set_quarter_duration 1
-    > LLily.set_quantize Lilypond.D16
-    > LLily.modify_config =<< LLily.set_staves [("inst", "long", "short")]
-    > LLily.modify_staff "inst" $ Lilypond.short #= "a" . Lilypond.long #= "b"
+    > LLily.setQuarterDuration 1
+    > LLily.setQuantize Lilypond.D16
+    > LLily.modifyConfig =<< LLily.setStaves [("inst", "long", "short")]
+    > LLily.modifyStaff "inst" $ Lilypond.short #= "a" . Lilypond.long #= "b"
 -}
 module Cmd.Repl.LLily where
 import qualified Data.Text.Lazy as Lazy
@@ -88,7 +88,7 @@ modifyStaff inst_ modify = do
             config { Lilypond.configStaves = staves }
     where inst = Util.instrument inst_
 
--- | Set staff config, [(instrument, long_name, short_name)].  The order
+-- | Set staff config, [(instrument, longName, shortName)].  The order
 -- determines the order of the staves on the page.
 --
 -- If there is no staff config, all instruments get staves.  Otherwise, only
@@ -160,7 +160,7 @@ fromEvents events = do
     blockId <- Cmd.getFocusedBlock
     compileExtract (blockIdTitle blockId) events
 
--- * compile_ly
+-- * compileLy
 
 -- | Run lilypond with explicit movements.
 compileExplicit :: Lilypond.Title -> [Cmd.Lilypond.Movement]

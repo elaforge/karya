@@ -113,7 +113,7 @@ test_stash_signal = do
 
 test_c_note :: Test
 test_c_note = do
-    -- Test basic Derive.d_note_track plumbing and the note (null) deriver
+    -- Test basic Derive.dNoteTrack plumbing and the note (null) deriver
     -- along with it.
     let run title evts = DeriveTest.extract extract $
             DeriveTest.deriveTracks "" [(title, evts)]

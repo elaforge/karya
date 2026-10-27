@@ -23,7 +23,7 @@ import           Types
 data Note = Note
     { patch :: PatchName
     , start :: RealTime
-    -- | The duration is encoded in the gate_id control.
+    -- | The duration is encoded in the gateId control.
     , controls :: Map ControlId MSignal.Signal
     } deriving (Eq, Show, Generics.Generic)
 

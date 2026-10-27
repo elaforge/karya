@@ -9,10 +9,10 @@
     MIDI instrument definitions are local configuration, so this expects
     a locally defined Local.Instrument module, which should export:
 
-    > midi_synths :: [MidiInst.Synth]
-    > all_loads :: [(InstT.SynthName, ('MidiInst.MakeDb', 'MidiInst.Load'))]
+    > midiSynths :: [MidiInst.Synth]
+    > allLoads :: [(InstT.SynthName, ('MidiInst.MakeDb', 'MidiInst.Load'))]
 
-    "Instrument.MakeDb" is used to create the caches that @all_loads@ relies
+    "Instrument.MakeDb" is used to create the caches that @allLoads@ relies
     on.
 -}
 module App.LoadInstruments (
@@ -37,7 +37,7 @@ import qualified Perform.Lilypond.Constants as Lilypond.Constants
 import qualified Perform.Sc.PatchDb as Sc.PatchDb
 import qualified Util.Log as Log
 
--- Disable these for tests, they pull in stuff like _faust_allocate
+-- Disable these for tests, they pull in stuff like _faustAllocate
 -- which isn't in ghci.
 #include "hsconfig.h"
 #if defined(ENABLE_IM) && !defined(TESTING)

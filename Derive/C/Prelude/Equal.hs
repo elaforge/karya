@@ -206,7 +206,7 @@ parseEqual Set lhs rhs
         _ -> Left $ "aliasing an instrument expected an instrument rhs, got "
             <> pretty (ValType.specificTypeOf rhs)
 -- TODO should I centralize the parsing of #?  Or is equal the only place that
--- needs this notation where # is state_pitch?  I used to parse a VPControlRef
+-- needs this notation where # is statePitch?  I used to parse a VPControlRef
 parseEqual Set "#" rhs = case rhs of
     DeriveT.VPSignal sig -> Right $ Derive.withPitch sig
     -- I could also convert a signal, but not sure it's useful.

@@ -135,7 +135,7 @@ check msg True = success msg
 
 -- | Check against a function.  Use like:
 --
--- > check_val (f x) $ \case -> ...
+-- > checkVal (f x) $ \case -> ...
 checkVal :: (Show a, HasCallStack) => a -> (a -> Bool) -> Test
 checkVal val f
     | f val = success $ "ok: " <> pshowt val

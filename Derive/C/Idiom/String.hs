@@ -86,7 +86,7 @@ cBentString = Derive.transformer module_ "bent-string"
     Ly.whenLilypond deriver $ do
         -- TODO I used to use just the pitch, but the index is more useful when
         -- the pitch can change.  But I have to use pitch for harmonics below
-        -- because they don't always require open_strings.
+        -- because they don't always require openStrings.
         openStrings <- StringUtil.indexedStrings openStrings
         config <- makeConfig attack releaseDelay release openStrings
         stringIdiom config =<< deriver

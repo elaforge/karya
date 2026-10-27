@@ -70,7 +70,7 @@ test_parse_expr = do
 test_parse_expr_val_tokenization :: Test
 test_parse_expr_val_tokenization = do
     let f = fmap NonEmpty.toList . Parse.parseExpr
-    -- This is because of the spaces1 in p_call.  I want to force call
+    -- This is because of the spaces1 in pCall.  I want to force call
     -- arguments to be separated by spaces because otherwise "-1.1a" parses
     -- as two valid vals, which is confusing.
     -- TODO I wish for a better error than "expected eof" then

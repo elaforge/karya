@@ -169,7 +169,7 @@ instance Parse.Element (T.Track T.ParsedToken) where
         trackTokens <- P.many $ Parse.parse config
         pure $ T.Track { trackTokens, trackPos }
     unparse config (T.Track { trackTokens }) =
-        -- Text.unwords $ ">" : map (Parse.unparse config) track_tokens
+        -- Text.unwords $ ">" : map (Parse.unparse config) trackTokens
         -- Rely on HasSpace to preserving spacing between notes.
         mconcat $ "> " : map (Parse.unparse config) trackTokens
 

@@ -126,7 +126,7 @@ instance ShowVal.ShowVal Stroke where
     showVal Rest = "_"
     showVal (Stroke c) = Text.singleton c
 
--- * c_pattern
+-- * cPattern
 
 cPattern :: Derive.Generator Derive.Note
 cPattern = Derive.withScoreDuration scoreDuration $
@@ -190,7 +190,7 @@ variations = Map.fromList $
     ] ++
     [ ("f567-" <> showt n, p) | (n, p) <- zip [0..] Mridangam.families567]
 
--- * c_tirmanam
+-- * cTirmanam
 
 cTirmanam :: Derive.Generator Derive.Note
 cTirmanam = Derive.withScoreDuration scoreDuration $

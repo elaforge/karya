@@ -324,7 +324,7 @@ uiMatch (bidPattern, tidsPattern, rangePattern) (bid, tid, range) = and
 -- | This is an abbreviation of the stack that only has elements that are
 -- visible in the UI.
 --
--- @(block_id, track_id, (event_start, event_end))@
+-- @(blockId, trackId, (eventStart, eventEnd))@
 type UiFrame = (Maybe BlockId, Maybe TrackId, Maybe (TrackTime, TrackTime))
 
 -- | UiFrames are returned in outermost to innermost order.

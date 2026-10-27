@@ -140,7 +140,7 @@ loadCmdState = Cmd.initialState <$> DeriveSaved.cmdConfig db
     where db = fst $ Inst.db [Sampler.PatchDb.synth]
 
 
--- * to_state
+-- * toState
 
 -- | Realize and convert to Ui.State.
 toState :: (Solkattu.Notation stroke, Expr.ToExpr (Realize.Stroke stroke),
@@ -185,7 +185,7 @@ makeState instrument transform trackGroups = Ui.exec Ui.empty $ do
         Ui.createTrack tid t
     Ui.insertTrack bid 0 $ Block.track (Block.RId Ui.noRuler) 40
     mapM_ (Ui.insertTrack bid 999 . blockTrack) tids
-    -- Ui.set_skeleton bid $ Skeleton.make $ note_track_edges track_groups
+    -- Ui.setSkeleton bid $ Skeleton.make $ noteTrackEdges trackGroups
     allocate instName instrument
     allocate metronomeName (InstT.Qualified "sampler" "metronome")
     where
@@ -193,8 +193,8 @@ makeState instrument transform trackGroups = Ui.exec Ui.empty $ do
 
 -- -- | TODO this is much like the one in Cmd.Load.Midi, and the one in
 -- -- Cmd.Load.Mod.  I should have a common track creator.
--- note_track_edges :: [[a]] -> [Skeleton.Edge]
--- note_track_edges = concat . snd . List.mapAccumL edges 1
+-- noteTrackEdges :: [[a]] -> [Skeleton.Edge]
+-- noteTrackEdges = concat . snd . List.mapAccumL edges 1
 --     where
 --     edges n tracks = (end, zip ns (drop 1 ns))
 --         where
@@ -214,7 +214,7 @@ allocate inst qualified = do
     -- Otherwise I need the inst db from Cmd.
     Ui.modifyConfig $ UiConfig.allocationsMap %= Map.insert inst alloc
 
--- * make_tracks
+-- * makeTracks
 
 -- | This is the same as 'ModifyNotes.NoteTrack', so I can convert to one of
 -- those, but I don't want to incur the dependency for just that type.
@@ -256,7 +256,7 @@ toNoteTrack toScore aksharaDur strokes =
         Event.event (realToFrac start * aksharaDur)
             (realToFrac dur * aksharaDur) text
 
--- | This needs tala, akshara_dur, base pitch
+-- | This needs tala, aksharaDur, base pitch
 --
 -- I can either hardcode patterns for each tala, or write a generator.
 --

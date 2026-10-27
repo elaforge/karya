@@ -180,7 +180,7 @@ readData = ReadP.choice
 
 -- ** other types
 
--- | Pure code can't give a date, but making msg_date Maybe makes it awkward
+-- | Pure code can't give a date, but making msgDate Maybe makes it awkward
 -- for everyone who processes Msgs, so cheat with this.
 noDateYet :: Time.UTCTime
 noDateYet = Time.UTCTime (Time.ModifiedJulianDay 0) 0
@@ -326,7 +326,7 @@ addPrefix pref m = m { msgText = pref <> ": " <> msgText m }
 
 -- * LogT
 
--- | Previously there was an initialize_msg method, which could use the
+-- | Previously there was an initializeMsg method, which could use the
 -- LogMonad to fill in fields, e.g. 'addTime'.  Those things can happen in
 -- 'write' too, but the msg could be created in a different context from the
 -- call to 'write'.  In practice, though, I don't do that very much, and when
@@ -338,7 +338,7 @@ class Monad m => LogMonad m where
 instance LogMonad IO where
     write logMsg = MVar.withMVar globalState $
         \(State { stateWriteMsg, statePriority}) ->
-            -- global_state also acts as a lock.
+            -- globalState also acts as a lock.
             when (statePriority <= msgPriority logMsg) $ do
                 logMsg <- addTime logMsg
                 stateWriteMsg logMsg

@@ -103,7 +103,7 @@ instance Monoid Definitions where
     mempty = Definitions ([], []) ([], []) ([], []) [] []
     mappend = (<>)
 
--- | (defining_file, (Symbol, Expr))
+-- | (definingFile, (Symbol, Expr))
 type Definition = (FilePath, (Expr.Symbol, Expr))
 
 -- * parse ky
@@ -307,7 +307,7 @@ checkedSections = traverse check . extract . parseSections
 -- | Split ky code into Sections.  A Title of "" is used for the implicit
 -- section before the first section title, used for imports.
 -- A title is a line that's all letters or spaces, ending with ':',
--- enumerated in valid_titles.
+-- enumerated in validTitles.
 parseSections :: Code -> [Section]
 parseSections = merge . Lists.splitWith parseHeader . zip [0..] . Text.lines
     where
@@ -392,7 +392,7 @@ instance ShowVal.ShowVal Var where
 -- on.
 pExprKy :: A.Parser Expr
 pExprKy = do
-    -- It definitely matches at least one, because p_null_call always matches.
+    -- It definitely matches at least one, because pNullCall always matches.
     c : cs <- A.sepBy1 pToplevelCallKy Parse.pPipe
     pure $ Expr (c :| cs)
 

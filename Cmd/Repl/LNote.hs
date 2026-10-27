@@ -80,12 +80,12 @@ findIndex start end = go 0
         | t <= start = (i, end : ts)
         | otherwise = second (t:) $ go (i+1) ts
 
--- | If it's above the nn, compact starting at the high_index, otherwise
+-- | If it's above the nn, compact starting at the highIndex, otherwise
 -- compact starting at index 0.
 --
 -- For example, to split on middle C, assuming only dyads in the left hand:
 --
--- > LNote.split_on_pitch 2 NN.c4
+-- > LNote.splitOnPitch 2 NN.c4
 splitOnPitch :: ModifyNotes.Index -> Pitch.NoteNumber -> Cmd.CmdL ()
 splitOnPitch highIndex breakNn =
     ModifyNotes.selection $ ModifyNotes.annotateNns $ \notes ->
@@ -112,7 +112,7 @@ sortOnPitch highLeft = ModifyNotes.selection $ ModifyNotes.annotateNns $
         insertOrdered (\n1 n2 -> cmp (snd n1) (snd n2)) note state
     cmp = if highLeft then (<) else (>)
 
--- | Find the last index with an overlapping note that isn't place_before,
+-- | Find the last index with an overlapping note that isn't placeBefore,
 -- and put the note on index+1.  If it it overlaps, make a space by bumping
 -- tracks up by one.
 insertOrdered :: ((ModifyNotes.Note, a) -> (ModifyNotes.Note, a) -> Bool)

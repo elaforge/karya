@@ -254,9 +254,9 @@ toSamples = \case
     Signal 0 v -> V.toList v
     Signal offset v -> map (plus offset) $ V.toList v
     where plus n (Sample x y) = Sample (n+x) y
--- TODO verify that TimeVector.map_x fuses with V.toList so there is no extra
+-- TODO verify that TimeVector.mapX fuses with V.toList so there is no extra
 -- vector, and I can use the simpler version
--- to_samples = V.toList . to_vector
+-- toSamples = V.toList . toVector
 
 toSamplesDesc :: V.Vector v (Sample y) => Signal v y -> [Sample y]
 toSamplesDesc = \case
@@ -268,7 +268,7 @@ toSamplesDesc = \case
 fromPairs :: V.Vector v (Sample y) => [(X, y)] -> Signal v y
 fromPairs = fromSamples . map (uncurry Sample)
 
--- | from_pairs without the sanity checking.
+-- | fromPairs without the sanity checking.
 fromPairsRaw :: V.Vector v (Sample y) => [(X, y)] -> Signal v y
 fromPairsRaw = fromSamplesRaw . map (uncurry Sample)
 
@@ -556,7 +556,7 @@ clipBefore interpolate x sig = case head clipped of
         | otherwise -> clipped
     where clipped = dropBefore x sig
 
--- TODO is this the same as 'to_samples . clip_before'?
+-- TODO is this the same as 'toSamples . clipBefore'?
 clipBeforeSamples :: V.Vector v (Sample y) => Interpolate y -> X
     -> Signal v y -> [Sample y]
 clipBeforeSamples interpolate x sig = case head clipped of
@@ -609,7 +609,7 @@ mapErr f = first fromVector . TimeVector.mapErr f . toVector
 -- ** hacks
 
 -- | Drop a x1==x2 discontinuity at the given time, if there is one.
--- Used for Block.trim_controls, which is a terrible hack that I'm trying to
+-- Used for Block.trimControls, which is a terrible hack that I'm trying to
 -- get rid of.
 dropDiscontinuityAt :: V.Vector v (Sample y) => X -> Signal v y
     -> Signal v y
@@ -659,8 +659,8 @@ invert = \case
     swap offset (Sample x y) = Sample (toX y) (offset + toY x)
     toX = RealTime.seconds
     toY = RealTime.toSeconds
-    -- TODO simpler version, if map_x for offset will fuse
-    -- invert sig = Signal 0 (V.map swap (to_vector sig))
+    -- TODO simpler version, if mapX for offset will fuse
+    -- invert sig = Signal 0 (V.map swap (toVector sig))
 
 -- | Integrate the signal.
 --
@@ -734,7 +734,7 @@ sampleXs2 = go
 -- ** polymorphic implementation
 
 -- | This should be the same as 'linearOperator', except using the
--- variable length functions.  I could replace linear_operator with this, but
+-- variable length functions.  I could replace linearOperator with this, but
 -- I worry that it's less efficient.
 _linearOperator2 :: ([Y] -> Y) -> NumSignal -> NumSignal -> NumSignal
 _linearOperator2 merge asig bsig =
@@ -821,11 +821,11 @@ resampleRate srate =
 
 -- TODO possible vector implementation that might fuse.  But this
 -- requires Storable (a, b).
--- resample_rate :: X -> NumSignal -> NumSignal
--- resample_rate srate =
---     from_vector . V.concatMap resample . zip_next . to_vector
+-- resampleRate :: X -> NumSignal -> NumSignal
+-- resampleRate srate =
+--     fromVector . V.concatMap resample . zipNext . toVector
 --     where
---     zip_next xs = V.zip xs (V.drop 1 xs)
+--     zipNext xs = V.zip xs (V.drop 1 xs)
 --     resample (Sample x1 y1, Sample x2 y2) = V.fromList
 --         [Sample x1 y1, Sample x2 y2]
 

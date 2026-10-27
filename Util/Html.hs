@@ -88,7 +88,7 @@ htmlDoc (haddockDir, files) (Doc.Doc doc) =
             Nothing -> "'" <> text <> "'"
             Just url -> unHtml $ link text (Text.pack url)
 
--- | (haddock_dir, directory_tree)
+-- | (haddockDir, directoryTree)
 type HtmlState = (FilePath, Set.Set FilePath)
 
 getHtmlState :: FilePath -> Path.AppDir -> IO HtmlState

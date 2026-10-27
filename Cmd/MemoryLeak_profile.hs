@@ -115,13 +115,13 @@ stripResults results = latency `DeepSeq.deepseq` (latency, last results)
 -- I'll leave it in here in case I need to do it again some day.
 
 stripStates :: ResponderTest.States -> ResponderTest.States
-stripStates = id -- second strip_cmd
+stripStates = id -- second stripCmd
     where
     _stripCmd state = state
         { Cmd.statePlay = play
-            -- { Cmd.state_performance = mempty
-            -- , Cmd.state_current_performance = mempty
-            -- , Cmd.state_performance_threads = mempty
+            -- { Cmd.statePerformance = mempty
+            -- , Cmd.stateCurrentPerformance = mempty
+            -- , Cmd.statePerformanceThreads = mempty
             -- }
 
             { Cmd.statePerformance = Map.map strip (Cmd.statePerformance play)
@@ -135,17 +135,17 @@ stripStates = id -- second strip_cmd
 stripPerformance :: Cmd.Performance -> Cmd.Performance
 stripPerformance perf = cache `seq` perf
     { Cmd.perfDeriveCache = cache
-    , Cmd.perfEvents = mempty -- strip_event <$> Cmd.perf_events perf
-    -- , Cmd.perf_logs = []
-    -- , Cmd.perf_logs_written = True
+    , Cmd.perfEvents = mempty -- stripEvent <$> Cmd.perfEvents perf
+    -- , Cmd.perfLogs = []
+    -- , Cmd.perfLogsWritten = True
     , Cmd.perfTrackDynamic = mempty
-    -- , Cmd.perf_integrated = mempty
-    -- -- , Cmd.perf_damage = mempty
-    -- , Cmd.perf_warps = []
-    -- , Cmd.perf_track_signals = mempty
+    -- , Cmd.perfIntegrated = mempty
+    -- -- , Cmd.perfDamage = mempty
+    -- , Cmd.perfWarps = []
+    -- , Cmd.perfTrackSignals = mempty
     }
     where
-    -- cache = invalidate_cache (Cmd.perf_derive_cache perf)
+    -- cache = invalidateCache (Cmd.perfDeriveCache perf)
     cache = stripCache (Cmd.perfDeriveCache perf)
 
 invalidateCache :: Derive.Cache -> Derive.Cache
@@ -164,46 +164,46 @@ stripCache (Derive.Cache cache) = Derive.Cache (Map.map strip cache)
 
 stripCollect :: Derive.Collect -> Derive.Collect
 stripCollect c = c
-    -- { Derive.collect_warp_map = mempty
-    -- , Derive.collect_track_signals = mempty
-    -- , Derive.collect_signal_fragments = mempty
+    -- { Derive.collectWarpMap = mempty
+    -- , Derive.collectTrackSignals = mempty
+    -- , Derive.collectSignalFragments = mempty
     { Derive.collectTrackDynamic =
         Map.map stripDynamic (Derive.collectTrackDynamic c)
     , Derive.collectTrackDynamicInverted =
         Map.map stripDynamic (Derive.collectTrackDynamicInverted c)
-    -- , Derive.collect_block_deps :: !BlockDeps
-    -- , Derive.collect_cache :: !Cache
-    -- , Derive.collect_integrated :: ![Integrated]
-    -- , Derive.collect_control_mods :: ![ControlMod]
-    -- , Derive.collect_score_duration :: !(CallDuration ScoreTime)
-    -- , Derive.collect_real_duration :: !(CallDuration RealTime)
+    -- , Derive.collectBlockDeps :: !BlockDeps
+    -- , Derive.collectCache :: !Cache
+    -- , Derive.collectIntegrated :: ![Integrated]
+    -- , Derive.collectControlMods :: ![ControlMod]
+    -- , Derive.collectScoreDuration :: !(CallDuration ScoreTime)
+    -- , Derive.collectRealDuration :: !(CallDuration RealTime)
     }
 
 stripEvent :: Score.Event -> Score.Event
 stripEvent event = event
-    -- { Score.event_untransformed_pitch = pitch
+    -- { Score.eventUntransformedPitch = pitch
     -- }
-    -- where pitch = PSignal.constant (PSignal.nn_pitch 40)
+    -- where pitch = PSignal.constant (PSignal.nnPitch 40)
 
 stripDynamic :: Derive.Dynamic -> Derive.Dynamic
 stripDynamic dyn = dyn
-    -- { Derive.state_controls = mempty -- !ScoreT.ControlMap
-    -- , Derive.state_control_merge_defaults = mempty
+    -- { Derive.stateControls = mempty -- !ScoreT.ControlMap
+    -- , Derive.stateControlMergeDefaults = mempty
     --     -- Map ScoreT.Control (Merger Signal.Control)
-    -- , Derive.state_pitch = mempty -- :: !PSignal.PSignal
-    -- , Derive.state_environ = mempty -- :: !BaseTypes.Environ
-    -- -- , Derive.state_warp = -- :: !Score.Warp
-    -- -- , Derive.state_scopes = mempty -- :: !Scopes
-    -- , Derive.state_instrument_aliases = mempty
+    -- , Derive.statePitch = mempty -- :: !PSignal.PSignal
+    -- , Derive.stateEnviron = mempty -- :: !BaseTypes.Environ
+    -- -- , Derive.stateWarp = -- :: !Score.Warp
+    -- -- , Derive.stateScopes = mempty -- :: !Scopes
+    -- , Derive.stateInstrumentAliases = mempty
     --     -- :: !(Map ScoreT.Instrument ScoreT.Instrument)
 
-    -- , Derive.state_control_damage :: !ControlDamage
-    -- , Derive.state_under_invert = id -- !(NoteDeriver -> NoteDeriver)
-    -- , Derive.state_inversion :: !Inversion
+    -- , Derive.stateControlDamage :: !ControlDamage
+    -- , Derive.stateUnderInvert = id -- !(NoteDeriver -> NoteDeriver)
+    -- , Derive.stateInversion :: !Inversion
     { Derive.statePitchMap = Nothing
-    -- , Derive.state_note_track = Nothing
-    -- , Derive.state_stack :: !Stack.Stack
-    -- , Derive.state_mode :: !Mode
+    -- , Derive.stateNoteTrack = Nothing
+    -- , Derive.stateStack :: !Stack.Stack
+    -- , Derive.stateMode :: !Mode
     }
 
 onlyDeriveRoot :: ResponderTest.States -> ResponderTest.States

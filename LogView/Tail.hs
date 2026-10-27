@@ -48,7 +48,7 @@ open filename seek = do
     -- ReadWriteMode makes it create the file if it doesn't exist, and not
     -- die here.
     hdl <- IO.openFile filename IO.ReadWriteMode
-    IO.hSetBuffering hdl IO.LineBuffering -- See read_line.
+    IO.hSetBuffering hdl IO.LineBuffering -- See readLine.
     case seek of
         Nothing -> pure ()
         Just n -> do

@@ -71,7 +71,7 @@ diff damage st1 st2 = postproc damage st2 $ run $ do
         intersect Ui.stateTracks (Map.keysSet . Update._tracks)
     -- I don't diff rulers, since they have lots of things in them and rarely
     -- change.  But that means I need the UiDamage hack, and modifications
-    -- must be done through Ui.modify_ruler.
+    -- must be done through Ui.modifyRuler.
     diffState damage st1 st2
 
 -- | Here's where the three different kinds of updates come together.
@@ -256,7 +256,7 @@ diffBlock blockId block1 block2 = do
     let dpairs = Lists.diffIndexOn Block.dtracklikeId dtracks1 dtracks2
     forM_ dpairs $ \(i2, paired) -> case paired of
         -- Insert and remove are emitted for UiDamage above, but
-        -- the Update.to_display conversion filters them out.
+        -- the Update.toDisplay conversion filters them out.
         Lists.First _ -> changeDisplay $
             Update.Block blockId (Update.RemoveTrack i2)
         Lists.Second dtrack -> changeDisplay $
@@ -275,7 +275,7 @@ diffTrack state trackId track1 track2 = do
         emit $ Update.TrackTitle (Track.trackTitle track2)
         -- Changing the title may change the type of the track, which may
         -- change event styles.  If it's going from non-note to note track, it
-        -- can also change style of siblings since has_note_children becomes
+        -- can also change style of siblings since hasNoteChildren becomes
         -- true.
         changes [Update.Track tid Update.TrackAllEvents
             | tid <- siblingTracks state trackId]
@@ -393,7 +393,7 @@ deriveDiffBlock blockId = \case
         let unequal f = unequalOn f block1 block2
         when (unequal (Text.strip . Block.blockTitle)
                 || unequal Block.blockSkeleton)
-                -- I could check (Block.config_skeleton . Block.block_config),
+                -- I could check (Block.configSkeleton . Block.blockConfig),
                 -- but it's indirect, the skeleton change is the direct affect
                 -- on derivation.
             blockDamage
@@ -441,7 +441,7 @@ deriveDiffTrack trackId track1 track2 =
     where
     unequal f = unequalOn f track1 track2
 
--- * score_changed
+-- * scoreChanged
 
 -- | This is like 'deriveDiff', but it only needs to return a Bool.  It's also
 -- more sensitive in that it's looking for any change that you might want to
@@ -460,7 +460,7 @@ scoreChanged st1 st2 damage = or
 -- diffs should be picked up by the main 'diff'.
 trackDiff :: Ui.State -> Ui.State -> TrackId -> Update.UiDamage
 trackDiff st1 st2 tid = case (Map.lookup tid t1, Map.lookup tid t2) of
-    -- TODO why does it compare track_title here?
+    -- TODO why does it compare trackTitle here?
     (Just t1, Just t2) | Track.trackTitle t1 == Track.trackTitle t2 -> mempty
         { Update._tracks = Map.singleton tid $
             diffTrackEvents (Track.trackEvents t1) (Track.trackEvents t2)

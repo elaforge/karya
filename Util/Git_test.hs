@@ -32,7 +32,7 @@ test_misc = Git.initialize $ do
         Git.CommitData tree [] "me <email>" "commit by me\n"
 
     -- refs
-    -- Updated automatically by write_commit.
+    -- Updated automatically by writeCommit.
     ioEqual (Git.readRef repo "heads/master") (Just commit2)
     ioEqual (Git.readHeadCommit repo) (Just commit2)
 

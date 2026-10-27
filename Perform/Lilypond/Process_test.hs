@@ -170,7 +170,7 @@ test_note_code = do
         (Right "c1~ x | c1 x")
 
     -- -- TODO implement
-    -- left_like (run [(0, 8, Just c3, []), (1, 0, Nothing, c Chord Append All)])
+    -- leftLike (run [(0, 8, Just c3, []), (1, 0, Nothing, c Chord Append All)])
     --     "note code without a note to attach"
 
 test_modal_articulations :: Test
@@ -368,15 +368,15 @@ test_convert_tuplet = do
     --         d-->e-->f-->
 
     -- TODO This is broken, because when I get to the inner tuplet, its notes
-    -- have been stretched * 2 so its score_dur doesn't encompass the child
+    -- have been stretched * 2 so its scoreDur doesn't encompass the child
     -- notes any more.  I might be able to fix it by stretching
     -- ly-tuplet-score-dur inside the outer tuplet's notes, but I'm going to
     -- leave it be for now.  I've already spent too much time trying to figure
     -- this out, and tracklang can't generate nested tuplets properly anyway,
     -- as documented in Parent_test.test_tuplet_ly.
     -- let nested =
-    --         [ mk_tuplet 0 3 4, e (0, 1, "c")
-    --         , mk_tuplet 1 1.5 2
+    --         [ mkTuplet 0 3 4, e (0, 1, "c")
+    --         , mkTuplet 1 1.5 2
     --         , e (1, 0.5, "d"), e (1.5, 0.5, "e"), e (2, 0.5, "f")
     --         ]
     -- equal (run nested)

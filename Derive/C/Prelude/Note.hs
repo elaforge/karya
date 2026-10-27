@@ -197,7 +197,7 @@ noDurationAttributes = Config False False
 defaultNote :: Config -> GenerateNote
 defaultNote config args = defaultNoteIntegrate integrate config args
     where
-    -- Score.event_text can be set explicitly to affect the integrated note.
+    -- Score.eventText can be set explicitly to affect the integrated note.
     -- But, I hardcode to "" by default.  I could try to have calls such as
     -- "m" or "+attr" put that into the text, but ultimately I think integrate
     -- should infer that from the Score.Event itself if at all.  Otherwise,
@@ -231,7 +231,7 @@ noteFlags zeroDur stack environ
     | inferDur = Flags.inferDuration <> Flags.strong
     | otherwise = mempty
     where
-    -- Note that I can't use Args.duration or Args.range_on_track, because
+    -- Note that I can't use Args.duration or Args.rangeOnTrack, because
     -- this may be invoked via e.g. Call.note, which fakes up an event with
     -- range (0, 1), and sets the duration via the warp.
     inferDur = blockEnd && zeroDur
@@ -256,7 +256,7 @@ adjustDuration curPos curDur nextPos nextDur
     | otherwise = nextPos - curPos
     where rest = nextPos + nextDur - curPos
 
--- | This keeps a negative sustain_abs from making note duration negative.
+-- | This keeps a negative sustainAbs from making note duration negative.
 minDuration :: RealTime
 minDuration = 1 / 64
 

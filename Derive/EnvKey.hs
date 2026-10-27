@@ -108,7 +108,7 @@ suppressUntil = "suppress-until"
 -- couldn't use ControlFunctions (e.g. randomization) for note on velocity
 -- because control functions don't exist after MIDI conversion.
 --
--- Details in NOTE [EnvKey.dynamic_val].
+-- Details in NOTE [EnvKey.dynamicVal].
 dynamicVal :: Key
 dynamicVal = "dyn-val"
 
@@ -203,7 +203,7 @@ polos = "polos"
 sangsih = "sangsih"
 
 
-{- NOTE [EnvKey.dynamic_val]
+{- NOTE [EnvKey.dynamicVal]
     I originally intended to handle 'Instrument.Pressure' with a note call
     override.  But it turns out that Pressure is also used by Cmd, so I still
     need it.  But to get velocity from control functions I have to include the

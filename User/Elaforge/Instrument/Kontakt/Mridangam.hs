@@ -57,7 +57,7 @@ makeStrokes rootNn = CUtil.drumPitchedStrokes M.allStrokes $
 
 writeKsp :: IO ()
 writeKsp = mapM_ (uncurry Util.write)
-    -- Util.drum_mute_ksp ignores the root pitch so I don't need to worry about
+    -- Util.drumMuteKsp ignores the root pitch so I don't need to worry about
     -- 'strokesG'.
     [ ( "mridangam.ksp.txt"
       , Util.drumMuteKsp "mridangam" strokesD M.stops

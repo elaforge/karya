@@ -62,8 +62,8 @@ eventLoop uiChan quitRequest msgChan = do
     -- An apparent fltk regression means that if I call Fl::wait() before
     -- making a window, when I do make the window the app won't get focus
     -- automatically.  This works around by waiting until there is something
-    -- in ui_chan before handling the contents, and only then going into
-    -- fltk_event_loop.  This started happening in OSX 15.7.
+    -- in uiChan before handling the contents, and only then going into
+    -- fltkEventLoop.  This started happening in OSX 15.7.
     MVar.withMVar initialized $ \_ -> pure ()
     handleActions uiChan
     while_ (fmap not (MVar.isEmptyMVar quitRequest)) $
@@ -104,15 +104,15 @@ initialized = Unsafe.unsafePerformIO MVar.newEmptyMVar
         "evt-xyz"
         Fl::wait() return
         "events"
-        handle_actions (mutate fltk data via FFI)       [haskell]
-        get UI msgs from MsgCollector, put on msg_chan  [haskell]
+        handleActions (mutate fltk data via FFI)       [haskell]
+        get UI msgs from MsgCollector, put on msgChan  [haskell]
         "haskell"
         Fl::wait() enter
 
     So the single cycle goes "events", "haskell", "Block::draw".
 
     UI latency can come from:
-    . handle_actions, if not already in normal form
+    . handleActions, if not already in normal form
     . Block::draw()
 
     Cmds run in their own async loop, which can also suffer from latency.  In
@@ -130,7 +130,7 @@ fltkEventLoop uiChan msgChan = do
     handleActions uiChan
     uiMsgs <- UiMsgC.getUiMsgs
     -- TODO
-    -- when (length handled > 0 && length ui_msgs > 0)
+    -- when (length handled > 0 && length uiMsgs > 0)
     -- This means there is a possibility for a race.  If a haskell action says
     -- to e.g. set scroll to X and fltk says the scroll was set to Y, then
     -- haskell will record the scroll as Y while fltk has it as X.  I could

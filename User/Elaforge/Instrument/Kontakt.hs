@@ -147,7 +147,7 @@ balalaika =
         , (Attrs.vib, Key.d4)
         , (Attrs.harm, Key.gs3)
         , (Attrs.staccato, Key.cs4)
-        -- These are just pressed, not held, but hold_keyswitch is
+        -- These are just pressed, not held, but holdKeyswitch is
         -- per-patch, not per-keyswitch.
         , (Attrs.trem, Key.a3)
         , (mempty, Key.b3)

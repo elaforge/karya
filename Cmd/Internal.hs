@@ -67,7 +67,7 @@ import           Global
 import           Types
 
 
--- * handle_unsynced
+-- * handleUnsynced
 
 {- | Catch 'UiMsg.UiUpdate's from the UI, and update Ui.State or Cmd.State
     accordingly to reflect its changes.
@@ -92,7 +92,7 @@ handleUnsynced msg = do
 
 -- | Record keydowns into the 'State' modifier map.
 -- TODO if it weren't for Cmd.MidiMod, this could work with just
--- (ctx_track, UiMsg.MsgEvent).  I've never used MidiMod, it can be dumped.
+-- (ctxTrack, UiMsg.MsgEvent).  I've never used MidiMod, it can be dumped.
 recordKeys :: Msg.Msg -> Cmd.CmdId ()
 recordKeys msg = whenJust (msgToMod msg) $ \(down, mbMod) -> do
     mods <- Cmd.keysDown
@@ -105,9 +105,9 @@ recordKeys msg = whenJust (msgToMod msg) $ \(down, mbMod) -> do
         (True, Just mod) -> insert mod mods
         (False, Just mod) -> delete mod mods
         _ -> pure mods
-    -- whenJust mb_mod $ \m ->
+    -- whenJust mbMod $ \m ->
     --     Log.warn $ (if down then "keydown " else "keyup ")
-    --         ++ show (Cmd.strip_modifier m) ++ " in " ++ show (Map.keys mods)
+    --         ++ show (Cmd.stripModifier m) ++ " in " ++ show (Map.keys mods)
     Cmd.modify $ \st -> st { Cmd.stateKeysDown = mods }
     where
     insert mod mods = do
@@ -139,7 +139,7 @@ msgToKeyMods = \case
         _ -> Nothing
     _ -> Nothing
 
--- | Convert a Msg to (is_key_down, Modifier).
+-- | Convert a Msg to (isKeyDown, Modifier).
 msgToMod :: Msg.Msg -> Maybe (Bool, Maybe Cmd.Modifier)
 msgToMod = \case
     Msg.Ui (UiMsg.UiMsg context (UiMsg.MsgEvent evt)) -> case evt of
@@ -193,7 +193,7 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
                 . Lists.updateAt Rect.empty screen (const rect)
         UiMsg.UiUpdate _ (UiMsg.UpdateInput {}) -> do
             -- The floating input sends its UpdateInput when it closes, so this
-            -- implicitly means turn off state_floating_input.  TODO It's a bit
+            -- implicitly means turn off stateFloatingInput.  TODO It's a bit
             -- unpleasant that it's implicit, maybe there should be a dedicated
             -- floating input open marker, like there is with focus.
             when (UiMsg.ctxFloatingInput ctx) $
@@ -261,13 +261,13 @@ uiUpdateState :: Cmd.M m => UiMsg.Context -> ViewId -> UiMsg.UiUpdate
     -> m Cmd.Status
 uiUpdateState ctx viewId = \case
     UiMsg.UpdateInput (Just text)
-        -- Let Edit.handle_floating_input get it.
+        -- Let Edit.handleFloatingInput get it.
         | UiMsg.ctxFloatingInput ctx -> pure Cmd.Continue
         | otherwise -> do
             view <- Ui.getView viewId
             updateInput (Block.viewBlock view) text
             pure Cmd.Done
-    -- UiMsg.UpdateTimeScroll {} -> syncZoomStatus view_id
+    -- UiMsg.UpdateTimeScroll {} -> syncZoomStatus viewId
     UiMsg.UpdateClose -> do
         Ui.destroyView viewId
         pure Cmd.Done
@@ -356,7 +356,7 @@ syncStatus uiFrom cmdFrom damage = do
     selectionUpdate (Update.View viewId (Update.Selection selnum sel))
         | selnum == Config.insertSelnum = Just (viewId, sel)
     selectionUpdate _ = Nothing
-    -- zoomUpdate (Update.View view_id (Update.Zoom {})) = Just view_id
+    -- zoomUpdate (Update.View viewId (Update.Zoom {})) = Just viewId
     -- zoomUpdate _ = Nothing
 
 -- | Flip 'Cmd._savedState' if the score has changed.  "Cmd.Save" will turn it
@@ -534,10 +534,10 @@ syncDefaults (UiConfig.Default tempo) =
 -- mind then I still know where all the callers should be.
 syncZoomStatus :: Cmd.M m => ViewId -> m ()
 syncZoomStatus _ = pure ()
--- syncZoomStatus view_id = do
---     view <- Ui.get_view view_id
---     Cmd.set_view_status view_id Config.status_zoom
---         (Just (pretty (Block.view_zoom view)))
+-- syncZoomStatus viewId = do
+--     view <- Ui.getView viewId
+--     Cmd.setViewStatus viewId Config.statusZoom
+--         (Just (pretty (Block.viewZoom view)))
 
 -- * selection
 

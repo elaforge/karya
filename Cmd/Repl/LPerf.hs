@@ -333,12 +333,12 @@ stripEnv = map $ \event -> event { Score.eventEnviron = mempty }
 --
 -- There are a set of e_* functions designed for this.  E.g.
 --
--- > LPerf.sel_events $> LPerf.e [LPerf.e_sp, LPerf.e_attr]
+-- > LPerf.selEvents $> LPerf.e [LPerf.eSp, LPerf.eAttr]
 e :: [Fmt] -> [Score.Event] -> Text
 e extract = Text.unlines . Texts.columns 1
     . map (\event -> map ($event) (concat extract))
 
--- | LPerf.en LPerf.sel_events
+-- | LPerf.en LPerf.selEvents
 en :: Functor f => f [Score.Event] -> f Text
 en = fmap (e [eNote])
 

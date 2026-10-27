@@ -194,7 +194,7 @@ performLilypond blockId = do
 setNamespace :: Id.Namespace -> Cmd.CmdL ()
 setNamespace = Create.renameProject
 
--- | Set the score namespace to the given one.  Also update the project_dir
+-- | Set the score namespace to the given one.  Also update the projectDir
 -- and move the actual directory.
 rename :: Id.Namespace -> Cmd.CmdL ()
 rename ns = do

@@ -103,7 +103,7 @@ test_ascending_descending_points = do
 
 test_get_points_from :: Test
 test_get_points_from = do
-    -- Ensure get_points_from is the same as merging the points myself.
+    -- Ensure getPointsFrom is the same as merging the points myself.
     let state = defaultUiState
     let f start tstep = UiTest.eval state $ do
             desc <- TimeStep.getPointsFrom TimeStep.Rewind

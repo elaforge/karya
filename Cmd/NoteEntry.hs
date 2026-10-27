@@ -35,9 +35,9 @@ import qualified Ui.UiMsg as UiMsg
 import           Global
 
 
--- * with_note
+-- * withNote
 
-{- | Take a Key (if @kbd_entry@ is True) or a ReadMessage to a Msg.InputNote
+{- | Take a Key (if @kbdEntry@ is True) or a ReadMessage to a Msg.InputNote
     and pass it to each of @cmds@.  As a minor optimization, @cmd@ is not
     called if no InputNote was produced.
 
@@ -51,7 +51,7 @@ import           Global
 
     Another way to do this would be place this as a transformer at the front of
     the responder, to transform keystrokes and MIDI keys into InputNotes.  That
-    way, other Cmds don't have to worry about state_kbd_entry.  However, it
+    way, other Cmds don't have to worry about stateKbdEntry.  However, it
     would either require a privileged position for the transformer, or an
     additional Cmd feature to re-emit a new Msg.  In addition, it would
     preclude the ability to shadow it and catch MIDI msgs for other purposes.
@@ -71,7 +71,7 @@ cmdsWithInput kbdEntry maybeConfig cmds msg =
             _ -> pure ()
         Cmd.sequenceCmds cmds (Msg.InputNote input)
 
--- | Like 'cmdsWithInput', but figure out kbd_entry and patch on my own.
+-- | Like 'cmdsWithInput', but figure out kbdEntry and patch on my own.
 runCmdsWithInput :: Cmd.M m => [Msg.Msg -> m Cmd.Status]
     -> (Msg.Msg -> m Cmd.Status)
 runCmdsWithInput cmds msg = do
@@ -152,7 +152,7 @@ midiInput (Msg.Midi (Midi.ReadMessage rdev _ midiMsg)) = do
         Nothing -> pure (Just [])
 midiInput _ = pure Nothing
 
--- * floating_input_insert
+-- * floatingInputInsert
 
 floatingInputInsert :: Cmd.M m => Msg.Msg -> m Cmd.Status
 floatingInputInsert = \case

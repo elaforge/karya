@@ -179,10 +179,10 @@ code0 start code = do
 -- existing note.  Otherwise, the lilypond backend doesn't know how to group
 -- the code event.
 --
--- TODO aka free_code, maybe rename it?
+-- TODO aka freeCode, maybe rename it?
 code0Event :: RealTime -> FreeCode -> Score.Event -> Score.Event
 code0Event start (pos, code) =
-    -- I don't use Score.move_event because I don't care about signals.
+    -- I don't use Score.moveEvent because I don't care about signals.
     (\e -> e { Score.eventStart = start })
     . Score.addFlags Flags.lyCode
     . Score.modifyEnviron modify

@@ -334,7 +334,7 @@ instRange range =
 allocations ::
     [(ScoreT.Instrument, InstT.Qualified,
         Common.Config -> Common.Config, UiConfig.Backend)]
-    -- ^ (inst, qualified, set_config, backend)
+    -- ^ (inst, qualified, setConfig, backend)
     -> UiConfig.Allocations
 allocations = UiConfig.makeAllocations . map make
     where
@@ -367,7 +367,7 @@ type Load = Path.AppDir -> IO (Maybe Synth)
 
 
 {- | Some synths may require a more expensive load, e.g. they could parse
-    a directory full of sysex dumps.  These expose a @make_db@ function with
+    a directory full of sysex dumps.  These expose a @makeDb@ function with
     this type.  As with 'Load', the FilePath is 'Config.instrumentDir'.  The
     function is expected to do its work and save the results in the instrument
     dir

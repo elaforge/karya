@@ -30,7 +30,7 @@ scales = scaleMake $ \env (Scale.LookupScale lookup) -> do
     (fromId, toId) <- environFromTo env
     let find msg scaleId = fromMaybe (Left $ DeriveT.PitchError msg) $
             lookup env2 scaleId
-        -- This should avoid an infinite loop if from_id is itself
+        -- This should avoid an infinite loop if fromId is itself
         -- interpolate.
         env2 = Env.delete scaleFrom $ Env.delete scaleTo env
     from <- find ("from scale " <> pretty fromId) fromId
@@ -153,7 +153,7 @@ scaleTo = "scale-to"
     type LookupScale = Pitch.ScaleId -> Maybe Scale.  Maybe I could use the
     LookupPattern thing for scales, so *interpolate-from-to will have access to
     those and be able to bake them into the scale creation.  This would also
-    solve the problem with scale_transposers and scale_layout.
+    solve the problem with scaleTransposers and scaleLayout.
 
     What about same scale with different keys?  Environ lends itself to that:
     from-scale, from-key, to-scale, to-key.
@@ -164,7 +164,7 @@ scaleTo = "scale-to"
     actually all it does is make some closures and I'm constantly doing that
     anyway.
 
-    *interpolate.from.to - Otherwise Cmd.get_scale calls all need environ,
+    *interpolate.from.to - Otherwise Cmd.getScale calls all need environ,
     which means they have to look in the performance, which may not be present.
     Doesn't work for keys, but I need key-from key-to anyway.  It's a pretty
     bogus way to pass arguments though.
@@ -179,7 +179,7 @@ scaleTo = "scale-to"
 
     Shouldn't calls look in the environ and put those values into their
     closure?  Why pass environ to conversion?  I recall it had to do with the
-    tuning var.  So in convert, inst_environ goes before the event environ.
+    tuning var.  So in convert, instEnviron goes before the event environ.
     How exactly should inst environ interact?  It should be added to the
     environ as a default.
 
@@ -188,21 +188,21 @@ scaleTo = "scale-to"
     is set, and can't be changed if you switch the instrument.  But perhaps
     that means kotekan should work on derivers, not as a postproc.  I.e. you
     can't just change the instrument of an event by updating
-    Score.event_instrument.
+    Score.eventInstrument.
 
-    Postproc, e.g. Gangsa.c_unison, could either create a new instrument, e.g.
-    Util.pitched_note (event_pitch e) etc.  Or it could just know about tuning,
-    and explicitly apply that to the Score.event_pitch.  But I'd need to
+    Postproc, e.g. Gangsa.cUnison, could either create a new instrument, e.g.
+    Util.pitchedNote (eventPitch e) etc.  Or it could just know about tuning,
+    and explicitly apply that to the Score.eventPitch.  But I'd need to
     preserve a way to apply environ to pitches, and then it's unclear whether
     it should take priority, etc.  Seems messy.
 
-    ChromaticScales.smap_semis_to_nn needs a key, where that's scale specific
+    ChromaticScales.smapSemisToNn needs a key, where that's scale specific
     (e.g.  Environ.tuning).  The thing is, it uses Environ.key too, it just may
     want additional things.
 
-    So, only pitch_nn needs it.  So pass SemisToNn directly to it.
+    So, only pitchNn needs it.  So pass SemisToNn directly to it.
 
-    Except, rederive_event does not work, because I need to actually
+    Except, rederiveEvent does not work, because I need to actually
     re-evaluate the pitch in order to capture the new environ.  Just pulling it
     from the old event doesn't do that.
 

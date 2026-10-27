@@ -45,8 +45,8 @@ data State = State
 
 -- |
 -- Make IntMap Instrument
--- map convert_block
--- make @score block using _block_order
+-- map convertBlock
+-- make @score block using _blockOrder
 convert :: Id.Namespace -> ModT.Module -> Either Ui.Error Ui.State
 convert ns mod = Ui.exec Ui.empty $ do
     Ui.setNamespace ns
@@ -59,7 +59,7 @@ convert ns mod = Ui.exec Ui.empty $ do
             tid <- Create.trackEvents bid rid 999 40 track
             Ui.setRenderStyle (Track.Line Nothing) tid
         -- Now skeleton is implicit by default.
-        -- Ui.set_skeleton bid skel
+        -- Ui.setSkeleton bid skel
         pure bid
     mapM_ Ui.destroyRuler =<< Create.orphanRulers
 
@@ -68,7 +68,7 @@ convert ns mod = Ui.exec Ui.empty $ do
     scores <- forM (Map.toList (ModT._blockOrder mod)) $
         \(name_, indices) -> do
             let name = if name_ == "" then "score" else name_
-            -- TODO LRuler.extract_meters
+            -- TODO LRuler.extractMeters
             let rulerId = Ui.noRuler
             score <- Create.namedBlock (Id.id ns name) rulerId
             Create.trackEvents score rulerId 1 40 $
@@ -104,8 +104,8 @@ scoreTrack blocks indices = Track.track ">" $ Events.fromList
         Just (bid, end) -> (Id.identName bid, end)
         Nothing -> ("block" <> showt idx, 1) -- order number with no block
 
--- | Figure out block length from min (max lines) (first cut_block)
--- map convert_track, merge Notes
+-- | Figure out block length from min (max lines) (first cutBlock)
+-- map convertTrack, merge Notes
 convertBlock :: State -> ModT.Block
     -> ([Track.Track], TrackTime, Skeleton.Skeleton)
 convertBlock state block =

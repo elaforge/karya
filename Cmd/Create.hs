@@ -4,7 +4,7 @@
 
 {- | Cmds to create and destroy blocks, views, tracks, and rulers.
 
-    IDs are automatically created from the state_namespace and the other IDs in
+    IDs are automatically created from the stateNamespace and the other IDs in
     existence.  In general I think it's a bad idea to try to hard to give IDs
     descriptive names because there's nothing keeping them that way.  The
     description should be in the track title.  Even the given numbers will get
@@ -85,7 +85,7 @@ copyBlock blockId newName = do
     void $ Ui.createConfigBlock newName from
 
 -- | Find tracks which are not found in any block.  Probably used to pass them
--- to Ui.destroy_track for \"gc\".
+-- to Ui.destroyTrack for \"gc\".
 orphanTracks :: Ui.M m => m (Set TrackId)
 orphanTracks = do
     blocks <- Ui.gets (Map.elems . Ui.stateBlocks)
@@ -119,7 +119,7 @@ orphanBlocks = do
 -- | Modify track titles with a function.
 --
 -- TODO this is inadequate.  I need a function to get parsed inst and control
--- track titles separately.  Use TrackTree.track_tree_of to figure inst vs.
+-- track titles separately.  Use TrackTree.trackTreeOf to figure inst vs.
 -- control.
 mapTrackTitles :: Ui.M m => (Text -> Text) -> m ()
 mapTrackTitles f = do
@@ -314,28 +314,28 @@ spliceAbove = do
 -- siblings.  If the selected track has no parent, the new track will become
 -- parent to all toplevel tracks and be placed at tracknum 1.  Otherwise, it
 -- will be inserted to the right of the parent.
-splice_above_all :: Cmd.M m => m TrackId
-splice_above_all = do
-    (block_id, tracknum, _, _) <- Selection.get_insert
-    tree <- Ui.track_tree_of block_id
+spliceAboveAll :: Cmd.M m => m TrackId
+spliceAboveAll = do
+    (blockId, tracknum, _, _) <- Selection.getInsert
+    tree <- Ui.trackTreeOf blockId
     (_, parents) <- Cmd.require
-        ("splice_above: tracknum not in tree: " ++ show tracknum) $
+        ("spliceAbove: tracknum not in tree: " ++ show tracknum) $
         Trees.findWithParents ((==tracknum) . num) tree
-    let new_tracknum = maybe 1 ((+1) . num . Tree.rootLabel)
+    let newTracknum = maybe 1 ((+1) . num . Tree.rootLabel)
             (Lists.head parents)
     let parent = bump . num . Tree.rootLabel <$> Lists.head parents
-        bump n = if n >= new_tracknum then n + 1 else n
-    track_id <- empty_track block_id new_tracknum
+        bump n = if n >= newTracknum then n + 1 else n
+    trackId <- emptyTrack blockId newTracknum
     -- Splice above means splice below the parent!
     case parent of
         Just parent ->
-            Ui.splice_skeleton_below block_id new_tracknum parent
+            Ui.spliceSkeletonBelow blockId newTracknum parent
         Nothing -> do
             -- No parent?  Becomes the parent of all toplevel tracks.
             let toplevel = map ((+1) . num . Tree.rootLabel) tree
-            Ui.add_edges block_id (map ((,) new_tracknum) toplevel)
-    return track_id
-    where num = Ui.track_tracknum
+            Ui.addEdges blockId (map ((,) newTracknum) toplevel)
+    return trackId
+    where num = Ui.trackTracknum
 -}
 
 -- | Get the ancestors (topmost parents) of the selected tracks and create

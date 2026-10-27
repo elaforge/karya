@@ -403,7 +403,7 @@ splitSamplesAbsolute time
 --
 -- > 0 1 2 3 4 5 6 7 8
 -- > 0-------1-------0
--- > 0-----0=1-----1=0 time_at = const 0.25
+-- > 0-----0=1-----1=0 timeAt = const 0.25
 splitSamplesRelative :: ScoreT.Function -> [(RealTime, y)]
     -> [(RealTime, y)]
 splitSamplesRelative timeAt = concatMap split . Lists.zipNext

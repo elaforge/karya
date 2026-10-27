@@ -49,7 +49,7 @@ test_parse_score = do
         , ("top-t1c1-t1c1", UiTest.noteTrack1 ["4g", "4m"])
         ]
     rightEqual (f "top = [s +pizz|[r g]/]")
-        -- Test TScore.pipe_tweak, which emits "+pizz |" instead of "+pizz|".
+        -- Test TScore.pipeTweak, which emits "+pizz |" instead of "+pizz|".
         [ ("top", UiTest.noteTrack1 ["4s", "+pizz | -t1c1 --"])
         , ("top-t1c1", UiTest.noteTrack [(0, 1, "4r"), (1, 1, "4g")])
         ]
@@ -143,7 +143,7 @@ test_wrapped_tracks = do
 
 -- test_ui_skeleton :: Test
 -- test_ui_skeleton = do
---     let f = Skeleton.flatten . TScore.ui_skeleton
+--     let f = Skeleton.flatten . TScore.uiSkeleton
 --         nt n = TScore.NTrack t "" (replicate (n-1) t) 0
 --             where t = TScore.Track "" mempty
 --     equal (f [nt 2]) [(1, 2)]
@@ -344,7 +344,7 @@ test_integrate_move_track = do
         i2 = UiTest.instNoteTrack "i2" [(2, 1, "4r")]
     equal (extract state) [("b1", i2 ++ i1)]
 
-    -- let run = extract . expect_right . Ui.exec state . integrate
+    -- let run = extract . expectRight . Ui.exec state . integrate
     -- -- >i1 was deleted, >i2 keeps its edits.
     -- equal (run "b1 = [>i2 r]") [("b1", i2)]
     --

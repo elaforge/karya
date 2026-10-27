@@ -204,7 +204,7 @@ test_track_signal_transpose = do
         setup = DeriveTest.withTsigTracknums [2]
     equal (run "") [[(0, 60), (1, 60), (1, 62), (2, 62), (2, 64)]]
     -- Make sure the transposition doesn't mess up the signal.  This tests
-    -- that PSignal.apply_controls doesn't create pitch signal starting at 0
+    -- that PSignal.applyControls doesn't create pitch signal starting at 0
     -- where the transpose control starts.
     equal (run "t-oct=1") [[(0, 72), (1, 72), (1, 74), (2, 74), (2, 76)]]
 

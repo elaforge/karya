@@ -185,7 +185,7 @@ move forward = do
         =<< zipState stepState forward
     blockId <- Ui.blockIdOf viewId
     -- If I want to get accurate playback positions, I need to call
-    -- find_play_pos on the RealTime.  However, converting ScoreTime ->
+    -- findPlayPos on the RealTime.  However, converting ScoreTime ->
     -- RealTime -> ScoreTime loses information since they are different types,
     -- and the inaccuracy messes up time step.  In any case, I don't support
     -- discontiguous play selections yet, so I don't need to get this right.

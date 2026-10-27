@@ -89,7 +89,7 @@ showValTerm = \case
 
 -- | Name of a call, used to look it up in the namespace.
 --
--- This is parsed by Parse.p_call_symbol, so it can have any character except
+-- This is parsed by Parse.pCallSymbol, so it can have any character except
 -- space, =, or ) for val calls.  It's not enforced though, especially since
 -- there's an IsString instance, but if you put in a space you'll get a messed
 -- up expression.

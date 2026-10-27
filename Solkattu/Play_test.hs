@@ -44,8 +44,8 @@ test_derive_to_disk = do
 derive :: Ui.State -> IO ([Score.Event], [Log.Msg])
 derive uiState = do
     cmdState <- Play.loadCmdState
-    -- pprint $ Inst.synth_names $ Cmd.config_instrument_db $
-    --     Cmd.state_config cmd_state
+    -- pprint $ Inst.synthNames $ Cmd.configInstrumentDb $
+    --     Cmd.stateConfig cmdState
     blockId <- either (errorIO . pretty) pure $
         Ui.eval uiState Ui.getRootId
     pure $ first Vector.toList $ Play.derive cmdState uiState blockId

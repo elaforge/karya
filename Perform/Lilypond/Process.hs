@@ -78,7 +78,7 @@ modalArticulations =
     , (Attrs.pont, "^\"sul pont.\"", "^\"loco\"")
     ]
 
--- * convert_to_rests
+-- * convertToRests
 
 -- | Convert a staff to all rests, keeping the key, clef, and meter changes.
 -- have predicates that recognize those, and keep those Codes
@@ -129,7 +129,7 @@ process config start meters events_ = first toLog $ do
         collectChunks events
     let end = start + Num.sum (map Meter.measureTime meters)
     -- Debug.tracepM "meters" (start, end, length meters,
-    --     zip [1 :: Int ..] (_meter_starts start meters))
+    --     zip [1 :: Int ..] (_meterStarts start meters))
     chunks <- pure $ mergeNoteCodeChunks $
         insertRestsChunks start end chunks
     let state = makeState config start meters defaultKey
@@ -351,7 +351,7 @@ untilComplete f = go
         (bs, as) <- f as
         (bs++) <$> go as
 
--- ** convert_chunk
+-- ** convertChunk
 
 -- | Convert the rests for the first event, and a single slice of time.
 -- If notes had to be split and tied, they are put back into the remaining
@@ -399,7 +399,7 @@ getCode k = fromMaybe "" . lookupEnv k
 zeroDur :: Event -> Bool
 zeroDur = (==0) . eventDuration
 
--- ** convert_tuplet
+-- ** convertTuplet
 
 -- | Collect the notes inside the duration, run a special 'convertChunk' on
 -- them where the meter is ok with any duration, then wrap that in \tuplet,
@@ -418,8 +418,8 @@ convertTuplet start scoreDur realDur events = do
     -- are the opposite, they are shorter and are made longer, e.g. 2/8 in the
     -- time of 3/8.  Don't ask me why, that's just the convention.  I always
     -- get shorter notes so they fit under the parent tuplet event, so for
-    -- triplet 1/8s, I get score_dur = 3/16, real_dur = 2/8, then double to
-    -- score_dur = 3/8s.
+    -- triplet 1/8s, I get scoreDur = 3/16, realDur = 2/8, then double to
+    -- scoreDur = 3/8s.
     let isDuplet = Ratio.numerator (Types.toWhole scoreDur) == 1
     let factor = if isDuplet then 1 else 2
     scoreDur <- pure $ if isDuplet then scoreDur else scoreDur * 2
@@ -482,9 +482,9 @@ stretch factor start event
         , eventDuration = fromIntegral factor * eventDuration event
         }
 
--- ** convert_tremolo
+-- ** convertTremolo
 
--- | Get just pitch and code from in_tremolo notes, force them to 32nd note
+-- | Get just pitch and code from inTremolo notes, force them to 32nd note
 -- duration, wrap in (), and wrap the whole thing in \repeat tremolo { ... }.
 --
 -- TODO This is sort of an ad-hoc reimplementation of 'convertChord', which is
@@ -576,7 +576,7 @@ zipFirstLast = map toBool . Lists.zipNeighbors
         (Maybe.isNothing prev, cur, Maybe.isNothing next)
 
 
--- ** convert_chord
+-- ** convertChord
 
 -- | This is the lowest level of conversion.  It converts a vertical slice of
 -- notes starting at the first event, and returns the rest.
@@ -615,7 +615,7 @@ convertChord metered events = do
                 , clipped ++ there
                 )
 
--- | Handle any Constants.v_subdivision events and filter them out.
+-- | Handle any Constants.vSubdivision events and filter them out.
 consumeSubdivisions :: [Event] -> ConvertM [Event]
 consumeSubdivisions events = mapM_ update subdivisions >> pure normal
     where
@@ -638,8 +638,8 @@ makeNote :: Types.Config -> Time -> Attrs.Attributes
 makeNote config measureStart prevAttrs maybeMeter chord next =
     (ly, allowedEnd, nextAttrs, clipped)
     where
-    -- If the time is a full measure, then it uses allowed_time, not
-    -- allowed_dur.
+    -- If the time is a full measure, then it uses allowedTime, not
+    -- allowedDur.
     ly = case NonEmpty.nonEmpty notePitches of
         Nothing -> LyRest $ Rest
             { restType = case maybeMeter of
@@ -780,7 +780,7 @@ attrsToCode prev current =
     inherentlyNv = [Attrs.staccato, Attrs.harm, Attrs.pizz]
     has = Attrs.contain
 
--- ** voices_to_ly
+-- ** voicesToLy
 
 -- | Like 'convertChunk', but converts within a voice, which means no nested
 -- voices are expected.
@@ -843,7 +843,7 @@ splitVoicesAt ts = rotate . map (second (splitAt ts))
     -- This is really hard for me to understand, but I don't need to because
     -- the types work out :)
     -- [(1, [x, y]), (2, [a, b])] -> [[(1, x), (2, a)], [(1, y), (2, b)]]
-    -- split_at should produce a [Ly] group for every split Time, but if it
+    -- splitAt should produce a [Ly] group for every split Time, but if it
     -- doesn't the rotate will drop all the other voices.
     rotate :: VoiceMap [Ly] -> [VoiceMap Ly]
     rotate voiceGroups = map (zip voices) (Lists.rotate lys)

@@ -123,8 +123,8 @@ ns name
 -- For instance:
 --
 -- @
---      block >>= LPerf.get_midi_cache $> Midi.Cache.cache_chunks
---              .> (!!1) .> Midi.Cache.chunk_state .> Perform.state_postproc
+--      block >>= LPerf.getMidiCache $> Midi.Cache.cacheChunks
+--              .> (!!1) .> Midi.Cache.chunkState .> Perform.statePostproc
 -- @
 ($>) :: Functor f => f a -> (a -> b) -> f b
 ($>) = flip (<$>)

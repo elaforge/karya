@@ -17,7 +17,7 @@ import Types
 
 test_sequence :: Test
 test_sequence = do
-    -- TODO: these are kind of messed up because I should be using nns_literal.
+    -- TODO: these are kind of messed up because I should be using nnsLiteral.
     -- Can't be bothered at the moment though, because I probably won't keep
     -- this module.
     let run = runNoteTrack ""

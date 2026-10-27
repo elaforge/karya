@@ -94,7 +94,7 @@ test_tuplet_ly = do
     -- TODO I can't actually express this with the 't' call since I don't have
     -- explicit rests.  I'd need it to specially recognize -- or something.
     -- equal (run $ (">", [(0, 4, "t")])
-    --         : UiTest.note_track [(1, 1, "3c"), (2, 0, "--")])
+    --         : UiTest.noteTrack [(1, 1, "3c"), (2, 0, "--")])
     --     (Right "\\tuplet 3/2 { r2 c2 r2 }", [])
 
     let runSkel skel = LilypondTest.measures ["tuplet"]
@@ -115,11 +115,11 @@ test_tuplet_ly = do
     -- -- t------------------------------>
     -- --         t-------------->
     -- -- c------>d-->e-->f-->
-    -- -- TODO this doesn't work.  It's because tuplet_note_end sees the end of
+    -- -- TODO this doesn't work.  It's because tupletNoteEnd sees the end of
     -- -- 'f' and gets 2.5, when it should have applied the 't' above it and
     -- -- gotten 3.
     -- equal (run $ [(">", [(0, 4, "t")]), (">", [(1, 2, "t")])]
-    --         ++ UiTest.note_track [(0, 1, "3c"), (1, 0.5, "3d"),
+    --         ++ UiTest.noteTrack [(0, 1, "3c"), (1, 0.5, "3d"),
     --             (1.5, 0.5, "3e"), (2, 0.5, "3f"),
     --             (4, 1, "3g")])
     --     (Right "\\tuplet 2/3 { c2 \\tuplet 2/3 { d2 e2 f2 } } | g2 r2", [])
@@ -135,7 +135,7 @@ test_tuplet_ly_articulations = do
 
     let notes = UiTest.noteTrack
             [(0, 1, "3c"), (1, 1, "3d"), (2, 1, "3e"), (4, 2, "3f")]
-    -- putStrLn $ untxt $ UiTest.fmt_tracks $ parents "+pizz" ++ notes
+    -- putStrLn $ untxt $ UiTest.fmtTracks $ parents "+pizz" ++ notes
     equal (run $ parents "+pizz" ++ notes)
         (Right "\\tuplet 3/2 { c2 ^\"pizz.\" d2 e2 } | f2 ^\"arco\" r2", [])
 
@@ -160,7 +160,7 @@ test_tuplet_ly_complex = do
     equal (run $ (">", [(0, 2, "t")]) : notes 0.25 (Lists.range 0 1 0.25))
         (Right "\\tuplet 5/4 { a8 b8 c8 d8 e8 } r2", [])
 
-    -- Ensure Lily.note_pitch preserves enharmonics.
+    -- Ensure Lily.notePitch preserves enharmonics.
     equal (run $
         (">", [(0, 2, "t")]) : UiTest.noteTrack
             [(t, 0.5, p) | (t, p) <- zip (Lists.range 0 1 0.5)

@@ -45,7 +45,7 @@ open = do
     state <- keycapsState
     bindings <- getBindings state
     -- Put the window in the bottom right corner, to minimize conflict with
-    -- ViewConfig.horizontal_tile.
+    -- ViewConfig.horizontalTile.
     (sx, sy) <- Rect.lowerRight <$> Cmd.getScreen Nothing
     let pos = let (x, y) = KeycapsT.ltSize layout in (sx-x, sy-y)
     setUpdate $ Cmd.KeycapsUpdate state (Just (pos, layout))
@@ -99,9 +99,9 @@ keyMods keysDown =
 -- | Get the applicable bindings for the KeycapsState.
 --
 -- This duplicates Cmd.Track, and the checks duplicate the checks inside
--- the underlying calls like EditUtil.fallthrough and Cmd.is_kbd_entry.  It's
+-- the underlying calls like EditUtil.fallthrough and Cmd.isKbdEntry.  It's
 -- not exactly ideal, but it seemed more practical than, say, trying to get
--- all Cmds into the Keymap mold.  The kbd_entry ones would waste a lot of
+-- all Cmds into the Keymap mold.  The kbdEntry ones would waste a lot of
 -- allocation on each cmd constructing a Map just to look up a single key.
 --
 -- But the duplication means that the keycaps can be inaccurate, especially the

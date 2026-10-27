@@ -55,7 +55,7 @@ call parser f = (go, Sig.parserDocs parser)
     -- This will make Sig.Prefixed act like Sig.Unprefixed.
     callName = ""
     -- TODO Sig.parse insists on having a ctx, can I remove it?
-    -- used for Typecheck.Derive -> Sig.quoted_to_deriver -> Eval.eval_quoted
+    -- used for Typecheck.Derive -> Sig.quotedToDeriver -> Eval.evalQuoted
     ctx = Derive.dummyContext 0 1 "scale-call"
 
 -- * old Definition
@@ -75,10 +75,10 @@ scaleIdOf (Simple scale) = scaleId scale
 
 -- | I would much rather pass a more specific value than Environ.
 -- Unfortunately, ChromaticScales.SemisToNoteNumber needs a per-scale value
--- (e.g. Environ.key or Environ.tuning).  So pitch_nn needs to be parameterized
--- with a "get_key" function, but it also needs Environ.key.  I think it's
--- doable by parameterizing pitch_nn and hence note_to_call and moving
--- smap_semis_to_nn into note_to_call, but it seems complicated.
+-- (e.g. Environ.key or Environ.tuning).  So pitchNn needs to be parameterized
+-- with a "getKey" function, but it also needs Environ.key.  I think it's
+-- doable by parameterizing pitchNn and hence noteToCall and moving
+-- smapSemisToNn into noteToCall, but it seems complicated.
 type PitchNn = PSignal.PitchConfig -> Either PSignal.PitchError Pitch.NoteNumber
 type PitchNote = PSignal.PitchConfig -> Either PSignal.PitchError Pitch.Note
 

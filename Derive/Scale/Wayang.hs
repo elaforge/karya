@@ -178,7 +178,7 @@ highPitch = Pitch.pitch 8 I
 
 undoExtend :: [a] -> [a]
 undoExtend = take 15 . drop (1 + 5 + 5)
-    -- take (kantilan_high - kantilan_low) . drop (pemade_low - 1 I)
+    -- take (kantilanHigh - kantilanLow) . drop (pemadeLow - 1 I)
 
 -- * instrument integration
 
@@ -196,7 +196,7 @@ instrumentScale extended laras tuning =
 -- kantilan range.
 midiKeys :: Bool -> [Midi.Key]
 midiKeys extended = trim $ concatMap keys [baseOct + 1 ..]
-    -- base_oct + 1 because MIDI starts at octave -1
+    -- baseOct + 1 because MIDI starts at octave -1
     where
     trim
         | extended = take (7*5 + 1)

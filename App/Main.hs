@@ -129,10 +129,10 @@ main = initialize $ \midiInterface replSocket -> do
     -- TODO Sending midi through the whole responder thing is too laggy for
     -- thru.  So give it a shortcut here, but I'll need to give a way to insert
     -- the thru function.  I'll do some responder optimizations first.
-    -- thru_chan <- STM.atomically $
-    --          STM.dupTChan (Interface.read_channel midi_interface)
+    -- thruChan <- STM.atomically $
+    --          STM.dupTChan (Interface.readChannel midiInterface)
     -- Thread.startLogged "midi thru" $
-    --     midi_thru remap_rmsg thru_chan write_midi
+    --     midiThru remapRmsg thruChan writeMidi
 
     loopbackChan <- STM.newTChanIO
     -- Messages from the outside world to the event loop.
@@ -157,7 +157,7 @@ main = initialize $ \midiInterface replSocket -> do
 
     gitUser <- either (\err -> Log.error err >> Processes.exit 1) pure
         =<< SaveGit.getUser
-    -- Get screens synchronously, so setup_cmd can see them.
+    -- Get screens synchronously, so setupCmd can see them.
     screens <- BlockC.getScreens
     Thread.startLogged "responder" $ do
         let loopback msg = STM.atomically (TChan.writeTChan loopbackChan msg)
@@ -193,14 +193,14 @@ startupInitialization = do
         Log.warn $ "scales shadowed: " <> pretty Scale.All.shadowed
 
 {-
-midi_thru remap_rmsg midi_chan write_midi = forever $ do
-    rmsg <- fmap remap_rmsg (STM.atomically (STM.readTChan midi_chan))
-    let wmsgs = [Midi.WriteMessage dev 0 msg | (dev, msg) <- process_thru rmsg]
+midiThru remapRmsg midiChan writeMidi = forever $ do
+    rmsg <- fmap remapRmsg (STM.atomically (STM.readTChan midiChan))
+    let wmsgs = [Midi.WriteMessage dev 0 msg | (dev, msg) <- processThru rmsg]
     print rmsg
-    mapM_ write_midi wmsgs
+    mapM_ writeMidi wmsgs
 
-process_thru :: Midi.ReadMessage -> [(Midi.WriteDevice, Midi.Message)]
-process_thru rmsg = [(Midi.WriteDevice "fm8", Midi.rmsg_msg rmsg)]
+processThru :: Midi.ReadMessage -> [(Midi.WriteDevice, Midi.Message)]
+processThru rmsg = [(Midi.WriteDevice "fm8", Midi.rmsgMsg rmsg)]
 -}
 
 remapReadMessage :: Map Midi.ReadDevice Midi.ReadDevice

@@ -89,7 +89,7 @@ ghciFlags :: FilePath
 ghciFlags = buildDir </> "ghci-flags"
 
 -- | The actual session runs in another thread, so this is the communication
--- channel.  @(expr, namespace, response_mvar)@
+-- channel.  @(expr, namespace, responseMvar)@
 newtype Session = Session (Chan.Chan (Query, MVar.MVar Response))
 
 data Query = QCommand !Text | QCompletion !Text
@@ -221,13 +221,13 @@ reload toplevelModules = do
         | otherwise = Left "reload failed"
     mkcmd (Left err) = Left err
     -- Set the module loaded callback to print out modules as they are loaded.
-    -- module_load_callback = HscTypes.withLocalCallbacks $ \cbs ->
-    --     cbs { GHC.reportModuleCompilationResult = load_callback }
-    -- load_callback mod_summary maybe_err = do
-    --     liftIO $ putStrLn $ show_ppr (HscTypes.ms_mod mod_summary)
-    --     GHC.defaultWarnErrLogger maybe_err
-    -- show_ppr :: (Outputable.Outputable a) => a -> String
-    -- show_ppr = Outputable.showSDoc . Outputable.ppr
+    -- moduleLoadCallback = HscTypes.withLocalCallbacks $ \cbs ->
+    --     cbs { GHC.reportModuleCompilationResult = loadCallback }
+    -- loadCallback modSummary maybeErr = do
+    --     liftIO $ putStrLn $ showPpr (HscTypes.msMod modSummary)
+    --     GHC.defaultWarnErrLogger maybeErr
+    -- showPpr :: (Outputable.Outputable a) => a -> String
+    -- showPpr = Outputable.showSDoc . Outputable.ppr
 
 compile :: String -> Ghc (Result (Cmd.CmdL ReplProtocol.Result))
 compile expr = do
@@ -357,7 +357,7 @@ makeTarget :: GHC.GhcMonad m => String -> m GHC.Target
 -- -> m Target
 makeTarget moduleName = do
     target <- GHC.guessTarget moduleName Nothing Nothing
-    -- obj_allowed must be False, otherwise I get
+    -- objAllowed must be False, otherwise I get
     -- Cannot add module Cmd.Repl.Environ to context: not interpreted
     -- ghci unsets this if the module name starts with *, so I guess it means
     -- you can load the .o or must interpret.

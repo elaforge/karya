@@ -68,7 +68,7 @@ import qualified Synth.StreamAudio as StreamAudio
 #endif
 
 
--- * cmd_play_msg
+-- * cmdPlayMsg
 
 -- | Respond to msgs about derivation and playing status.
 cmdPlayMsg :: Fltk.Channel -> Msg.Msg -> Cmd.CmdT IO Cmd.Status
@@ -84,11 +84,11 @@ cmdPlayMsg uiChan msg = do
         -- Either the performer has declared itself stopped, or the play
         -- monitor has declared it stopped.  In any case, I don't need
         -- a transport to tell it what to do anymore.  Note that I just forget
-        -- about the the play_ctl, I don't mark it stopped.  This is because
+        -- about the the playCtl, I don't mark it stopped.  This is because
         -- Transport.Stopped comes out when I run out of score to play, but
         -- I may well still be playing the decay of the last note, so I don't
         -- want to send a stop to cut it off.  For MIDI that probably has
-        -- no effect anyway, but it would cut off play_cache or play_im_direct.
+        -- no effect anyway, but it would cut off playCache or playImDirect.
         Transport.Stopped playCtl -> do
             Cmd.modifyPlayState $ \st -> st
                 { Cmd.statePlayControl =
@@ -100,7 +100,7 @@ cmdPlayMsg uiChan msg = do
     deriveStatusMsg blockId status = do
         whenJust (deriveStatusColor status) (Ui.setPlayBox blockId)
         -- When I get word that a performance is complete, I promote it from
-        -- state_current_performance to state_performance.  Previously I used
+        -- stateCurrentPerformance to statePerformance.  Previously I used
         -- the performance in the DeriveComplete, but Play may have flipped
         -- the 'Cmd.perfLogsWritten' bit.  More subtle, I don't want to
         -- have different versions of the same Performance kicking around
@@ -184,7 +184,7 @@ getImInstrumentTracks :: Cmd.M m => BlockId -> m [TrackId]
 getImInstrumentTracks blockId = do
     trackIds <- Ui.trackIdsOf blockId
     -- TODO This is inaccurate since it doesn't understand dummy instruments.
-    -- But good enough for now?  I avoid perf_track_instruments to avoid
+    -- But good enough for now?  I avoid perfTrackInstruments to avoid
     -- crashing before the first performance exists.
     insts <- mapM Perf.inferInstrument trackIds
     allocs <- Ui.config#UiConfig.allocationsMap <#> Ui.get
@@ -274,7 +274,7 @@ updateTrackSignals :: Fltk.Channel -> BlockId -> Ui.State
     -> Track.TrackSignals -> IO ()
 updateTrackSignals uiChan blockId state tsigs =
     case renderingTracks blockId state of
-        -- This means a bad BlockId or bug in rendering_tracks.
+        -- This means a bad BlockId or bug in renderingTracks.
         Left err -> Log.error $ pretty err
         Right tracks -> Sync.setTrackSignals uiChan $
             [ (viewId, tracknum, if wantsTsig
@@ -479,7 +479,7 @@ monitorLoop :: MonitorState -> IO ()
 monitorLoop state = do
     -- This is play time, relative to when play started.  It is not RealTime
     -- position in the score, because we might have started in the middle.
-    -- The inv_tempo_func must have had this offset already applied.
+    -- The invTempoFunc must have had this offset already applied.
     now <- maybe id (flip Num.fmod) (monitorRepeatAt state)
         . subtract (monitorOffset state) <$> monitorGetNow state
     let fail err = Log.error ("state error in play monitor: " <> showt err)
@@ -498,7 +498,7 @@ monitorLoop state = do
 
     done <- orM
         -- out of score
-        -- If repeat_at is on, then the players will never stop on their own,
+        -- If repeatAt is on, then the players will never stop on their own,
         -- even if I run out of tempo map (which happens if the repeat point is
         -- at or past the end of the score).  When the monitor thread stops, it
         -- sends Stopped on the transport, which clears out the player ctl
@@ -507,8 +507,8 @@ monitorLoop state = do
         -- stop requested
         , Transport.pollStopPlayer 0 (monitorPlayCtl state)
         -- all players stopped, after this Transport.Stopped is emitted,
-        -- Cmd.state_play_control is cleared, and it's no longer possible to
-        -- do a Transport.stop_player.
+        -- Cmd.statePlayControl is cleared, and it's no longer possible to
+        -- do a Transport.stopPlayer.
         , Transport.pollPlayerStopped 0 (monitorPlayers state)
         ]
     if done

@@ -154,7 +154,7 @@ standardTransposers = Set.fromList
     , Controls.nn, Controls.hz
     ]
 
--- ** note_to_call
+-- ** noteToCall
 
 -- | A specialization of 'noteToCall' that operates on scales with
 -- a 'DegreeMap', i.e. a static map from notes to degrees, and from degrees to
@@ -262,7 +262,7 @@ directInputToNn pos (Pitch.Input _ pitch frac) = do
     nn = fromIntegral $ Theory.semisToNn $
         Theory.pitchToSemis Theory.pianoLayout pitch
 
--- | Convert input to nn by going through note_to_call.  This works for
+-- | Convert input to nn by going through noteToCall.  This works for
 -- complicated scales that retune based on the environment but is more work.
 computedInputToNn :: InputToNote -> (Pitch.Note -> Maybe Derive.ValCall)
     -> InputToNn
@@ -389,7 +389,7 @@ adjustOctave pcPerOctave kbdPerOctave oct pc =
     (oct2, offset) = oct `divMod` rows
 
 
--- ** call_doc
+-- ** callDoc
 
 callDoc :: Set ScoreT.Control -> DegreeMap -> Doc.Doc -> Derive.DocumentedCall
 callDoc transposers dmap doc =

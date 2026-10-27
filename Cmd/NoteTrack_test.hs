@@ -74,10 +74,10 @@ test_cmd_val_edit_advance = do
     equal (f False [on 60, on 61, off 60, off 61]) $
         ([(">i", [(0, 1, "4c#")])], (1, 0))
 
-    -- TODO: doesn't work until scale_input_to_note returns an actual Expr,
-    -- see ScaleDegre.pitch_expr.
+    -- TODO: doesn't work until scaleInputToNote returns an actual Expr,
+    -- see ScaleDegre.pitchExpr.
     -- -- pitch changes retune the entered note
-    -- let pitch = CmdTest.m_pitch_change
+    -- let pitch = CmdTest.mPitchChange
     -- equal (f False [on 60, pitch 60 60.5]) $
     --     ([(">i", [(0, 1, "4c 50")])], (1, 0))
     --
@@ -123,7 +123,7 @@ test_cmd_val_edit_chord = do
     equal (eEvents $ f False [">", ">"] [on 60, on 61, off 60, off 61, on 62])
         (Right [(">", [(0, 1, "4d")]), (">", [(0, 1, "4c#")])])
 
-    -- TODO test the instrument_of stuff.  I'd need testing infrastructure to
+    -- TODO test the instrumentOf stuff.  I'd need testing infrastructure to
     -- set up the perf stuff.
 
 test_cmd_val_edit_dyn :: Test

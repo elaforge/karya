@@ -113,13 +113,13 @@ data Layout = Layout
     -- map from Absolute to Pitch and back.
     { start :: Pitch.PitchClass
     , intervals :: Intervals
-    , theory :: Theory.Layout -- TODO remove, only BaliScales.semis_to_nn
+    , theory :: Theory.Layout -- TODO remove, only BaliScales.semisToNn
     -- | Cache diatonic to chromatic mappings.
     , dToC :: Vector.Vector Chromatic
     , cToD :: Vector.Vector (Diatonic, ChromaticSteps)
-    -- | This is like d_to_c, except it includes chromatic steps as
+    -- | This is like dToC, except it includes chromatic steps as
     -- accidentals, so it can map from the ascii kbd.
-    -- TODO merge with d_to_c.
+    -- TODO merge with dToC.
     , degreeToPc :: Map Pitch.Degree Pitch.PitchClass
     } deriving (Show)
 
@@ -191,7 +191,7 @@ pitchToTransposed layout pitch controls =
 
 inputToNote :: ScaleMap -> Scales.InputToNote
 inputToNote smap _env (Pitch.Input kbdType pitch _frac) = do
-    -- Tonic is to reverse to_absolute, but JavaScales are the opposite way,
+    -- Tonic is to reverse toAbsolute, but JavaScales are the opposite way,
     -- displayed absolute, see 'Absolute'.
     let tonic = 0
     pitch <- Scales.kbdToScale kbdType perOctave tonic pitch
@@ -371,7 +371,7 @@ readDottedCipher layout center =
 
 showAbsolute :: Layout -> Pitch.Pitch -> Either PSignal.PitchError Pitch.Note
 showAbsolute layout pitch = do
-    -- show_pitch is used by input_to_note, InvalidInput is correct for that at
+    -- showPitch is used by inputToNote, InvalidInput is correct for that at
     -- least.
     Absolute oct pc <- maybe (Left DeriveT.InvalidInput) Right $
         toAbsolute layout pitch

@@ -26,7 +26,7 @@ import           Types
 meterUntil :: Meter.AbstractMeter -> TrackTime -> Int -> TrackTime
     -> Meter.Meter
 meterUntil meter measureDur perSection end =
-    -- TODO why meter_take if I'm already setting the right number of sections?
+    -- TODO why meterTake if I'm already setting the right number of sections?
     meterTake end $ Meter.meter Meter.defaultConfig $
     replicate sections (Meter.MSection perSection measureDur meter)
         ++ [Meter.MSection left measureDur meter]
@@ -212,7 +212,7 @@ modifyTracks blockId tracknums modify = do
 
 modifyRuler :: Ui.M m => BlockId -> [TrackNum]
     -- ^ If given, these are the TrackIds that were intended to be modified.
-    -- This is necessary if you try to modify Ui.no_ruler.
+    -- This is necessary if you try to modify Ui.noRuler.
     -> RulerId -> ModifyRuler -> m ()
 modifyRuler blockId tracknums rulerId modify
     | rulerId == Ui.noRuler = do

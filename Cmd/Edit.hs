@@ -336,7 +336,7 @@ toggleZeroTimestep blockId tracknum start end event
 -- if it overlaps with an event, it will affect that one.  Otherwise, it
 -- affects the next positive event or the previous negative event.  The idea
 -- is that it's not very useful to clip an event to 0 by moving it past its
--- end, so let's not do that.  So it's like set_duration backwards: at does
+-- end, so let's not do that.  So it's like setDuration backwards: at does
 -- nothing, otherwise get next positive or prev negative.
 --
 -- Unlike 'cmdSetDuration', I can't think of a way for this to make sense
@@ -562,9 +562,9 @@ cmdClearAndAdvance = do
         -- Originally Cmd.NoteTrack deleted the pitch track too, but it seems
         -- more consistent to use the collapsed track if you want that.
         -- -- Clear out the pitch track too.
-        -- maybe_pitch <- Info.pitch_of_note block_id sel_tracknum
-        -- whenJust maybe_pitch $ \pitch -> EditUtil.remove_event_at
-        --     (EditUtil.Pos block_id (Ui.track_tracknum pitch) pos 0)
+        -- maybePitch <- Info.pitchOfNote blockId selTracknum
+        -- whenJust maybePitch $ \pitch -> EditUtil.removeEventAt
+        --     (EditUtil.Pos blockId (Ui.trackTracknum pitch) pos 0)
         durStep <- Cmd.gets $ Cmd.stateNoteDuration . Cmd.stateEdit
         when (removed && durStep == TimeStep.eventEdge) $
             extendPrevious ctx

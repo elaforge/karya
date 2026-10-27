@@ -202,7 +202,7 @@ test_round_events = do
             where
             e = Maybe.fromJust $ Events.head events
             next = Event.start_ %= (+ 1/3) $ e
-    -- If round_event is doing its thing, this won't fall victim to
+    -- If roundEvent is doing its thing, this won't fall victim to
     -- imprecision.
     equal (toList $ iterate move (fromList [(0, 1, "a")]) !! (20 * 3))
         [(20, 1, "a")]

@@ -155,8 +155,8 @@ vTieDirection = "ly-tie-direction"
 
 -- | Set the env vars that signals that the lilypond converter should make
 -- the following notes into a tuplet.
-setTuplet :: RealTime -- ^ score_dur is the visible duration in the score
-    -> RealTime -- ^ real_dur is the duration it actually consumes, so
+setTuplet :: RealTime -- ^ scoreDur is the visible duration in the score
+    -> RealTime -- ^ realDur is the duration it actually consumes, so
     -- 3 quarters into 1 whole will be 3/4.
     -> Env.Environ
 setTuplet scoreDur realDur = Env.fromList

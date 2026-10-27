@@ -53,7 +53,7 @@ test_midi_thru_instrument = do
     ioEqual (eNote <$> run cstate " | t-dia=1" middleC)
         ([Midi.NoteOn Key.c4 127], [])
 
-    -- io_equal (run e_note "" middle_c) ([Midi.NoteOn Key.c4 127], [])
+    -- ioEqual (run eNote "" middleC) ([Midi.NoteOn Key.c4 127], [])
     result <- run cstate "" middleC
     equal (eNote result) ([Midi.NoteOn Key.c4 127], [])
     result <- run (CmdTest.resultCmdState result) "" (CmdTest.noteOff 1)
@@ -115,7 +115,7 @@ pitchedKeymapPatch scale =
             Just (Patch.PitchedKeymap Key.c3 Key.c4 Key.c4)))
         ]
 
--- | There is also CmdTest.set_synths, but it expects to work with raw states
+-- | There is also CmdTest.setSynths, but it expects to work with raw states
 -- instead of Cmd.M.
 setMidiConfig :: Cmd.M m => Cmd.InstrumentDb -> (Patch.Config -> Patch.Config)
     -> m ()
@@ -160,7 +160,7 @@ test_input_to_midi = do
     -- orphan controls are ignored
     equal (f [control 1 "cc1" 127, pitch 1 64]) []
 
-    -- unrelated pitch_changes don't show up
+    -- unrelated pitchChanges don't show up
     equal (f [noteOn 64, pitch 1 65, pitch 64 63, pitch 64 1])
         [ (0, pb 0)
         , (0, on 64)
@@ -180,7 +180,7 @@ test_input_to_midi = do
     equal (f [noteOn 1, noteOff 1, noteOn 2])
         [(0, pb 0), (0, on 1), (0, off 1), (1, pb 0), (1, on 2)]
 
-    -- once assigned a note_id, controls get mapped to that channel
+    -- once assigned a noteId, controls get mapped to that channel
     equal (f [noteOn 64, noteOn 66, control 64 "mod" 1,
             control 66 "breath" 0.5])
         [ (0, pb 0), (0, on 64)

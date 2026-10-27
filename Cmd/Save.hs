@@ -191,9 +191,9 @@ condM ((condition, result) : rest) consequent =
 -- * expand path
 
 -- | Expand `-delimited macros to make a FilePath.  Also make it relative to
--- Config.save_dir if it isn't already.
+-- Config.saveDir if it isn't already.
 --
--- TODO: These are relative to app_dir but I don't use Path.Relative yet.
+-- TODO: These are relative to appDir but I don't use Path.Relative yet.
 expandFilename :: FilePath -> Cmd.CmdT IO FilePath
 expandFilename =
     fmap (prefix . untxt) . Texts.mapDelimitedM False '`' expand . txt

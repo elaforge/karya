@@ -117,9 +117,9 @@ test_decode = do
 
 -- * encode sysex
 
--- set_pitch_bend fn = do
+-- setPitchBend fn = do
 --     bytes <- B.readFile fn
---     records <- require "parse" $ decode_program_dump bytes
+--     records <- require "parse" $ decodeProgramDump bytes
 --     records <- require "set" $ mapM set records
 
 setBankPitchBend :: Bank -> FilePath -> IO ()

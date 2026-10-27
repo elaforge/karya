@@ -61,7 +61,7 @@ patchFromSettings scoreInst settings patch = Patch
         (Patch.configFlags settings)
     , patchControlMap = Patch.patchControlMap patch
     -- This should definitely be Just because the Patch.patch constructor
-    -- requires it.  It's Maybe so Patch.config_settings can optionally replace
+    -- requires it.  It's Maybe so Patch.configSettings can optionally replace
     -- it.
     , patchPitchBendRange = fromMaybe (-100, 100) $
         Patch.configPitchBendRange settings

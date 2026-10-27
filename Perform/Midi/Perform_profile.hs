@@ -44,7 +44,7 @@ profileNotes = do
     runMultiple evts $ \arg -> printMsgs $ perform arg
 
 profileControl = do
-    -- just perform_control generating control msgs
+    -- just performControl generating control msgs
     let len = 150 * 1000
     let sig = signal (zip [0, 0.25 .. len] (cycle vals))
         vals = map (/10) ([0..10] ++ [10, 9 .. 1])

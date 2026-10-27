@@ -43,14 +43,14 @@ test_make_ruler = do
     1.O     .O      3 akshara
     2       2       1 Avartanam
 
--- * r_section is several avartanam -- sections
+-- * rSection is several avartanam -- sections
 -- * r_1 avartanam -- avartanams
--- * r_2 anga -- based on tala
--- * r_4 akshara -- basad on akshara type and jati
--- * r_8 nadai / gati -- variable
--- . r_16 -- 2
--- * r_32 -- 2
--- . r_64 -- 2
--- * r_128 -- 2
--- . r_256 -- 2
+-- * r2 anga -- based on tala
+-- * r4 akshara -- basad on akshara type and jati
+-- * r8 nadai / gati -- variable
+-- . r16 -- 2
+-- * r32 -- 2
+-- . r64 -- 2
+-- * r128 -- 2
+-- . r256 -- 2
 -}

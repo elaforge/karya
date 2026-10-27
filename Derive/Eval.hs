@@ -70,7 +70,7 @@ evalQuoted ctx (DeriveT.Quoted expr) = evalToplevel ctx expr
 
 -- | This is like 'evalQuoted', except that the 'Derive.ctxEvent' is set to
 -- (0, 1) normalized time.  This is important if you want to place the
--- resulting deriver.  Otherwise, you can use eval_quoted and the event's
+-- resulting deriver.  Otherwise, you can use evalQuoted and the event's
 -- position will fall through to the callee.
 --
 -- TODO this awkwardness is because events evaluate in track time, not in

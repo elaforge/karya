@@ -166,7 +166,7 @@ cDampTime :: Control.Control
 cDampTime = "damp-time"
 
 -- | Interpret the 'cDamp' control.  Each note extends until there's a note
--- with a c_damp with 1.
+-- with a cDamp with 1.
 inferDuration :: [Note.Note] -> [Note.Note]
 inferDuration = map infer . Util.nexts
     where

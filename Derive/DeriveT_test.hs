@@ -13,6 +13,6 @@ test_map_str :: Test
 test_map_str = do
     let f modify = fmap (ShowVal.showVal . fmap (DeriveT.mapStr modify))
             . Parse.parseExpr
-    -- Mostly this is testing that show_val is a proper inverse of
-    -- Parse.parse_expr.
+    -- Mostly this is testing that showVal is a proper inverse of
+    -- Parse.parseExpr.
     rightEqual (f (const "1") "23 23 '23' | 42") "23 23 '1' | 42"

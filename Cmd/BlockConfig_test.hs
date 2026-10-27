@@ -19,7 +19,7 @@ test_move_tracks = do
             UiTest.extractSkeleton st)
 
     -- Testing skeleton seems extra, but I might not have other tests that
-    -- skeleton works right with Ui.move_track.
+    -- skeleton works right with Ui.moveTrack.
     let skelState skel = UiTest.exec Ui.empty $ UiTest.mkblocksSkel $ (:[]) $
                 ( ( UiTest.defaultBlockName
                   , [(showt n, []) | n <- [1..4]]

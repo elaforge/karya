@@ -33,7 +33,7 @@ pasangCode =
 
 -- * tunggal
 
--- TODO the kontakt one uses CUtil.resolve_strokes, which also takes a keymap
+-- TODO the kontakt one uses CUtil.resolveStrokes, which also takes a keymap
 -- and checks for collisions... but I think I don't need it for im?
 tunggalStrokes :: [Drums.Stroke]
 tunggalStrokes = do

@@ -118,7 +118,7 @@ test_apply_environ = do
             . PSignal.toPairs
         mksignal env = PSignal.fromPairs [(0, envPitch env)]
         mkenv val = Env.fromList [("tuning", Typecheck.toVal (val :: Text))]
-    -- apply_environ wins over the environ already in the pitch.
+    -- applyEnviron wins over the environ already in the pitch.
     equal (f "a" "b") [(0, Right "a")]
 
 envPitch :: Env.Environ -> PSignal.Pitch
@@ -162,7 +162,7 @@ trans2 = "trans2"
 
 toPairs :: PSignal.PSignal -> [(RealTime, Either String Pitch.NoteNumber)]
 toPairs =
-    -- Segment.add_zero_transition can cause zero-width segments.  PSignal
+    -- Segment.addZeroTransition can cause zero-width segments.  PSignal
     -- can't get rid of them since pitches are not in Eq, but they should be
     -- harmless.
     Lists.dropDups id

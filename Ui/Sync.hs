@@ -86,7 +86,7 @@ sync uiChan trackSignals setStyle state updates = do
     -- Debug.fullM (Debug.putp "sync updates") updates
     case Ui.runId state $ syncActions trackSignals setStyle updates of
         Left err -> pure $ Just err
-        -- I reuse Ui.StateT for convenience, but run_update should
+        -- I reuse Ui.StateT for convenience, but runUpdate should
         -- not modify the State and hence shouldn't produce any updates.
         -- TODO Try to split StateT into ReadStateT and ReadWriteStateT to
         -- express this in the type?
@@ -274,7 +274,7 @@ printDebug :: Fltk.Channel -> ViewId -> IO ()
 printDebug uiChan viewId =
     Fltk.sendAction uiChan "print_debug" $ BlockC.printDebug viewId
 
--- * run_update
+-- * runUpdate
 
 -- There's a fair amount of copy and paste in here, since CreateView subsumes
 -- the functions of InsertTrack and many others.  For example, the merged
@@ -321,7 +321,7 @@ updateView trackSignals setStyle viewId Update.CreateView = do
         btracks = Block.blockTracks block
         tlikeIds = map Block.tracklikeId btracks
     -- It's important to get the tracklikes from the dtracks, not the
-    -- tlike_ids.  That's because the dtracks will have already turned
+    -- tlikeIds.  That's because the dtracks will have already turned
     -- Collapsed tracks into Dividers.
     tracklikes <- mapM (Ui.getTracklike . Block.dtracklikeId) dtracks
 
@@ -455,7 +455,7 @@ updateTrack viewsOf setStyle trackId update = do
             Update.TrackTitle title ->
                 BlockC.setTrackTitle viewId tracknum title
             Update.TrackBg _color ->
-                -- update_track also updates the bg color
+                -- updateTrack also updates the bg color
                 BlockC.updateTrack False viewId tracknum tracklike
                     merged setStyle 0 0
             Update.TrackRender _render ->

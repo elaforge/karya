@@ -241,7 +241,7 @@ parseCdur = resolveCallDuration . Check.carryCallDuration False . map EList.Elt
 parsedScore :: Text -> Either Text [UiTest.BlockSpec]
 parsedScore = fmap UiTest.extractBlocks . parseScore
 
--- | TScore.parse_score with make_ext_dur stubbed out.  Tests exercise tscore,
+-- | TScore.parseScore with makeExtDur stubbed out.  Tests exercise tscore,
 -- not the deriver, so don't give them a derive environment.
 -- 'TScore.standaloneDuration' is the one that does.
 parseScore :: Text -> Either Text Ui.State
@@ -249,7 +249,7 @@ parseScore source = first (T.showErrors "fn" source) $ do
     tscore <- first (:[]) $ Parse.parseScore source
     TScore.scoreToUi (const $ Right TScore.noExternalDuration) tscore
 
--- | Rather than actually doing a TScore.resolve_sub_block, I'll just fake it.
+-- | Rather than actually doing a TScore.resolveSubBlock, I'll just fake it.
 convertCall :: T.Token T.Call pitch ndur rdur
     -> T.Token T.CallText pitch ndur rdur
 convertCall = T.mapCall $ \case

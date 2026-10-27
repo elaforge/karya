@@ -175,8 +175,8 @@ hitStats typ (Range start end _) = do
         Block blockId -> Left blockId
         Track trackId _ -> Right trackId
 
--- real_range :: Ranges.Ranges ScoreTime -> Derive.Deriver (RealTime, RealTime)
--- real_range ranges = case Ranges.extract ranges of
+-- realRange :: Ranges.Ranges ScoreTime -> Derive.Deriver (RealTime, RealTime)
+-- realRange ranges = case Ranges.extract ranges of
 --     undefined
 
 -- | Both track warps and local deps are used as dynamic return values (aka
@@ -210,7 +210,7 @@ withEmptyCollect inflictControlDamage deriver = do
 findGeneratorCache :: Cacheable d => Type -> Derive.CacheKey -> Range
     -> ScoreDamage -> ControlDamage -> Cache
     -> Either (Bool, Text) (Derive.Collect, Stream.Stream d)
-    -- ^ on a miss, the Bool is 'with_empty_collect's inflict_control_damage arg
+    -- ^ on a miss, the Bool is 'withEmptyCollect's inflictControlDamage arg
 findGeneratorCache typ key range score (ControlDamage control) (Cache cache)
         = do
     cached <- justErr (False, "not in cache") $ Map.lookup key cache
@@ -326,7 +326,7 @@ prettyCache (Derive.Cache cache) = Text.unlines $ concat
         Derive.CachedPitch (Derive.CallType _ a) -> [pretty a]
 
 
--- * get_control_damage
+-- * getControlDamage
 
 {- | ScoreDamage on the current track is converted into ControlDamage, and
     expanded to the neighbor events.  This is because control calls emit samples
@@ -348,7 +348,7 @@ prettyCache (Derive.Cache cache) = Text.unlines $ concat
     have.  I'll have to see how annoying this is in practice.
 -}
 getControlDamage :: BlockId -> TrackId
-    -> (ScoreTime, ScoreTime) -- ^ track_range must be passed explicitly
+    -> (ScoreTime, ScoreTime) -- ^ trackRange must be passed explicitly
     -- because the event may have been sliced and shifted, but ControlDamage
     -- should be relative to the start of the track at ScoreTime 0.
     -> Derive.Deriver ControlDamage

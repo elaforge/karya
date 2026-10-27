@@ -67,7 +67,7 @@ compileOptionsUnsafe options = either error id . compileOptions options
 matches :: Regex -> Text -> Bool
 matches = flip (PCRE.=~)
 
--- | Return (complete_match, [group_match]).
+-- | Return (completeMatch, [groupMatch]).
 groups :: Regex -> Text -> [(Text, [Text])]
 groups = PCRE.scan
 
@@ -84,7 +84,7 @@ substitute :: Regex -> Text -> Text -> Text
 substitute regex sub = PCRE.gsub regex sub
 
 substituteGroups :: Regex -> (Text -> [Text] -> Text)
-    -- ^ (complete_match -> groups -> replacement)
+    -- ^ (completeMatch -> groups -> replacement)
     -> Text -> Text
 substituteGroups = PCRE.gsub
 

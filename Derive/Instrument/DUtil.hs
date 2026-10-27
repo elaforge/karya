@@ -159,7 +159,7 @@ doubledCall callee name place defaultTime defaultDynScale = generator name
             [first, second]
                 | place == Before -> Sub.derive [withDyn <$> first, second]
                 | otherwise -> Sub.derive [first, withDyn <$> second]
-            -- Shouldn't happen, because I passed 2 to repeat_notes.
+            -- Shouldn't happen, because I passed 2 to repeatNotes.
             _ -> Derive.throw "expected 2 notes"
 
 -- * composite

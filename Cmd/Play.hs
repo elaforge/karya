@@ -17,7 +17,7 @@
     'Transport.ActivePlayers' to track the number of players still running.
     Start players for each kind of backend: 'Perform.Midi.Play.playerThread'
     for MIDI and im-via-MIDI, one for SC if appropriate, and an audio streaming
-    thread if play_im_direct is enabled.
+    thread if playImDirect is enabled.
 
     - The ActivePlayers and tempo map are passed to
     'Cmd.PlayC.playMonitorThread', which uses the tempo map to display the
@@ -27,7 +27,7 @@
     any way, but of course they are both working from the same score.
 
     - A stop from the user sets 'Transport.stopPlayer'.  All the players
-    and the play_monitor_thread are polling it and will quit.
+    and the playMonitorThread are polling it and will quit.
 
     - Another thread is watching the ActivePlayers.  It sent Transport.Playing
     to the responder when they started, and will send Transport.Stopped when
@@ -36,13 +36,13 @@
     another play, but will accept a stop.  So player threads should only exit
     when there's nothing left for them to cancel, so MIDI and OSC, being
     scheduled in advance, will hang around even after they scheduled their last
-    message.  If a player never sends Transport.player_stopped, ActivePlayers
+    message.  If a player never sends Transport.playerStopped, ActivePlayers
     will never go to 0, and we get stuck.  So they should do the stop in a
     finally block.
 
     The im backend complicates things a bit.  See NOTE [play-im].
 
-    repeat_at, the play speed multiplier, and the negative start adjustment
+    repeatAt, the play speed multiplier, and the negative start adjustment
     also complicate things.
 -}
 module Cmd.Play where
@@ -97,7 +97,7 @@ modifyPlayMultiplier :: Cmd.M m => (RealTime -> RealTime) -> m ()
 modifyPlayMultiplier f = do
     Cmd.modifyPlayState $ \st -> st
         { Cmd.statePlayMultiplier = to1 $ f (Cmd.statePlayMultiplier st) }
-    -- A change in state_play_multiplier is not damage for MIDI because it only
+    -- A change in statePlayMultiplier is not damage for MIDI because it only
     -- affects playback, but it is damage for im, which needs to rerender
     -- audio.  Since there is no change to Ui.State, I have to force a rederive
     -- here.
@@ -123,7 +123,7 @@ cmdContextStop = gets Cmd.statePlayControl >>= \case
             Maybe.isJust . Cmd.stateStep . Cmd.statePlay
         if stepPlaying
             then StepPlay.cmdClear >> pure True
-            -- play_cache may still be streaming after the karya transport
+            -- playCache may still be streaming after the karya transport
             -- stops.
             else do
                 Cmd.allNotesOff
@@ -344,7 +344,7 @@ recordCacheStats logs = do
 extractCacheStats :: (Log.Msg -> Maybe k) -> [Log.Msg]
     -> ([(Text, [k])], [(k, Int)])
     -- ^ (cache misses, cache hits):
-    -- ([(because, [key])], [(key, cached_vals)])
+    -- ([(because, [key])], [(key, cachedVals)])
 extractCacheStats key logs = (rederived, cached)
     where
     -- [("because xyz", [bid, bid, bid, ...])]
@@ -440,7 +440,7 @@ getAdjust0 :: RealTime -> Bool -> [LEvent.LEvent Midi.WriteMessage]
 getAdjust0 start hasIm midiMsgs events = negativeStart - imLatency
     where
     -- Events can wind up before 0, say if there's a grace note on a note at 0.
-    -- To have them play correctly, perform_from will give me negative events
+    -- To have them play correctly, performFrom will give me negative events
     -- when starting from 0, and then I have to shift the start time back to
     -- consider the first event the new 0.
     negativeStart
@@ -466,7 +466,7 @@ getImInsts = do
         filter (UiConfig.isImAllocation . snd) $ Map.toList allocs
 
 -- TODO: I still support explicitly allocated play-cache for historical
--- reasons, but eventually I should just standardize on config_play_cache?
+-- reasons, but eventually I should just standardize on configPlayCache?
 imAddr :: Cmd.M m => m (Maybe Patch.Addr)
 imAddr = do
     allocs <- Ui.config#UiConfig.allocationsMap <#> Ui.get
@@ -496,7 +496,7 @@ imPlayMsgs scorePath blockId muted start (wdev, chan) =
     where
     msg t = LEvent.Event . Midi.WriteMessage wdev t . Midi.ChannelMessage chan
     -- 'encodeTime' includes the bit position so it doesn't depend on order,
-    -- but encode_play_config has to transmit text, so it does depend on order.
+    -- but encodePlayConfig has to transmit text, so it does depend on order.
     -- With CoreMIDI it seems msgs stay in order even when they have the same
     -- timestamp, I'll put on a timestamp just in case.  They're all in the
     -- past, so they should still be "as fast as possible", and not 10ms, or
@@ -550,7 +550,7 @@ gets f = Cmd.gets (f . Cmd.statePlay)
 
     When it's time to play, and 'lookupImConfig' notices im events, it adds
     a specially formatted MIDI msgs to tell PlayCache where to start playing.
-    Since the play_monitor_thread can't get any signals from the vst, it
+    Since the playMonitorThread can't get any signals from the vst, it
     assumes PlayCache is playing until time passes the last im event, or
     there is a stop request via 'Transport.stopPlayer'.  TODO Come to think of
     it, this would probably work for MIDI events too, so maybe I could simplify

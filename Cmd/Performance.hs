@@ -153,7 +153,7 @@ insertDamage damage
         -- However, the derivation is relative to 'Cmd.statePerformance', so
         -- the damage is also relative to it.  So this damage is actually used
         -- for derivation, not as a out-of-date flag.  When
-        -- state_current_performance is promoted to state_performance, the
+        -- stateCurrentPerformance is promoted to statePerformance, the
         -- damage is also cleared.
         { Cmd.stateCurrentPerformance =
             update <$> Cmd.stateCurrentPerformance st
@@ -184,8 +184,8 @@ killThreads = do
             , Cmd.perfDamage perf /= mempty
             ]
         -- Kill threads for damaged blocks, but also ones with no performance
-        -- at all.  This is so Cmd.invalidate_performances can force a
-        -- re-generate by clearing out state_current_performance, and doesn't
+        -- at all.  This is so Cmd.invalidatePerformances can force a
+        -- re-generate by clearing out stateCurrentPerformance, and doesn't
         -- need to be in IO to immediately kill the threads.
         obsolete bid = Map.notMember bid perfs || bid `elem` withDamage
         kill = filter (obsolete . fst) $ Map.toList threads
@@ -325,7 +325,7 @@ checkDummy lookupInst = snd . Vector.foldl' go (HashSet.empty, [])
         | otherwise =
             ( HashSet.insert inst seen
             , maybe warns (\msg -> (event, msg) : warns) (isDummy inst)
-            -- , if is_dummy inst then event : warns else warns
+            -- , if isDummy inst then event : warns else warns
             )
         where
         inst = Score.eventInstrument event
@@ -458,7 +458,7 @@ makeStatus invTempo wantsWaveform imDir scorePath adjust0 playMultiplier
             (timeAt chunknum) (timeAt (chunknum+1)) ratiosPerChunk
         adjust0 <- toScore adjust0
         -- Debug.tracepM "start, ratio"
-        --     ((time_at chunknum, time_at (chunknum+1)), start, ratios)
+        --     ((timeAt chunknum, timeAt (chunknum+1)), start, ratios)
         pure $ Track.WaveformChunk
             { _filename = Config.chunkPath imDir scorePath blockId
                 instrument chunknum
@@ -469,7 +469,7 @@ makeStatus invTempo wantsWaveform imDir scorePath adjust0 playMultiplier
     timeAt chunknum = RealTime.seconds $
         fromIntegral $ chunknum * Config.chunkSeconds
     -- If this fails, it means I don't have any tempo info for this
-    -- (block_id, track_id), which likely means the block or track failed
+    -- (blockId, trackId), which likely means the block or track failed
     -- to derive, at which point I shouldn't have gotten any notes from it.
     -- So this shouldn't happen.
     toScore t = tryJust ("no ScoreTime for " <> pretty t) $
@@ -548,8 +548,8 @@ resolveLink fname = do
             pure dest2
     pure $ FilePath.takeDirectory fname </> dest
 
--- resolve_link :: FilePath -> IO FilePath
--- resolve_link fname =
+-- resolveLink :: FilePath -> IO FilePath
+-- resolveLink fname =
 --     (FilePath.takeDirectory fname </>) <$> Directory.getSymbolicLinkTarget fname
 
 realToScore :: Transport.InverseTempoFunction -> BlockId -> Set TrackId
@@ -591,7 +591,7 @@ evaluateIm config lookupInst scorePath adjust0 playMultiplier blockId
                 -- skip the subprocess if it hadn't changed.  But that gets in
                 -- the way of getting waveforms on the first run (assuming the
                 -- notes haven't been touched since).  In any case, I'm now
-                -- more careful in insert_damage, so we shouldn't even get here
+                -- more careful in insertDamage, so we shouldn't even get here
                 -- unless there was damage on the block, and if there was but
                 -- notes haven't changed, the im synth should hit its cache.
                 Im.Convert.write adjust0 playMultiplier blockId

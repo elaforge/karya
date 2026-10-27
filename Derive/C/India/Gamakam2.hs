@@ -224,7 +224,7 @@ type Signals = (PSignal.PSignal, [Derive.ControlMod])
     start for end calls.
 
     - Prev val is manually passed from one call to the next, so if I don't have
-    TrackEval.derive_track handling that for me, I have to do it myself, and be
+    TrackEval.deriveTrack handling that for me, I have to do it myself, and be
     careful to not pass it for the speculative evaluation of the end call.
 -}
 
@@ -259,7 +259,7 @@ sequenceCalls ctx (start, end) begin middles maybeEnd =
         middleStart <- lift $ signalEnd start beginPitch
         -- This is a test eval of 'end', just to see how long it is.  The
         -- middle isn't evaluated yet, so it doesn't have the right
-        -- ctx_prev_val.
+        -- ctxPrevVal.
         (test_end_pitch, _) <- detached $
             maybeEval (eval endModule middleStart end) maybeEnd
         endStart <- lift $ signalStart end test_end_pitch
@@ -279,7 +279,7 @@ evalEnd sequenceStart start end expr = case expr of
         eval endModule sequenceStart end expr
     _ -> eval endModule start end expr
 
--- | I need to thread Derive.ctx_prev_val from each call in the sequence.
+-- | I need to thread Derive.ctxPrevVal from each call in the sequence.
 type SequenceM = Monad.State.StateT (Derive.Context Derive.Pitch) Derive.Deriver
 
 detached :: SequenceM a -> SequenceM a
@@ -362,7 +362,7 @@ instance Pretty Expr where
 --
 -- > ; middle1;
 -- > begin1; middle2
--- > begin1; middle2; middle3; ...; end_n
+-- > begin1; middle2; middle3; ...; endN
 parseSequence :: [DeriveT.Val] -> (Expr, [Expr], Maybe Expr)
 parseSequence exprs = postproc $
     case Lists.mapTail (drop 1) $ Lists.splitBefore isSeparator exprs of
@@ -480,7 +480,7 @@ getEnd start dur args = do
     supposed to know the starting pitch of 'middle', especially when 'middle'
     may want to rely on the previous pitch?  I guess the two approaches are
     incompatible.  So to do it that way, I'd need to make middle calls not
-    rely on prev_pitch, do a speculative middle eval, and communicate next
+    rely on prevPitch, do a speculative middle eval, and communicate next
     pitch to the 'begin' call via an env var or something.  Seems too
     complicated.
 -}

@@ -125,7 +125,7 @@ kebyarAllocations dev_ = makeConfig $ concat
       ]
     ]
     where
-    -- (inst, qualified, gets_chan, environ, scale)
+    -- (inst, qualified, getsChan, environ, scale)
     makeConfig :: [(ScoreT.Instrument, InstT.Qualified, Bool,
             [(EnvKey.Key, REnv.Val)], Maybe Patch.Scale)]
         -> UiConfig.Allocations

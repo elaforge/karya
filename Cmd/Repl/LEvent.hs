@@ -55,7 +55,7 @@ stretchTo dur = do
         ModifyEvents.selection $ ModifyEvents.event $
             stretchEvent start (dur / (end - start))
 
--- | Duration of the current selection, e.g. @stretch_to =<< sel_dur@.
+-- | Duration of the current selection, e.g. @stretchTo =<< selDur@.
 selDur :: Cmd.M m => m TrackTime
 selDur = do
     sel <- Selection.get
@@ -98,20 +98,20 @@ replaceManyExact repl = ModifyEvents.text $ \t -> fromMaybe t (lookup t repl)
 
 -- -- | Upgrade thoppi on the right to thoppi on the left.  Delete when I don't
 -- -- have any more scores like that.
--- upgrade_mridangam :: Cmd.M m => m ()
--- upgrade_mridangam = ModifyEvents.note_tracks $ replace_many_exact $
+-- upgradeMridangam :: Cmd.M m => m ()
+-- upgradeMridangam = ModifyEvents.noteTracks $ replaceManyExact $
 --     Lists.keyOn (txt . List.reverse . untxt) $
---         map call_of $
---         Mridangam.make_both Mridangam.left_notes Mridangam.right_notes [] []
+--         map callOf $
+--         Mridangam.makeBoth Mridangam.leftNotes Mridangam.rightNotes [] []
 --     where
---     call_of (c, _, _) = Expr.unsym c
+--     callOf (c, _, _) = Expr.unsym c
 
 -- | Modify event text with 'ModifyEvents.substitute'.
 --
 -- For example, to turn \"si .5 .3\" into \".3 | i .5\":
 --
--- > ModifyEvents.control_tracks $
--- >    LEvent.replace_pattern ("si"<>w<>w) [F 1, "| i", F 0]
+-- > ModifyEvents.controlTracks $
+-- >    LEvent.replacePattern ("si"<>w<>w) [F 1, "| i", F 0]
 --
 -- 'w' is a word, 'ws' is >=0 words, 'ws1' is >=1 words, and a string matches
 -- literal text.
@@ -124,7 +124,7 @@ replacePattern from to =
 --
 -- For example, to turn \"si .5 .3\" into \".3 | i .5\":
 --
--- > ModifyEvents.control_tracks $ LEvent.replace_regex
+-- > ModifyEvents.controlTracks $ LEvent.replaceRegex
 -- >    "si (\\W+) (\\W+)" (\[f0 f1] -> f1 <> " | i " <> f0)
 replaceRegex :: Monad m => String -> ([Text] -> Text) -> ModifyEvents.Track m
 replaceRegex regex modify =

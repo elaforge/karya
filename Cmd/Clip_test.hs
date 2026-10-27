@@ -113,7 +113,7 @@ test_cmd_paste_merge = do
         , track2
         ]
     -- Not much more to test here since it's all the same as
-    -- cmd_paste_overwrite.
+    -- cmdPasteOverwrite.
 
     -- They all overlap so nothing happens.
     equal (run Clip.cmdPasteSoftMerge 1 1 1 1) $ Right

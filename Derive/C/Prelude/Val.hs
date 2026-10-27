@@ -67,8 +67,8 @@ library = Library.vals
     , ("#", cPcontrolRef)
     , ("signal", cSignal)
     , ("psignal", cPsignal)
-    -- , ("control", c_control)
-    -- , ("pcontrol", c_pcontrol)
+    -- , ("control", cControl)
+    -- , ("pcontrol", cPcontrol)
     -- lookup
     , ("<-#", cGetPitch)
     -- generate signals
@@ -309,7 +309,7 @@ cSignal = valCall "signal" mempty
             (ScoreT.codeToType typeCode)
         pure $ DeriveT.VSignal $ ScoreT.Typed typ $ Signal.fromPairs bps
 
--- | Like c_signal, should be the inverse of ShowVal PSignal.PSignal, except
+-- | Like cSignal, should be the inverse of ShowVal PSignal.PSignal, except
 -- it can't because I can't show pitches.
 -- See 'DeriveT.showPsignal'.
 cPsignal :: Derive.ValCall
@@ -318,8 +318,8 @@ cPsignal = valCall "psignal" mempty "Create a pitch signal."
     $ \bps _ -> pure $ DeriveT.VPSignal $ PSignal.fromPairs bps
 
 {-
-c_control :: Derive.ValCall
-c_control = val_call "control" mempty
+cControl :: Derive.ValCall
+cControl = valCall "control" mempty
     "Reference to a signal. Like 'env' but specialized to a signal.\
     \ This is the literal backing the %c,1 syntax sugar."
     -- TODO except it's not, not yet
@@ -327,26 +327,26 @@ c_control = val_call "control" mempty
     <$> Sig.required "name" "Look up a signal under this key."
     <*> Sig.defaulted "default" (Nothing :: Maybe (ScoreT.Typed Signal.Y))
         "Returned when the name isn't present."
-    ) $ \(name, maybe_default) _args -> do
-        Typecheck.lookup_signal name >>= \case
+    ) $ \(name, maybeDefault) _args -> do
+        Typecheck.lookupSignal name >>= \case
             Nothing -> Derive.require
-                ("no control and no default: " <> ShowVal.show_val name)
-                maybe_default
+                ("no control and no default: " <> ShowVal.showVal name)
+                maybeDefault
             Just tsig -> return tsig
 
-c_pcontrol :: Derive.ValCall
-c_pcontrol = val_call "pcontrol" mempty
+cPcontrol :: Derive.ValCall
+cPcontrol = valCall "pcontrol" mempty
     "Reference to a pitch signal. Like 'env' but specialized to a pitch signal.\
     \ This is the literal backing the #c,(4c) syntax sugar."
     $ Sig.call ((,)
     <$> Sig.required "name" "Look up a signal under this key."
     <*> Sig.defaulted "default" (Nothing :: Maybe Sig.Dummy)
         "Returned when the name isn't present."
-    ) $ \(name, maybe_default) _args ->
-        Typecheck.lookup_pitch_signal name >>= \case
+    ) $ \(name, maybeDefault) _args ->
+        Typecheck.lookupPitchSignal name >>= \case
             Nothing -> Derive.require
-                ("no pitch control and no default: " <> ShowVal.show_val name)
-                maybe_default
+                ("no pitch control and no default: " <> ShowVal.showVal name)
+                maybeDefault
             Just psig -> return psig
 -}
 

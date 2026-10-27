@@ -347,8 +347,8 @@ addAttributeMap attrs smap = smap { attributeMap = attrs <> smap.attributeMap }
 -- in Drums._dynamic.
 --
 -- TODO this is working around inconsistent dyn curves for MIDI vs im.
--- Perhaps instead e.g. KendangBali.tunggal_strokes should be parameterized
--- on soft_dyn?  Or I should try to harmonize MIDI and im?
+-- Perhaps instead e.g. KendangBali.tunggalStrokes should be parameterized
+-- on softDyn?  Or I should try to harmonize MIDI and im?
 replaceSoft :: Signal.Y -> StrokeMap art -> StrokeMap art
 replaceSoft dyn smap = smap { strokes = map (first replace) smap.strokes }
     where

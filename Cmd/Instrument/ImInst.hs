@@ -141,12 +141,12 @@ triggered :: Patch -> Patch
 triggered = addFlag Common.Triggered
 
 imAllocations :: [(ScoreT.Instrument, Text, Common.Config -> Common.Config)]
-    -- ^ (inst, qualified, set_config)
+    -- ^ (inst, qualified, setConfig)
     -> UiConfig.Allocations
 imAllocations = UiConfig.makeAllocations . map (_makeAllocation UiConfig.Im)
 
 dummyAllocations :: [(ScoreT.Instrument, Text, Common.Config -> Common.Config)]
-    -- ^ (inst, qualified, set_config)
+    -- ^ (inst, qualified, setConfig)
     -> UiConfig.Allocations
 dummyAllocations =
     UiConfig.makeAllocations . map (_makeAllocation (UiConfig.Dummy ""))

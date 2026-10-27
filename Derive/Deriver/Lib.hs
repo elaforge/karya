@@ -351,7 +351,7 @@ scopeSymbols (Scopes gen trans track val) = mconcat
 
 -- ** scale
 
--- | Lookup a scale_id or throw.
+-- | Lookup a scaleId or throw.
 getScale :: Pitch.ScaleId -> Deriver Scale
 getScale scaleId =
     maybe (throw $ "get_scale: unknown scale: " <> pretty scaleId) pure
@@ -388,7 +388,7 @@ getVal key = do
 
     Remove on VNotGiven, which is what any Nothing will become.  There's no use
     for a VNotGiven in the environ.  The main way this is used is the @val=_@
-    c_equal syntax.
+    cEqual syntax.
 
     There is intentionally no way to modify the environment via assignment.
     It would introduce an order of execution dependency that would complicate
@@ -451,8 +451,8 @@ withValsRaw vals =
 
 removeVal :: Env.Key -> Deriver a -> Deriver a
 removeVal = removeVals . (:[])
--- remove_val key = Internal.local $ \state ->
---     state { state_environ = Env.delete key $ state_environ state }
+-- removeVal key = Internal.local $ \state ->
+--     state { stateEnviron = Env.delete key $ stateEnviron state }
 
 removeVals :: [Env.Key] -> Deriver a -> Deriver a
 removeVals keys = Internal.local $ \state ->
@@ -632,7 +632,7 @@ isControlSet = isValSet . ScoreT.controlName
 -- *** all signals / functions
 
 -- TODO for notes, to get just signals, no cfs.  Keeping with function / signal
--- naming, should be get_signals and SignalMap?
+-- naming, should be getSignals and SignalMap?
 getControlMap :: Deriver ScoreT.ControlMap
 getControlMap =
     fmap Map.fromList $ mapMaybeM convert . Env.toList =<< Internal.getEnviron
@@ -799,7 +799,7 @@ withControlMods mods end deriver = foldr ($) deriver (map apply mods)
     apply (ControlMod control signal merger) =
         withMergedControl merger control $ ScoreT.untyped $
             Signal.clipAfter end signal
-            -- TODO is clip_after necessary?  Document end better, with
+            -- TODO is clipAfter necessary?  Document end better, with
             -- a reference to a test which demonstrates the issue.
 
 -- ** pitch

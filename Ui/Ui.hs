@@ -270,7 +270,7 @@ instance Pretty TrackInfo where
 -- the state diff.
 --
 -- Is there any way it could get out of sync with the actual change?  I don't
--- see how, since the updates are stored by track_id, which should always be
+-- see how, since the updates are stored by trackId, which should always be
 -- associated with the same track, and an operation to move event positions
 -- will simply generate another TrackUpdate over the whole track.
 type StateStack m = State.StateT State
@@ -508,7 +508,7 @@ lookupView viewId = gets (Map.lookup viewId . stateViews)
 allViewIds :: M m => m [ViewId]
 allViewIds = gets (Map.keys . stateViews)
 
--- | Create a new view.  Block.view_tracks can be left empty, since it will
+-- | Create a new view.  Block.viewTracks can be left empty, since it will
 -- be replaced by views generated from the the block.  If the caller uses the
 -- 'Block.view' constructor, it won't have to worry about this.
 --
@@ -574,13 +574,13 @@ setViewPadding viewId padding = modifyView viewId $ \view ->
 
 -- ** selections
 
--- | Get @view_id@'s selection at @selnum@, or Nothing if there is none.
+-- | Get @viewId@'s selection at @selnum@, or Nothing if there is none.
 getSelection :: M m => ViewId -> Sel.Num -> m (Maybe Sel.Selection)
 getSelection viewId selnum = do
     view <- getView viewId
     pure (Map.lookup selnum (Block.viewSelections view))
 
--- | Replace any selection on @view_id@ at @selnum@ with @sel@.
+-- | Replace any selection on @viewId@ at @selnum@ with @sel@.
 setSelection :: M m => ViewId -> Sel.Num -> Maybe Sel.Selection -> m ()
 setSelection viewId selnum maybeSel = do
     view <- getView viewId
@@ -706,7 +706,7 @@ modifyIntegratedTracks blockId modify = do
     block <- getBlock blockId
     requireValid ("modify_integrated_tracks " <> pretty blockId) $
         fixIntegratedTracks blockId block
-    -- fix_integrated_tracks will detect integrates where the track is gone.
+    -- fixIntegratedTracks will detect integrates where the track is gone.
     -- If the track remains but a previously existing integration was deleted,
     -- clear out the corresponding Event.stacks.
     let post = destTrackIds block
@@ -728,7 +728,7 @@ setIntegratedManual blockId key dests =
             maybe (Map.delete key) (Map.insert key) dests
                 (Block.blockIntegratedManual block)
         }
-    -- TODO require_valid?
+    -- TODO requireValid?
 
 modifyBlockConfig :: M m => BlockId -> (Block.Config -> Block.Config) -> m ()
 modifyBlockConfig blockId modify = modifyBlock blockId $
@@ -747,7 +747,7 @@ setPlayBox blockId color = modifyBlockConfig blockId $ \config -> config
     { Block.configSbBox = Block.Box color ' ' }
 
 -- | Get the end of the block according to the ruler.  This means that if the
--- block has no rulers (e.g. a clipboard block) then block_ruler_end will be 0.
+-- block has no rulers (e.g. a clipboard block) then blockRulerEnd will be 0.
 blockRulerEnd :: M m => BlockId -> m TrackTime
 blockRulerEnd blockId = do
     block <- getBlock blockId
@@ -1122,7 +1122,7 @@ modifyTrackFlags blockId tracknum modify =
         -- Don't allow both Merge and Collapse to be set, prefer Merge.
         -- This is so I can Collapse a bunch of tracks, and the Merged ones
         -- will stay the way they are.  Merge also has priority in
-        -- Block.display_track, but having both set leads to confusing UI.
+        -- Block.displayTrack, but having both set leads to confusing UI.
         let flags = modify (Block.trackFlags btrack)
         in btrack
             { Block.trackFlags = if Set.member Block.Merge flags
@@ -1216,7 +1216,7 @@ modifyBlockTrack blockId tracknum modify = do
 
 -- *** track util
 
--- | Insert a new track into Block.view_tracks, moving selections as
+-- | Insert a new track into Block.viewTracks, moving selections as
 -- appropriate.  @tracknum@ is clipped to be in range.
 insertIntoView :: Block.Block -> TrackNum -> Block.View -> Block.View
 insertIntoView block tracknum view = view
@@ -1224,7 +1224,7 @@ insertIntoView block tracknum view = view
         (Block.viewSelections view)
     }
 
--- | Remove @tracknum@ from Block.view_tracks, moving selections as
+-- | Remove @tracknum@ from Block.viewTracks, moving selections as
 -- appropriate.  Ignored if @tracknum@ is out of range.
 removeFromView :: Block.Block -> TrackNum -> Block.View -> Block.View
 removeFromView block tracknum view = view
@@ -1245,7 +1245,7 @@ insertIntoSelection block tracknum sel
 
 -- | Remove the given track from the selection.  The selection will be moved or
 -- shrunk as per 'insertIntoSelection', possibly to nothing if the selection
--- was only on the deleted track.  Config.insert_selnum is an exception, it
+-- was only on the deleted track.  Config.insertSelnum is an exception, it
 -- moves one track to the left, if possible.  That's because it's convenient to
 -- delete consecutive tracks.
 removeFromSelection :: Block.Block -> TrackNum
@@ -1261,7 +1261,7 @@ removeFromSelection block tracknum selnum sel
     where (low, high) = Sel.trackRange sel
 
 -- | Shift the selection, clipping if it's out of range.  While the
--- sel_cur_track won't be on a non-selectable track after this, the selection
+-- selCurTrack won't be on a non-selectable track after this, the selection
 -- may still include one.
 shiftSelection :: Bool -- ^ skip unselectable tracks
     -> Block.Block -> TrackNum -> Sel.Selection -> Sel.Selection
@@ -1368,8 +1368,8 @@ modifyWaveform :: M m => TrackId -> (Bool -> Bool) -> m ()
 modifyWaveform trackId modify = modifyTrack trackId $ \track ->
     track { Track.trackWaveform = modify (Track.trackWaveform track) }
 
--- | Find @track_id@ in all the blocks it exists in, and return the track info
--- for each tracknum at which @track_id@ lives.  Blocks with no matching tracks
+-- | Find @trackId@ in all the blocks it exists in, and return the track info
+-- for each tracknum at which @trackId@ lives.  Blocks with no matching tracks
 -- won't be returned, so the return track lists will always be non-null.
 blocksWithTrackId :: M m =>
     TrackId -> m [(BlockId, [(TrackNum, Block.TracklikeId)])]
@@ -1387,7 +1387,7 @@ blocksWithTrackId trackId =
     events in the relaxed half-open range (functions use the plural).
 -}
 
--- | Insert events into track_id as per 'Events.insert'.
+-- | Insert events into trackId as per 'Events.insert'.
 insertEvents :: M m => TrackId -> [Event.Event] -> m ()
 insertEvents trackId events_ = _modifyEvents trackId $ \oldEvents ->
     (Events.insert events oldEvents, eventsRange events)
@@ -1413,7 +1413,7 @@ insertEvents trackId events_ = _modifyEvents trackId $ \oldEvents ->
 insertBlockEvents :: M m => BlockId -> TrackId -> [Event.Event] -> m ()
 insertBlockEvents blockId trackId events = do
     end <- blockEnd blockId
-    -- allow_zero=True because zero-dur events at the end of a block are used
+    -- allowZero=True because zero-dur events at the end of a block are used
     -- for negative/final notes.
     insertEvents trackId (Events.clipList True end events)
 
@@ -1479,7 +1479,7 @@ removeEvent trackId event = _modifyEvents trackId $ \events ->
             )
     where t = Event.start event
 
--- | Just like @mapM_ (remove_event track_id)@ but more efficient.
+-- | Just like @mapM_ (removeEvent trackId)@ but more efficient.
 -- TODO at least I hope, it got sort of complicated.
 removeEvents :: M m => TrackId -> [Event.Event] -> m ()
 removeEvents _ [] = pure ()
@@ -1516,7 +1516,7 @@ rangeFrom trackId start =
 -- TODO except now there's only one kind of track damage, so it doesn't matter
 modifyTrack :: M m => TrackId -> (Track.Track -> Track.Track) -> m ()
 modifyTrack trackId f = do
-    getTrack trackId -- Throw if track_id doesn't exist.
+    getTrack trackId -- Throw if trackId doesn't exist.
     unsafeModify $ \st ->
         st { stateTracks = Map.adjust f trackId (stateTracks st) }
     damageTrack trackId
@@ -1572,7 +1572,7 @@ allRulerIds = gets (Map.keys . stateRulers)
 -- Throw if the RulerId already exists.
 createRuler :: M m => Id.Id -> Ruler.Ruler -> m RulerId
 createRuler id ruler
-    -- no_ruler is global and assumed to always exist.
+    -- noRuler is global and assumed to always exist.
     | id == Id.unpackId noRuler = throw "can't insert no-ruler"
     | otherwise = insert (Id.RulerId id) ruler damageRuler stateRulers $
         \rulers st -> st { stateRulers = rulers }
@@ -1611,7 +1611,7 @@ rulerOf blockId = require ("no ruler in " <> showt blockId)
 rulersOf :: M m => BlockId -> m [RulerId]
 rulersOf blockId = Lists.unique . Block.blockRulerIds <$> getBlock blockId
 
--- | Just like 'blocksWithTrackId' except for ruler_id.
+-- | Just like 'blocksWithTrackId' except for rulerId.
 blocksWithRulerId :: M m =>
     RulerId -> m [(BlockId, [(TrackNum, Block.TracklikeId)])]
 blocksWithRulerId rulerId =
@@ -1622,9 +1622,9 @@ blocksWithRulerId rulerId =
 --
 -- This RulerId is implicitly present in every block.  It's not actually in
 -- 'stateRulers' to avoid it getting renamed or deleted, but 'getRuler' will
--- pretend it exists.  As long as everyone that cares about no_ruler (which is
+-- pretend it exists.  As long as everyone that cares about noRuler (which is
 -- only 'verify' and 'getTracklike' for "Ui.Sync") uses 'getRuler' then
--- they won't be confused by tracks that have no_ruler.
+-- they won't be confused by tracks that have noRuler.
 noRuler :: RulerId
 noRuler = Id.RulerId (Id.global "-no-ruler-")
 
@@ -1651,8 +1651,8 @@ lookupId key map = case Map.lookup key map of
     Nothing -> throw $ "State.lookup: unknown " <> showt key
     Just val -> pure val
 
--- | Insert @val@ at @key@ in @get_map state@, throwing if it already exists.
--- Put the map back into @state@ by applying @set_map new_map state@ to it.
+-- | Insert @val@ at @key@ in @getMap state@, throwing if it already exists.
+-- Put the map back into @state@ by applying @setMap newMap state@ to it.
 insert :: (M m, Ord k, Show k)
     => k -> a
     -> (k -> m ())
@@ -1681,8 +1681,8 @@ modifyAt msg xs i f = case post of
 -- As an optimization, this returns Nothing if the modification had no effect.
 -- This assumes that comparing before and after is cheaper than going through
 -- with the modification.  I don't know if it is.  Probably it doesn't matter.
-modify_at :: (M m, Eq a) => Text -> [a] -> Int -> (a -> a) -> m (Maybe [a])
-modify_at msg xs i f = case post of
+modifyAt :: (M m, Eq a) => Text -> [a] -> Int -> (a -> a) -> m (Maybe [a])
+modifyAt msg xs i f = case post of
     [] -> throw $ msg <> ": can't replace index " <> showt i
         <> " of list with length " <> showt (length xs)
     elt : rest
@@ -1787,7 +1787,7 @@ fixTrackIds blockId block = do
     pure ["tracknum " <> showt tracknum <> ": dropped invalid "
         <> showt trackId | (tracknum, trackId) <- invalid]
 
--- | Replace invalid ruler ids with no_ruler.
+-- | Replace invalid ruler ids with noRuler.
 fixRulerIds :: M m => BlockId -> Block.Block -> m [Text]
 fixRulerIds _blockId _block = pure [] -- TODO
 
@@ -1804,7 +1804,7 @@ uniqueTrackIds blockId block = do
 fixSkeleton :: M m => BlockId -> Block.Block -> m [Text]
 fixSkeleton _blockId _block = pure [] -- TODO
 
--- | Strip invalid Block.track_merged.
+-- | Strip invalid Block.trackMerged.
 fixMerged :: M m => BlockId -> (TrackNum, Block.Track) -> m [Text]
 fixMerged blockId (tracknum, track) = do
     allTrackIds <- gets stateTracks
@@ -1816,7 +1816,7 @@ fixMerged blockId (tracknum, track) = do
     pure ["tracknum " <> showt tracknum <> ": stripped invalid merged "
         <> showt trackId | trackId <- Set.toList invalid]
 
--- | Drop block_integrated if the source BlockId doesn't exist, and strip out
+-- | Drop blockIntegrated if the source BlockId doesn't exist, and strip out
 -- TrackDestinations whose TrackIds aren't in this block.
 -- 'Event.clearIntegration' on any events that no longer have a source.
 fixIntegratedBlock :: M m => BlockId -> Block.Block -> m [Text]

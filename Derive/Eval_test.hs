@@ -37,7 +37,7 @@ test_reapply_generator = do
             DeriveTest.deriveTracksSetup with ""
         dyn = ("dyn", [(0, 0, "1")])
     equal (run [(">", [(0, 0, "a")]), dyn]) (["+a"], [])
-    -- If Eval.reapply_generator isn't replacing the info_expr, the inversion
+    -- If Eval.reapplyGenerator isn't replacing the infoExpr, the inversion
     -- will wind up with 'ab' as the call again, and 'ab' will be called
     -- multiple times.
     equal (run [(">", [(0, 0, "ab")]), dyn]) (["+a", "+b"], [])

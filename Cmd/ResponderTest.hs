@@ -230,7 +230,7 @@ threadDelay printTiming states ((msg, delay) : msgs) = do
     Thread.delay delay
     (result:) <$> threadDelay printTiming (resultStates result) msgs
 
--- * respond_cmd
+-- * respondCmd
 
 configureLogging :: IORef.IORef [Log.Msg] -> IO ()
 configureLogging logsRef = do

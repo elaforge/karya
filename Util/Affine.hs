@@ -41,7 +41,7 @@ infixl 6 .-.
 -- | Absolute chromatic steps.
 newtype Chromatic = Chromatic Int
     deriving (Show, Eq, Ord)
--- | Relative chromatic steps, modulo pc_per_octave.
+-- | Relative chromatic steps, modulo pcPerOctave.
 newtype ChromaticSteps = ChromaticSteps Int
     deriving (Show, Eq, Ord, Enum, Num, Real, Integral)
 

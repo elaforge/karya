@@ -212,7 +212,7 @@ instance Element (T.Track T.Call) where
 
 isKeyChar :: Char -> Bool
 isKeyChar c = c `elem` ("!@#$%^&*" :: [Char])
-    -- Technically this could be `c /='"' && not (Id.is_id_char c)`, but I'll be
+    -- Technically this could be `c /='"' && not (Id.isIdChar c)`, but I'll be
     -- more restrictive for now.
 
 -- | Apply different parsing rules to a 'T.ToplevelDirective'.
@@ -228,7 +228,7 @@ instance Element ToplevelDirective where
 -- | Block level directives don't allow spaces around = even though I don't
 -- think they would cause a problem.  Previously I thought I could omit %s,
 -- but it turns out to make it ambiguous with notes, especially for
--- track_directives.
+-- trackDirectives.
 instance Element T.Directive where
     parse _ = pDirective False
     unparse _ = unparseDirective False

@@ -262,9 +262,9 @@ color2 r g b = Color.rgba r g b 0.3
 type MarkWidth = Int
 
 -- | Configs for marks in order of increasing rank.
--- @(color, width, zoom_pixels)@
+-- @(color, width, zoomPixels)@
 --
--- @zoom_pixels@ is how many pixels of space a mark at this rank must have
+-- @zoomPixels@ is how many pixels of space a mark at this rank must have
 -- between its neighbors before it appears.
 meterRanks :: [(Color.Color, MarkWidth, Int)]
 meterRanks =
