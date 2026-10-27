@@ -983,9 +983,9 @@ instance Pretty SyncConfig where
 -- ** hooks
 
 -- | Hooks are Cmds that run after some event.
-newtype Hooks = Hooks {
+newtype Hooks = Hooks
     -- | Run when the selection changes.
-    hooksSelection :: [[(ViewId, Maybe TrackSelection)] -> CmdId ()]
+    { hooksSelection :: [[(ViewId, Maybe TrackSelection)] -> CmdId ()]
     }
 
 -- | Just a 'Sel.Selection' annotated with its BlockId and TrackId.  There's
@@ -1479,11 +1479,11 @@ getCurrentStep = gets (stateTimeStep . stateEdit)
 getInsertTracknum :: M m => m (Maybe TrackNum)
 getInsertTracknum = do
     viewId <- getFocusedView
-    sel <- Ui.getSelection viewId Config.insertSelnum
+    mbSel <- Ui.getSelection viewId Config.insertSelnum
     -- Selection.shift can put the selection on or before the ruler track, so
     -- it doesn't get squished by going off the edge, but I don't want to ever
     -- act like <=0 is selected.
-    pure $ max 1 . Sel.startTrack <$> sel
+    pure $ max 1 . Sel.startTrack <$> mbSel
 
 -- *** status
 

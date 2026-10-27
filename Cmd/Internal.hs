@@ -171,8 +171,10 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
     -- trying to work around the bug where the UI's focus didn't agree with the
     -- haskell state.
     whenJust (UiMsg.ctxFocus ctx) $ \viewId ->
-        unlessM ((== Just viewId) <$> Cmd.gets Cmd.stateFocusedView) $
+        unlessM ((== Just viewId) <$> Cmd.gets Cmd.stateFocusedView) $ do
             Cmd.modify $ \st -> st { Cmd.stateFocusedView = Just viewId }
+            mbSel <- Ui.getSelection viewId Config.insertSelnum
+            runSelectionHooks [(viewId, mbSel)]
     case msg of
         -- Already set focus above, nothing to do.
         UiMsg.MsgEvent (UiMsg.AuxMsg UiMsg.Focus) -> pure Cmd.Done
@@ -265,7 +267,7 @@ uiUpdateState ctx viewId = \case
             view <- Ui.getView viewId
             updateInput (Block.viewBlock view) text
             pure Cmd.Done
-    -- UiMsg.UpdateTimeScroll {} -> sync_zoom_status view_id
+    -- UiMsg.UpdateTimeScroll {} -> syncZoomStatus view_id
     UiMsg.UpdateClose -> do
         Ui.destroyView viewId
         pure Cmd.Done
@@ -346,7 +348,7 @@ syncStatus uiFrom cmdFrom damage = do
     syncSaveFile (Cmd.scorePath cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     runSelectionHooks (mapMaybe selectionUpdate updates)
-    -- forM_ (new_views ++ mapMaybe zoom_update updates) sync_zoom_status
+    -- forM_ (newViews ++ mapMaybe zoomUpdate updates) syncZoomStatus
     pure Cmd.Continue
     where
     isCreateView (Update.View viewId Update.CreateView) = Just viewId
@@ -354,8 +356,8 @@ syncStatus uiFrom cmdFrom damage = do
     selectionUpdate (Update.View viewId (Update.Selection selnum sel))
         | selnum == Config.insertSelnum = Just (viewId, sel)
     selectionUpdate _ = Nothing
-    -- zoom_update (Update.View view_id (Update.Zoom {})) = Just view_id
-    -- zoom_update _ = Nothing
+    -- zoomUpdate (Update.View view_id (Update.Zoom {})) = Just view_id
+    -- zoomUpdate _ = Nothing
 
 -- | Flip 'Cmd._savedState' if the score has changed.  "Cmd.Save" will turn it
 -- back on after a save.
@@ -387,7 +389,8 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
 
 -- ** hooks
 
--- | These run on each selection change.
+-- | 'runSelectionHooks' runs these.  The idea was that it can be extended
+-- for special tracks or ad-hoc.
 defaultSelectionHooks :: [[(ViewId, Maybe Cmd.TrackSelection)]
     -> Cmd.CmdId ()]
 defaultSelectionHooks =
@@ -395,6 +398,7 @@ defaultSelectionHooks =
     , mapM_ (uncurry syncSelectionControl)
     ]
 
+-- | These run on each selection change and focus change, via 'syncStatus'.
 runSelectionHooks :: [(ViewId, Maybe Sel.Selection)] -> Cmd.CmdId ()
 runSelectionHooks [] = pure ()
 runSelectionHooks sels = do
@@ -530,7 +534,7 @@ syncDefaults (UiConfig.Default tempo) =
 -- mind then I still know where all the callers should be.
 syncZoomStatus :: Cmd.M m => ViewId -> m ()
 syncZoomStatus _ = pure ()
--- sync_zoom_status view_id = do
+-- syncZoomStatus view_id = do
 --     view <- Ui.get_view view_id
 --     Cmd.set_view_status view_id Config.status_zoom
 --         (Just (pretty (Block.view_zoom view)))

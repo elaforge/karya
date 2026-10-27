@@ -1721,6 +1721,8 @@ window management:
     . Yes, Update._bringToFront and _titleFocus.
       Follow the pattern would be have a _globalStatus Update.
       Possible refactor is to accumulate Updates directly in UiDamage.
+  - Unclear what to do on linux.  Perhaps they all go to logview, which should
+    now tile with the rest.
   - then remove the status bar
   - what about logview?  It seems to want to be at the bottom
     . Could make it just a window inside seq, have it tile with the rest.
