@@ -59,6 +59,7 @@ import qualified Util.Log as Log
 import qualified Util.Num as Num
 import qualified Util.Vector
 
+import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Perf as Perf
 import qualified Cmd.PlayUtil as PlayUtil
@@ -314,24 +315,26 @@ writeLogs blockId perf = unless (Cmd.perfLogsWritten perf) $ do
 --
 -- This means that 34 blocks were cached, totally 6742 events.  104 blocks
 -- were not cached due to control damage, and 1 more due to track block damage.
--- The reasons are from 'Derive.Cache.findGeneratorCache'.  They keys are
--- prefixed with a tilde to make them sort last in the logview status line.
+-- The reasons are from 'Derive.Cache.findGeneratorCache'.
 --
 -- 'Cmd.Repl.LPerf.cacheStats' gives a more complete summary.
 recordCacheStats :: Cmd.M m => [Log.Msg] -> m ()
 recordCacheStats logs = do
     let (rederived, cached) = extractCacheStats getBlockId logs
-    Cmd.setGlobalStatus "~C" $ "[" <> showt (length cached) <> " / "
+    Cmd.setStatusLogview Config.statusCacheStats $ Just $
+        "[" <> showt (length cached) <> " / "
         <> showt (Num.sum (map snd cached)) <> "] "
         <> elide (Text.unwords (map (Id.identName . fst) cached))
-    statusKeys <- Cmd.gets (Map.keysSet . Cmd.stateGlobalStatus)
-    let keys = map (("~X "<>) . fst) rederived
-        gone = Set.filter ("~X " `Text.isPrefixOf`) $
+    statusKeys <- Cmd.gets (Set.map snd . Map.keysSet . Cmd.stateGlobalStatus)
+    let status = snd Config.statusCacheRederived <> " "
+    let keys = map ((status<>) . fst) rederived
+        gone = Set.filter (status `Text.isPrefixOf`) $
             statusKeys Set.\\ Set.fromList keys
     forM_ (zip keys (map snd rederived)) $ \(key, blockIds) ->
-        Cmd.setGlobalStatus key $ "[" <> showt (length blockIds) <> "] "
+        Cmd.setStatusLogview (fst Config.statusCacheRederived, key) $ Just $
+            "[" <> showt (length blockIds) <> "] "
             <> elide (Text.unwords (map Id.identName blockIds))
-    forM_ (Set.toList gone) $ \key -> Cmd.setGlobalStatus key ""
+    forM_ (Set.toList gone) $ \key -> Cmd.setStatusLogview (1100, key) Nothing
     where
     maxChars = 45
     elide s

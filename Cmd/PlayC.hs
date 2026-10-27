@@ -164,11 +164,9 @@ handleImStatus uiChan rootBlockId = \case
                 liftIO $ Sync.gcWaveforms uiChan
             -- Only show the GC stats when rendering the root block.
             whenJust mbStats $ \stats ->
-                whenJustM Ui.lookupRootId $ \scoreRoot ->
-                    when (scoreRoot == rootBlockId) $
-                        -- TODO put this at the end?  Or just delete it.
-                        Cmd.setGlobalStatus "im cache" $
-                            Pretty.bytes 0 (ImGc._remaining stats)
+                whenM ((== Just rootBlockId) <$> Ui.lookupRootId) $
+                    Cmd.setStatus Config.statusImCache $ Just $
+                        Pretty.bytes 0 (ImGc._remaining stats)
     _ -> pure ()
 
 startImProgress :: Fltk.Channel -> BlockId -> Cmd.CmdT IO ()

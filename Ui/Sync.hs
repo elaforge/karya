@@ -282,7 +282,7 @@ printDebug uiChan viewId =
 -- error-prone imperative code.  I'd like to factor it better but I don't know
 -- how.
 --
--- Also, set_style occurs in a lot of places and has to be transformed in the
+-- Also, setStyle occurs in a lot of places and has to be transformed in the
 -- same way every time.  The problem is that each case has a large and
 -- overlapping set of required data, and it comes from different places.  Also
 -- work is expressed in multiple places, e.g. CreateView contains all the stuff
@@ -300,15 +300,15 @@ runUpdate :: (BlockId -> [ViewId]) -> Track.TrackSignals
     -> Track.SetStyleHigh -> Update.DisplayUpdate -> Ui.StateId [Fltk.Fltk ()]
     -- I'd like to put the various args in a StateT, but so far it's not worth
     -- the annoyance of having to lift the Ui.M operations.
-runUpdate viewsOf trackSignals setStyle update = case update of
+runUpdate viewsOf trackSignals setStyle = \case
     Update.View viewId update ->
         updateView trackSignals setStyle viewId update
     Update.Block blockId update ->
         updateBlock viewsOf trackSignals setStyle blockId update
     Update.Track trackId update ->
         updateTrack viewsOf setStyle trackId update
-    Update.Ruler rulerId ->
-        updateRuler viewsOf setStyle rulerId
+    Update.Ruler rulerId -> updateRuler viewsOf setStyle rulerId
+    Update.GlobalStatus m -> pure [BlockC.setGlobalStatus m]
     Update.State () -> pure []
 
 updateView :: Track.TrackSignals -> Track.SetStyleHigh -> ViewId

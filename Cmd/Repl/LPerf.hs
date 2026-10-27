@@ -627,7 +627,7 @@ setChordStatus viewId maybeSel = case maybeSel of
     Just (sel, blockId, maybeTrackId) ->
         set . Just . showChord
             =<< chordAt blockId maybeTrackId (Selection.selPoint sel)
-    where set = Cmd.setViewStatus viewId Config.statusChord
+    where set = Cmd.setStatus Config.statusChord
 
 -- | Show the ratios of the frequencies of the notes at the time of the current
 -- selection.  They are sorted by their track-order, and the track with the

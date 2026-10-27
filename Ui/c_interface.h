@@ -24,7 +24,10 @@ void ui_awake();
 int get_ui_msgs(UiMsg **msgs);
 void clear_ui_msgs();
 
+// global
+
 int get_screens(IRect **screens);
+void set_global_status(int order, const char *key, const char *val);
 
 // Block view
 

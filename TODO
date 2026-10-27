@@ -5,7 +5,7 @@ LEGEND
 
 in progress:
   + simplify rulers:
-  + extract ky and tscore to external file: ky separate file:
+  * extract ky and tscore to external file: ky separate file:
   - scales
     . Heal the Derive.Scale.All and All2 split.  Decide if I want to set scale
       with scale= or with call `scale ...`.
@@ -120,19 +120,28 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - remove 'mappend = (<>)'
+  - Allow UiDamage to directly carry Updates:
+    _bringToFront, _titleFocus, _globalStatus
+  - github CI broken again
+    /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
+    CMake Generate step failed.  Build files cannot be regenerated correctly.
   - bug: playback loses the playback marker.
     . Seems like when that happens space doesn't stop, but just starts again.
     . It thinks playing is done, but keeps playing.
     . Can't reproduce it now, it used to happen constantly on sinom-ladrang
+    . I think it happens when play speed is slower!
+  - bali: saih pitu should go 1-7, this 3# and 6# stuff is stupid
+    . Also should be able to map flat, not in accidentals.
   - bali: how to cancel finals if they coincide?
     cancel-pasang?  cancel?  Should be cancel-pasang, but it makes finals too
     long.
-  - bali: gangsa should have ngorek, but without the gender damping.
   - edit block name from the UI, no need to LBlock.rename?
     . Would be nice to edit in the window title, but probably can't.
+      Besides I'd like to remove the title.
     . Or edit by clicking the text in skeleton area.  Shift and cmd taken,
       maybe shift+cmd click?
-
+    . Just never going to remember this though.
   - I want some kind of automatically dump to text, so eg I can print out
     kendang parts.  Or at least display them in a compact way.
   - This in turn is revealing that horizontal really is more compact when
@@ -144,15 +153,6 @@ UNSORTED
     can I change im to track mute?
     . Actually, this is what disable was for, no?  It's still awkward that
       mute and disable are different for MIDI and im.
-  - all the window management is fussy.  I'd like more like automatic tiling,
-    e.g. window expands automatically and retiles.
-    . Also if I can automatically adjust track width.  That's more tricky
-      since that's what I turned off symbol wrapping for, but should be
-      possible.
-    . I still want a borderless tiling window manager for this.
-      I could write it myself internally, but I'll also want a terminal,
-      and possibly logview and instrument browser.
-    . Could still do it internally, if I embed a terminal emulator.
   - bali: kotekan can't do saih pitu!
     . The high level way would be switch key, but it seems like the key
       boundaries may be a bit fuzzy?
@@ -1703,6 +1703,47 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management:
+  * Status in every window is redundant.  What if I put it in the top menubar?
+    . Cmd.setGlobalStatus -> logview
+    . Cmd.setStatus -> window?
+    . Add a fltk "set menubar", then just replace them with that.
+    . What if I put in last cmd name?  Could be useful when I hit a random key
+      and want to undo.
+    . Then just remove that bottom bar.
+    . I can't necessarily fit much though, because big font and the camera
+      blocking.
+    . Fl_Sys_Menu_Bar
+    . window_menu_style(no_window_menu)
+    . Have to get Cmd.setStatus and Cmd.setGlobalStatus to
+      Sync.setGlobalStatus.  I guess emit a special Update that directly calls
+      it?
+    . Did I already have one of those?
+    . Yes, Update._bringToFront and _titleFocus.
+      Follow the pattern would be have a _globalStatus Update.
+      Possible refactor is to accumulate Updates directly in UiDamage.
+  - then remove the status bar
+  - what about logview?  It seems to want to be at the bottom
+    . Could make it just a window inside seq, have it tile with the rest.
+    . But then I need some amount of horizontal tiling.  I suppose I could
+      make it span the whole bottom to make it simple.
+    . Or just set a constant width, it's not that complicated to tile.
+  steps:
+    - auto tile, when windows change size or position, automatically retile
+    - auto width for windows.  Like continual Views.resizeToFit
+  End goal:
+    . Tiled decorationless windows, can drag to rearrange or use keys.
+    . Windows automatically sized to fit tracks.  No horizontal scroll.
+    . Tracks automatically sized to fit text.
+      This is hard due to wrapping.
+    ? If I do automatic size, do I need merged tracks?
+      I think yes, because common case is still "" notes.
+      It doesn't make sizing much more complicated, just add widths.
+  automatic track widths:
+      . ViewConfig.setSuggestedTrackWidths -> Block.trackSuggestedWidth
+        Ui.setSuggestedTrackWidths -> UiMsg.UpdateTrackWidth width suggested
+        fltk suggested_width
+      . This is sent along with track width.
+      . How about a heuristic that tries to find the max but ignores outliers.
   - can I make OS X omit the jellybeans?
     . Yes, remove all with win->clear_border(), but can maybe make it
       draggable like:
@@ -1713,6 +1754,15 @@ window management:
       auto-size to work with wrapped words.
     . I think the blank space on the right is useless.
       Also I almost never want horizontal scrolling.
+  . all the window management is fussy.  I'd like more like automatic tiling,
+    e.g. window expands automatically and retiles.
+    . Also if I can automatically adjust track width.  That's more tricky
+      since that's what I turned off symbol wrapping for, but should be
+      possible.
+    . I still want a borderless tiling window manager for this.
+      I could write it myself internally, but I'll also want a terminal,
+      and possibly logview and instrument browser.
+    . Could still do it internally, if I embed a terminal emulator.
   - automatic window placement
     . I can just do full vertical
   - How about a key to exchange with neighbor window.

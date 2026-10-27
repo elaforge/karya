@@ -122,6 +122,7 @@ cancelUpdates updates = map fst $ filter (not . destroyed) $
     zip updates (drop 1 (List.tails updates))
     where
     destroyed (update, future) = case update of
+        Update.GlobalStatus {} -> False
         Update.View vid view -> case view of
             Update.DestroyView -> False
             _ -> any (== Update.View vid Update.DestroyView) future

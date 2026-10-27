@@ -181,6 +181,7 @@ shouldRecord :: Update.UiUpdate -> Bool
 shouldRecord = \case
     -- BlockConfig changes are only box colors, which I never need to save.
     Update.Block _ (Update.BlockConfig {}) -> False
+    Update.GlobalStatus {} -> False
     update -> not $ Update.isViewUpdate update
 
 commitTree :: SaveGitT.User -> Git.Repo -> Git.Tree -> Maybe Commit -> String
@@ -350,6 +351,7 @@ dumpDiff trackDir state =
     -- I use Left "" as a nop, so filter those out.
     first (filter (not . Text.null)) . Either.partitionEithers . map mk
     where
+    mk (Update.GlobalStatus {}) = Left ""
     mk (Update.View {}) = Left ""
     mk u@(Update.Block blockId _)
         | Just block <- Map.lookup blockId (Ui.stateBlocks state) =

@@ -610,7 +610,7 @@ data State = State
     -- instead of per-view.  So changes are logged with a special prefix so
     -- logview can catch them.  Really I only need this map to suppress log
     -- spam.
-    , stateGlobalStatus :: Map Text Text
+    , stateGlobalStatus :: Map (SortKey, Text) Text
     , statePlay :: PlayState
     , stateHooks :: Hooks
 
@@ -1487,26 +1487,32 @@ getInsertTracknum = do
 
 -- *** status
 
--- | This just calls 'Ui.setViewStatus', but all status setting should
--- go through here so they can be uniformly filtered or logged or something.
-setViewStatus :: M m => ViewId -> (Int, Text) -> Maybe Text -> m ()
-setViewStatus = Ui.setViewStatus
+type SortKey = Int
 
--- | Emit a special log msg that will cause log view to put this key and value
--- in its status bar.  A value of \"\" will cause logview to delete that key.
-setGlobalStatus :: M m => Text -> Text -> m ()
-setGlobalStatus key val = do
-    statusMap <- gets stateGlobalStatus
-    when (Map.lookup key statusMap /= Just val) $ do
-        modify $ \st ->
-            st { stateGlobalStatus = Map.insert key val statusMap }
-        Log.debug $ "global status: " <> key <> " -- " <> val
+-- | Set a global status field.
+setStatus :: M m => (SortKey, Text) -> Maybe Text -> m ()
+setStatus = setStatus_ False
+
+-- | Like 'setStatus', but emits a special log msg that will cause log view to
+-- put this key and value in its status bar.
+setStatusLogview :: M m => (SortKey, Text) -> Maybe Text -> m ()
+setStatusLogview = setStatus_ True
 
 -- | Set a status variable on all views.
-setStatus :: M m => (Int, Text) -> Maybe Text -> m ()
-setStatus key val = do
-    viewIds <- Ui.gets (Map.keys . Ui.stateViews)
-    forM_ viewIds $ \viewId -> setViewStatus viewId key val
+setStatus_ :: M m => Bool -> (SortKey, Text) -> Maybe Text -> m ()
+setStatus_ toLogview key mbVal = do
+    statusMap <- gets stateGlobalStatus
+    when (Map.lookup key statusMap /= mbVal) $ do
+        modify $ \st -> st
+            { stateGlobalStatus = case mbVal of
+                Just val -> Map.insert key val statusMap
+                Nothing -> Map.delete key statusMap
+            }
+        -- For now let's put it in both logview and global status.
+        when toLogview $ Log.debug $
+            "global status: " <> snd key <> " -- " <> fromMaybe "" mbVal
+        Ui.damage $ mempty
+            { Update._globalStatus = Map.singleton key mbVal }
 
 -- ** lookup instrument
 

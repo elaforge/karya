@@ -85,6 +85,10 @@ logDir = "log"
 
 -- * status view
 
+-- Global status fields.  These are enumerated and ordered here so
+-- there's one globally visible order.  Keys starting with "_" are not
+-- displayed.
+
 -- ** per-view
 
 -- | The block status bar is not very wide, so it's important to control what
@@ -97,11 +101,11 @@ statusChord = (7, "chord")
 
 -- | Control value, if this is a control track.
 statusControl :: (SortKey, Text)
-statusControl = (6, "c")
+statusControl = (9, "c")
 
 -- | Selection start and range.
 statusSelection :: (SortKey, Text)
-statusSelection = (8, "s")
+statusSelection = (8, "_sel")
 
 -- | Selected TrackId.
 statusTrackId :: (SortKey, Text)
@@ -115,23 +119,23 @@ statusZoom = (10, "z")
 
 -- | Base octave of the kbd note entry.
 statusOctave :: (SortKey, Text)
-statusOctave = (0, "8")
+statusOctave = (0, "8v")
 
 -- | Current time step.
 statusStep :: (SortKey, Text)
-statusStep = (1, "t")
+statusStep = (1, "ts")
 
 -- | Various record flags.  Most are reflected in the color of the edit box,
 -- but the secondary ones go here.
 statusRecord :: (SortKey, Text)
-statusRecord = (4, "r")
+statusRecord = (4, "rec")
 
 -- | Text of the last note, even if it didn't create an event.  Useful to know
 -- what a key would enter.
 statusNote :: (SortKey, Text)
-statusNote = (5, "n")
+statusNote = (5, "_n")
 
--- | Track 'Cmd.state_note_text', which is the previously entered note track
+-- | Track 'Cmd.stateNoteText', which is the previously entered note track
 -- text.  This is useful e.g. to set an attribute and maintain that for
 -- several notes in a row.
 statusNoteText :: (SortKey, Text)
@@ -141,6 +145,39 @@ statusNoteText = (5, "note")
 statusIntegrateSource :: (SortKey, Text)
 statusIntegrateSource = (8, "src")
 
+-- ** global
+
+statusSaveFile :: (SortKey, Text)
+statusSaveFile = (100, "save")
+
+statusPlayStep :: (SortKey, Text)
+statusPlayStep = (100, "play-step")
+
+statusPlayMult :: (SortKey, Text)
+statusPlayMult = (50, "play-mult")
+
+statusTempo :: (SortKey, Text)
+statusTempo = (60, "tempo")
+
+statusRecordedActions :: (SortKey, Text)
+statusRecordedActions = (150, "acts")
+
+statusInstrumentAttrs :: (SortKey, Text)
+statusInstrumentAttrs = (20, "attrs")
+
+statusInstrument :: (SortKey, Text)
+statusInstrument = (15, "inst")
+
+statusImCache :: (SortKey, Text)
+statusImCache = (500, "im")
+
+statusCacheStats :: (SortKey, Text)
+statusCacheStats = (1000, "~C")
+
+-- TODO the ~X is just a prefix, there are a bunch of them with reasons
+-- it didn't cache.
+statusCacheRederived :: (SortKey, Text)
+statusCacheRederived = (1100, "~X")
 
 -- * repl
 

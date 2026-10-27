@@ -207,7 +207,7 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
         _ -> pure Cmd.Continue
 unsyncedUiUpdates _ = pure Cmd.Continue
 
--- | Subset of unsynced_ui_updates that operates on Ui.State.
+-- | Subset of unsyncedUiUpdates that operates on Ui.State.
 --
 -- TODO Ui.M proves it doesn't do Cmd.M things, but it makes it polymorphic.
 -- But, it's in the same module as its caller so should get monomorphized, so
@@ -387,6 +387,7 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
 
 -- ** hooks
 
+-- | These run on each selection change.
 defaultSelectionHooks :: [[(ViewId, Maybe Cmd.TrackSelection)]
     -> Cmd.CmdId ()]
 defaultSelectionHooks =
@@ -466,14 +467,14 @@ editColor mode = case mode of
     Cmd.MethodEdit -> Config.methodEditColor
 
 syncStepStatus :: Cmd.M m => Cmd.EditState -> m ()
-syncStepStatus st = do
-    let stepStatus = TimeStep.showTimeStep (Cmd.stateTimeStep st)
-        durStatus =
-            orient <> TimeStep.showTimeStep (Cmd.stateNoteDuration st)
-        orient = case Cmd.stateNoteOrientation st of
-            Types.Positive -> "+"
-            Types.Negative -> "-"
+syncStepStatus st =
     Cmd.setStatus Config.statusStep $ Just $ stepStatus <> durStatus
+    where
+    stepStatus = TimeStep.showTimeStep (Cmd.stateTimeStep st)
+    durStatus = orient <> TimeStep.showTimeStep (Cmd.stateNoteDuration st)
+    orient = case Cmd.stateNoteOrientation st of
+        Types.Positive -> "+"
+        Types.Negative -> "-"
 
 syncOctaveStatus :: Cmd.M m => Cmd.EditState -> m ()
 syncOctaveStatus st = do
@@ -484,35 +485,45 @@ syncOctaveStatus st = do
     Cmd.setStatus Config.statusOctave (Just (showt octave))
 
 syncRecordedActions :: Cmd.M m => Cmd.RecordedActions -> m ()
-syncRecordedActions actions = Cmd.setGlobalStatus "rec" $
-    Text.intercalate ", " [Text.singleton i <> "-" <> pretty act |
-        (i, act) <- Map.toAscList actions]
+syncRecordedActions actions =
+    Cmd.setStatus Config.statusRecordedActions $
+        if Map.null actions then Nothing else Just $
+            Text.intercalate ", "
+                [ Text.singleton i <> "-" <> pretty act
+                | (i, act) <- Map.toAscList actions
+                ]
 
 syncInstrumentAttributes :: Cmd.M m =>
     Map ScoreT.Instrument Attrs.Attributes -> m ()
 syncInstrumentAttributes instAttrs =
-    Cmd.setGlobalStatus "attrs" $ Text.unwords
-        [ ShowVal.showVal inst <> ":" <> ShowVal.showVal attrs
-        | (inst, attrs) <- Map.toAscList instAttrs
-        ]
+    Cmd.setStatus Config.statusInstrumentAttrs $ if Map.null instAttrs
+        then Nothing else Just $ Text.unwords
+            [ ShowVal.showVal inst <> ":" <> ShowVal.showVal attrs
+            | (inst, attrs) <- Map.toAscList instAttrs
+            ]
 
 syncPlayState :: Cmd.M m => Cmd.PlayState -> m ()
 syncPlayState st = do
-    Cmd.setGlobalStatus "play-step" $
-        TimeStep.showTimeStep (Cmd.statePlayStep st)
-    Cmd.setGlobalStatus "play-mult" $
-        ShowVal.showVal (Cmd.statePlayMultiplier st)
+    Cmd.setStatus Config.statusPlayStep $
+        if Cmd.statePlayStep st == Cmd.statePlayStep Cmd.initialPlayState
+            then Nothing
+            else Just $ TimeStep.showTimeStep (Cmd.statePlayStep st)
+    Cmd.setStatus Config.statusPlayMult $
+        if Cmd.statePlayMultiplier st == 1
+            then Nothing
+            else Just $ ShowVal.showVal (Cmd.statePlayMultiplier st)
 
 syncSaveFile :: Cmd.M m => FilePath -> Maybe Cmd.Writable -> m ()
 syncSaveFile scorePath writable =
-    Cmd.setGlobalStatus "save" $ case writable of
-        Nothing -> ""
-        Just Cmd.ReadWrite -> txt scorePath
-        Just Cmd.ReadOnly -> txt scorePath <> " (ro)"
+    Cmd.setStatus Config.statusSaveFile $ case writable of
+        Nothing -> Nothing
+        Just Cmd.ReadWrite -> Just $ txt scorePath
+        Just Cmd.ReadOnly -> Just $ txt scorePath <> " (ro)"
 
 syncDefaults :: Cmd.M m => UiConfig.Default -> m ()
 syncDefaults (UiConfig.Default tempo) =
-    Cmd.setGlobalStatus "tempo" (if tempo == 1 then "" else pretty tempo)
+    Cmd.setStatus Config.statusTempo $
+        if tempo == 1 then Nothing else Just (pretty tempo)
 
 -- Zoom is actually not very useful, so this is disabled for now.  I'll leave
 -- it here and the callers in place instead of deleting them so if I change my
@@ -529,30 +540,30 @@ syncZoomStatus _ = pure ()
 syncSelectionStatus :: Cmd.M m => ViewId -> Maybe Cmd.TrackSelection -> m ()
 syncSelectionStatus viewId = \case
     Nothing -> do
-        set Config.statusSelection Nothing
-        set Config.statusTrackId Nothing
+        Cmd.setStatus Config.statusSelection Nothing
+        Cmd.setStatus Config.statusTrackId Nothing
     Just (sel, blockId, maybeTrackId) -> do
         ns <- Ui.getNamespace
         startSecs <- realtime blockId maybeTrackId $ Sel.min sel
         endSecs <- realtime blockId maybeTrackId $ Sel.max sel
-        set Config.statusSelection $
+        Cmd.setStatus Config.statusSelection $
             Just $ selectionStatus sel startSecs endSecs
-        set Config.statusTrackId $
+        Cmd.setStatus Config.statusTrackId $
             Just $ trackSelectionStatus ns sel maybeTrackId
         -- This didn't seem too useful, but maybe I'll change my mind?
-        -- Info.set_instrument_status block_id (Sel.cur_track sel)
+        -- Info.setInstrumentStatus blockId (Sel.curTrack sel)
     where
-    set = Cmd.setViewStatus viewId
     realtime blockId maybeTrackId t = justm Perf.lookupRoot $ \perf ->
         Perf.lookupRealtime perf blockId maybeTrackId t
 
 selectionStatus :: Sel.Selection -> Maybe RealTime -> Maybe RealTime -> Text
 selectionStatus sel startSecs endSecs =
-    showRange showScore (Sel.min sel) (Sel.max sel) <> "t"
-    `Texts.unwords2` case get startSecs endSecs of
-        Just (start, end) -> showRange showReal start end <> "s"
-        Nothing -> ""
+    scoreRange <> "t" `Texts.unwords2` case get startSecs endSecs of
+        Just (start, end) | realRange /= scoreRange -> realRange <> "s"
+            where realRange = showRange showReal start end
+        _ -> ""
     where
+    scoreRange = showRange showScore (Sel.min sel) (Sel.max sel)
     get (Just a) (Just b) = Just (a, b)
     get (Just a) Nothing = Just (a, a)
     get Nothing (Just b) = Just (b, b)
@@ -582,9 +593,9 @@ trackSelectionStatus ns sel maybeTrackId =
 syncSelectionControl :: Cmd.M m => ViewId -> Maybe Cmd.TrackSelection -> m ()
 syncSelectionControl viewId (Just (sel, blockId, Just trackId)) = do
     status <- trackControl blockId trackId (Selection.selPoint sel)
-    Cmd.setViewStatus viewId Config.statusControl $ ("c"<>) <$> status
+    Cmd.setStatus Config.statusControl $ ("c"<>) <$> status
 syncSelectionControl viewId _ =
-    Cmd.setViewStatus viewId Config.statusControl Nothing
+    Cmd.setStatus Config.statusControl Nothing
 
 -- | This uses 'Cmd.perfTrackSignals' rather than 'Cmd.perfTrackDynamic'
 -- because track dynamics have the callers controls on a control track

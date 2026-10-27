@@ -68,22 +68,27 @@ data UiDamage = UiDamage
     -- | If the TrackNum is set, set keyboard focus on that track's title.
     -- Otherwise, focus on the block title.
     , _titleFocus :: Maybe (ViewId, Maybe TrackNum)
+    -- | Trigger 'Sync.setGlobalStatus'  TODO also candidate for direct Update
+    , _globalStatus :: Status
     -- | This is purely to trigger 'isScoreDamage'.
-    -- TODO: Ui.state_config changes should do this so Diff.score_changed
+    -- TODO: Ui.stateConfig changes should do this so Diff.scoreChanged
     -- dosen't need to compare UiConfig.Config each time, but modification
     -- happens through lenses...
     , _scoreDamage :: Bool
     } deriving (Eq, Show, Generics.Generic)
 
+-- | Map (order, key) value.  Nothing deletes the key, Just "" displays only
+-- the key.
+type Status = Map (Int, Text) (Maybe Text)
+
 instance Semigroup UiDamage where
-    (<>)    (UiDamage v1 b1 t1 r1 bring1 title1 sd1)
-            (UiDamage v2 b2 t2 r2 bring2 title2 sd2) =
+    (<>)    (UiDamage v1 b1 t1 r1 bring1 title1 stat1 sd1)
+            (UiDamage v2 b2 t2 r2 bring2 title2 stat2 sd2) =
         UiDamage (v1<>v2) (b1<>b2) (Maps.mappend t1 t2) (r1<>r2)
-            (bring1<>bring2) (title1<|>title2) (sd1||sd2)
+            (bring1<>bring2) (title1<|>title2) (stat1<>stat2) (sd1||sd2)
 
 instance Monoid UiDamage where
-    mempty = UiDamage mempty mempty mempty mempty mempty Nothing False
-    mappend = (<>)
+    mempty = UiDamage mempty mempty mempty mempty mempty Nothing mempty False
 
 instance Pretty UiDamage where format = Pretty.formatG_
 
@@ -106,6 +111,7 @@ data Update t u
     -- | Since I expect rulers to be changed infrequently, the only kind of
     -- ruler update is a full update.
     | Ruler RulerId
+    | GlobalStatus Status -- ^ See 'BlockC.setGlobalStatus'
     | State u
     deriving (Eq, Show)
 
@@ -168,6 +174,7 @@ instance DeepSeq.NFData (Update t u) where
         Block blockId update -> blockId `seq` update `seq` ()
         Track trackId update -> trackId `seq` update `seq` ()
         Ruler rulerId -> rulerId `seq` ()
+        GlobalStatus m -> DeepSeq.rnf m
         State u -> u `seq` ()
 
 instance (Pretty t, Pretty u) => Pretty (Update t u) where
@@ -179,6 +186,7 @@ instance (Pretty t, Pretty u) => Pretty (Update t u) where
         Track trackId update -> Pretty.constructor "Track"
             [Pretty.format trackId, Pretty.format update]
         Ruler rulerId -> Pretty.constructor "Ruler" [Pretty.format rulerId]
+        GlobalStatus m -> Pretty.constructor "GlobalStatus" [Pretty.format m]
         State update -> Pretty.constructor "State" [Pretty.format update]
 
 instance Pretty View where
@@ -244,6 +252,7 @@ updateId = \case
     Block blockId _ -> ident blockId
     Track trackId _ -> ident trackId
     Ruler rulerId -> ident rulerId
+    GlobalStatus {} -> Nothing
     State st -> case st of
         Config {} -> Nothing
         CreateBlock blockId _ -> ident blockId
@@ -270,10 +279,11 @@ toDisplay = \case
         BlockTrack {} -> Nothing
     Track tid update -> Just $ Track tid update
     Ruler rid -> Just $ Ruler rid
+    GlobalStatus m -> Just $ GlobalStatus m
     State {} -> Nothing
 
 toUi :: UiDamage -> [UiUpdate]
-toUi (UiDamage { _tracks, _rulers, _bringToFront, _titleFocus }) = concat
+toUi damage = concat
     [ [ Track tid $ maybe TrackAllEvents (uncurry TrackEvents) mbRange
       | (tid, range) <- Map.toList _tracks
       , Just mbRange <- [Ranges.extract1 range]
@@ -282,8 +292,12 @@ toUi (UiDamage { _tracks, _rulers, _bringToFront, _titleFocus }) = concat
     , map (flip View BringToFront) (Set.toList _bringToFront)
     , maybe [] (\(vid, tracknum) -> [View vid (TitleFocus tracknum)])
         _titleFocus
+    , [GlobalStatus _globalStatus | _globalStatus /= mempty ]
     ]
     -- views and blocks not converted, but they tell diff where to look.
+    where
+    UiDamage { _tracks, _rulers, _bringToFront, _titleFocus, _globalStatus }
+        = damage
 
 -- | Reduce a UiUpdate to its corresponding UiDamage.  UiUpdates are more
 -- specific, so this is discarding information, which I'll have to recover
@@ -302,6 +316,7 @@ toDamage = \case
         BringToFront {} -> mempty
         TitleFocus {} -> mempty
         _ -> viewDamage viewId
+    GlobalStatus m -> mempty { _globalStatus = m }
     Block blockId _ -> blockDamage blockId
     Track trackId track -> trackDamage trackId $ case track of
         TrackEvents s e -> Ranges.range s e
@@ -334,7 +349,7 @@ isViewUpdate = \case
         _ -> False
     _ -> False
 
--- | Score damage is used by Diff.score_changed to determine if a change has
+-- | Score damage is used by Diff.scoreChanged to determine if a change has
 -- happened which is worthy of saving to disk, or recording for undo.
 isScoreDamage :: UiDamage -> Bool
 isScoreDamage (UiDamage { _tracks, _rulers, _scoreDamage }) =

@@ -35,6 +35,7 @@
 module Ui.BlockC (
     -- * query
     getScreens
+    , setGlobalStatus
     -- * view creation
     , createView, destroyView, getViewStatus
     -- ** set other attributes
@@ -129,6 +130,20 @@ getScreens = alloca $ \screenspp -> do
 
 foreign import ccall "get_screens"
     cGetScreens :: Ptr (Ptr Rect.Rect) -> IO Int
+
+-- * global
+
+-- | Nothing deletes the key.
+setGlobalStatus :: Map (Int, Text) (Maybe Text) -> Fltk ()
+setGlobalStatus orderVals =
+    fltk "setGlobalStatus" () $ mapM_ set (Map.toList orderVals)
+    where
+    set ((order, key), mbVal) = FFI.withText key $ \keyp ->
+        maybe ($ nullPtr) FFI.withText mbVal $ \valp ->
+            cSetGlobalStatus (FFI.cInt order) keyp valp
+
+foreign import ccall "set_global_status"
+    cSetGlobalStatus :: CInt -> CString -> CString -> IO ()
 
 -- * view creation
 

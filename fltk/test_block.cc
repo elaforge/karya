@@ -419,6 +419,10 @@ timeout_func(void *unused)
 
         // block.floating_open(1, ScoreTime(16), "floaty boaty", 20, 20);
         // set_suggested_track_widths(&block);
+        BlockWindow::set_global_status(99, "end", "end");
+        BlockWindow::set_global_status(1, "_1", "hi");
+        BlockWindow::set_global_status(4, "4", "there");
+        BlockWindow::set_global_status(2, "2", "mid");
         return;
     } else if (n == 1) {
     } else if (n == 2) {
@@ -479,9 +483,12 @@ int
 main(int argc, char **argv)
 {
     handle_argv(argc, argv);
-    Fl_Sys_Menu_Bar menu(0, 0, 0, 0, nullptr);
-    menu.add("Window/blorp", 0, menu_cb, nullptr, FL_MENU_TOGGLE);
-    menu.show();
+
+    // Fl_Sys_Menu_Bar menu(0, 0, 0, 0, nullptr);
+    // menu.add("Window/blorp", 0, menu_cb, nullptr, FL_MENU_TOGGLE);
+    // menu.add("blab/glob", 0, menu_cb, nullptr, FL_MENU_TOGGLE);
+    // menu.show();
+
     // check for focused, diamond for minimized
 
     BlockConfig config = block_config();

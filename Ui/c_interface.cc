@@ -58,6 +58,8 @@ clear_ui_msgs()
     MsgCollector::get()->clear();
 }
 
+// global
+
 int
 get_screens(IRect **screens)
 {
@@ -71,6 +73,11 @@ get_screens(IRect **screens)
     return count;
 }
 
+void
+set_global_status(int order, const char *key, const char *val)
+{
+    BlockWindow::set_global_status(order, key, val);
+}
 
 // Block view
 

@@ -19,6 +19,7 @@ import qualified Util.Lists as Lists
 import qualified Util.Pretty as Pretty
 import qualified Util.Trees as Trees
 
+import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Perf as Perf
 import qualified Derive.ParseTitle as ParseTitle
@@ -198,7 +199,7 @@ showRuns = concatMap showRun . Lists.splitBetween (\a b -> a+1 < b)
     showRun xs = map showt xs
 
 
--- * set_instrument_status
+-- * setInstrumentStatus
 
 -- | Stick some handy info about the current instrument into the status.
 --
@@ -207,7 +208,7 @@ showRuns = concatMap showRun . Lists.splitBetween (\a b -> a+1 < b)
 setInstrumentStatus :: Cmd.M m => BlockId -> TrackNum -> m ()
 setInstrumentStatus blockId tracknum = do
     status <- getTrackStatus blockId tracknum
-    whenJust status $ Cmd.setGlobalStatus "inst"
+    Cmd.setStatus Config.statusInstrument status
 
 -- | Looks like:
 -- title (tracknum): inst_name, allocation, [control tracks]

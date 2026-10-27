@@ -30,6 +30,9 @@ import Types
 getScreens :: IO [Rect.Rect]
 getScreens = pure [Rect.xywh 0 0 800 600]
 
+setGlobalStatus :: Map (Int, Text) (Maybe Text) -> Fltk ()
+setGlobalStatus _ = fltk $ pure ()
+
 -- * view creation
 
 createView :: ViewId -> Text -> Rect.Rect -> Block.Config -> Fltk ()

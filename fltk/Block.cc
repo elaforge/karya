@@ -4,6 +4,9 @@
 
 #include <sstream>
 #include <vector>
+#include <algorithm>
+
+#include <FL/Fl_Sys_Menu_Bar.H>
 
 #include "EventTrack.h"
 #include "MsgCollector.h"
@@ -859,14 +862,81 @@ BlockWindow::resize(int x, int y, int w, int h)
     reentrant--;
 }
 
+Fl_Sys_Menu_Bar &
+BlockWindow::sys_menu()
+{
+    static Fl_Sys_Menu_Bar menu(0, 0, 0, 0, nullptr);
+    return menu;
+}
 
 void
 BlockWindow::initialize(Config::FreeHaskellFunPtr free_haskell_fun_ptr)
 {
+    sys_menu().window_menu_style(Fl_Sys_Menu_Bar::no_window_menu);
+    sys_menu().show();
+
     Config::_free_haskell_fun_ptr = free_haskell_fun_ptr;
     // Setup event notification when a screen is added or removed.
     Fl::add_handler(MsgCollector::event_handler);
     MsgCollector::get()->screen_update();
+}
+
+// Global status values are empty no-op top level menus at the front of the
+// system menu bar.  Each is identified by (order, key), and they are displayed
+// sorted by that.
+void
+BlockWindow::set_global_status(int order, const char *key, const char *val)
+{
+    // DEBUG("status " << order << " '" << (key ? key : "") << "' : '"
+    //     << (val ? val : "") << "'");
+    // The (order, key) of each status menu currently in the menu bar, in
+    // display order.
+    static std::vector<std::pair<int, std::string>> entries;
+
+    std::pair<int, std::string> entry(order, key);
+    auto it = std::lower_bound(entries.begin(), entries.end(), entry);
+    bool exists = it != entries.end() && *it == entry;
+    // Array index of the menu.  Each menu is a FL_SUBMENU title followed by
+    // its terminator, so step over whole menus.
+    const Fl_Menu_Item *start = sys_menu().menu();
+    int index = start ? int(start->next(it - entries.begin()) - start) : 0;
+
+    if (!val) {
+        if (exists) {
+            // On a submenu title, this removes the whole submenu.
+            sys_menu().remove(index);
+            entries.erase(it);
+        }
+        return;
+    }
+
+    std::string label;
+    if (key && *key && *key != '_') {
+        label = key;
+    }
+    if (*val) {
+        if (!label.empty()) {
+            label += ": ";
+        }
+        label += val;
+    }
+    if (exists) {
+        // replace() sets the title verbatim.
+        sys_menu().replace(index, label.c_str());
+        return;
+    }
+    // insert() splits on '/' and treats '\\' and a leading '_' specially, so
+    // escape them to get a literal title.
+    std::string escaped;
+    for (char c : label) {
+        if (c == '/' || c == '\\' || c == '_') {
+            escaped += '\\';
+        }
+        escaped += c;
+    }
+    sys_menu().insert(index, escaped.c_str(), 0, nullptr, nullptr,
+        FL_SUBMENU);
+    entries.insert(it, entry);
 }
 
 

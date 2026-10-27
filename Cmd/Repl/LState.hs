@@ -96,6 +96,9 @@ setDefaultTempo t = Ui.modifyConfig $ UiConfig.default_#UiConfig.tempo #= t
 reloadKy :: Cmd.CmdT IO ()
 reloadKy = Ky.reload True Nothing
 
+getKy :: Ui.M m => m Text
+getKy = Ui.config#UiConfig.ky <#> Ui.get
+
 -- ** meta
 
 getMeta :: Cmd.CmdL UiConfig.Meta

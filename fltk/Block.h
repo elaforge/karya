@@ -34,6 +34,7 @@ skel_box  skel_display  ruler_group _____________        track_group
 #include <FL/Fl_Tile.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Sys_Menu_Bar.H>
 
 #include "Event.h"
 #include "EventTrack.h"
@@ -234,6 +235,8 @@ public:
     // This should be called once at app startup to do things that need to be
     // done once.
     static void initialize(Config::FreeHaskellFunPtr free_haskell_fun_ptr);
+    static Fl_Sys_Menu_Bar & sys_menu();
+    static void set_global_status(int order, const char *key, const char *val);
 protected:
     int handle(int evt) override;
 };

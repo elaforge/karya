@@ -197,7 +197,13 @@ maintainHistory :: Ui.State -> Cmd.State -> [Update.UiUpdate] -> IO Cmd.State
 maintainHistory uiState cmdState updates =
     saveHistory cmdState hist collect uncommitted
     where
-    (hist, collect, uncommitted) = updateHistory updates uiState cmdState
+    (hist, collect, uncommitted) =
+        updateHistory (filter wanted updates) uiState cmdState
+    wanted = \case
+        -- Status is derived from Cmd.State and Ui.State, reploying an old
+        -- status would desync it.  Also not worth recording undo.
+        Update.GlobalStatus {} -> False
+        _ -> True
 
 -- | Save the suppressed history, if there is any.
 recordSuppressed :: Cmd.CmdT IO ()
