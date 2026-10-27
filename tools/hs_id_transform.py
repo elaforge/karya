@@ -5,9 +5,10 @@
 This lexes just enough Haskell to skip string literals, char literals, line
 comments, (nested) block comments, numeric literals, and hsc2hs directives,
 then applies `transform` to each identifier in the code.  With --comments,
-it's inverted: code is left alone, and `transform` is applied to haddock-style
-'quoted' identifiers inside comments.  There are no flags for the
-transformation, just edit `transform`.
+it's inverted: code is left alone, and `transform` is applied to every
+identifier-looking word inside comments.  --haddock is like --comments, but
+only applies to haddock-style 'quoted' identifiers.  There are no flags for
+the transformation, just edit `transform`.
 """
 
 import argparse
@@ -67,12 +68,22 @@ GAP = re.compile(r'\\\s+\\')
 # reference.  The name is greedy so 'x'' is the name x'.
 QUOTED = re.compile(r"(?<![\w'])'((?:[A-Z][\w']*\.)*[^\W\d][\w']*)'(?!\w)")
 
+# Any identifier-looking word in a comment, possibly qualified, as M.x_y.
+# It can't directly follow an identifier char, so the 'x1f' in '0x1f' or 'rd'
+# in '3rd' are not words.
+WORD = re.compile(r"(?<!\w)(?:[A-Z][\w']*\.)*[^\W\d][\w']*")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('-i', '--in-place', action='store_true',
         help='modify files in place, instead of writing to stdout')
-    parser.add_argument('-c', '--comments', action='store_true',
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('-c', '--comments', action='store_const',
+        const=map_words, dest='comments',
+        help='transform only identifiers in comments, not code')
+    group.add_argument('--haddock', action='store_const',
+        const=map_quoted, dest='comments',
         help="transform only 'quoted' identifiers in comments, not code")
     parser.add_argument('file', nargs='*', help='default: stdin')
     args = parser.parse_args()
@@ -147,10 +158,11 @@ camel_omit = set([
 ])
 
 
-def map_idents(transform, source, comments=False):
+def map_idents(transform, source, comments=None):
     """Apply transform to each identifier in code, but not in strings or
-    comments.  If comments is True, instead apply it only to 'quoted'
-    identifiers in comments.
+    comments.  If comments is given, code is left alone, and instead
+    comments(transform, text) is applied to the text of each comment, e.g.
+    map_words or map_quoted.
     """
     out = []
     i = 0
@@ -178,8 +190,10 @@ def map_idents(transform, source, comments=False):
             i = j
         elif source.startswith('{-', i):
             j = block_comment_end(source, i)
+            # Other pragmas like LANGUAGE are not comments, so leave them alone.
             out.append(
-                map_quoted(transform, source[i:j]) if comments
+                comments(transform, source[i:j])
+                if comments and not source.startswith('{-#', i)
                 else source[i:j])
             i = j
         elif c == '#' and (m := DIRECTIVE.match(source, i)):
@@ -194,7 +208,7 @@ def map_idents(transform, source, comments=False):
                 j = source.find('\n', i)
                 j = end if j == -1 else j
             out.append(
-                map_quoted(transform, source[i:j]) if comments and is_comment
+                comments(transform, source[i:j]) if comments and is_comment
                 else source[i:j])
             i = j
         elif m := NUMBER.match(source, i):
@@ -211,14 +225,32 @@ def map_idents(transform, source, comments=False):
     return ''.join(out)
 
 
+def map_words(transform, comment):
+    """Apply transform to each identifier-looking word in a comment."""
+    def replace(m):
+        word = m.group()
+        # In 'x_y', the closing quote is not a prime.
+        close = ''
+        if word.endswith("'") and m.start() > 0 \
+                and comment[m.start()-1] == "'":
+            word, close = word[:-1], "'"
+        return transform_qualified(transform, word) + close
+    return WORD.sub(replace, comment)
+
+
 def map_quoted(transform, comment):
     """Apply transform to each 'quoted' identifier in a comment."""
     def replace(m):
-        *modules, name = m.group(1).split('.')
-        parts = [transform(m, False) for m in modules]
-        parts.append(transform(name, bool(modules)))
-        return "'" + '.'.join(parts) + "'"
+        return "'" + transform_qualified(transform, m.group(1)) + "'"
     return QUOTED.sub(replace, comment)
+
+
+def transform_qualified(transform, qualified):
+    """Apply transform to a possibly qualified name, as M.x_y."""
+    *modules, name = qualified.split('.')
+    parts = [transform(m, False) for m in modules]
+    parts.append(transform(name, bool(modules)))
+    return '.'.join(parts)
 
 
 def directive_end(source, i, brace):
