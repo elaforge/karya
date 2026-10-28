@@ -18,8 +18,8 @@ import Global
 
 -- | View zoom and time scroll offset.
 data Zoom = Zoom
-    { offset :: !TrackTime
-    , factor :: !Double
+    { offset :: TrackTime
+    , factor :: Double
     } deriving (Eq, Ord, Show, Read)
 
 instance Pretty Zoom where

@@ -34,14 +34,14 @@ import qualified Derive.Typecheck as Typecheck
 import           Global
 
 
-data Call call = Call !call ![Arg] deriving (Show)
-data Arg = Var | Given !Term deriving (Show)
-data Term = ValCall !Derive.ValCall ![Arg] | Literal !DeriveT.Val
+data Call call = Call call [Arg] deriving (Show)
+data Arg = Var | Given Term deriving (Show)
+data Term = ValCall Derive.ValCall [Arg] | Literal DeriveT.Val
     deriving (Show)
 
 -- | A Term whose Vars have been filled in.
 data ResolvedTerm =
-    RValCall !Derive.ValCall ![ResolvedTerm] | RLiteral !DeriveT.Val
+    RValCall Derive.ValCall [ResolvedTerm] | RLiteral DeriveT.Val
     deriving (Show)
 
 call :: Derive.ValCall -> [Arg] -> Arg

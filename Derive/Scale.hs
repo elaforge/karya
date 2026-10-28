@@ -63,9 +63,9 @@ call parser f = (go, Sig.parserDocs parser)
 data Definition
     -- | Fancy scales can configure themselves.  Since you can't just look at
     -- the Scale directly, it has the ScaleId (pattern, doc) extracted.
-    = Make !Pitch.ScaleId !(Text, Derive.DocumentedCall)
-        !(Env.Environ -> LookupScale -> Either DeriveT.PitchError Scale)
-    | Simple !Scale
+    = Make Pitch.ScaleId (Text, Derive.DocumentedCall)
+        (Env.Environ -> LookupScale -> Either DeriveT.PitchError Scale)
+    | Simple Scale
 
 scaleIdOf :: Definition -> Pitch.ScaleId
 scaleIdOf (Make scaleId _ _) = scaleId
@@ -141,8 +141,8 @@ transposePitch transposition scale environ octaves steps =
 
 -- | This is an inclusive pitch range, intended for instrument ranges.
 data Range = Range
-    { rangeBottom :: !Pitch.Pitch
-    , rangeTop :: !Pitch.Pitch
+    { rangeBottom :: Pitch.Pitch
+    , rangeTop :: Pitch.Pitch
     } deriving (Show, Eq)
 
 inRange :: Range -> Pitch.Pitch -> Bool

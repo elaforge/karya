@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 -- | Types for modules.  Theoretically tracker-independent.
 module Cmd.Load.ModT where
 import qualified Data.Bits as Bits
@@ -21,24 +22,24 @@ import           Global
 
 data Module = Module
     { _instruments :: IntMap Instrument
-    , _defaultTempo :: !Tempo
+    , _defaultTempo :: Tempo
     , _blocks :: [Block]
     -- | Name of sequence, '_blocks' indices.
     , _blockOrder :: Map Text [Int]
     } deriving (Eq, Show)
 
 data Tempo = Tempo
-    { _speed :: !Int -- ^ could be BPM, or some tempo value
-    , _frames :: !Int -- ^ number of divisions per line
+    { _speed :: Int -- ^ could be BPM, or some tempo value
+    , _frames :: Int -- ^ number of divisions per line
     } deriving (Eq, Show)
 
 data Instrument = Instrument
-    { _instrumentName :: !ScoreT.Instrument
-    , _volume :: !(Maybe Double)
+    { _instrumentName :: ScoreT.Instrument
+    , _volume :: Maybe Double
     } deriving (Eq, Show)
 
 data Block = Block
-    { _blockLength :: !Int
+    { _blockLength :: Int
     , _tracks :: [Track]
     } deriving (Eq, Show)
 
@@ -49,9 +50,9 @@ makeTrack :: [(Int, Line)] -> Track
 makeTrack = carryZeroes . IntMap.fromList
 
 data Line = Line
-    { _pitch :: !(Maybe Pitch.NoteNumber)
-    , _instrument :: !Int
-    , _commands :: ![Command]
+    { _pitch :: Maybe Pitch.NoteNumber
+    , _instrument :: Int
+    , _commands :: [Command]
     } deriving (Eq, Show)
 
 -- | 0 = no note
@@ -62,13 +63,13 @@ pitch p
     | otherwise = Just $ fromIntegral (p - 1)
 
 data Command
-    = Command !Text !Word8
-    | SetFrames !Int
-    | Volume !Double -- ^ 0 to 1
-    | VolumeSlide !Double -- ^ positive for up, negative for down
+    = Command Text Word8
+    | SetFrames Int
+    | Volume Double -- ^ 0 to 1
+    | VolumeSlide Double -- ^ positive for up, negative for down
     | CutBlock
     | CutNote
-    | DelayRepeat !Int !Int -- ^ delay frames, repeat each n frames
+    | DelayRepeat Int Int -- ^ delay frames, repeat each n frames
     deriving (Eq, Show)
 
 commands :: [(Int, Int)] -> [Command]

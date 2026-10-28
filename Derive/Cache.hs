@@ -69,14 +69,14 @@ instance Cacheable PSignal.PSignal where
 
 -- | Unfortunately caching is not entirely general, and cache invalidation
 -- works a bit differently for blocks and tracks.
-data Type = Block !BlockId
+data Type = Block BlockId
     -- | Cache a track.  For a note track, the set is its TrackId along with
     -- its children, so it knows what sort of damage will invalidate the cache.
     -- If the track has children, it's assumed to be inverting, so that it
     -- depends on all of its children.  For a control track, the set should be
     -- empty, since control tracks are not invalidated by damage on their
     -- children.
-    | Track !TrackId !(Set TrackId)
+    | Track TrackId (Set TrackId)
     deriving (Eq, Show)
 
 -- | If the given generator has a cache entry, relevant derivation context is
@@ -95,11 +95,11 @@ block blockId call args = cachingDeriver (Block blockId) range (call args)
         }
 
 data Range = Range
-    { _start :: !TrackTime
-    , _end :: !TrackTime
+    { _start :: TrackTime
+    , _end :: TrackTime
     -- | If True, these are the ranges of a negative event, which affects how
     -- control damage works.
-    , _negative :: !Bool
+    , _negative :: Bool
     } deriving (Show)
 
 -- | Cache a track, but only if it's not sliced and has a TrackId.

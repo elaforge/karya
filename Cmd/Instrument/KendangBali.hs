@@ -292,12 +292,12 @@ pang = Attrs.attr "pang" -- rim
 
 -- * general
 
-data PasangStroke = Wadon !Note | Lanang !Note | Both !Note !Note
+data PasangStroke = Wadon Note | Lanang Note | Both Note Note
     deriving (Eq, Ord, Show)
 
 -- | The attributes might have the stroke, or not, so it might be
 -- Note Plak plak, or Note Play mempty.
-data Note = Note !Stroke !Attrs.Attributes
+data Note = Note Stroke Attrs.Attributes
     deriving (Eq, Ord, Show)
 
 data Stroke

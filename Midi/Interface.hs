@@ -101,13 +101,13 @@ type Interface = RawInterface Message
 
 -- | Annotate a WriteMessage with additional control messages.
 data Message
-    = Midi !Midi.WriteMessage
+    = Midi Midi.WriteMessage
     -- | Turn off sounding notes on all devices and channels.
-    | AllNotesOff !RealTime
+    | AllNotesOff RealTime
     -- | Emit the messages for all devices that have been used.  This doesn't
     -- care if they have sounding notes because control state persists after
     -- NoteOff.
-    | AllDevices !RealTime ![Midi.Message]
+    | AllDevices RealTime [Midi.Message]
     deriving (Show, Eq)
 
 instance Pretty Message where

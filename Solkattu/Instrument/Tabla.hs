@@ -4,7 +4,6 @@
 
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE RecordWildCards #-}
-{-# LANGUAGE StrictData #-}
 module Solkattu.Instrument.Tabla (
     Stroke(..)
     , Baya(..), Daya(..)

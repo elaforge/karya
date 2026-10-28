@@ -59,9 +59,9 @@ talaLabels :: Tala -> [Text]
 talaLabels tala = concatMap (angaLabels (_jati tala)) (_angas tala)
 
 data Tala = Tala
-    { _name :: !Text
-    , _angas :: ![Anga]
-    , _jati :: !Jati
+    { _name :: Text
+    , _angas :: [Anga]
+    , _jati :: Jati
     } deriving (Show, Eq)
 
 instance Pretty Tala where pretty = showt
@@ -84,7 +84,7 @@ talaName tala
         , (9, "sankirna")
         ]
 
-data Anga = Clap !Akshara | Wave !Akshara
+data Anga = Clap Akshara | Wave Akshara
     -- | laghu, drutam, anudrutam
     | I | O | U
     deriving (Show, Eq)

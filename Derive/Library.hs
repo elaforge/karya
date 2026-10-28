@@ -47,8 +47,8 @@ type Library = Derive.ScopesT
     [Entry Derive.ValCall]
 
 data Entry call
-    = Single !Expr.Symbol !call
-    | Pattern !(Derive.PatternCall call)
+    = Single Expr.Symbol call
+    | Pattern (Derive.PatternCall call)
 
 instance Show Library where show _ = "((Library))"
 instance Pretty (Entry call) where
@@ -81,8 +81,8 @@ pattern c = toLibrary [Pattern c] mempty
 -- | Bundle a generator and transformer together, so I can define them
 -- together.  Functions to create these are in "Derive.Call.Make".
 data Calls d = Calls
-    { generator :: !(Derive.Generator d)
-    , transformer :: !(Derive.Transformer d)
+    { generator :: Derive.Generator d
+    , transformer :: Derive.Transformer d
     }
 
 both :: (ToLibrary (Derive.Generator d), ToLibrary (Derive.Transformer d)) =>

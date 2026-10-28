@@ -50,10 +50,10 @@ import           Global
 -- responds with the matching 'Response'.
 data Query
     = QSaveFile
-    | QCommand !Text
-    | QCompletion !Text
+    | QCommand Text
+    | QCompletion Text
     -- | A notification doesn't have a corrpesponding 'Response'.
-    | QNotify !NotifySeq
+    | QNotify NotifySeq
     deriving (Eq, Show)
 
 data NotifySeq
@@ -63,9 +63,9 @@ data NotifySeq
     deriving (Eq, Show)
 
 data Response
-    = RSaveFile !(Maybe FilePath) -- ^ current save file
-    | RCommand !CmdResult
-    | RCompletion ![Text] -- ^ possible completions for the prefix
+    = RSaveFile (Maybe FilePath) -- ^ current save file
+    | RCommand CmdResult
+    | RCompletion [Text] -- ^ possible completions for the prefix
     deriving (Eq, Show)
 
 instance Pretty Query where
@@ -75,13 +75,13 @@ instance Pretty Query where
         QCompletion t -> "Completion: " <> t
         QNotify notify -> showt notify
 
-data CmdResult = CmdResult !Result ![Log.Msg]
+data CmdResult = CmdResult Result [Log.Msg]
     deriving (Eq, Show)
 
 data Result
-    = Raw !Text -- ^ Print this text directly, without formatting it.
-    | Format !Text -- ^ Format and print.
-    | Edit !(NonEmpty Editor) -- ^ Edit one or more files.
+    = Raw Text -- ^ Print this text directly, without formatting it.
+    | Format Text -- ^ Format and print.
+    | Edit (NonEmpty Editor) -- ^ Edit one or more files.
     deriving (Eq, Show)
 
 -- | Open an editor locally.
@@ -93,19 +93,19 @@ data Result
 -- '_onSave').  The text goes back separately via the @send@ command, since
 -- the REPL itself will be blocked waiting for the editor to exit.
 data Editor = Editor
-    { _file :: !File
+    { _file :: File
     -- | Start editing on this line.
-    , _lineNumber :: !Int
+    , _lineNumber :: Int
     -- | Send QCommands when the editor saves or quits.  A %s is replaced by
     -- the edited text.
-    , _onSave :: !(Maybe Text)
+    , _onSave :: Maybe Text
     -- | Send on an explicit send cmd, @gs@ in vim.
-    , _onSend :: !(Maybe Text)
+    , _onSend :: Maybe Text
     } deriving (Eq, Show)
 
 data File
-    = FileName !FilePath -- ^ open this file
-    | Text !FileType !Text -- ^ open this text in a temp file
+    = FileName FilePath -- ^ open this file
+    | Text FileType Text -- ^ open this text in a temp file
     deriving (Eq, Show)
 
 data FileType = NoType | Ky | TScore

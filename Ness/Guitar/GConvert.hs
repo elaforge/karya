@@ -98,19 +98,19 @@ muteOffset :: Pitch.NoteNumber
 muteOffset = 0.25
 
 data Note = Note
-    { _instrument :: !Guitar.Instrument
-    , _string :: !Guitar.String
-    , _start :: !RealTime.RealTime
+    { _instrument :: Guitar.Instrument
+    , _string :: Guitar.String
+    , _start :: RealTime.RealTime
     -- | Since strings are only damped explicitly, this is only used to
     -- define the pitch range when selecting a string.
-    , _duration :: !RealTime.RealTime
-    , _pitch :: !Signal.Signal
+    , _duration :: RealTime.RealTime
+    , _pitch :: Signal.Signal
     -- | Finger touch strength.
-    , _finger :: !Signal.Signal
+    , _finger :: Signal.Signal
     -- | If 0, there is no corresponding pluck, so this is just a finger
     -- movement.
-    , _dynamic :: !Newtons
-    , _location :: !Location
+    , _dynamic :: Newtons
+    , _location :: Location
     } deriving (Show)
 
 _end :: Note -> RealTime.RealTime

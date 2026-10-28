@@ -76,9 +76,9 @@ nextRank r
     | otherwise = succ r
 
 data LabeledMark = LabeledMark
-    { mRank :: !Meter.Rank
-    , mDuration :: !Duration
-    , mLabel :: !Label
+    { mRank :: Meter.Rank
+    , mDuration :: Duration
+    , mLabel :: Label
     } deriving (Eq, Show)
 
 type RankNum = Int

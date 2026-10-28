@@ -234,16 +234,16 @@ killThreads = Cmd.killPerformanceThreads. stateCmd
 
 -- | State maintained for a single responder cycle.
 data RState = RState
-    { rstateState :: !State
+    { rstateState :: State
     -- | Pre rollback UI state, revert to this state if an exception is
     -- thrown, and diff from this state.
-    , rstateUiFrom :: !Ui.State
+    , rstateUiFrom :: Ui.State
     -- | Post rollback UI state, and diff to this state.
-    , rstateUiTo :: !Ui.State
-    , rstateCmdFrom :: !Cmd.State
-    , rstateCmdTo :: !Cmd.State
+    , rstateUiTo :: Ui.State
+    , rstateCmdFrom :: Cmd.State
+    , rstateCmdTo :: Cmd.State
     -- | Collect updates from each cmd.
-    , rstateUiDamage :: !Update.UiDamage
+    , rstateUiDamage :: Update.UiDamage
     }
 
 makeRstate :: State -> RState

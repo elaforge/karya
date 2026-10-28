@@ -80,14 +80,14 @@ type WriteMessages = [WriteMessage]
 type ReadMessages = [ReadMessage]
 
 data WriteMessage = WriteMessage
-    { wmsgDev :: !WriteDevice
-    , wmsgTs :: !RealTime
-    , wmsgMsg :: !Message
+    { wmsgDev :: WriteDevice
+    , wmsgTs :: RealTime
+    , wmsgMsg :: Message
     } deriving (Eq, Ord, Read, Show)
 data ReadMessage = ReadMessage
-    { rmsgDev :: !ReadDevice
-    , rmsgTs :: !RealTime
-    , rmsgMsg :: !Message
+    { rmsgDev :: ReadDevice
+    , rmsgTs :: RealTime
+    , rmsgMsg :: Message
     } deriving (Eq, Ord, Read, Show)
 
 -- Midi msgs are already strict so deepseq is unnecessary, but an NFData
@@ -323,10 +323,10 @@ messageChannel _ = Nothing
 -- * types
 
 data Message
-    = ChannelMessage !Channel !ChannelMessage
-    | CommonMessage !CommonMessage
-    | RealtimeMessage !RealtimeMessage
-    | UnknownMessage !Word8 !Word8 !Word8
+    = ChannelMessage Channel ChannelMessage
+    | CommonMessage CommonMessage
+    | RealtimeMessage RealtimeMessage
+    | UnknownMessage Word8 Word8 Word8
     deriving (Eq, Ord, Show, Read)
 
 instance Pretty Message where
@@ -390,36 +390,36 @@ toClosestKey nn
     where (d, frac) = properFraction nn
 
 data ChannelMessage
-    = NoteOff !Key !Velocity
-    | NoteOn !Key !Velocity
-    | Aftertouch !Key !ControlValue
-    | ControlChange !Control !ControlValue
-    | ProgramChange !Program
-    | ChannelPressure !ControlValue
-    | PitchBend !PitchBendValue
+    = NoteOff Key Velocity
+    | NoteOn Key Velocity
+    | Aftertouch Key ControlValue
+    | ControlChange Control ControlValue
+    | ProgramChange Program
+    | ChannelPressure ControlValue
+    | PitchBend PitchBendValue
     -- | This is PitchBend, but with precise control over the bytes sent.
-    | PitchBendInt !Word7 !Word7
+    | PitchBendInt Word7 Word7
     -- | channel mode messages (special control values)
     | AllSoundOff
     | ResetAllControls
-    | LocalControl !Bool
+    | LocalControl Bool
     | AllNotesOff
     -- | There are a few values in the ChannelMode range left undefined.
-    | UndefinedChannelMode !Word7 !Word7
+    | UndefinedChannelMode Word7 Word7
     deriving (Eq, Ord, Show, Read)
 
 data CommonMessage
     -- | manufacturer id, data including eox
-    = SystemExclusive !Manufacturer !ByteString.ByteString
-    | SongPositionPointer !Int
-    | SongSelect !Word8
+    = SystemExclusive Manufacturer ByteString.ByteString
+    | SongPositionPointer Int
+    | SongSelect Word8
     | TuneRequest
     | EOX
-    | UndefinedCommon !Word8
+    | UndefinedCommon Word8
     deriving (Eq, Ord, Show, Read)
 
-data RealtimeMessage = MtcQuarterFrame !Mtc | TimingClock | Start | Continue
-    | Stop | ActiveSense | Reset | UndefinedRealtime !Word8
+data RealtimeMessage = MtcQuarterFrame Mtc | TimingClock | Start | Continue
+    | Stop | ActiveSense | Reset | UndefinedRealtime Word8
     deriving (Eq, Ord, Show, Read)
 
 instance DeepSeq.NFData Message where rnf _ = ()
@@ -436,7 +436,7 @@ instance Pretty ChannelMessage where
 
 -- * MTC
 
-data Mtc = Mtc !SmpteFragment !Word4
+data Mtc = Mtc SmpteFragment Word4
     deriving (Eq, Ord, Show, Read)
 data FrameRate = Frame24 | Frame25 | Frame29_97df | Frame30
     deriving (Enum, Show)
@@ -451,10 +451,10 @@ rateFps Frame29_97df = 29.97
 rateFps Frame30 = 30
 
 data Smpte = Smpte
-    { smpteHours :: !Word8
-    , smpteMinutes :: !Word8
-    , smpteSeconds :: !Word8
-    , smpteFrames :: !Word8
+    { smpteHours :: Word8
+    , smpteMinutes :: Word8
+    , smpteSeconds :: Word8
+    , smpteFrames :: Word8
     } deriving (Eq, Show)
 
 type Seconds = Double

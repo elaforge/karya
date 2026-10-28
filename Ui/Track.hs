@@ -27,16 +27,16 @@ import           Types
 -- | An event track, which contains some configuration, and the actual
 -- events that make up the score.
 data Track = Track
-    { trackTitle :: !Text
-    , trackEvents :: !Events.Events
+    { trackTitle :: Text
+    , trackEvents :: Events.Events
     -- | Similar to 'Event.Event.style', you can individually configure track
     -- bg color, but in practice I do it automatically at the low level with
     -- 'TrackBg'.
-    , trackBg :: !Color.Color
-    , trackRender :: !RenderConfig
+    , trackBg :: Color.Color
+    , trackRender :: RenderConfig
     -- | If True, and this track has im notes, display the waveform on the
     -- track.
-    , trackWaveform :: !Bool
+    , trackWaveform :: Bool
     } deriving (Eq, Show)
 
 instance Pretty Track where
@@ -89,8 +89,8 @@ type TrackBg = Track -> Color.Color
 
 -- | Whether to draw a 'Signal.Display' on this track, and if so, how.
 data RenderConfig = RenderConfig
-    { renderStyle :: !RenderStyle
-    , renderColor :: !Color.Color
+    { renderStyle :: RenderStyle
+    , renderColor :: Color.Color
     } deriving (Eq, Show)
 
 noRender :: RenderConfig
@@ -112,8 +112,8 @@ instance Pretty RenderConfig where
 -- This has no effect on the actual rendering, since it just draws a signal and
 -- doesn't know where it came from, but is configuration for the code that goes
 -- and looks for that signal.
-data RenderStyle = NoRender | Line !(Maybe RenderSource)
-    | Filled !(Maybe RenderSource)
+data RenderStyle = NoRender | Line (Maybe RenderSource)
+    | Filled (Maybe RenderSource)
     deriving (Eq, Show)
 
 data RenderSource = Control ScoreT.Control | Pitch ScoreT.PControl
@@ -145,9 +145,9 @@ type TrackSignals = Map (BlockId, TrackId) TrackSignal
 -- if there is a non-trivial warp, the signal will have to be unwarped back
 -- to ScoreTime.
 data TrackSignal = TrackSignal
-    { tsSignal :: !Signal.Display
-    , tsShift :: !ScoreTime
-    , tsStretch :: !ScoreTime
+    { tsSignal :: Signal.Display
+    , tsShift :: ScoreTime
+    , tsStretch :: ScoreTime
     } deriving (Show, Eq)
 
 emptyTrackSignal :: TrackSignal
@@ -170,11 +170,11 @@ signalAt x (TrackSignal sig shift stretch) = Signal.at sig warped
 -- | Draw one chunk of waveform on the track.  Corresponds to
 -- PeakCache::Params.
 data WaveformChunk = WaveformChunk
-    { _filename :: !FilePath
+    { _filename :: FilePath
     , _chunknum :: Types.ChunkNum
-    , _start :: !TrackTime
+    , _start :: TrackTime
     -- | See PeakCache::Params.
-    , _ratios :: ![Double]
+    , _ratios :: [Double]
     } deriving (Show)
 
 instance Pretty WaveformChunk where

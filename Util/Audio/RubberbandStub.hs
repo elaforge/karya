@@ -15,9 +15,9 @@ module Util.Audio.RubberbandStub (
 ) where
 
 data Config = Config
-    { _options :: ![Option]
-    , _timeRatio :: !Double
-    , _pitchRatio :: !Double
+    { _options :: [Option]
+    , _timeRatio :: Double
+    , _pitchRatio :: Double
     } deriving (Show)
 
 config :: Config

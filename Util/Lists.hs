@@ -519,7 +519,7 @@ zipper prev lst@(x:xs) = (prev, lst) : zipper (x:prev) xs
 
 -- * Paired
 
-data Paired a b = First !a | Second !b | Both !a !b
+data Paired a b = First a | Second b | Both a b
     deriving (Show, Eq)
 
 instance Functor (Paired a) where

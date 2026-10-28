@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 -- | High level binding to faust dsps, treated as audio effect processors.
 module Synth.Faust.Effect (
     Patch, EffectT(..)

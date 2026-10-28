@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveFunctor #-}
 -- | This ties together the lower level tscore components.
@@ -72,20 +73,20 @@ import           Types
 -- * types
 
 data Block track = Block
-    { _blockId :: !BlockId
-    , _blockTitle :: !Text
-    , _meter :: !(Meter.Config, Meter.MSection)
+    { _blockId :: BlockId
+    , _blockTitle :: Text
+    , _meter :: (Meter.Config, Meter.MSection)
     -- | True if this was created via T.SubBlock.
-    , _isSub :: !Bool
-    , _tracks :: ![track]
+    , _isSub :: Bool
+    , _tracks :: [track]
     } deriving (Eq, Show, Functor)
 
 -- | A tscore track consists of multiple tracklang tracks, since it includes
 -- both rhythm and pitch.
 data NTrack = NTrack
-    { _note :: !Track
-    , _key :: !Text
-    , _controls :: ![Track]
+    { _note :: Track
+    , _key :: Text
+    , _controls :: [Track]
     -- | End of the track.  This could be past the end of the last event if
     -- there was a rest on the end.  This is intentionally not strict, because
     -- you should iterate over the tracks and events before looking at it.
@@ -95,19 +96,19 @@ data NTrack = NTrack
 -- | This track has been parsed, and directives propagated to Check.Config,
 -- but not yet converted to a Track.
 data ParsedTrack = ParsedTrack
-    { trackConfig :: !Check.Config
-    , trackKey :: !Text
-    , trackTitle :: !Text
-    , trackTokens :: ![Token (T.NPitch T.Pitch)]
-    , trackPos :: !T.Pos
+    { trackConfig :: Check.Config
+    , trackKey :: Text
+    , trackTitle :: Text
+    , trackTokens :: [Token (T.NPitch T.Pitch)]
+    , trackPos :: T.Pos
     } deriving (Show)
 
 type Token pitch = T.Token T.CallText pitch T.NDuration T.Duration
 
 -- | A complete track, ready to be integrated or directly put in a block.
 data Track = Track
-    { _title :: !Text
-    , _events :: !Events.Events
+    { _title :: Text
+    , _events :: Events.Events
     } deriving (Eq, Show)
 
 instance Pretty track => Pretty (Block track) where

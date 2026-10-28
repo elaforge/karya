@@ -133,11 +133,11 @@ firstLast = Stream.firstLast (not . isCode)
 -- | Either prepend or append some code to a lilypond note.
 type Code = (Position Constants.CodePosition, Ly)
 type FreeCode = (Position Constants.FreeCodePosition, Ly)
-data Position pos = Position !pos
+data Position pos = Position pos
     -- | Create a note with the given env value set to the Ly code.  This is
     -- for directives to the lilypond performer, not to lilypond itself.
     -- E.g. 'Constants.vSubdivision'.
-    | SetEnviron !Env.Key
+    | SetEnviron Env.Key
     deriving (Eq, Show)
 
 instance Pretty pos => Pretty (Position pos) where

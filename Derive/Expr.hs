@@ -182,7 +182,7 @@ unstr (Str str) = str
 -- | Yes, it's yet another Val variant.  This one is even more mini than
 -- REnv.Val.
 -- TODO NOTE [val-and-minival]
-data MiniVal = VNum !(ScoreT.Typed Signal.Y) | VStr !Str
+data MiniVal = VNum (ScoreT.Typed Signal.Y) | VStr Str
     deriving (Eq, Ord, Show)
 
 instance String.IsString MiniVal where

@@ -61,8 +61,8 @@ type Title = Text
 -- | A simplified description of a UI track, as collected by
 -- "Derive.Call.Integrate".
 data Track = Track
-    { trackTitle :: !Title
-    , trackEvents :: ![Event.Event]
+    { trackTitle :: Title
+    , trackEvents :: [Event.Event]
     } deriving (Eq, Ord, Show)
 
 instance Pretty Track where

@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE StrictData #-}
 -- | Convert Lilypond Events to lilypond code.
 --
 -- It's a terrible name, but what else am I supposed to call it?  Render?
@@ -976,7 +975,7 @@ data State = State
     , stateKey :: Key
 
     -- Changes on a directive.
-    , stateSubdivision :: !(Maybe Meter.Meter)
+    , stateSubdivision :: Maybe Meter.Meter
     } deriving (Show)
 
 instance Pretty State where

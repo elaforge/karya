@@ -40,9 +40,9 @@ import           Global
 
 
 data Config = Config
-    { _options :: ![Option]
-    , _timeRatio :: !Double
-    , _pitchRatio :: !Double
+    { _options :: [Option]
+    , _timeRatio :: Double
+    , _pitchRatio :: Double
     } deriving (Show)
 
 type Samples = V.Vector Audio.Sample

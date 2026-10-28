@@ -463,16 +463,16 @@ monitorState uiChan transportInfo playCtl players invTempoFunc
         }
 
 data MonitorState = MonitorState
-    { monitorPlayers :: !Transport.ActivePlayers
-    , monitorPlayCtl :: !Transport.PlayControl
+    { monitorPlayers :: Transport.ActivePlayers
+    , monitorPlayCtl :: Transport.PlayControl
     -- | When the monitor thread started.
-    , monitorOffset :: !RealTime
-    , monitorGetNow :: !(IO RealTime)
-    , monitorInvTempoFunc :: !Transport.InverseTempoFunction
-    , monitorActiveSels :: !(Set (ViewId, [TrackNum]))
-    , monitorUiState :: !(MVar.MVar Ui.State)
-    , monitorRepeatAt :: !(Maybe RealTime)
-    , monitorUiChannel :: !Fltk.Channel
+    , monitorOffset :: RealTime
+    , monitorGetNow :: IO RealTime
+    , monitorInvTempoFunc :: Transport.InverseTempoFunction
+    , monitorActiveSels :: Set (ViewId, [TrackNum])
+    , monitorUiState :: MVar.MVar Ui.State
+    , monitorRepeatAt :: Maybe RealTime
+    , monitorUiChannel :: Fltk.Channel
     }
 
 monitorLoop :: MonitorState -> IO ()

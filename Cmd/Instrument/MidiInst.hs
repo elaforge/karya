@@ -132,10 +132,10 @@ compileLibrary = first convert . Library.compile
 -- | A version of 'Cmd.InstrumentCode' that's more convenient for record update
 -- syntax.
 data Code = Code
-    { codeLibrary :: !Library.Library
-    , codePostproc :: !Cmd.InstrumentPostproc
-    , codeCmds :: ![Cmd.HandlerId]
-    , codeThru :: !(Maybe Cmd.ThruFunction)
+    { codeLibrary :: Library.Library
+    , codePostproc :: Cmd.InstrumentPostproc
+    , codeCmds :: [Cmd.HandlerId]
+    , codeThru :: Maybe Cmd.ThruFunction
     }
 
 instance Pretty Code where

@@ -66,7 +66,7 @@ import           Types
 
 -- | History loaded from disk.  It only has CmdUpdates so you can feed them to
 -- diff.
-data LoadHistory = LoadHistory !Ui.State !Commit !Update.UiDamage ![Text]
+data LoadHistory = LoadHistory Ui.State Commit Update.UiDamage [Text]
     deriving (Show)
 
 isGit :: FilePath -> Bool

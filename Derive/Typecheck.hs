@@ -182,13 +182,13 @@ data Checked a
     | Eval (RealTime -> Derive.Deriver (Maybe a))
     deriving (Functor)
 
-data Result a = Failure | Success !a
+data Result a = Failure | Success a
     -- | This is a {Note,Control,Pitch}Deriver, which needs a Context to
     -- evaluate.  'DeriveT.Quoted' can be coerced to this, at which point
     -- 'Derive.Eval.evalQuoted' needs a Context.  As with Quoted evaluation in
     -- general, this is only supported by Derive.Sig, not by the general
     -- 'typecehck' mechanism.
-    | Derive !(Derive.Context Derive.Tagged -> a)
+    | Derive (Derive.Context Derive.Tagged -> a)
     deriving (Functor)
 
 success :: a -> Checked a
@@ -389,12 +389,12 @@ instance Typecheck DeriveT.PitchFunction where
 
 -- Returning Duration is convenient for Derive.real or Derive.score, e.g.
 -- Gender.ngoret.
-data RealTimeFunction = RealTimeFunction !(RealTime -> DeriveT.Duration)
-data ScoreTimeFunction = ScoreTimeFunction !(RealTime -> DeriveT.Duration)
+data RealTimeFunction = RealTimeFunction (RealTime -> DeriveT.Duration)
+data ScoreTimeFunction = ScoreTimeFunction (RealTime -> DeriveT.Duration)
 
 -- | Returning them separately is used in (at least) Speed.starts
-data RealTimeFunctionT = RealTimeFunctionT !ScoreT.TimeT !ScoreT.Function
-data ScoreTimeFunctionT = ScoreTimeFunctionT !ScoreT.TimeT !ScoreT.Function
+data RealTimeFunctionT = RealTimeFunctionT ScoreT.TimeT ScoreT.Function
+data ScoreTimeFunctionT = ScoreTimeFunctionT ScoreT.TimeT ScoreT.Function
 
 instance Typecheck RealTimeFunctionT where
     fromVal = coerceToTypedFunction RealTimeFunctionT
@@ -427,21 +427,21 @@ timeConstructor deflt typ = case ScoreT.timeT deflt typ of
 -- convenient than separate data types.
 
 data DiatonicTransposeFunctionT =
-    DiatonicTransposeFunctionT !ScoreT.TransposeT !ScoreT.Function
+    DiatonicTransposeFunctionT ScoreT.TransposeT ScoreT.Function
 instance Typecheck DiatonicTransposeFunctionT where
     fromVal = coerceToTypedFunction DiatonicTransposeFunctionT
         (ScoreT.transposeT ScoreT.TDiatonic)
     toType _ = ValType.TOther "transpose signal (default diatonic)"
 
 data ChromaticTransposeFunctionT =
-    ChromaticTransposeFunctionT !ScoreT.TransposeT !ScoreT.Function
+    ChromaticTransposeFunctionT ScoreT.TransposeT ScoreT.Function
 instance Typecheck ChromaticTransposeFunctionT where
     fromVal = coerceToTypedFunction ChromaticTransposeFunctionT
         (ScoreT.transposeT ScoreT.TChromatic)
     toType _ = ValType.TOther "transpose signal (default chromatic)"
 
 data NnTransposeFunctionT =
-    NnTransposeFunctionT !ScoreT.TransposeT !ScoreT.Function
+    NnTransposeFunctionT ScoreT.TransposeT ScoreT.Function
 instance Typecheck NnTransposeFunctionT where
     fromVal = coerceToTypedFunction NnTransposeFunctionT
         (ScoreT.transposeT ScoreT.TNn)

@@ -33,14 +33,14 @@ import           Types
 
 -- | A Ruler contains all the data to display a ruler.
 data Ruler = Ruler
-    { rulerMarklists :: !Marklists
-    , rulerBg :: !Color.Color
+    { rulerMarklists :: Marklists
+    , rulerBg :: Color.Color
     -- | Show the names if this is on an event track.  Ruler tracks always show
     -- the names.
-    , rulerShowNames :: !Bool
+    , rulerShowNames :: Bool
     -- | Align bottoms of marks to beats, instead of the top.  Looks good used
     -- with negative duration events (arrival beats).
-    , rulerAlignToBottom :: !Bool
+    , rulerAlignToBottom :: Bool
     } deriving (Eq, Show)
 
 -- | Each ruler can have multiple named marklists.  This means a ruler can

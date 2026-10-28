@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE StrictData #-}
 -- | Support for rhythmic spelling in different meters.
 module Perform.Lilypond.Meter (
     Meter, meterNums, meterDenom

@@ -24,7 +24,7 @@ import           GHC.Stack (HasCallStack)
 
 
 -- | Simplified stack with just the immediate caller.
-data Caller = Caller !FilePath !Int | NoCaller deriving (Eq, Show, Read)
+data Caller = Caller FilePath Int | NoCaller deriving (Eq, Show, Read)
 
 instance Aeson.ToJSON Caller where
     toJSON (Caller fname line) = Aeson.toJSON (fname, line)

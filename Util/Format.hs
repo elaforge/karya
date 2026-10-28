@@ -4,6 +4,7 @@
 
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE StrictData #-}
 {- | This is a library to lay out text with line wrapping and indenting.
 
     The basic theory is that you concatenate text with 'BreakType's.  In
@@ -39,15 +40,15 @@ import qualified Util.Num as Num
 
 data Doc
     -- | Use 'text' instead of this constructor to get newlines right.
-    = Text !Text
-    | Doc :+ Doc -- intentionally lazy
+    = Text Text
+    | ~Doc :+ ~Doc -- intentionally lazy
     -- | Use 'shortForm'.
-    | ShortForm Doc Doc
+    | ShortForm ~Doc ~Doc
     -- | Change the indent by the given number of steps.  The new indent level
     -- only takes effect after the first Break.
-    | Indent !Indent
+    | Indent Indent
     -- | Line break.
-    | Break !BreakType
+    | Break BreakType
     deriving (Eq, Show)
 infixr :+
 
@@ -117,7 +118,7 @@ isEmpty _ = False
 
 -- | Space becomes a space when it doesn't break, NoSpace doesn't.  Hard
 -- breaks can insert >=1 newlines.
-data BreakType = NoSpace | Space | Hard !Int deriving (Eq, Ord, Show)
+data BreakType = NoSpace | Space | Hard Int deriving (Eq, Ord, Show)
 
 -- | Hard breaks with more newlines win over those with fewer.
 instance Semigroup BreakType where (<>) = max
@@ -213,40 +214,40 @@ type Width = Int
 
 data State = State
     -- | Collect text for each Section, for 'sectionB'.
-    { stateCollect :: !B
+    { stateCollect :: B
     -- | Collect long form Sections for 'sectionSubs'.  Like stateSections,
     -- this is in reverse order.
-    , stateSubs :: ![Section]
+    , stateSubs :: [Section]
     -- | Collect sections in reverse order.
-    , stateSections :: ![Section]
+    , stateSections :: [Section]
 
     -- | Track the current indent.  This is updated whenever I see a Indented.
-    , stateIndent :: !Indent
+    , stateIndent :: Indent
     -- | This is the previous value of 'stateIndent'.  It's needed because it
     -- goes into 'sectionEndIndent', details there.
-    , statePreviousIndent :: !Indent
+    , statePreviousIndent :: Indent
     -- | Indent for the next break.  This is different from 'stateIndent',
     -- which is the current indent value because the new indent only applies
     -- *after* the next break.  Also, after a dedent I still need the indented
     -- value to apply to the section.
-    , stateBreakIndent :: !Indent
+    , stateBreakIndent :: Indent
     } deriving (Show)
 
 data Section = Section
     -- | This is the indent in effect when the section starts, and will be the
     -- physical indent of the section if it gets wrapped.
-    { sectionStartIndent :: !Indent
+    { sectionStartIndent :: Indent
     -- | The indent of this section for breaking, see [NOTE end-indent].
-    , sectionEndIndent :: !Indent
+    , sectionEndIndent :: Indent
     -- | Text of the section.
-    , sectionB :: !B
+    , sectionB :: B
     -- | If present, the B is a short version.  If it doesn't fit on a line of
     -- its own, then flatten the subs.  Normally I put down Sections until
     -- I have to break.  A short layout stands in for a list of Sections.  When
     -- I see one, I try to place it, and if it doesn't fit, use the
     -- sub-Sections.
-    , sectionSubs :: ![Section]
-    , sectionBreak :: !BreakType
+    , sectionSubs :: [Section]
+    , sectionBreak :: BreakType
     } deriving (Show)
 
 {- [NOTE end-indent]
@@ -425,8 +426,8 @@ renderText indentS maxWidth = Builder.toLazyText . flip renderLine mempty
 know how to make the debugging part free when disabled.
 
 data Output = Output
-    { outputLogs :: ![Text]
-    , outputText :: !Builder.Builder
+    { outputLogs :: [Text]
+    , outputText :: Builder.Builder
     } deriving (Show)
 
 instance Monoid Output where
@@ -562,8 +563,8 @@ showt = Text.pack . show
 
 -- | A 'Builder.Builder' that keeps track of its length.
 data B = B
-    { bBuilder :: !Builder.Builder
-    , bWidth :: !Width
+    { bBuilder :: Builder.Builder
+    , bWidth :: Width
     }
 
 instance Show B where

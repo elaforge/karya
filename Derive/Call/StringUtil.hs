@@ -45,10 +45,10 @@ insertString :: String -> Env.Environ -> Env.Environ
 insertString = Env.insertVal EnvKey.string . strVal
 
 data String = String
-    { strPitch :: !PSignal.Pitch
-    , strNn :: !Pitch.NoteNumber
+    { strPitch :: PSignal.Pitch
+    , strNn :: Pitch.NoteNumber
     -- | Assign this value to EnvKey.string for this string.
-    , strVal :: !DeriveT.Val
+    , strVal :: DeriveT.Val
     } deriving (Show)
 
 instance Pretty String where

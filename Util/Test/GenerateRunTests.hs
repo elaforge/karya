@@ -64,8 +64,8 @@ testTemplate imports allTests =
     \main = RunTests.run tests\n"
 
 data Test  = Test
-    { testLineNumber :: !LineNumber
-    , testName :: !Text
+    { testLineNumber :: LineNumber
+    , testName :: Text
     } deriving (Show)
 type LineNumber = Int
 

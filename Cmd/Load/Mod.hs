@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 -- | Convert a 'ModT.Module' to 'Ui.State'.
 module Cmd.Load.Mod where
 import qualified Data.IntMap as IntMap
@@ -39,7 +40,7 @@ import           Types
 
 
 data State = State
-    { _tempo :: !ModT.Tempo
+    { _tempo :: ModT.Tempo
     , _instruments :: IntMap ModT.Instrument
     } deriving (Eq, Show)
 
@@ -183,13 +184,13 @@ nnToCall nn = showt (oct-1) <> steps !! step
 -- * convert
 
 data Note = Note
-    { _start :: !TrackTime
-    , _duration :: !TrackTime
-    , _instrument :: !ModT.Instrument
+    { _start :: TrackTime
+    , _duration :: TrackTime
+    , _instrument :: ModT.Instrument
     -- | Note call text.
-    , _call :: !Text
-    , _pitch :: !Pitch.NoteNumber
-    , _controls :: !(Map Control [Event.Event])
+    , _call :: Text
+    , _pitch :: Pitch.NoteNumber
+    , _controls :: Map Control [Event.Event]
     } deriving (Eq, Show)
 
 type LineNum = Int
@@ -277,14 +278,14 @@ groupControls controls =
     key (Grouped k, control, _call) = Right (k, control)
 
 type Control = Text
-data Call = Call !Text !Double
+data Call = Call Text Double
     deriving (Eq, Ord, Show)
 
 -- | Single cmds emit a single 0 dur event.  Grouped cmds emit an event with
 -- the given duration as long as they stay the same.
 data CommandType = Single
     -- | Take a group key since VolumeSlide can group df with d.
-    | Grouped !Text
+    | Grouped Text
     deriving (Eq, Ord, Show)
 
 commandsToControls :: [ModT.Command] -> [(CommandType, Control, Text)]

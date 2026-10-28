@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DeriveFunctor #-}
-{-# LANGUAGE StrictData #-}
 -- | This contains instrument data in common between different backends.
 module Instrument.Common where
 import qualified Data.List as List

@@ -23,7 +23,7 @@ import Global
 -- mean anything, and if they're applied on top of the wrong commit the result
 -- will be a corrupted state.
 data SaveHistory =
-    SaveHistory !Ui.State !(Maybe GitT.Commit) [Update.UiUpdate] ![Text]
+    SaveHistory Ui.State (Maybe GitT.Commit) [Update.UiUpdate] [Text]
     deriving (Show)
 
 instance Pretty SaveHistory where
@@ -36,4 +36,4 @@ instance Pretty SaveHistory where
 
 -- | Git wants these fields for commits.  It probably doesn't matter much
 -- what they are, but they might as well be accurate.
-data User = User { name :: !Text, email :: !Text } deriving (Show)
+data User = User { name :: Text, email :: Text } deriving (Show)

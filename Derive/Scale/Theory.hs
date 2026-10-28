@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
 {- | Functions to manipulate pitches in scales according to the rules of
     standard western music theory.
@@ -256,20 +257,20 @@ type Step = Int
     systems.
 -}
 data Key = Key
-    { keyTonic :: !Pitch.Degree
+    { keyTonic :: Pitch.Degree
     -- | This is the name of the key without reference to its tonic, e.g.
     -- \"dorian\" or \"major\".
-    , keyName :: !Text
+    , keyName :: Text
     -- | Semitones between each scale degree.  This should have at least two
     -- octaves of intervals, as needed by 'chromaticSteps'.  If this is a
     -- diatonic key, each interval is one pitch class.
     , keyIntervals :: Intervals
     -- | Nothing for a chromatic key.
-    , keySignature :: Maybe Signature
+    , keySignature :: ~(Maybe Signature)
     -- | Table to speed up diatonic transposition, see 'makeTable'.
     , keyTransposeTable :: Intervals
     -- | White and black keys, this is constant for keys
-    , keyLayout :: Layout
+    , keyLayout :: ~Layout
     } deriving (Eq, Show)
 
 -- | Map from a Step to the number of sharps or flats at that Step.
@@ -362,9 +363,9 @@ diatonicStepOf key pc =
 -- | A Layout represents the configuration of white and black keys.
 data Layout = Layout
     -- | Map PitchClass to the number of sharps above it.
-    { layoutIntervals :: !Intervals
+    { layoutIntervals :: Intervals
     -- | Map Pitch.Semis to the enharmonic Notes at that PitchClass.
-    , layoutEnharmonics :: !(Boxed.Vector [(Pitch.Octave, Pitch.Degree)])
+    , layoutEnharmonics :: (Boxed.Vector [(Pitch.Octave, Pitch.Degree)])
     } deriving (Eq, Show)
 
 layoutSemisPerOctave :: Layout -> Pitch.Semi

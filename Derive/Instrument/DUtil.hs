@@ -176,12 +176,10 @@ compositeDoc = "Composite instrument calls create notes for multiple\
 -- a keymap for strokes as well as a tuned pitch, or a pitched instrument with
 -- a secondary pitch as a resonance.
 data Composite = Composite
-    -- | Dispatch to this call.
-    { cCall :: !Expr.Symbol
-    -- | And this instrument.
-    , cInstrument :: !ScoreT.Instrument
-    , cPitch :: !Pitch
-    , cControls :: !Controls
+    { cCall :: Expr.Symbol -- ^ Dispatch to this call.
+    , cInstrument :: ScoreT.Instrument -- ^ And this instrument.
+    , cPitch :: Pitch
+    , cControls :: Controls
     } deriving (Show)
 
 instance Pretty Composite where

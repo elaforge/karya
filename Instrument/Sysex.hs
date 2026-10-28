@@ -106,13 +106,14 @@ addFile fn = Common.tags %= ((Tag.file, txt (FilePath.takeFileName fn)) :)
 -- * record
 
 type RMap = Map Name Record
+-- TODO lazy because of stupid rtype = error trick below, do it better someday
 data Record
     -- | A List is represented as an RMap with numbered keys.
-    = RMap RMap
+    = RMap ~RMap
     -- | Which one this is is determined by an RStr elsewhere.
-    | RUnion RMap
-    | RNum Int | RStr Text
-    | RUnparsed ByteString
+    | RUnion ~RMap
+    | RNum ~Int | RStr ~Text
+    | RUnparsed ~ByteString
     deriving (Eq, Show)
 type Error = String
 type EnumName = Text
@@ -203,7 +204,7 @@ valType :: (RecordVal a) => a -> RecordType
 valType = recordType . fromVal
 
 recordType :: Record -> RecordType
-recordType r = case r of
+recordType = \case
     RMap {} -> TMap
     RUnion {} -> TUnion
     RNum {} -> TNum

@@ -171,12 +171,12 @@ stripCollect c = c
         Map.map stripDynamic (Derive.collectTrackDynamic c)
     , Derive.collectTrackDynamicInverted =
         Map.map stripDynamic (Derive.collectTrackDynamicInverted c)
-    -- , Derive.collectBlockDeps :: !BlockDeps
-    -- , Derive.collectCache :: !Cache
-    -- , Derive.collectIntegrated :: ![Integrated]
-    -- , Derive.collectControlMods :: ![ControlMod]
-    -- , Derive.collectScoreDuration :: !(CallDuration ScoreTime)
-    -- , Derive.collectRealDuration :: !(CallDuration RealTime)
+    -- , Derive.collectBlockDeps :: BlockDeps
+    -- , Derive.collectCache :: Cache
+    -- , Derive.collectIntegrated :: [Integrated]
+    -- , Derive.collectControlMods :: [ControlMod]
+    -- , Derive.collectScoreDuration :: CallDuration ScoreTime
+    -- , Derive.collectRealDuration :: CallDuration RealTime
     }
 
 stripEvent :: Score.Event -> Score.Event
@@ -187,23 +187,23 @@ stripEvent event = event
 
 stripDynamic :: Derive.Dynamic -> Derive.Dynamic
 stripDynamic dyn = dyn
-    -- { Derive.stateControls = mempty -- !ScoreT.ControlMap
+    -- { Derive.stateControls = mempty -- ScoreT.ControlMap
     -- , Derive.stateControlMergeDefaults = mempty
     --     -- Map ScoreT.Control (Merger Signal.Control)
-    -- , Derive.statePitch = mempty -- :: !PSignal.PSignal
-    -- , Derive.stateEnviron = mempty -- :: !BaseTypes.Environ
-    -- -- , Derive.stateWarp = -- :: !Score.Warp
-    -- -- , Derive.stateScopes = mempty -- :: !Scopes
+    -- , Derive.statePitch = mempty -- :: PSignal.PSignal
+    -- , Derive.stateEnviron = mempty -- :: BaseTypes.Environ
+    -- -- , Derive.stateWarp = -- :: Score.Warp
+    -- -- , Derive.stateScopes = mempty -- :: Scopes
     -- , Derive.stateInstrumentAliases = mempty
-    --     -- :: !(Map ScoreT.Instrument ScoreT.Instrument)
+    --     -- :: (Map ScoreT.Instrument ScoreT.Instrument)
 
-    -- , Derive.stateControlDamage :: !ControlDamage
-    -- , Derive.stateUnderInvert = id -- !(NoteDeriver -> NoteDeriver)
-    -- , Derive.stateInversion :: !Inversion
+    -- , Derive.stateControlDamage :: ControlDamage
+    -- , Derive.stateUnderInvert = id -- (NoteDeriver -> NoteDeriver)
+    -- , Derive.stateInversion :: Inversion
     { Derive.statePitchMap = Nothing
     -- , Derive.stateNoteTrack = Nothing
-    -- , Derive.stateStack :: !Stack.Stack
-    -- , Derive.stateMode :: !Mode
+    -- , Derive.stateStack :: Stack.Stack
+    -- , Derive.stateMode :: Mode
     }
 
 onlyDeriveRoot :: ResponderTest.States -> ResponderTest.States

@@ -84,13 +84,13 @@ data Flag
     | ClearDirs
     | Help
     | Interactive
-    | Jobs !Jobs
+    | Jobs Jobs
     | List
-    | Output !FilePath
+    | Output FilePath
     | Subprocess
     deriving (Eq, Show)
 
-data Jobs = Auto | NJobs !Int deriving (Eq, Show)
+data Jobs = Auto | NJobs Int deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]
 options =

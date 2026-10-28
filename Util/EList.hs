@@ -17,7 +17,7 @@ import qualified Data.List as List
 -- TODO I don't like the Elt and Meta names.
 -- TODO implement Derive.LEvent and Derive.Call.Post with this.
 
-data Elt e a = Meta !e | Elt !a
+data Elt e a = Meta e | Elt a
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Bifunctor.Bifunctor Elt where

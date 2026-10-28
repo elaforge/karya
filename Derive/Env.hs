@@ -147,7 +147,7 @@ hardcodedTypes = Map.fromList
     str = DeriveT.VStr ""
     num = DeriveT.num 0
 
-data LookupError = NotFound | WrongType !ValType.Type deriving (Show)
+data LookupError = NotFound | WrongType ValType.Type deriving (Show)
 
 getVal :: Typecheck.Typecheck a => Key -> Environ -> Either LookupError a
 getVal key environ = case lookup key environ of

@@ -22,7 +22,7 @@ import Global
 
 -- * LEvent
 
-data LEvent a = Event !a | Log !Log.Msg
+data LEvent a = Event a | Log Log.Msg
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty d => Pretty (LEvent d) where

@@ -697,17 +697,17 @@ configArg startDir endDir =
 
 data Config = Config
     -- | transition speed
-    { _speed :: !Typecheck.RealTimeFunctionT
-    , _startDir :: !(Maybe Direction)
-    , _endDir :: !(Maybe Direction)
+    { _speed :: Typecheck.RealTimeFunctionT
+    , _startDir :: Maybe Direction
+    , _endDir :: Maybe Direction
     -- | extend the first transition by this amount
-    , _hold :: !DeriveT.Duration
+    , _hold :: DeriveT.Duration
     -- | how to fit the transitions into the time range
-    , _adjust :: !Adjust
+    , _adjust :: Adjust
     -- | offset every other transition by this amount, from -1--1
-    , _bias :: !Double
+    , _bias :: Double
     -- | include a transition at the end time
-    , _includeEnd :: !Bool
+    , _includeEnd :: Bool
     }
 
 -- Its default is both prefixed and unprefixed so you can put in a tr-hold

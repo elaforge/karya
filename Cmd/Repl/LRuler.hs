@@ -408,9 +408,9 @@ block modify = do
 -- TODO I could also include entire block, and then addCue etc. could use it,
 -- in addition to being able to clip the entire block.
 data Modify = Modify
-    { mBlockId :: !BlockId
-    , mScope :: !RulerUtil.Scope
-    , mModify :: !RulerUtil.ModifyRuler
+    { mBlockId :: BlockId
+    , mScope :: RulerUtil.Scope
+    , mModify :: RulerUtil.ModifyRuler
     }
 
 modifySections :: Cmd.M m => ([Meter.MSection] -> [Meter.MSection]) -> m Modify

@@ -55,7 +55,7 @@ import qualified Util.Lists as Lists
 import qualified Util.Then as Then
 
 
-data Styled = Branch Styled Styled | Styled !Style !Text
+data Styled = Branch Styled Styled | Styled Style Text
     deriving (Eq, Show)
 
 instance Semigroup Styled where
@@ -134,10 +134,10 @@ styleSGR (Style fg bg bold underline) = ANSI.Reset : concat
     ]
 
 data Style = Style
-    { _foreground :: !(Maybe Color)
-    , _background :: !(Maybe Color)
-    , _bold :: !Bool
-    , _underline :: !Bool
+    { _foreground :: Maybe Color
+    , _background :: Maybe Color
+    , _bold :: Bool
+    , _underline :: Bool
     } deriving (Eq, Show)
 
 -- | Left side overrides the right side, for consistency with other Semigroups.
@@ -154,13 +154,13 @@ instance Monoid Style where
         , _underline = False
         }
 
-data Color = Ansi !AnsiColor | Rgb !RgbColor
+data Color = Ansi AnsiColor | Rgb RgbColor
     deriving (Eq, Show)
 
-data AnsiColor = AnsiColor !ANSI.ColorIntensity !ANSI.Color
+data AnsiColor = AnsiColor ANSI.ColorIntensity ANSI.Color
     deriving (Eq, Show)
 
-data RgbColor = RgbColor !(Colour.Colour Float)
+data RgbColor = RgbColor (Colour.Colour Float)
     deriving (Eq, Show)
 
 black, red, green, yellow, blue, magenta, cyan, white :: Color

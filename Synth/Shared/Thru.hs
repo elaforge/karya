@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 -- | This has the protocol to talk to a running play_cache and tell it to play
 -- samples in realtime.  This is for the audio preview aka "MIDI thru" feature
 -- for im.  Since each im patch may respond in its own way to a Note, this

@@ -550,7 +550,7 @@ instance CStorable SkeletonConfig where
     -- peek and poke intentionally not implemented, due to dynamic allocation
     -- for internal pointers.  Use 'with_skeleton_config' instead.
 
-data SkeletonEdge = SkeletonEdge !TrackNum !TrackNum !Types.Width !Color.Color
+data SkeletonEdge = SkeletonEdge TrackNum TrackNum Types.Width Color.Color
     deriving (Show)
 
 instance CStorable SkeletonEdge where
@@ -578,10 +578,10 @@ instance CStorable Block.Status where
 -- | This is the low level version of 'Sel.Selection'.  It only applies to
 -- a single track, and has an explicit color.
 data Selection = Selection
-    { selColor :: !Color.Color
-    , selStart :: !TrackTime
-    , selCur :: !TrackTime
-    , selOrientation :: !SelectionOrientation
+    { selColor :: Color.Color
+    , selStart :: TrackTime
+    , selCur :: TrackTime
+    , selOrientation :: SelectionOrientation
     }
     deriving (Eq, Ord, Show)
 

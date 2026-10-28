@@ -64,8 +64,8 @@ import           Types
 data Config = Config
     -- | True if this is the single topmost track and is a tempo track.
     -- Ultimately it'is used by "Derive.Tempo".
-    { configToplevelTempo :: !Bool
-    , configUseCache :: !Bool
+    { configToplevelTempo :: Bool
+    , configUseCache :: Bool
     } deriving (Show)
 
 -- | Top level deriver for control tracks.

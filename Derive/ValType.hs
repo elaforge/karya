@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 -- | Type descriptions of the 'Val'.
 --
 -- This is in its own module so "Derive.Deriver.Monad" can import it without

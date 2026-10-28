@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE RankNTypes #-}
 {- | Derive tracks.
@@ -124,9 +125,9 @@ import           Types
 -- | Per-track parameters, to cut down on the number of arguments taken by
 -- 'deriveNoteTrack'.
 data TrackInfo d = TrackInfo
-    { tinfoTrack :: !TrackTree.Track
-    , tinfoSubTracks :: !TrackTree.EventsTree
-    , tinfoType :: !ParseTitle.Type
+    { tinfoTrack :: TrackTree.Track
+    , tinfoSubTracks :: TrackTree.EventsTree
+    , tinfoType :: ParseTitle.Type
     , tinfoGetLastVal :: GetLastVal d
     }
 

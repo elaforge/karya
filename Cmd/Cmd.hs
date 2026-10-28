@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DeriveFunctor #-}
-{-# LANGUAGE StrictData #-}
 {-# LANGUAGE ViewPatterns #-}
 {- | Core CmdT monad that cmds run in.
 

@@ -48,14 +48,14 @@ roundCents = (/100) . Pitch.nn . round . (*100)
 
 data State = State
     -- constant
-    { statePbRange :: !(Map Addr PbRange)
+    { statePbRange :: Map Addr PbRange
 
-    , stateChannel :: !MState.State
+    , stateChannel :: MState.State
     -- | Notes still sounding.  This retains notes for 'deactivateTime' after
     -- their note-off to capture controls during the decay.
-    , stateActive :: !(Map Addr [SoundingNote])
-    , stateNotes :: ![Note]
-    , stateWarns :: ![(Midi.WriteMessage, Text)]
+    , stateActive :: Map Addr [SoundingNote]
+    , stateNotes :: [Note]
+    , stateWarns :: [(Midi.WriteMessage, Text)]
     } deriving (Show)
 
 emptyState :: State

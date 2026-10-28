@@ -5,7 +5,6 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE StrictData #-}
 -- | Shared config to coordinate between the sequencer and im subsystems.
 module Synth.Shared.Config where
 import qualified Data.Aeson as Aeson

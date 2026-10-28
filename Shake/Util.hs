@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE StrictData #-}
 module Shake.Util (
     -- * shake specific
     Cmdline, cmdline, system, systemKeepGoing, shell
@@ -77,8 +78,8 @@ quote w
     | otherwise = w
 
 data Metric = Metric
-    { metricCpu :: !Double
-    , metricWall :: !Time.UTCTime
+    { metricCpu :: Double
+    , metricWall :: Time.UTCTime
     } deriving (Show)
 
 metric :: IO Metric

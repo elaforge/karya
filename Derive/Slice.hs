@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
 {- | Slicing is chopping the block horizontally, so that the horizontal chunks
     can act like their own little blocks.
@@ -58,18 +59,18 @@ import           Types
 -- | Ask 'slice' to synthesize a note track and insert it at the leaves of
 -- the sliced tree.
 data InsertEvent = InsertEvent
-    { eventDuration :: !ScoreTime
+    { eventDuration :: ScoreTime
     -- | A Negative orientation means that the controls at the Event.end time
     -- are not trimmed off.
-    , eventOrientation :: !Types.Orientation
-    , eventAround :: !([Event.Event], [Event.Event])
+    , eventOrientation :: Types.Orientation
+    , eventAround :: ([Event.Event], [Event.Event])
     -- | The TrackId for the track created for this event.  This is required
     -- so it can collect a TrackDynamic and when the Cmd level looks at at
     -- track with inverted note calls, it sees the environ established by the
     -- tracks that the calls are inverted beneath.  E.g., if the pitch track
     -- sets a scale, the Cmd layer should see the note track as having that
     -- scale.
-    , eventTrackId :: !(Maybe TrackId)
+    , eventTrackId :: Maybe TrackId
     } deriving (Show)
 
 {- | Slice a track between start and end, and optionally put a note track with

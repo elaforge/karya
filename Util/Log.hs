@@ -88,15 +88,15 @@ import           Global hiding (errorStack)
 
 
 data Msg = Msg
-    { msgDate :: !Time.UTCTime
-    , msgCaller :: !CallStack.Caller
-    , msgPriority :: !Priority
+    { msgDate :: Time.UTCTime
+    , msgCaller :: CallStack.Caller
+    , msgPriority :: Priority
     -- | Msgs which are logged from the deriver may record the position in the
     -- score the msg was emitted.
-    , msgStack :: !(Maybe Stack.Stack)
+    , msgStack :: Maybe Stack.Stack
     -- | Free form text for humans.
-    , msgText :: !Text
-    , msgData :: !(Map.Map Text Data)
+    , msgText :: Text
+    , msgData :: Map.Map Text Data
     } deriving (Eq, Show, Read)
 
 instance DeepSeq.NFData Msg where
@@ -111,10 +111,10 @@ instance Pretty Msg where pretty = formatMsg
 
 -- | Attach some semi-structured data to a log msg.  Simple data can then be
 -- analyzed without having to parse the text.
-data Data = NoData | Int !Int | Text !Text
+data Data = NoData | Int Int | Text Text
     -- | Sneak out any domain-specific type, probably for debugging.  Since it
     -- can't be serialized, it will turn into @Text (show dyn)@.
-    | Dynamic !Dynamic.Dynamic
+    | Dynamic Dynamic.Dynamic
 
 instance DeepSeq.NFData Data where
     rnf _ = ()

@@ -81,7 +81,7 @@ class Serialize a where
 --
 -- The constructor is not exported, so all magics have to be defined here,
 -- which should make it easy to avoid collisions.
-data Magic a = Magic !Char !Char !Char !Char deriving (Show)
+data Magic a = Magic Char Char Char Char deriving (Show)
 
 magicBytes :: Magic a -> ByteString
 magicBytes (Magic c1 c2 c3 c4) = Char8.pack [c1, c2, c3, c4]

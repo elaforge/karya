@@ -78,20 +78,20 @@ instance Monoid (Ky a) where
 
 -- | Record a loaded .ky file, with its path and content.
 -- A path of "" is used for the code directly in the UiConfig.
-data Loaded = Loaded !FilePath !Code
+data Loaded = Loaded FilePath Code
     deriving (Eq, Show)
 -- | A requested import.  Importing path, path to import.
-data Import = Import !FilePath !FilePath
+data Import = Import FilePath FilePath
     deriving (Eq, Show)
 
 -- | This is a mirror of 'Derive.Library', but with expressions instead of
 -- calls.  (generators, transformers)
 data Definitions = Definitions
-    { defNote :: !([Definition], [Definition])
-    , defControl :: !([Definition], [Definition])
-    , defPitch :: !([Definition], [Definition])
-    , defVal :: ![Definition]
-    , defAliases :: ![(ScoreT.Instrument, ScoreT.Instrument)]
+    { defNote :: ([Definition], [Definition])
+    , defControl :: ([Definition], [Definition])
+    , defPitch :: ([Definition], [Definition])
+    , defVal :: [Definition]
+    , defAliases :: [(ScoreT.Instrument, ScoreT.Instrument)]
     } deriving (Show)
 
 instance Semigroup Definitions where
@@ -362,9 +362,9 @@ pDefinition = do
 -- parameterizing an AST.
 newtype Expr = Expr (NonEmpty Call)
     deriving (Show)
-data Call = Call !Expr.Symbol ![Term]
+data Call = Call Expr.Symbol [Term]
     deriving (Show)
-data Term = VarTerm !Var | ValCall !Call | Literal !DeriveT.Val
+data Term = VarTerm Var | ValCall Call | Literal DeriveT.Val
     deriving (Show)
 -- | A variable to be substituted via the "Derive.Call.Macro" mechanism.
 newtype Var = Var Text deriving (Show)

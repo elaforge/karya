@@ -15,8 +15,8 @@ import           Types
 data Track = Track
     -- | Usually this comes from a sliced track with a TrackId, but sometimes
     -- from 'Derive.ctxSubEvents', or an unnamed track.
-    { _source :: !(Either Text TrackId)
-    , _events :: ![Event]
+    { _source :: Either Text TrackId
+    , _events :: [Event]
     }
 
 instance Pretty Track where
@@ -36,9 +36,9 @@ showTrack (Track source _) = "subtrack:" <> either id Id.identText source
 type Event = EventT Derive.NoteDeriver
 
 data EventT a = EventT
-    { _start :: !ScoreTime
-    , _duration :: !ScoreTime
-    , _note :: !a
+    { _start :: ScoreTime
+    , _duration :: ScoreTime
+    , _note :: a
     } deriving (Show, Functor)
 
 instance Pretty a => Pretty (EventT a) where

@@ -5,7 +5,6 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE OverloadedRecordDot #-}
-{-# LANGUAGE StrictData #-}
 -- | This is like the @sample@ patch, but with special support for breaking up
 -- beats and naming them.
 module Synth.Sampler.Patch.Break (

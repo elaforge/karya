@@ -37,7 +37,7 @@ logFilename = do
 
 -- | The Handle remembers the file and the last file size so it can detect when
 -- the logs have been rotated.
-data Handle = Handle !FilePath !IO.Handle !Integer deriving (Show)
+data Handle = Handle FilePath IO.Handle Integer deriving (Show)
 
 open :: FilePath
     -> Maybe Integer -- ^ No seek if Nothing, else seek n*200 bytes from end.

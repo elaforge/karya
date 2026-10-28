@@ -74,22 +74,22 @@ import           Types
 
 -- | This is the data behind a single block.
 data Block = Block
-    { blockTitle :: !Text
-    , blockConfig :: !Config
-    , blockTracks :: ![Track]
-    , blockSkeleton :: !Skeleton.Skeleton
+    { blockTitle :: Text
+    , blockConfig :: Config
+    , blockTracks :: [Track]
+    , blockSkeleton :: Skeleton.Skeleton
     -- | Present if this block was integrated from another.  If the
     -- TrackDestinations is empty, then this is an empty block that was created
     -- to receive integration.
-    , blockIntegrated :: !(Maybe (BlockId, TrackDestinations))
+    , blockIntegrated :: Maybe (BlockId, TrackDestinations)
 
     -- | Each pair is a set of tracks integrated from a source TrackId.
     -- A single source can have multiple destination sets.  Similar to
     -- blockIntegrated, if the TrackDestinations is empty, then new integrated
     -- tracks should be created.
-    , blockIntegratedTracks :: ![(TrackId, TrackDestinations)]
-    , blockIntegratedManual :: !ManualDestinations
-    , blockMeta :: !Meta
+    , blockIntegratedTracks :: [(TrackId, TrackDestinations)]
+    , blockIntegratedManual :: ManualDestinations
+    , blockMeta :: Meta
     } deriving (Eq, Show, Generics.Generic)
 
 instance Pretty Block where format = Pretty.formatGCamel
@@ -112,9 +112,9 @@ type Meta = Map Text Text
 data Source
     -- | Integrated from a manually-invoked integration.  A single SourceKey
     -- can have destinations on multiple tracks within the block.
-    = ManualSource !SourceKey
-    | TrackSource !TrackId
-    | BlockSource !BlockId
+    = ManualSource SourceKey
+    | TrackSource TrackId
+    | BlockSource BlockId
     deriving (Eq, Ord, Show)
 
 instance Pretty Source where
@@ -157,10 +157,10 @@ data TrackDestinations
     -- | A derive integrate can produce multiple note tracks, and each one gets
     -- its own NoteDestination.  The TrackIds in here should point to tracks
     -- within the block that contains the TrackDestinations.
-    = DeriveDestinations ![NoteDestination]
+    = DeriveDestinations [NoteDestination]
     -- | A score integrate is always just one track along with its descendents.
     -- It's not necessarily a note track.
-    | ScoreDestinations !ScoreDestinations
+    | ScoreDestinations ScoreDestinations
     deriving (Eq, Show)
 
 destTrackIds :: TrackDestinations -> [TrackId]
@@ -203,11 +203,11 @@ data NoteDestination = NoteDestination
     -- time there is a merge, the source tracks can match by key.  Otherwise,
     -- they just have to blindly zip sources and dests, and can't detect
     -- deletions or moves.
-    { destKey :: !Text
+    { destKey :: Text
     -- | (destTrack, index)
-    , destNote :: !(TrackId, EventIndex)
+    , destNote :: (TrackId, EventIndex)
     -- | Map from control name to the track which was created for it.
-    , destControls :: !(Map Text (TrackId, EventIndex))
+    , destControls :: Map Text (TrackId, EventIndex)
     } deriving (Eq, Show)
 
 noteDestTrackIds :: NoteDestination -> [TrackId]
@@ -290,10 +290,10 @@ block config title tracks = Block
 
 -- | Per-block configuration.
 data Config = Config
-    { configSkelBox :: !Box
-    , configTrackBox :: !Box
-    , configSbBox :: !Box
-    , configSkeleton :: !Skeleton
+    { configSkelBox :: Box
+    , configTrackBox :: Box
+    , configSbBox :: Box
+    , configSkeleton :: Skeleton
     } deriving (Eq, Show, Generics.Generic)
 
 defaultConfig :: Config
@@ -307,7 +307,7 @@ defaultConfig = Config
 instance Pretty Config where format = Pretty.formatGCamel
 
 -- | One of those colored boxes wedged into the corners of the block window.
-data Box = Box { boxColor :: !Color.Color, boxChar :: !Char }
+data Box = Box { boxColor :: Color.Color, boxChar :: Char }
     deriving (Eq, Show)
 
 instance Pretty Box where
@@ -320,21 +320,21 @@ instance Pretty Box where
 -- This is the higher level track that is visible at the haskell level, as
 -- opposed to 'DisplayTrack', which is what is visible in the UI.
 data Track = Track
-    { tracklikeId :: !TracklikeId
+    { tracklikeId :: TracklikeId
     -- | Formerly the width was in the view since each view could have
     -- a different width and this was just the default width, but that turned
     -- out to be too much of a hassle, so now all occurences of a track have
     -- the same width.
-    , trackWidth :: !Types.Width
+    , trackWidth :: Types.Width
     -- | This is a width suggested by fltk that should be enough to show all
     -- the text.  Unlike the other fields in Track, it's derived from the track
     -- contents and is automatically updated by the UI.
-    , trackSuggestedWidth :: !Types.Width
+    , trackSuggestedWidth :: Types.Width
     -- | Track display state flags.
-    , trackFlags :: !(Set TrackFlag)
+    , trackFlags :: Set TrackFlag
     -- | Other tracks are displayed behind this one.  Useful to merge a pitch
     -- track into its note track.
-    , trackMerged :: !(Set TrackId)
+    , trackMerged :: Set TrackId
     } deriving (Eq, Show)
 
 trackId :: Track -> Maybe TrackId
@@ -385,11 +385,11 @@ trackWantsSignal flags track =
 -- corresponds with what is displayed by the UI.  The DisplayTracks should be
 -- derivable from a 'Block' deterministically.
 data DisplayTrack = DisplayTrack
-    { dtracklikeId :: !TracklikeId
-    , dtrackWidth :: !Types.Width
-    , dtrackMerged :: !(Set TrackId)
-    , dtrackStatus :: !Status
-    , dtrackEventBrightness :: !Double
+    { dtracklikeId :: TracklikeId
+    , dtrackWidth :: Types.Width
+    , dtrackMerged :: Set TrackId
+    , dtrackStatus :: Status
+    , dtrackEventBrightness :: Double
     } deriving (Eq, Show)
 
 instance Pretty DisplayTrack where
@@ -403,7 +403,7 @@ instance Pretty DisplayTrack where
 
 -- | This has a 2 character string to display above the track, and a background
 -- color.  TODO change to Char Char
-data Status = Status !String !Color.Color
+data Status = Status String Color.Color
     deriving (Eq, Show)
 
 instance Pretty Status where pretty (Status cs color) = pretty (cs, color)
@@ -565,16 +565,16 @@ newtype Divider = Divider Color.Color deriving (Eq, Ord, Show)
 -- is closed.
 data View = View
     -- | viewBlock should never change.
-    { viewBlock :: !BlockId
-    , viewRect :: !Rect.Rect
-    , viewPadding :: !Padding
+    { viewBlock :: BlockId
+    , viewRect :: Rect.Rect
+    , viewPadding :: Padding
     -- | Contents of the status line.  Map (sortOrder, name) contents.  This
     -- is formatted with 'showStatus' and goes in the bar at the bottom of the
     -- window.
-    , viewStatus :: !(Map (Int, Text) Text)
-    , viewTrackScroll :: !Types.Width
-    , viewZoom :: !Zoom.Zoom
-    , viewSelections :: !(Map Sel.Num Sel.Selection)
+    , viewStatus :: Map (Int, Text) Text
+    , viewTrackScroll :: Types.Width
+    , viewZoom :: Zoom.Zoom
+    , viewSelections :: Map Sel.Num Sel.Selection
     } deriving (Eq, Ord, Show)
 
 instance Pretty View where
@@ -617,9 +617,9 @@ view block blockId rect zoom = View
 -- Only 'UiMsg.UpdateViewResize' should set this, which in turn comes from
 -- MsgCollector::msg_resize, which in turn comes from Block::get_padding.
 data Padding = Padding
-    { left :: !Int
-    , top :: !Int
-    , bottom :: !Int
+    { left :: Int
+    , top :: Int
+    , bottom :: Int
     -- Right padding is not necessary, because I can add up track widths.
     } deriving (Eq, Ord, Show)
 

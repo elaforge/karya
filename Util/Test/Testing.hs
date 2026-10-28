@@ -3,10 +3,12 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE ScopedTypeVariables #-}
-{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DisambiguateRecordFields #-}
 {-# LANGUAGE FlexibleInstances #-}
-{-# LANGUAGE NamedFieldPuns, DisambiguateRecordFields #-}
+{-# LANGUAGE NamedFieldPuns #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE StrictData #-}
 -- | Basic testing utilities.
 module Util.Test.Testing (
     Test, Profile
@@ -122,11 +124,11 @@ withTestName name action = do
 
 data Config = Config
     -- | Keep the test name so I can report it in 'success' in 'failure'.
-    { configTestName :: !Text
+    { configTestName :: Text
     -- | If True, 'ioHuman' will always return True.  That way I can at least
     -- get the coverage and check for crashes, even if I can't verify the
     -- results.
-    , configHumanAgreeable :: !Bool
+    , configHumanAgreeable :: Bool
     } deriving (Show)
 
 check :: HasCallStack => Text -> Bool -> Test

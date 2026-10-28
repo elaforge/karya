@@ -70,8 +70,8 @@ instance Pretty Note where pretty (Note n) = n
 -- in a scale-independent way can ask the scale to convert to and from a Note.
 -- Not all scales use all the fields.
 data Pitch = Pitch
-    { pitchOctave :: !Octave
-    , pitchDegree :: !Degree
+    { pitchOctave :: Octave
+    , pitchDegree :: Degree
     } deriving (Eq, Ord, Read, Show)
 
 pitch :: Enum pc => Octave -> pc -> Pitch
@@ -92,9 +92,9 @@ instance Serialize.Serialize Pitch where
 
 -- | A scale degree, without reference to an octave.
 data Degree = Degree
-    { degreePc :: !PitchClass
+    { degreePc :: PitchClass
     -- | Ignored for diatonic scales.
-    , degreeAccidentals :: !Accidentals
+    , degreeAccidentals :: Accidentals
     } deriving (Eq, Ord, Read, Show)
 
 instance Pretty Degree where
@@ -185,7 +185,7 @@ middleC = Pitch middleOctave (Degree 0 0)
 -- closest to the given NN.  That's different from the MIDI kbd because the
 -- MIDI kbd never wants a key to emit something between notes.  TODO not
 -- supported yet
-data Input = Input !KbdType !Pitch !Frac
+data Input = Input KbdType Pitch Frac
     deriving (Eq, Show)
 
 data KbdType

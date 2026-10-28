@@ -528,8 +528,8 @@ data KotekanPattern = KotekanPattern
     -- | Pair relative steps with the final note's distance from the
     -- destination pitch.  This is used to find this line's distance from
     -- a given position.
-    { kotekanAbove :: !([Maybe Pitch.Step], Pitch.Step)
-    , kotekanBelow :: !([Maybe Pitch.Step], Pitch.Step)
+    { kotekanAbove :: ([Maybe Pitch.Step], Pitch.Step)
+    , kotekanBelow :: ([Maybe Pitch.Step], Pitch.Step)
     } deriving (Show)
 
 {- What about the high ding?
@@ -687,9 +687,9 @@ noteTable octave start = Map.fromList $
     notes = "ioeua"
 
 data Position = Position
-    { posCek :: !Pitch.Pitch
-    , posByong :: ![Pitch.Pitch]
-    , posTable :: !NoteTable
+    { posCek :: Pitch.Pitch
+    , posByong :: [Pitch.Pitch]
+    , posTable :: NoteTable
     } deriving (Eq, Show)
 
 reyongPositions :: [Position]

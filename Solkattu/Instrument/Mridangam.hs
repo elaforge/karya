@@ -4,7 +4,6 @@
 
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE RecordWildCards #-}
-{-# LANGUAGE StrictData #-}
 -- | Realize an abstract solkattu Notes to concrete mridangam 'Note's.
 module Solkattu.Instrument.Mridangam (
     Stroke(..)

@@ -125,8 +125,8 @@ type Error = Derive.CallError
 type Docs = [Derive.ArgDoc]
 
 data Parser a = Parser
-    { parserDocs :: !Docs
-    , parserParser :: !(State -> Either Error (State, a))
+    { parserDocs :: Docs
+    , parserParser :: State -> Either Error (State, a)
     }
 
 parser :: Derive.ArgDoc -> (State -> Either Error (State, a)) -> Parser a
@@ -134,17 +134,17 @@ parser argDoc = Parser [argDoc]
 
 -- | Keep track of state when parsing arguments.
 data State = State
-    { stateArgs :: ![Arg]
+    { stateArgs :: [Arg]
     -- | This has to be incremented every time a Val is taken.  Pairing argnums
     -- in stateArgs doesn't work because when I run out I don't know where
     -- I am.
-    , stateArgnum :: !Int
-    , stateCallName :: !CallName
-    , stateDerive :: !Derive.State
-    , stateContext :: !(Derive.Context Derive.Tagged)
+    , stateArgnum :: Int
+    , stateCallName :: CallName
+    , stateDerive :: Derive.State
+    , stateContext :: Derive.Context Derive.Tagged
     }
 
-data Arg = LiteralArg !DeriveT.Val | SubTrack !SubT.Track
+data Arg = LiteralArg DeriveT.Val | SubTrack SubT.Track
 
 instance Pretty Arg where
     format (LiteralArg val) = Pretty.format val

@@ -152,10 +152,10 @@ dump = pure []
 -- | This is the low level version of 'Sel.Selection'.  It only applies to
 -- a single track, and has an explicit color.
 data Selection = Selection
-    { selColor :: !Color.Color
-    , selStart :: !TrackTime
-    , selCur :: !TrackTime
-    , selOrientation :: !SelectionOrientation
+    { selColor :: Color.Color
+    , selStart :: TrackTime
+    , selCur :: TrackTime
+    , selOrientation :: SelectionOrientation
     }
     deriving (Eq, Ord, Show)
 

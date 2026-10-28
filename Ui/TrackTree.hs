@@ -122,42 +122,42 @@ type EventsTree = [EventsNode]
 type EventsNode = Tree.Tree Track
 
 data Track = Track
-    { trackTitle :: !Text
+    { trackTitle :: Text
     -- | Events on this track.  These are shifted by
     -- 'Derive.Slice.sliceNotes', so they are in ScoreTime, not TrackTime.
-    , trackEvents :: !Events.Events
+    , trackEvents :: Events.Events
     -- | This goes into the stack when the track is evaluated.  Inverted tracks
     -- will carry the TrackId of the track they were inverted from, so they'll
     -- show up in the stack twice.  This means they can record their environ
     -- as it actually is when the notes are evaluated, rather than its
     -- pre-invert value, which is likely to not have the right scale.
-    , trackId :: !(Maybe TrackId)
+    , trackId :: Maybe TrackId
     -- | The block these events came from.  A track can appear in multiple
     -- blocks, but can only appear once in each block.
-    , trackBlockId :: !(Maybe BlockId)
+    , trackBlockId :: Maybe BlockId
 
     -- | The relative start and end of this slice of track.  Like
     -- 'trackEvents', this is in ScoreTime, not TrackTime.
-    , trackStart :: !ScoreTime
-    , trackEnd :: !ScoreTime
+    , trackStart :: ScoreTime
+    , trackEnd :: ScoreTime
 
     -- | True if this is a sliced track.  That means it's a fragment of
     -- a track and certain track-level things should be skipped.
-    , trackSliced :: !Sliced
+    , trackSliced :: Sliced
     -- | These events are not evaluated, but go in
     -- 'Derive.Derive.ctxPrevEvents' and ctxNextEvents.  This is so that
     -- sliced calls (such as inverting calls) can see previous and following
     -- events.  Shifted along with 'trackEvents'.
-    , trackAround :: !([Event.Event], [Event.Event])
+    , trackAround :: ([Event.Event], [Event.Event])
 
     -- | If the events have been shifted from their original positions on the
     -- track, add this to them to put them back in TrackTime.
-    , trackShifted :: !TrackTime
+    , trackShifted :: TrackTime
     -- | This is the track's track voice, as defined in 'Environ.trackVoices'.
     -- Originally I tried to keep it all within "Derive.Call.BlockUtil", but
     -- it gets complicated with child tracks and slicing.  Putting it in
     -- 'Track' ensures it can't get lost.
-    , trackVoice :: !(Maybe Int)
+    , trackVoice :: Maybe Int
     } deriving (Show)
 
 trackRange :: Track -> (TrackTime, TrackTime)
@@ -201,7 +201,7 @@ data Sliced
     = NotSliced
     -- | A "Derive.Slice"d fragment, and certain track-level things should be
     -- skipped.
-    | Sliced !Types.Orientation
+    | Sliced Types.Orientation
     -- | Set on the fake track created by inversion.
     | Inversion
     deriving (Eq, Show)

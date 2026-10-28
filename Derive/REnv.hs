@@ -74,14 +74,14 @@ null (Environ env) = Map.null env
 -- Namely: 'DeriveT.VPSignal', 'DeriveT.VCFunction'.
 -- NOTE [val-and-minival].
 data Val
-    = VNum !(ScoreT.Typed Signal.Y)
-    | VAttributes !Attrs.Attributes
-    | VControlRef !DeriveT.ControlRef
-    | VConstantPitch !ConstantPitch
-    | VNotePitch !Pitch.Pitch
-    | VStr !Expr.Str
-    | VQuoted !Expr
-    | VList ![Val]
+    = VNum (ScoreT.Typed Signal.Y)
+    | VAttributes Attrs.Attributes
+    | VControlRef DeriveT.ControlRef
+    | VConstantPitch ConstantPitch
+    | VNotePitch Pitch.Pitch
+    | VStr Expr.Str
+    | VQuoted Expr
+    | VList [Val]
     deriving (Eq, Show)
 
 promote :: Val -> DeriveT.Val
@@ -159,7 +159,7 @@ instance ToVal Expr.Str where toVal = VStr
 instance ToVal Text where toVal = VStr . Expr.Str
 instance ToVal Expr where toVal = VQuoted
 
-data ConstantPitch = ConstantPitch !Pitch.ScaleId !Pitch.Note !Pitch.NoteNumber
+data ConstantPitch = ConstantPitch Pitch.ScaleId Pitch.Note Pitch.NoteNumber
     deriving (Show, Eq)
 
 instance ToVal ConstantPitch where toVal = VConstantPitch

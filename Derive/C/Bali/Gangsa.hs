@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE RecordWildCards #-}
 {- | Calls for gangsa techniques.  Gangsa come in polos and sangsih pairs,
@@ -223,10 +224,10 @@ cNgoret = Gender.ngoret module_ False $
 -- on the outer notes.
 -- 3, 4. Ngotek, in telu and pat versions.
 data KotekanPattern = KotekanPattern
-    { kotekanTelu :: ![Maybe Pitch.Step]
-    , kotekanPat :: ![Maybe Pitch.Step]
-    , kotekanInterlockTelu :: !(Pasang [Maybe Pitch.Step])
-    , kotekanInterlockPat :: !(Pasang [Maybe Pitch.Step])
+    { kotekanTelu :: [Maybe Pitch.Step]
+    , kotekanPat :: [Maybe Pitch.Step]
+    , kotekanInterlockTelu :: Pasang [Maybe Pitch.Step]
+    , kotekanInterlockPat :: Pasang [Maybe Pitch.Step]
     } deriving (Eq, Show)
 
 instance Pretty KotekanPattern where
@@ -491,7 +492,7 @@ norotSequence startPrepare sustainCycle prepareCycle curPitch nextPitch
             pure $ Just $ PitchedCycle next (prepareCycle nextT)
     pure (prepareThis, sustain, prepareNext)
 
-data PitchedCycle = PitchedCycle !PSignal.Pitch !Cycle
+data PitchedCycle = PitchedCycle PSignal.Pitch Cycle
 
 -- | Figure out parameters for the sustain and prepare phases.
 -- Why is this SO COMPLICATED.
@@ -958,11 +959,11 @@ instance Pretty Repeat where pretty = showt
 type Cycle = Realization [[KotekanNote]]
 
 data Note a = Note
-    { noteStart :: !ScoreTime
-    , noteDuration :: !ScoreTime
+    { noteStart :: ScoreTime
+    , noteDuration :: ScoreTime
     -- | Used for 'finalFlag'.
-    , noteFlags :: !Flags.Flags
-    , noteData :: !a
+    , noteFlags :: Flags.Flags
+    , noteData :: a
     } deriving (Functor, Show)
 
 instance Pretty a => Pretty (Note a) where
@@ -976,9 +977,9 @@ addFlag flag n = n { noteFlags = flag <> noteFlags n }
 data KotekanNote = KotekanNote
     -- | If Nothing, retain the instrument in scope.  Presumably it will be
     -- later split into polos and sangsih by a @unison@ or @kempyung@ call.
-    { noteInstrument :: !(Maybe ScoreT.Instrument)
-    , noteSteps :: !Pitch.Step
-    , noteMuted :: !Bool
+    { noteInstrument :: Maybe ScoreT.Instrument
+    , noteSteps :: Pitch.Step
+    , noteMuted :: Bool
     } deriving (Show)
 
 instance Pretty KotekanNote where

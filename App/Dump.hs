@@ -41,7 +41,7 @@ import           Global
 data Mode = DumpAll | DumpAllocations | DumpConfig | DumpCalls
     deriving (Eq, Show)
 
-data Flag = Mode !Mode | PPrint
+data Flag = Mode Mode | PPrint
     deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]

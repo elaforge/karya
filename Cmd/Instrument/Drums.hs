@@ -21,15 +21,15 @@ import           Global
 -- drum sets that don't fit in (e.g. have two or three snares), but at least
 -- this provides a standard base.
 data Stroke = Stroke
-    { _name :: !Expr.Symbol
-    , _attributes :: !Attributes
+    { _name :: Expr.Symbol
+    , _attributes :: Attributes
     -- | Bind the stroke to this key in insert mode.  This should be called
     -- "key", but that's sometimes already taken for midi key.
-    , _char :: !(Maybe Char)
+    , _char :: Maybe Char
     -- | Scale the dynamic by this value.  This is for drums that have
     -- different symbols for soft strokes.
-    , _dynamic :: !Signal.Y
-    , _group :: !Group
+    , _dynamic :: Signal.Y
+    , _group :: Group
     } deriving (Eq, Show)
 
 -- | An arbitrary symbol.  A group can stop other groups from sounding.

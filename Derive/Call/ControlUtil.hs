@@ -33,12 +33,12 @@ import           Types
 type SRate = RealTime
 
 -- | Package up a curve name along with arguments.
-data CurveD = forall arg. CurveD !Text !(Sig.Parser arg) !(arg -> Curve)
+data CurveD = forall arg. CurveD Text (Sig.Parser arg) (arg -> Curve)
 
 curveName :: CurveD -> Text
 curveName (CurveD name _ _) = name
 
-data Curve = Function !(Double -> Double)
+data Curve = Function (Double -> Double)
     -- | Signals can represent linear segments directly, so if I keep track of
     -- them, I can use the efficient direct representation.
     | Linear

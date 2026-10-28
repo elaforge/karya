@@ -177,10 +177,10 @@ type GenerateNote = Derive.NoteArgs -> Derive.NoteDeriver
 
 data Config = Config
     -- | Note duration is affected by 'Attrs.staccato'.
-    { configStaccato :: !Bool
+    { configStaccato :: Bool
     -- | Note duration can depend on 'Controls.sustain' and
     -- 'Controls.sustainAbs'.
-    , configSustain :: !Bool
+    , configSustain :: Bool
     } deriving (Show)
 
 useAttributes :: Config

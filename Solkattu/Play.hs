@@ -218,7 +218,7 @@ allocate inst qualified = do
 
 -- | This is the same as 'ModifyNotes.NoteTrack', so I can convert to one of
 -- those, but I don't want to incur the dependency for just that type.
-data NoteTrack = NoteTrack !ScoreT.Instrument !Events.Events !Controls
+data NoteTrack = NoteTrack ScoreT.Instrument Events.Events Controls
     deriving (Eq, Show)
 type Controls = Map Control Events.Events
 data Control = Pitch Pitch.ScaleId | Control ScoreT.Control

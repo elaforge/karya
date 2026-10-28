@@ -21,8 +21,8 @@ import           Global
 -- isTempoTrack.  But everyone likely already needs Derive.Parse.
 
 data Track = Track
-    { _tracknum :: !Int
-    , _title :: !Title
+    { _tracknum :: Int
+    , _title :: Title
     } deriving (Show)
 type Title = Text
 

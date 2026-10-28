@@ -5,7 +5,6 @@
 {-# LANGUAGE ConstraintKinds #-}
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE FlexibleContexts #-} -- for super-classes of Callable
-{-# LANGUAGE StrictData #-}
 {-# LANGUAGE TypeFamilies #-}
 {- | Implementation for the Deriver monad.
 
@@ -1195,7 +1194,7 @@ instance DeepSeq.NFData Collect where
 -- dynamics.  The modifications are a secondary return value from control
 -- and pitch calls.  The track deriver will extract them and merge them into
 -- the dynamic environment.  [NOTE control-modification]
-data ControlMod = ControlMod ScoreT.Control Signal.Control !Merger
+data ControlMod = ControlMod ScoreT.Control Signal.Control Merger
     deriving (Show)
 
 instance Pretty ControlMod where

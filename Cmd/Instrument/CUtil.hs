@@ -80,7 +80,7 @@ strokesToCalls strokes =
 -- patch type.  It's just that due to history and wanting to avoid duplicated
 -- code, the Cmd and Derive code in here doesn't care about MIDI vs. im...
 -- except for thru.
-data Thru = MidiThru | ImThru !Thru.ThruFunction | NoThru
+data Thru = MidiThru | ImThru Thru.ThruFunction | NoThru
     -- WRT ImThru, I can't just delegate to MidiThru.cmdMidiThru because it
     -- doesn't know about the attrs, since it uses
     -- Cmd.getInstrumentAttributes.

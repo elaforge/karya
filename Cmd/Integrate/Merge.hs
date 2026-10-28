@@ -471,14 +471,14 @@ diffText old new
 
 data Edit
     -- | This event was added, and will be copied to the output.
-    = Add !Event.Event
+    = Add Event.Event
     -- | This matched an existing event, which has possibly been modified, so
     -- I have to merge the new event while applying any modifications.
-    | Edit !Event.IndexKey ![Modify]
+    | Edit Event.IndexKey [Modify]
     deriving (Eq, Show)
 
-data Modify = Position !ScoreTime | Duration !ScoreTime
-    | Set !Text | Prefix !Text
+data Modify = Position ScoreTime | Duration ScoreTime
+    | Set Text | Prefix Text
     deriving (Eq, Show)
 
 instance Pretty Edit where

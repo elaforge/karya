@@ -31,9 +31,9 @@ empty :: State
 empty = State Map.empty
 
 data Channel = Channel
-    { chanNotes :: !(Map Midi.Key Midi.Velocity)
-    , chanPb :: !Midi.PitchBendValue
-    , chanControls :: !(Map Control Midi.ControlValue)
+    { chanNotes :: Map Midi.Key Midi.Velocity
+    , chanPb :: Midi.PitchBendValue
+    , chanControls :: Map Control Midi.ControlValue
     } deriving (Eq, Show)
 
 emptyChannel :: Channel

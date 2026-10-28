@@ -77,7 +77,7 @@ data KeyConfig key = KeyConfig
 -- 'fmtToAbsolute' is responsible for converting this to a 'Pitch.Pitch',
 -- likely via 'relToAbsolute'.
 data RelativePitch =
-    RelativePitch !Pitch.Octave !Pitch.PitchClass !(Maybe Pitch.Accidentals)
+    RelativePitch Pitch.Octave Pitch.PitchClass (Maybe Pitch.Accidentals)
     deriving (Show)
 
 instance Pretty RelativePitch where
@@ -174,13 +174,13 @@ data Format = Format
     , fmtToAbsolute :: Maybe Pitch.Key -> RelativePitch
         -> Either DeriveT.PitchError Pitch.Pitch
     -- | Goes in 'Scale.scalePattern'.
-    , fmtPattern :: !Text
+    , fmtPattern :: Text
     -- TODO why do I need this?  can I have keys with different octaves?
     -- It's used only by JustScales
     , fmtPcPerOctave :: Pitch.PitchClass
     -- | True if this scale is relative to the key.  Only used by
     -- ChromaticScales.  TODO split it out?
-    , fmtRelative :: !Bool
+    , fmtRelative :: Bool
     }
 
 -- | This is used to show both a Pitch with an octave, and a Degree without
@@ -452,7 +452,7 @@ parseOctave1 parse = do
 -- ** accidentals
 
 -- | natural, sharp1, sharp2, flat1, flat2
-data AccidentalFormat = AccidentalFormat !Text !Text !Text !Text !Text
+data AccidentalFormat = AccidentalFormat Text Text Text Text Text
     deriving (Show)
 
 asciiAccidentals :: AccidentalFormat

@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE StrictData #-}
 {-# LANGUAGE TypeApplications #-}
 -- | Render 'Sample.Note's down to audio.
 module Synth.Sampler.Render where
@@ -456,7 +455,7 @@ data PlayState
     -- necessary to save that explicitly, so I can still line up notes with
     -- states in 'resumeSamples'.
     = NoResample
-    | Resample !ResampleState
+    | Resample ResampleState
     -- | There was a resample, but it's complete.  If this shows up, something
     -- is wrong, because 'pull' should have filtered out the Playing when
     -- it turned up short samples.
@@ -482,10 +481,10 @@ instance Serialize.Serialize PlayState where
 data ResampleState = ResampleState
     -- | I don't actually need this, but it makes the Pretty instance easier to
     -- read.
-    { _filename :: !Sample.SamplePath
+    { _filename :: Sample.SamplePath
     -- | This is the position in the sample where the state was saved.
-    , _offset :: !Audio.Frames
-    , _resampleState :: !Resample.SavedState
+    , _offset :: Audio.Frames
+    , _resampleState :: Resample.SavedState
     } deriving (Eq, Show)
 
 instance Pretty ResampleState where

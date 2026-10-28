@@ -69,9 +69,9 @@ import           Types
 -- * types
 
 data Event = Event
-    { _start :: !TrackTime
-    , _duration :: !TrackTime
-    , _text :: !Text
+    { _start :: TrackTime
+    , _duration :: TrackTime
+    , _text :: Text
     -- | Each event can have its own style.  However, in practice, because I
     -- want events to use styles consistently I set them automatically via
     -- 'EventStyle'.  This way is less flexible, but it's one less bit of state
@@ -82,17 +82,17 @@ data Event = Event
     -- replace with an unmodified flag, but it would then be a bit annoying
     -- because then I couldn't use Storable Event, due to the extra StyleId
     -- argument.  That and Serialize becomes incompatible.
-    , _style :: !Style.StyleId
+    , _style :: Style.StyleId
     -- | If this event was integrated from another event as by
     -- "Derive.Call.Integrate", this will have the stack of the source event.
-    , _stack :: !(Maybe Stack)
+    , _stack :: Maybe Stack
     } deriving (Eq, Ord, Show)
 
 data Stack = Stack
     -- | The stack is used so the event retains a reference to its generating
     -- event.
-    { stackStack :: !Stack.Stack
-    , stackKey :: !IndexKey
+    { stackStack :: Stack.Stack
+    , stackKey :: IndexKey
     } deriving (Eq, Ord, Show)
 
 instance DeepSeq.NFData Stack where

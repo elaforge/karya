@@ -21,12 +21,12 @@ import           Global
 
 
 data Handle = Handle
-    { _filename :: !FilePath
+    { _filename :: FilePath
     -- | libsndfile has no protection against multiple closes on the same
     -- handle and happily double frees memory, and hsndfile provides no
     -- protection either.
-    , _isOpen :: !(IORef.IORef Bool)
-    , _handle :: !Sndfile.Handle
+    , _isOpen :: IORef.IORef Bool
+    , _handle :: Sndfile.Handle
     }
 
 instance Show Handle where

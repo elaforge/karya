@@ -26,9 +26,9 @@ newtype Attributes = Attributes (Map Text (Maybe Text))
     deriving (Show, Eq)
 
 data Stroke = Stroke
-    { _pitch :: !Pitch.Pitch
+    { _pitch :: Pitch.Pitch
     -- | These turn into transformers for the note.
-    , _attributes :: !(Set Text)
+    , _attributes :: Set Text
     } deriving (Show, Eq, Ord)
 
 instance Solkattu.Notation Stroke where

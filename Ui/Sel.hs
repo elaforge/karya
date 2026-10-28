@@ -38,8 +38,8 @@ data Selection = Selection
     -- | The position the selection was established at.  Since a selection can
     -- logically go off the edge of a block, this is not necessarily a valid
     -- TrackNum!
-    { startTrack :: !TrackNum
-    , startPos :: !TrackTime
+    { startTrack :: TrackNum
+    , startPos :: TrackTime
 
     -- | The position the selection is now at.  The tracks are an inclusive
     -- range, the pos are half-open.  This is because these pairs are meant to
@@ -48,9 +48,9 @@ data Selection = Selection
     --
     -- Unlike 'startTrack', this should be a valid TrackNum, because cmds want
     -- to use it as the focused track.
-    , curTrack :: !TrackNum
-    , curPos :: !TrackTime
-    , orientation :: !Orientation
+    , curTrack :: TrackNum
+    , curPos :: TrackTime
+    , orientation :: Orientation
     } deriving (Eq, Ord, Show, Read)
 
 instance Pretty Selection where

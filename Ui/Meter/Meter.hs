@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE StrictData #-}
 {- | Types to describe meters.
 
     A 'Meter' gets turned into a lower level Marklist, and goes in the

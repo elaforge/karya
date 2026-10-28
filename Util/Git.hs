@@ -345,10 +345,10 @@ writeCommit repo user email parents tree description =
         go ps (c:cs) cont = withCommit repop c $ \p -> go (p:ps) cs cont
 
 data CommitData = CommitData
-    { commitTree :: !Tree
-    , commitParents :: ![Commit]
-    , commitAuthor :: !String
-    , commitText :: !String
+    { commitTree :: Tree
+    , commitParents :: [Commit]
+    , commitAuthor :: String
+    , commitText :: String
     } deriving (Eq, Show)
 
 readCommit :: Repo -> Commit -> IO CommitData

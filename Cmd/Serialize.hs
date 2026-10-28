@@ -589,8 +589,8 @@ data OldMeterConfig = OldMeterConfig
     -- | The type of meter that this marklist represents.  This is looked up in
     -- a table of meter types to figure out how to do transformations on the
     -- meter, since different meters follow different rules.
-    { configName :: !Text
-    , configStartMeasure :: !Int
+    { configName :: Text
+    , configStartMeasure :: Int
     } deriving (Eq, Show)
 
 instance Serialize Meter.Meter where

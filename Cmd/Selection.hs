@@ -672,9 +672,9 @@ selTrack blockId sel = Ui.eventTrackAt blockId (selPointTrack sel)
 -- Extracting it out lets me depend only on Ui.M, not Cmd.M.  Also it decouples
 -- selection functions from the current Ui.State and Cmd.State.
 data Context = Context
-    { ctxViewId :: !ViewId
-    , ctxBlockId :: !BlockId
-    , ctxSelection :: !Sel.Selection
+    { ctxViewId :: ViewId
+    , ctxBlockId :: BlockId
+    , ctxSelection :: Sel.Selection
     } deriving (Show)
 
 ctxViewSelection :: Context -> (ViewId, Sel.Selection)

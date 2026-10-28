@@ -23,7 +23,7 @@ import           Global
 import           Types
 
 
-data Speed = Score !ScoreTime | Real !RealTime
+data Speed = Score ScoreTime | Real RealTime
     deriving (Show)
 
 -- TODO this is a lot of boilerplate just to participate in Typecheck.

@@ -4,7 +4,6 @@
 
 {-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE ExistentialQuantification #-}
-{-# LANGUAGE StrictData #-}
 {-# LANGUAGE GADTs #-}
 -- | Tie together generic Solkattu and specific instruments into a single
 -- 'Korvai'.
@@ -117,7 +116,7 @@ mapSollu f = S.mapS $ \case
 
 data Score = Single Korvai | Tani Metadata [Part Korvai]
     deriving (Show)
-data Part k = K k | Comment !Text
+data Part k = K k | Comment Text
     deriving (Show, Functor)
 
 -- | Make a Tani Score, which is just a sequence of Korvais.

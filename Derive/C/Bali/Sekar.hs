@@ -106,7 +106,7 @@ checkPatterns patterns = do
 
 -- ** even subdivision
 
-data DivNote a = DivNote !a | DivRest | DivContinue
+data DivNote a = DivNote a | DivRest | DivContinue
     deriving (Eq, Show, Functor)
 
 sekarEven :: Bool -> (ScoreTime, ScoreTime) -> Pattern -> [Sub.RestEvent]

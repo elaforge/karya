@@ -61,9 +61,9 @@ makeScale scaleId smap =
             ]
 
 data ScaleMap = ScaleMap
-    { smapChromatic :: !ChromaticScales.ScaleMap
-    , smapLaras :: !LarasMap
-    , smapDefaultLaras :: !Laras
+    { smapChromatic :: ChromaticScales.ScaleMap
+    , smapLaras :: LarasMap
+    , smapDefaultLaras :: Laras
     }
 
 type LarasMap = Map Text Laras
@@ -93,11 +93,11 @@ scaleMap (Config layout allKeys defaultKey laras defaultLaras)
         Lists.head (Map.elems laras)
 
 data Config = Config
-    { configLayout :: !Theory.Layout
-    , configKeys :: !ChromaticScales.Keys
-    , configDefaultKey :: !Theory.Key
-    , configLaras :: !LarasMap
-    , configDefaultLaras :: !Laras
+    { configLayout :: Theory.Layout
+    , configKeys :: ChromaticScales.Keys
+    , configDefaultKey :: Theory.Key
+    , configLaras :: LarasMap
+    , configDefaultLaras :: Laras
     } deriving (Show)
 
 -- | This is a specialized version of 'scaleMap' that uses base octave and
@@ -115,11 +115,11 @@ instrumentScaleMap config
 
 -- | Describe an instrument-relative scale.
 data Instrument = Instrument
-    { instDegrees :: !TheoryFormat.Degrees
-    , instRelativeOctaves :: !RelativeOctaves
-    , instCenter :: !Pitch.Octave
-    , instLow :: !Pitch.Pitch
-    , instHigh :: !Pitch.Pitch
+    { instDegrees :: TheoryFormat.Degrees
+    , instRelativeOctaves :: RelativeOctaves
+    , instCenter :: Pitch.Octave
+    , instLow :: Pitch.Pitch
+    , instHigh :: Pitch.Pitch
     } deriving (Eq, Show)
 
 instrumentRange :: Instrument -> Scale.Range

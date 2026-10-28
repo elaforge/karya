@@ -31,7 +31,7 @@ data Context = Context
     , ctxTrack :: Maybe (TrackNum, Track)
     -- | Indicates that the msg originated from the floating input.
     -- It should be an 'UpdateInput'.
-    , ctxFloatingInput :: !Bool
+    , ctxFloatingInput :: Bool
     } deriving (Show)
 
 -- | Whether the context is on the track itself or the skeleton display above
@@ -42,7 +42,7 @@ data Context = Context
 -- However, those cases are handled in a specific place while Track goes on
 -- to become a mouse Modifier, so I don't mind if the former is a little
 -- awkward for the benefit of the latter.
-data Track = Track !TrackTime | SkeletonDisplay | Divider
+data Track = Track TrackTime | SkeletonDisplay | Divider
     deriving (Eq, Ord, Read, Show)
     -- (Eq, Ord, Read) needed because this is in Cmd.Modifier
 
@@ -65,20 +65,20 @@ data Msg
 data UiUpdate
     -- | Nothing means the text didn't change, but a msg is being sent anyway
     -- since that's the only way I know the floating edit input has closed.
-    = UpdateInput !(Maybe Text.Text)
-    | UpdateTrackScroll !Types.Width
-    | UpdateTimeScroll !ScoreTime
+    = UpdateInput (Maybe Text)
+    | UpdateTrackScroll Types.Width
+    | UpdateTimeScroll ScoreTime
     -- | Size of entire block window, and padding.
-    | UpdateViewResize !Rect.Rect !Block.Padding
+    | UpdateViewResize Rect.Rect Block.Padding
     -- | TrackWidth.width, TrackWidth.suggestedWidth
-    | UpdateTrackWidth !Types.Width !Types.Width
+    | UpdateTrackWidth Types.Width Types.Width
     -- | The given view was closed.
     | UpdateClose
     deriving (Eq, Ord, Show)
 
 -- | MsgType.msgEvent, which is a fltk event.
 data MsgEvent
-    = Mouse !MouseEvent
+    = Mouse MouseEvent
     -- | The Char is the text that this key wants to enter, if any.  The Key is
     -- just the keycap, without taking shift or other modifiers into account.
     | Kbd KbdState [Key.Modifier] Key.Key (Maybe Char)
@@ -91,12 +91,12 @@ data MsgEvent
     -- modifiers?  Doesn't matter as long as fltk doesn't support it.
 
 data MouseEvent = MouseEvent
-    { mouseState :: !MouseState
-    , mouseModifiers :: ![Key.Modifier]
-    , mouseCoords :: !(Int, Int)
+    { mouseState :: MouseState
+    , mouseModifiers :: [Key.Modifier]
+    , mouseCoords :: (Int, Int)
     -- | As per fltk, 0 is the first click, 1 is a double click, etc.
-    , mouseClicks :: !Int
-    , mouseIsClick :: !Bool
+    , mouseClicks :: Int
+    , mouseIsClick :: Bool
     } deriving (Eq, Ord, Show)
 
 -- | Most of these are unused, but are included here for completeness.

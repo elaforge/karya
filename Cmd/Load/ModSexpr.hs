@@ -141,7 +141,7 @@ expect name get val =
 
 -- * parse
 
-data Val = VList [Val] | VSymbol !Text | VString !Text | VNum !Int
+data Val = VList [Val] | VSymbol Text | VString Text | VNum Int
     deriving (Eq, Show)
 
 valType :: Val -> Text

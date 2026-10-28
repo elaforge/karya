@@ -62,18 +62,18 @@ type M a = State.StateT PitchState Derive.Deriver a
 data PitchState = PitchState
     -- # maintained automatically
     -- | Pitch of the underlying note.  The Nns below are relative to this.
-    { _current :: !PSignal.Transposed
+    { _current :: PSignal.Transposed
     -- | Current pitch value.  Starts as the pitch at the end of the previous
     -- note.
-    , _from :: !Nn
+    , _from :: Nn
     -- | Previous swaram.
-    , _prev :: !Nn
+    , _prev :: Nn
     -- | Next swaram.
-    , _next :: !Nn
+    , _next :: Nn
 
     -- # maintained automatically
     -- | Transition time between pitch movements.
-    , _transition :: !Typecheck.Normalized
+    , _transition :: Typecheck.Normalized
     } deriving (Show)
 
 nnDifference :: PSignal.Transposed -> PSignal.Transposed -> Derive.Deriver Nn
@@ -295,16 +295,16 @@ aliases = Map.fromList
 
 type Parser a = A.Parser a
 
-data Call = SetFrom !Pitch | Move !Movement
+data Call = SetFrom Pitch | Move Movement
     deriving (Eq, Show)
 
-data Alias = Alias !Char
+data Alias = Alias Char
     deriving (Eq, Show)
 
-data Movement = Movement !Pitch !Duration
+data Movement = Movement Pitch Duration
     deriving (Eq, Show)
 
-data Pitch = Pitch !From !Steps !Nn
+data Pitch = Pitch From Steps Nn
     deriving (Eq, Show)
 data From = From | Prev | Current | Next
     deriving (Eq, Show)
@@ -314,7 +314,7 @@ type Steps = Int
 type Nn = Double
 
 -- | How much time the movement takes.
-data Duration = Relative !Double | AbsoluteShort | AbsoluteLong
+data Duration = Relative Double | AbsoluteShort | AbsoluteLong
     deriving (Eq, Show)
 
 -- | Text representing unparsed Calls.

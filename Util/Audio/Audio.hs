@@ -133,7 +133,7 @@ type AudioId rate chan = Audio Identity.Identity rate chan
     sure if it's worth it.
 -}
 data NAudio m (rate :: TypeLits.Nat) = NAudio
-    { _nchannels :: !Channels
+    { _nchannels :: Channels
     , _nstream :: S.Stream (S.Of [Block]) m ()
     }
 
@@ -143,7 +143,7 @@ type NAudioId rate = NAudio Identity.Identity rate
 -- | There is a special representation for a constant block.  0 blocks are
 -- common when aligning sounds, and constant ones are common for control
 -- signals.
-data Block = Block !(V.Vector Sample) | Constant !Count !Sample
+data Block = Block (V.Vector Sample) | Constant Count Sample
     deriving (Eq, Show)
 
 instance Pretty Block where

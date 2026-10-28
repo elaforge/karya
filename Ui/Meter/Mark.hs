@@ -33,14 +33,14 @@ import           Types
 
 
 data Marklist = Marklist
-    { marklistVec :: !MarklistVector
+    { marklistVec :: MarklistVector
     -- | This is a cache for the C-marshalled version of the marklist.
     -- It will be allocated if the Marklist is passed to C, and is managed with
     -- its own reference count.
     --
     -- I think this should be safe as long as 'marklist' is the only
     -- constructor.
-    , marklistFptr :: !MarklistPtr
+    , marklistFptr :: MarklistPtr
     }
 
 type MarklistVector = TimeVector.Boxed Mark
@@ -124,17 +124,17 @@ data Mark = Mark
     -- | An arbitrary low integer.  This is the only part of the mark that
     -- matters to the code, the rest is purely visual.  By convention, the
     -- most prominent divisions start at rank 0 and go up from there.
-    { markRank :: !Meter.Rank
+    { markRank :: Meter.Rank
     -- | Width in pixels.
-    , markWidth :: !Int
-    , markColor :: !Color.Color
+    , markWidth :: Int
+    , markColor :: Color.Color
     -- | A bit of text displayed with the mark.  This can use backtick symbols.
-    , markName :: !Label
+    , markName :: Label
     -- | The text is only displayed when the zoom factor exceeds this value.
-    , markNameZoomLevel :: !Double
+    , markNameZoomLevel :: Double
     -- | The mark itself is only displayed when the zoom factor exeeds this
     -- value.
-    , markZoomLevel :: !Double
+    , markZoomLevel :: Double
     } deriving (Eq, Show)
 
 type Label = Text

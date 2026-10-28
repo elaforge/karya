@@ -51,7 +51,7 @@ import           Global
 import           Types
 
 
-data Flag = Help | Mode Mode | Output !FilePath
+data Flag = Help | Mode Mode | Output FilePath
     deriving (Eq, Show)
 
 data Mode

@@ -421,8 +421,8 @@ UNSORTED
     im_play_direct <- Cmd.gets $ Cmd.config_im_play_direct . Cmd.state_config
     LCmd.im_play_direct
     How could I have found this easier?
-  + global StrictData: branch strict-data:
-    - Derive.Scale.Theory causes loop in tests
+  * global StrictData: branch strict-data:
+    * Derive.Scale.Theory causes loop in tests
       keySignature and keyLayout fields make it happen
       Cmd.CallDoc_test.test_doc_html
       specifically mk build/doc/scales.html gets <<loop>>

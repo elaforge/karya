@@ -158,9 +158,9 @@ type Error = Text
 
 data Note sollu
     = Note (NoteT sollu)
-    | Space !Space
-    | Pattern !Pattern
-    | Alignment !Tala.Akshara
+    | Space Space
+    | Pattern Pattern
+    | Alignment Tala.Akshara
     deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 instance Pretty sollu => Pretty (Note sollu) where
@@ -173,13 +173,13 @@ instance Pretty sollu => Pretty (Note sollu) where
 -- | A Group is metadata stored alongside the nested sollus, but the actual
 -- nesting happens in 'S.Group'.  See NOTE [nested-groups] for how I arrived at
 -- the design.
-data Group = GReduction !Reduction | GMeta !Meta
+data Group = GReduction Reduction | GMeta Meta
     deriving (Eq, Ord, Show)
 
 data Reduction = Reduction
     -- | Where to split the sollus.
-    { _split :: !S.FMatra
-    , _side :: !Side
+    { _split :: S.FMatra
+    , _side :: Side
     } deriving (Eq, Ord, Show)
 
 data Meta = Meta
@@ -187,12 +187,12 @@ data Meta = Meta
     -- stored because the number of matras is only accurate relative to the
     -- tempo context.  For GSarva, this actually defines the duration, which
     -- is pretty unfortunate.  See 'flatDuration'.
-    { _matras :: !(Maybe S.Matra)
+    { _matras :: Maybe S.Matra
     -- | Normally name is derived from _matras and _type, but some groups want
     -- to override that.
-    , _name :: !(Maybe Text)
+    , _name :: Maybe Text
     -- | This determines abstraction level and color highlight in the score.
-    , _type :: !GroupType
+    , _type :: GroupType
     } deriving (Eq, Ord, Show)
 
 meta :: GroupType -> Meta
@@ -212,7 +212,7 @@ data GroupType
     | GSarva
     -- | Check that this group has the duration in '_matras'.  This group type
     -- should be stripped out after the check.
-    | GCheckDuration !S.Duration
+    | GCheckDuration S.Duration
     deriving (Eq, Ord, Show)
 
 -- | All GroupTypes that should be seen by render.  GCheckDuration should
@@ -252,18 +252,18 @@ instance Pretty Space where
     pretty Offset = ".."
 
 data NoteT sollu = NoteT
-    { _sollu :: !sollu
+    { _sollu :: sollu
     -- | If it's a karvai sollu, and it's followed by a rest, it will replace
     -- the rest.  Otherwise, it will be replaced by a note.
-    , _karvai :: !Bool
+    , _karvai :: Bool
     -- | Tag a sequence for alternate realization.
-    , _tag :: !(Maybe Tag)
+    , _tag :: Maybe Tag
     } deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
 -- | A sollu can have a tag attached.  This is used to map certain sets of
 -- sollus to a different realization.  The idea is that even though the sollus
 -- are the same, they may be realized different ways in different contexts.
-data Tag = Tag !Int
+data Tag = Tag Int
     -- | Marks the middle karvai in a tirmanam.  This is applied automatically,
     -- so it can have an alternate realization.
     | Middle

@@ -266,7 +266,7 @@ category = \case
     Untyped -> TUntyped
 -}
 
-data Typed a = Typed !Type !a
+data Typed a = Typed Type a
     deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
     -- Not record syntax so Show is more concise.
 

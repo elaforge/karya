@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 module Synth.Sampler.Patch where
 import qualified Control.Monad.Except as Except
 import qualified Control.Monad.Identity as Identity

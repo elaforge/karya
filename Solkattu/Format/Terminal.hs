@@ -4,7 +4,6 @@
 
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE GADTs #-}
-{-# LANGUAGE StrictData #-}
 -- | Convert realized 'S.Flat' output to text for the terminal.
 module Solkattu.Format.Terminal (
     renderAll, printInstrument, printKonnakol, printBol

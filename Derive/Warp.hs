@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 -- | Functions for the 'Warp'.
 module Derive.Warp (
     Warp, Linear(..), isLinear, isIdentity, warp, unwarp
@@ -52,13 +51,13 @@ import           Types
     handle on it, so all I can say is that this is the way that makes things
     work out right.
 -}
-data Warp = WarpFunction !Function | WarpLinear !Linear
+data Warp = WarpFunction Function | WarpLinear Linear
 
 data Function = Function
     { _warp :: ScoreTime -> RealTime
     , _unwarp :: RealTime -> ScoreTime
     -- -- | For debugging.  TODO keep all of them?  Or is it a memory leak?
-    -- , _signal :: !Signal.Warp
+    -- , _signal :: Signal.Warp
     }
 
 data Linear = Linear { _shift :: RealTime, _stretch :: RealTime }

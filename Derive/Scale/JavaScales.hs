@@ -78,7 +78,7 @@ checkRange inst pitch
 -- TheoryFormat has a similar notion of relative to absolute, but it's
 -- the other way around, in that Pitch.Pitch is the absolute one, while
 -- Pitch.Note is relative.
-data Absolute = Absolute !Pitch.Octave !Pitch.PitchClass
+data Absolute = Absolute Pitch.Octave Pitch.PitchClass
     deriving (Show, Eq, Ord)
 
 instance Pretty Absolute where

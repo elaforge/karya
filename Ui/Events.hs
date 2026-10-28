@@ -73,9 +73,9 @@ data Range
     -- for Negative ones.
     --
     -- Start should be <= end.
-    = Range !TrackTime !TrackTime
+    = Range TrackTime TrackTime
     -- | Select an event at exactly the given time and orientation.
-    | Point !TrackTime !Types.Orientation
+    | Point TrackTime Types.Orientation
     deriving (Eq, Show)
 
 instance Pretty Range where
@@ -325,7 +325,7 @@ type EventMap = Map Key Event.Event
 -- Technically, since 'Event.start' is in here, it doesn't have to be in
 -- 'Event.Event'.  I used to have them separate, but it was a pain to pass
 -- (ScoreTime, Event) pairs around everywhere.
-data Key = Key !TrackTime !Types.Orientation
+data Key = Key TrackTime Types.Orientation
     deriving (Eq, Ord, Show)
 
 instance DeepSeq.NFData Key where rnf _ = ()

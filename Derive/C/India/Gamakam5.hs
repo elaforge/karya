@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE ExistentialQuantification #-}
 {-# LANGUAGE DeriveFunctor, DeriveFoldable, DeriveTraversable #-}
@@ -378,18 +379,18 @@ data PitchState = PitchState
     -- # maintained automatically
     -- | Absolute pitch of the underlying note.  The Steps are relative to
     -- this.
-    { _swaram :: !PSignal.Transposed
+    { _swaram :: PSignal.Transposed
     -- | Current pitch value.  Starts as the pitch at the end of the previous
     -- note.
-    , _from :: !Step
+    , _from :: Step
     -- | Previous swaram.
-    , _prev :: !Step
+    , _prev :: Step
     -- | Next swaram.
-    , _next :: !Step
+    , _next :: Step
 
     -- # maintained automatically
     -- | Transition time between pitch movements.
-    , _transition :: !Typecheck.Normalized
+    , _transition :: Typecheck.Normalized
     } deriving (Show)
 
 -- | Relative NoteNumbers.
@@ -451,7 +452,7 @@ evalPitch (Call ((start, end), (pcall, name)) arg_) = case pcallCall pcall of
         , ctxCallName = Derive.CallName $ Text.cons name arg_
         }
 
-data Call call = Call !call !Text
+data Call call = Call call Text
     deriving (Eq, Show, Functor)
 
 callDurations :: [Call (PitchCall, a)] -> [Double]
@@ -576,11 +577,11 @@ argToDyn = (/9) . fromIntegral
 -- * PitchCall
 
 data PitchCall = PitchCall
-    { pcallDoc :: !Text
-    , pcallDuration :: !Double
+    { pcallDoc :: Text
+    , pcallDuration :: Double
     -- | If True, cons the call's name on to the arg before parsing it.
-    , pcallParseCallName :: !Bool
-    , pcallCall :: !PCall
+    , pcallParseCallName :: Bool
+    , pcallCall :: PCall
     }
 
 -- | Argument parser and call function.
@@ -636,10 +637,10 @@ parseArgs name arg sig = lift $ do
 -- | Here I am reinventing Derive.Call yet again.  This is the equivalent of
 -- 'Derive.Context' and 'Derive.PassedArgs'.
 data Context = Context
-    { ctxStart :: !ScoreTime
-    , ctxEnd :: !ScoreTime
+    { ctxStart :: ScoreTime
+    , ctxEnd :: ScoreTime
     -- | Complete call name, first char consed to arg.
-    , ctxCallName :: !Derive.CallName
+    , ctxCallName :: Derive.CallName
     } deriving (Show)
 
 ctxRange :: Context -> M s (RealTime, RealTime)
@@ -735,7 +736,7 @@ movePitch start from end to = do
 
 -- * parser
 
-data ParsedPitch = CallArg !Char !Text | PitchGroup ![ParsedPitch]
+data ParsedPitch = CallArg Char Text | PitchGroup [ParsedPitch]
     deriving (Show, Eq)
 
 type Parser a = A.Parser a

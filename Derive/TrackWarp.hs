@@ -33,7 +33,7 @@ import Types
 
 -- | Collected warp for a single track.
 -- start end warp blockId (tempo track if there is one)
-data Track = Track !RealTime !RealTime !Warp.Warp !BlockId !(Maybe TrackId)
+data Track = Track RealTime RealTime Warp.Warp BlockId (Maybe TrackId)
     deriving (Show)
 
 instance Pretty Track where
@@ -53,11 +53,11 @@ type WarpMap = Map Stack.Stack Track
 -- indicator is at a given point in real time.
 data TrackWarp = TrackWarp
     -- | The range over which this warp's 'twWarp' can be used.
-    { twStart :: !RealTime
-    , twEnd :: !RealTime
-    , twBlock :: !BlockId
-    , twTracks :: !(Set TrackId)
-    , twWarp :: !Warp.Warp
+    { twStart :: RealTime
+    , twEnd :: RealTime
+    , twBlock :: BlockId
+    , twTracks :: Set TrackId
+    , twWarp :: Warp.Warp
     } deriving (Show)
 
 instance Pretty TrackWarp where

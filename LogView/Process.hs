@@ -237,7 +237,7 @@ formatMsg msg = runFormatter $ do
 -- should be the same length as the string.
 type Formatter = Writer.Writer Builder ()
 
-data Builder = Builder !Builder.Builder !Builder.Builder
+data Builder = Builder Builder.Builder Builder.Builder
 
 instance Semigroup Builder where
     Builder a1 b1 <> Builder a2 b2 = Builder (a1 <> a2) (b1 <> b2)

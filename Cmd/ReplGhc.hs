@@ -92,9 +92,9 @@ ghciFlags = buildDir </> "ghci-flags"
 -- channel.  @(expr, namespace, responseMvar)@
 newtype Session = Session (Chan.Chan (Query, MVar.MVar Response))
 
-data Query = QCommand !Text | QCompletion !Text
+data Query = QCommand Text | QCompletion Text
     deriving (Show)
-data Response = RCommand !Cmd | RCompletion ![Text]
+data Response = RCommand Cmd | RCompletion [Text]
 type Cmd = Cmd.CmdT IO ReplProtocol.CmdResult
 
 type Ghc a = GHC.GhcT IO a

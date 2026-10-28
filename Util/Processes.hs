@@ -125,15 +125,15 @@ create proc = Exceptions.ignoreEnoent (Process.createProcess proc) >>= \case
 
 -- * conversation
 
-data TalkOut = Stdout !Text | Stderr !Text
+data TalkOut = Stdout Text | Stderr Text
     -- | This always terminates the conversation, and effectively marks the
     -- channel closed.
-    | Exit !Exit
+    | Exit Exit
     deriving (Eq, Ord, Show)
-data TalkIn = Text !Text | EOF
+data TalkIn = Text Text | EOF
     deriving (Eq, Show)
 
-data Exit = ExitCode !Int | BinaryNotFound | KillTimeout
+data Exit = ExitCode Int | BinaryNotFound | KillTimeout
     deriving (Eq, Ord, Show)
 
 instance String.IsString TalkIn where

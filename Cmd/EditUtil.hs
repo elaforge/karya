@@ -59,7 +59,7 @@ import           Types
 -- The duration from the selection, so if it's zero, then an event duration
 -- will be inferred by 'getDuration' based on the 'Cmd.stateNoteDuration'.
 -- This is like 'Selection.Context', except focused on a single track.
-data Pos = Pos !BlockId !TrackNum !TrackTime !TrackTime
+data Pos = Pos BlockId TrackNum TrackTime TrackTime
     deriving (Eq, Show)
 
 instance Pretty Pos where pretty = showt

@@ -4,7 +4,6 @@
 
 {-# LANGUAGE NoFieldSelectors #-}
 {-# LANGUAGE OverloadedRecordDot #-}
-{-# LANGUAGE StrictData #-}
 {- | Utilities shared between drum patches.
 
     The base structure is that a drum has an enumeration of articulations,

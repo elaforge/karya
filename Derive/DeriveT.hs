@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 {- | This module defines basic tracklang types.
 
     The Derive.PSignal section is re-exported from "Derive.PSignal".  I'd rather

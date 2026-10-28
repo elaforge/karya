@@ -112,8 +112,8 @@ toRanges :: [Int] -> [(Int, Int)]
 toRanges xs = Ranges.mergeSorted [(n, n+1) | n <- xs]
 
 data Numbered a = Numbered
-    { numbered :: !Int
-    , numberedVal :: !a
+    { numbered :: Int
+    , numberedVal :: a
     } deriving (Show)
 
 numberedDiff :: (a -> a -> Bool) -> [a] -> [a] -> [Diff.Diff (Numbered a)]

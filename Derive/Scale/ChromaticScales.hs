@@ -50,14 +50,14 @@ import           Global
 -- | This contains all that is needed to define a modal key system.  It fills
 -- a similar role to 'Scales.DegreeMap' for non-keyed scales.
 data ScaleMap = ScaleMap
-    { smapFmt :: !TheoryFormat.Format
-    , smapKeys :: !Keys
-    , smapDefaultKey :: !Theory.Key
-    , smapLayout :: !Theory.Layout
+    { smapFmt :: TheoryFormat.Format
+    , smapKeys :: Keys
+    , smapDefaultKey :: Theory.Key
+    , smapLayout :: Theory.Layout
     -- | Configure how the scale converts 'Pitch.Semi's to frequency.
     , smapSemisToNn :: SemisToNoteNumber
     -- | Inclusive (bottom, top) of scale.
-    , smapRange :: !(Pitch.Semi, Pitch.Semi)
+    , smapRange :: (Pitch.Semi, Pitch.Semi)
     }
 
 type SemisToNoteNumber = PSignal.PitchConfig -> Pitch.FSemi

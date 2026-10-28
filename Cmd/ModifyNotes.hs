@@ -76,14 +76,14 @@ import           Types
 
 -- | This represents a single event on a note track.
 data Note = Note
-    { noteStart :: !TrackTime
-    , noteDuration :: !TrackTime
-    , noteText :: !Text
+    { noteStart :: TrackTime
+    , noteDuration :: TrackTime
+    , noteText :: Text
     -- | This is the contents of the child tracks, where they overlap this
     -- Note's range.
-    , noteControls :: !Controls
-    , noteIndex :: !Index
-    , noteControlTrackIds :: ![TrackId]
+    , noteControls :: Controls
+    , noteIndex :: Index
+    , noteControlTrackIds :: [TrackId]
     } deriving (Eq, Show)
 
 noteEnd :: Note -> TrackTime
