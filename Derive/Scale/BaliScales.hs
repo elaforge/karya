@@ -249,16 +249,45 @@ setRelativeOctaves (high, middle, low) center =
         pure $ TheoryFormat.RelativePitch (center + oct) pc acc
     t = Text.singleton
 
-cipherRelativeDotted :: Pitch.Octave -> Theory.Key -> ChromaticScales.Keys
-    -> TheoryFormat.Format
-cipherRelativeDotted center defaultKey keys =
-    TheoryFormat.makeRelativeFormat "[12356]|`[12356][.^]*`" cipher5 fmt
+-- | Javanese-style cipher notation with dots for octaves.  This is absolute,
+-- and each digit is a chromatic step in the layout, so out-of-key notes get
+-- their own digit instead of an accidental, e.g. 1 2 3 4 5 6 7 for saih pitu.
+-- The key only affects diatonic transposition.
+cipherAbsoluteDotted :: Pitch.Octave -> Theory.Layout -> TheoryFormat.Format
+cipherAbsoluteDotted center layout = TheoryFormat.Format
+    { fmtShow = \_key -> showCipher
+    , fmtRead = TheoryFormat.configParseOctave config pDigit
+    , fmtToAbsolute = \_key -> Right . TheoryFormat.relativeToAbsolute
+    , fmtPattern = pattern <> "|`" <> pattern <> "[.^]*`"
+    , fmtPcPerOctave = Theory.layoutPcPerOctave layout
+    , fmtRelative = False
+    }
     where
-    fmt = modifyConfig (dottedOctaves center) $
-        ChromaticScales.relativeFmt defaultKey keys
+    config = dottedOctaves center TheoryFormat.defaultConfig
+    digits
+        -- Hack for selisir-c, maybe I should pass in the degrees directly?
+        | perOctave == 5 = TheoryFormat.makeDegrees ["1", "2", "3", "5", "6"]
+        | otherwise = cipherDigits perOctave
+    perOctave = Theory.layoutSemisPerOctave layout
+    pattern = TheoryFormat.makePattern digits
+    pDigit = A.choice
+        [ (pc, Just acc) <$ A.string digit
+        | (digit, Pitch.Degree pc acc) <- zip (Vector.toList digits) $
+            map (Pitch.pitchDegree . Theory.semisToPitchSharps layout)
+                [0 ..]
+        ]
+    showCipher degreePitch = Pitch.Note $ case degreePitch of
+        Left _ -> digit
+        Right (Pitch.Pitch oct _) ->
+            TheoryFormat.configShowOctave config (oct + stepOct) digit
+        where
+        digit = digits Vector.! step
+        (stepOct, step) = Theory.degreeToSemis layout
+            (either id Pitch.pitchDegree degreePitch) `divMod` perOctave
 
-cipher5 :: TheoryFormat.Degrees
-cipher5 = TheoryFormat.makeDegrees ["1", "2", "3", "5", "6"]
+-- | Saih lima is conventionally written as a subset of saih pitu.
+cipherDigits :: Pitch.Semi -> TheoryFormat.Degrees
+cipherDigits perOctave = TheoryFormat.makeDegrees $ map showt [1 .. perOctave]
 
 dottedOctaves :: Pitch.Octave -> TheoryFormat.Config -> TheoryFormat.Config
 dottedOctaves center = TheoryFormat.setOctave showOctave parseOctave

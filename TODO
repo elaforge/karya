@@ -6,7 +6,7 @@ LEGEND
 in progress:
   + simplify rulers:
   * extract ky and tscore to external file: ky separate file:
-  - scales
+  - scales:
     . Heal the Derive.Scale.All and All2 split.  Decide if I want to set scale
       with scale= or with call `scale ...`.
     . Also look into if they can be made more efficient, I had a theory about
@@ -120,9 +120,36 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - unify BaliScales / JavaScales
+    . doc/plan/unify-java-bali-scales
+    . JavaScales gets pathet (key), scale-inst etc args.
+      . The idea was to fix the scale variant permutation problem.
+        Specifically for instrument-relative octaves.
+      . But it makes key static, which is no good, it definitely changes.
+    . It's also part of the "scale call" experiment.  I need to make
+      a decision about that.
+    . JavaScales has typed Chromatic, Diatonic, ChromaticSteps,
+      DiatonicSteps and uses Util.Affine.  It was an experiment to see if it
+      helped, I'm not sure if it did.
+    . JavaScales reinvents a simpler TheoryFormat, because TheoryFormat is
+      super complicated and I don't need 90% of it.
+    . On the other hand, if TheoryFormat is so complicated (from being
+      flexible?) but still can't be reused, then what good is it?
+    . Also I don't really need relative I O E U A, in practice I like cipher.
+
+    . "legong" and "selisir" are awkward names?
+  - mridangam-d: sample again, I play better now and thoppi should be lower
+  - mridangam: allow thoppi to change pitch, for pasangan?
+  - bali: kendang needs a soft lh pak and soft rh
+  - im instrument ml: .25s: sample .883 > .75, this may destroy your ears or
+    automute
+    . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
+      probably too loud.
   * remove 'mappend = (<>)'
   - Allow UiDamage to directly carry Updates:
     _bringToFront, _titleFocus, _globalStatus
+    . Maybe just slightly better.  toDamage should still omit BringToFront
+    GlobalStatus actually is state to sync, but it would be Cmd.State.
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
@@ -131,7 +158,7 @@ UNSORTED
     . It thinks playing is done, but keeps playing.
     . Can't reproduce it now, it used to happen constantly on sinom-ladrang
     . I think it happens when play speed is slower!
-  - bali: saih pitu should go 1-7, this 3# and 6# stuff is stupid
+  * bali: saih pitu should go 1-7, this 3# and 6# stuff is stupid
     . Also should be able to map flat, not in accidentals.
   - bali: how to cancel finals if they coincide?
     cancel-pasang?  cancel?  Should be cancel-pasang, but it makes finals too
@@ -142,6 +169,7 @@ UNSORTED
     . Or edit by clicking the text in skeleton area.  Shift and cmd taken,
       maybe shift+cmd click?
     . Just never going to remember this though.
+    . Double click on the skeleton area opens a floating input?
   - I want some kind of automatically dump to text, so eg I can print out
     kendang parts.  Or at least display them in a compact way.
   - This in turn is revealing that horizontal really is more compact when
@@ -176,7 +204,7 @@ UNSORTED
     . probably this is 'refactor thru:'
   - I can have performances from any root block, but usual commands only save
     ones for root.  So if I change root, the old one sticks around forever?
-  - transient error on startup:
+  / transient error on startup:
     errorIO: App/Main.hs:90; getStack: Util/CallStack.hs:88:
       initializing midi: CoreMIDI (-304): smNoDir
   - simplify rulers: meters:
@@ -1723,7 +1751,17 @@ window management:
       Possible refactor is to accumulate Updates directly in UiDamage.
   - Unclear what to do on linux.  Perhaps they all go to logview, which should
     now tile with the rest.
-  - then remove the status bar
+  + then remove the status bar
+    . I'd lose statusColor: Config.statusRoot for root
+      DeriveDestinations -> Config.statusIntegrateDestination
+      ScoreDestinations -> Config.statusScoreIntegrateDestination
+    . I can fit a color into a small space, maybe I keep the horizontal
+      scrollbar space and use it for a color?
+    . Also lose integrate source:
+      { Block.viewStatus = Map.insert Config.statusIntegrateSource
+          (Id.identText sourceBlock) (Block.viewStatus view)
+      }
+    . Harder to find a place for this, but do I need it?
   - what about logview?  It seems to want to be at the bottom
     . Could make it just a window inside seq, have it tile with the rest.
     . But then I need some amount of horizontal tiling.  I suppose I could

@@ -3,7 +3,9 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | This is like "Derive.Scale.Legong", except specialized to the selisir
--- mode.
+-- mode.  This is so I can avoid having to make up nonexistent penyorog and
+-- pemero, but otherwise it's redundant.
+-- TODO probably Legong should support both ways.  And get a more generic name.
 module Derive.Scale.Selisir where
 import qualified Data.Map as Map
 import qualified Data.Vector as Vector

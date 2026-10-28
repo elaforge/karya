@@ -76,6 +76,7 @@ mapTitles f = do
 renameInstruments :: [(Text, Text)] -> Cmd.CmdL ()
 renameInstruments renames = mapTitles $ \t -> fromMaybe t $ lookup t renames
 
+-- | Replace substring in track title.
 replace :: Text -> Text -> Cmd.CmdL ()
 replace from to = mapTitles $ Text.replace from to
 

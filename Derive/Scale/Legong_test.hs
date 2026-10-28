@@ -6,6 +6,7 @@ module Derive.Scale.Legong_test where
 import qualified Data.Map as Map
 import qualified Data.Vector as Vector
 
+import qualified Derive.Derive as Derive
 import qualified Derive.Scale as Scale
 import qualified Derive.Scale.BaliScales as BaliScales
 import qualified Derive.Scale.Legong as Legong
@@ -43,6 +44,26 @@ test_note_to_call = do
     -- Baro ding == selisir's deng.
     equal (run "legong | key=baro" "" ["4i"])
         (run "legong | key=selisir" "" ["4e"])
+
+test_cipher :: Test
+test_cipher = do
+    let run = ScaleTest.noteToCall "legong-c" ""
+        i5 = drop 7 (from4i True Legong.larasRambat)
+    -- Out-of-key notes get their own digits.
+    equal (run ["1", "2", "3", "4", "5", "6", "7", "`1^`"])
+        (map Just (take 8 i5), [])
+    let legongC = ScaleTest.getScale Legong.scales "legong-c"
+        transpose t steps note =
+            Scale.scaleShow legongC mempty
+            =<< Scale.scaleTranspose legongC t mempty steps
+            =<< Scale.scaleRead legongC mempty note
+    -- Diatonic transposition in the default key skips 4 and 7.
+    equal (map (transpose Derive.Diatonic 1) ["1", "2", "3", "5", "6"])
+        (map Right ["2", "3", "5", "6", "`1^`"])
+    equal (map (transpose Derive.Diatonic (-1)) ["1", "2", "3", "5", "6"])
+        (map Right ["`6.`", "1", "2", "3", "5"])
+    equal (map (transpose Derive.Chromatic 1) ["3", "4", "6", "7"])
+        (map Right ["4", "5", "7", "`1^`"])
 
 test_note_to_call_mcphee :: Test
 test_note_to_call_mcphee = do

@@ -74,8 +74,6 @@ makeScaleSet config (Pitch.ScaleId prefix) doc =
     [ BaliScales.makeScale (idWith "") (scaleMap completeScale)
     , BaliScales.makeScale (idWith "b") (scaleMap completeScaleBalinese)
     , Scales.addDoc "Use Javanese-style cipher notation." $
-        -- TODO use 4 and 7 instead of 3# and 6#.
-        -- Use simpleScale like *wayang and *selesir?
         BaliScales.makeScale (idWith "c") (scaleMap cipherScale)
     , instDoc "pemade" $ BaliScales.makeScale (idWith "pemade")
         (instScaleMap pemade)
@@ -99,9 +97,8 @@ makeScaleSet config (Pitch.ScaleId prefix) doc =
         BaliScales.digitOctaveRelative BaliScales.balinese True
             (BaliScales.configDefaultKey config)
             (BaliScales.configKeys config)
-    cipherScale = BaliScales.cipherRelativeDotted 5
-        (BaliScales.configDefaultKey config)
-        (BaliScales.configKeys config)
+    cipherScale = BaliScales.cipherAbsoluteDotted 5
+        (BaliScales.configLayout config)
 
 jegog, calung, penyacah :: BaliScales.Instrument
 jegog = instrument 1 (Pitch.pitch 3 I) (Pitch.pitch 3 As)
@@ -145,16 +142,28 @@ config = BaliScales.Config
 intervals :: [Pitch.Semi]
 intervals = [1, 1, 2, 1, 2]
 
+{-
+    These are from Tenzer, "Gamelan Gong Kebyar" and seem to be more or less
+    the modern usage.  Modes all retain xxx_xx_ structure but start on
+    different pitches.
+
+    McPhee's Music in Bali has a different scheme for saih 7 semar pegulingan:
+
+    ("tembung", 1)
+    ("lebeng", 2)
+    ("baro", 4)
+    ("selisir", 5)
+    ("sunaren", 7)
+-}
 allKeys :: ChromaticScales.Keys
 allKeys = Map.fromList $ zipWith make [0..]
-    [ "selisir"         -- 123_45_  ioeUa_
-    , "slendro-gede"    -- _23467  _ioeUa
-    , "baro"            -- 1_345_7  aIoeU
-    , "tembung"         -- 12_456_  uaIoe_
-    , "sunaren"         -- _23567  _uaIoe
-    -- hypothetical
-    , "pengenter-alit"  -- 1_34_67  eUaIo
-    , "pengenter"       -- 12_45_7  oeUaI
+    [ "selisir"         -- 123_56_
+    , "slendro-gede"    -- _234_67
+    , "baro"            -- 1_345_7
+    , "tembung"         -- 12_456_
+    , "sunaren"         -- _23_567
+    , "pengenter-alit"  -- 1_34_67
+    , "pengenter"       -- 12_45_7
     ]
     where
     make tonic name =
