@@ -421,10 +421,11 @@ fromRealtime blockId repeatAt start_ = do
         , playInvTempo = Just $ \stop ->
             Cmd.perfInvTempo perf stop . (+adjust0) . (/multiplier)
         , playRepeatAt = (*multiplier) . subtract start <$> repeatAt
-        , playImEnd = if Set.null imInsts then Nothing
-            else subtract adjust0 . Score.eventEnd <$> Util.Vector.findEnd
-                ((`Set.member` imInsts) . Score.eventInstrument)
-                (Cmd.perfEvents perf)
+        , playImEnd = fmap (*multiplier) $ if Set.null imInsts then Nothing
+            else subtract adjust0 . Score.eventEnd <$>
+                Util.Vector.findEnd
+                    ((`Set.member` imInsts) . Score.eventInstrument)
+                    (Cmd.perfEvents perf)
         , playImDirect = if Set.null imInsts || not imPlayDirect
             then Nothing
             else Just $ Cmd.PlayDirectArgs

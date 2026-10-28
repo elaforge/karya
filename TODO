@@ -153,11 +153,15 @@ UNSORTED
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
-  - bug: playback loses the playback marker.
+  * bug: playback loses the playback marker.
     . Seems like when that happens space doesn't stop, but just starts again.
     . It thinks playing is done, but keeps playing.
     . Can't reproduce it now, it used to happen constantly on sinom-ladrang
     . I think it happens when play speed is slower!
+    . InverseTempoFunction, PlayC.monitorLoop
+    . Transport.pollPlayerStopped
+    . Transport.ActivePlayers goes to 0
+    . Because playImEnd is wrong
   * bali: saih pitu should go 1-7, this 3# and 6# stuff is stupid
     . Also should be able to map flat, not in accidentals.
   - bali: how to cancel finals if they coincide?

@@ -404,8 +404,8 @@ play uiChan uiState transportInfo
                 invTempo repeatAt
             playMonitorThread state
         Nothing -> pure ()
-    Thread.start $ waitForPlayers playCtl
-        (Transport.infoSendStatus transportInfo) players
+    Thread.start $
+        waitForPlayers playCtl (Transport.infoSendStatus transportInfo) players
     pure playCtl
 
 waitForPlayers :: Transport.PlayControl -> (Transport.Status -> IO ())
@@ -506,7 +506,7 @@ monitorLoop state = do
         [ pure $ null blockPos && Maybe.isNothing (monitorRepeatAt state)
         -- stop requested
         , Transport.pollStopPlayer 0 (monitorPlayCtl state)
-        -- all players stopped, after this Transport.Stopped is emitted,
+        -- All players stopped.  After this Transport.Stopped is emitted,
         -- Cmd.statePlayControl is cleared, and it's no longer possible to
         -- do a Transport.stopPlayer.
         , Transport.pollPlayerStopped 0 (monitorPlayers state)

@@ -28,12 +28,10 @@ import           Types
 -- | Access to info that's needed by a particular run of the player.
 -- This is read-only, and shouldn't need to be modified.
 data State = State
-    -- | Communicate into the player.
-    { _playControl :: Transport.PlayControl
-    -- | Communicate out from the player.
-    , _players :: Transport.ActivePlayers
+    { _playControl :: Transport.PlayControl -- ^ Communicate into the player.
+    , _players :: Transport.ActivePlayers -- ^ Communicate out from the player.
     , _info :: Transport.Info
-    , _imEnd :: Maybe RealTime
+    , _imEnd :: Maybe RealTime -- ^ Set from 'Cmd.Cmd.playImEnd'.
     }
 
 type Messages = [LEvent.LEvent Midi.WriteMessage]
