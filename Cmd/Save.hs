@@ -42,6 +42,7 @@ import qualified System.Directory as Directory
 import qualified System.FilePath as FilePath
 import           System.FilePath ((</>))
 
+import qualified Util.Exceptions as Exceptions
 import qualified Util.Files as Files
 import qualified Util.Git as Git
 import qualified Util.Lists as Lists
@@ -152,10 +153,15 @@ read_ path = inferSaveType path >>= \case
 -- | Like 'load', but don't set SaveFile, so you can't overwrite the loaded
 -- file when you save.
 loadTemplate :: FilePath -> Cmd.CmdT IO ()
-loadTemplate fn = do
-    (state, _) <- read True fn
+loadTemplate fname = do
+    (state, _) <- read True fname
     mbErr <- setLoadedState Nothing state
     whenJust mbErr Log.warn
+    -- setLoadedState won't load ky, because it's derived from SaveFile, and
+    -- we didn't set that.
+    mbKy <- liftIO $ Exceptions.ignoreEnoent $
+        Text.IO.readFile $ Cmd.kyPath fname
+    whenJust mbKy $ \ky -> Ky.reload False (Just ky)
     now <- liftIO $ Time.getCurrentTime
     Ui.modifyConfig $ UiConfig.meta#UiConfig.creation #= now
 
@@ -538,7 +544,8 @@ setLoadedState saveFile state = do
         then Nothing else Just $ makeKy ky tscore
     pure $ case mbResult of
         Left (Just err) -> Just $ "load ky failed: " <> pretty err
-        _ -> Nothing
+        Left Nothing -> Nothing
+        Right () -> Nothing
 
 -- | If I switch away from a repo (either to another repo or to a plain state),
 -- I have to clear out all the remains of the old repo, since its Commits are
