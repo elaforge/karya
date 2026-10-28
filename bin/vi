@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 # Wrapper around vim for editing ky files.
+# With no args it'll try to edit the ky file for the currently opened score.
+#
 # I :set exrc and let vim run the local .vimrc, but if you don't like
 # the security implications, run bin/vi.
 
@@ -8,8 +10,20 @@
 # next=($(whence -a $(basename $0)))
 # exec $next[2] -c "source ky.vim" "$@"
 
+set -euo pipefail
+
+send=build/opt/send
+if [[ ! -f $send ]]; then
+    bin/mk $send
+fi
+
+args=("$@")
+if [[ $#args -eq 0 ]]; then
+    args=($($send query-save).ky)
+fi
+
 exec vim \
     --cmd "au BufRead,BufNewFile *.ky source ${0:A:h:h}/ky.vim" \
     --cmd "au BufRead,BufNewFile *.tscore,*.jscore source \
         ${0:A:h:h}/tscore-syntax.vim | runtime! ftplugin/tscore.vim" \
-    "$@"
+    $args

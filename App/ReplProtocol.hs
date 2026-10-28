@@ -12,6 +12,7 @@ module App.ReplProtocol (
     , emptyResult, errorResult, raw
 
     -- * repl protocol
+    , defaultAddr
     , initialize
     , queryCmd, querySaveFile, queryCompletion
     , notify
@@ -127,6 +128,9 @@ raw msg = CmdResult (Raw msg) []
 
 -- * repl protocol
 
+defaultAddr :: Network.Addr
+defaultAddr = Network.Unix Config.replSocketName
+
 initialize :: IO a -> IO a
 initialize app = Socket.withSocketsDo $ do
     Posix.installHandler Posix.sigPIPE (Posix.Catch sigpipe) Nothing
@@ -161,9 +165,9 @@ queryCmd noServerOk addr cmd = query addr (QCommand cmd) >>= pure . \case
         | otherwise -> raw $ "exception: " <> showt exc
 
 -- | A simple one-shot 'queryCmd'.
-queryCmdSimple :: Bool -> Text -> IO Text
-queryCmdSimple noServerOk cmd = formatResult <$>
-    queryCmd noServerOk (Network.Unix Config.replSocketName) cmd
+queryCmdSimple :: Network.Addr -> Bool -> Text -> IO Text
+queryCmdSimple addr noServerOk cmd =
+    formatResult <$> queryCmd noServerOk addr cmd
 
 -- | Ask for the current save filename.  Nothing for an error, and Just Nothing
 -- for no save file.

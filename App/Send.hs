@@ -14,6 +14,7 @@ import qualified Data.Time as Time
 import qualified GHC.IO.Encoding as Encoding
 import qualified System.Console.GetOpt as GetOpt
 import qualified System.Environment as Environment
+import qualified System.Exit as Exit
 import qualified System.Exit
 
 import qualified Text.Printf as Printf
@@ -45,19 +46,16 @@ main = ReplProtocol.initialize $ do
         (_, _, errs) -> usage $ "flag errors:\n" ++ unlines errs
     when (Help `elem` flags) (usage "usage:")
     when (null args) (usage "usage:")
-    args <- substitute $ map Text.strip $ Text.splitOn ";" $ mconcatMap txt args
 
-    let query = ReplProtocol.queryCmdSimple (NoServerOk `elem` flags)
-    forM_ args $ \cmd -> do
-        if Timing `elem` flags then do
-            Text.IO.putStrLn $ "send: " <> cmd
-            (response, time) <- timed $ query cmd
-            Printf.printf "%s - %.3f\n" (Text.unpack response) time
-        else do
-            response <- query cmd
-            unless (Text.null response) $
-                Text.IO.putStrLn response
+    case map txt args of
+        ["query-save"] ->
+            ReplProtocol.querySaveFile ReplProtocol.defaultAddr >>= \case
+                Nothing -> Exit.die "no socket to seq"
+                Just Nothing -> Exit.die "no save file"
+                Just (Just fname) -> putStrLn fname
+        args -> mapM_ (run flags) =<< process args
     where
+    process = substitute . map Text.strip . Text.splitOn ";" . Text.unwords
     usage msg = do
         putStrLn $ "ERROR: " ++ Strings.strip msg
         putStrLn "usage: send [ flags ] cmd ..."
@@ -65,6 +63,20 @@ main = ReplProtocol.initialize $ do
                 \ from stdin, and replace the %s with stdin quoted as a string."
         putStr (GetOpt.usageInfo doc options)
         System.Exit.exitFailure
+
+run :: [Flag] -> Text -> IO ()
+run flags cmd
+    | Timing `elem` flags = do
+        Text.IO.putStrLn $ "send: " <> cmd
+        (response, time) <- timed $ query cmd
+        Printf.printf "%s - %.3f\n" (Text.unpack response) time
+    | otherwise = do
+        response <- query cmd
+        unless (Text.null response) $
+            Text.IO.putStrLn response
+    where
+    query = ReplProtocol.queryCmdSimple ReplProtocol.defaultAddr
+        (NoServerOk `elem` flags)
 
 substitute :: [Text] -> IO [Text]
 substitute args
