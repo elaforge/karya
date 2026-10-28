@@ -136,8 +136,10 @@ config = BaliScales.Config
     , configDefaultLaras = larasRambat
     }
     where
-    layout = Theory.layout intervals
     Just defaultKey = Map.lookup (Pitch.Key "selisir") allKeys
+
+layout :: Theory.Layout
+layout = Theory.layout intervals
 
 intervals :: [Pitch.Semi]
 intervals = [1, 1, 2, 1, 2]
@@ -168,8 +170,7 @@ allKeys = Map.fromList $ zipWith make [0..]
     where
     make tonic name =
         ( Pitch.Key name
-        , Theory.key (Pitch.Degree tonic 0) name intervals
-            (BaliScales.configLayout config)
+        , Theory.key (Pitch.Degree tonic 0) name intervals layout
         )
 
 ugalRange, rambatRange, trompongRange, reyongRange :: Scale.Range

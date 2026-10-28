@@ -422,7 +422,13 @@ UNSORTED
     LCmd.im_play_direct
     How could I have found this easier?
   + global StrictData: branch strict-data:
-    . Causes a <<loop>> somehow if I do everywhere.
+    - Derive.Scale.Theory causes loop in tests
+      keySignature and keyLayout fields make it happen
+      Cmd.CallDoc_test.test_doc_html
+      specifically mk build/doc/scales.html gets <<loop>>
+      . Causes a <<loop>> somehow if I do everywhere.
+      . It's Legong.scales
+      . config had a loop with allKeys via layout
     . Mark lazy fields with ~?  It'll be non-records too!
     * Synth
     * Ui
