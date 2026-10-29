@@ -29,14 +29,14 @@ import Types
 
 -- TODO this has an endless loop somewhere, since it seems to take forever
 
-profileNormal = do
+profile_normal = do
     let uiState = UiTest.exec Ui.empty
             (Derive_profile.makeNestedControls 10 3 128)
         modify block pos = modifyNote ("b1.0." <> showt block <> ".t0")
             ("b1.0." <> showt block <> ".t1") pos
     rederive uiState [modify 0 2, modify 1 0, modify 4 4]
 
-profileSmall = do
+profile_small = do
     let uiState = UiTest.exec Ui.empty
             (Derive_profile.makeNestedControls 4 3 128)
     -- pprint (Map.keys (Ui.stateTracks uiState))

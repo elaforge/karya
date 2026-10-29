@@ -26,7 +26,7 @@ import qualified Ui.UiTest as UiTest
 import           Global
 
 
-profileEditsMiddle = do
+profile_editsMiddle = do
     -- Test editing a large score in the middle as a real user would.
     Log.configure $ \st -> st { Log.statePriority = Log.Warn }
     let editBlockId = UiTest.bid "b1.5.0"
@@ -49,7 +49,7 @@ profileEditsMiddle = do
     ResponderTest.threadDelay True (uiState, cmdState) (wait ++ keys)
     pure ()
 
-profileNullCmd = do
+profile_nullCmd = do
     -- Test a msg that matches no cmds so I can see how much garbage it
     -- produces by itself.
     let states = ResponderTest.mkstates [(">i1", [(0, 0, "")])]
@@ -59,7 +59,7 @@ profileNullCmd = do
     Printf.printf "%.2f sec, %.4f sec per cmd\n"
         (secs cpu) (secs cpu / (10*1024))
 
-profileSelection = do
+profile_selection = do
     Log.configure $ \st -> st { Log.statePriority = Log.Warn }
     let (uiState, cmdState) = ResponderTest.mkstates [(">i1", [(0, 0, "")])]
     let uiState2 = uiState { Ui.stateRulers =
@@ -77,7 +77,7 @@ profileSelection = do
     Printf.printf "%.2f sec, %.4f sec per cmd\n"
         (secs cpu) (secs cpu / (10*1024))
 
-profileThru = do
+profile_thru = do
     let (uiState, cmdState) = ResponderTest.mkstates [(">i1", [(0, 0, "")])]
     let ncmds = 10 * 1024
     let key = [CmdTest.makeMidi (Midi.NoteOn 60 20),

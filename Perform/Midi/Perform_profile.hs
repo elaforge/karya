@@ -37,13 +37,13 @@ signal = MSignal.fromPairs . map (first RealTime.seconds)
 
 eventCount msgsPerEvent = floor (fromIntegral totalEvents / msgsPerEvent)
 
-profileNotes = do
+profile_notes = do
     -- simple notes with no controls
     let evts = take (eventCount 2) [mkevent n 1 [] pitch | n <- [0..]]
         pitch = MSignal.constant 60
     runMultiple evts $ \arg -> printMsgs $ perform arg
 
-profileControl = do
+profile_control = do
     -- just performControl generating control msgs
     let len = 150 * 1000
     let sig = signal (zip [0, 0.25 .. len] (cycle vals))
@@ -53,7 +53,7 @@ profileControl = do
         printMsgs $ Perform.performControl Control.emptyMap 0 0
             (Just (RealTime.seconds len)) 42 arg
 
-profileComplex = do
+profile_complex = do
     -- notes with pitches and multiple controls, but no multiplexing
     let pitchAt n = signal [(n, fromIntegral (floor n `mod` 64 + 32))]
         modSig = signal [(n, n) | n <- [0, 1/16 .. 15/16]]
@@ -65,7 +65,7 @@ profileComplex = do
     let evts = take (eventCount 18) (map event [0,4..])
     runMultiple evts $ \arg -> printMsgs $ perform arg
 
-profileMultiplex = do
+profile_multiplex = do
     -- notes with non-shareable pitches
     let pitchSig = signal [(n, n + 64.5) | n <- [0, 1/16 .. 15/16]]
         pitchAt n = TimeVector.shift (RealTime.seconds n) pitchSig

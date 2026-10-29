@@ -42,14 +42,14 @@ import           Util.Test
 -- 32 * 60 * 60 * 2 = 230400 for 2 hours
 -- twoHours = 230400
 -- timeMinutes events = events / 32 / 60
-profileTransform32 :: Profile
-profileTransform32 = runProfileTransform 32 20000
+profile_transform32 :: Profile
+profile_transform32 = runProfileTransform 32 20000
 
-profileTransform8 :: Profile
-profileTransform8 = runProfileTransform 8 20000
+profile_transform8 :: Profile
+profile_transform8 = runProfileTransform 8 20000
 
-profileTransform0 :: Profile
-profileTransform0 = runProfileTransform 0 20000
+profile_transform0 :: Profile
+profile_transform0 = runProfileTransform 0 20000
 
 runProfileTransform :: Int -> Int -> Profile
 runProfileTransform transformers size =
@@ -63,8 +63,8 @@ runProfileTransform transformers size =
     transform = Text.intercalate " | " (replicate transformers "id")
 
 -- | Make a giant block with simple non-overlapping controls and tempo changes.
-profileBigBlock :: Profile
-profileBigBlock = deriveProfile "big block" $ mkblock $
+profile_bigBlock :: Profile
+profile_bigBlock = deriveProfile "big block" $ mkblock $
     makeTempo size
         : note inst1 0 size ++ note inst1 2 size ++ note inst2 4 size
     where
@@ -79,7 +79,7 @@ uninvertedNoteTrack name offset size =
 
 -- | Block with a control controlling multiple note tracks.  Intended to
 -- profile channelize control sharing.
-profileShared = deriveProfile "shared" $ makeSharedControl 2000
+profile_shared = deriveProfile "shared" $ makeSharedControl 2000
 
 makeSharedControl size =
     mkblock $ makeTempo size
@@ -94,7 +94,7 @@ makeSharedControl size =
 
 -- | Block with non-tempered scale so pitches can't share.  Intended to profile
 -- channelize pitch sharing.
-profileNontempered = deriveProfile "nontempered" $ makeNontempered 1000
+profile_nontempered = deriveProfile "nontempered" $ makeNontempered 1000
     where
     makeNontempered size = mkblock $ map (trackUntil size)
         [ makeTempo (floor (ScoreTime.toDouble size))
@@ -105,19 +105,19 @@ profileNontempered = deriveProfile "nontempered" $ makeNontempered 1000
 
 -- | Giant control track with lots of samples.  Intended to profile control
 -- track derivation.
-profileControl = deriveProfile "control" $ makeBigControl 15000
+profile_control = deriveProfile "control" $ makeBigControl 15000
 
 makeBigControl size = mkblock $ map (trackUntil size)
     [ modTrack
     , (inst1, [(0, size, "")])
     ]
 
-profileNestedSimple =
+profile_nestedSimple =
     deriveProfile "nested simple" $ makeNestedNotes 10 3 60
-profileNestedControls =
+profile_nestedControls =
     deriveProfile "nested controls" $ makeNestedControls 10 3 60
 -- Just plain notes, no controls, so laziness works.
-profileNestedNocontrol = deriveProfile "nested nocontrol" $
+profile_nestedNocontrol = deriveProfile "nested nocontrol" $
     makeNested [noteTrack inst1] 10 3 60
 
 -- Profile with some bogus busy waits in there to make things clearer on the

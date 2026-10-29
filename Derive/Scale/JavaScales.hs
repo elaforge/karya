@@ -142,9 +142,6 @@ makeStepToDegree :: [Pitch.Semi] -> [Pitch.Degree]
 makeStepToDegree = concat . zipWith make [0..]
     where make pc acc = map (Pitch.Degree pc) [0 .. acc-1]
 
-lima = makeLayout 0 [1, 1, 2, 1, 2]
-barang = makeLayout 1 [1, 2, 1, 1, 2] -- 23567
-
 noteToCall :: DeriveT.Scale -> ScaleMap -> Pitch.Note -> Maybe Derive.ValCall
 noteToCall scale smap note = case smap.format.read note of
     Left _ -> Nothing

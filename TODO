@@ -121,22 +121,41 @@ external:
 
 UNSORTED
   - unify BaliScales / JavaScales
+    old Scale.Definition:
+      . In the old way, `scale` is a magic env var which looks up by ScaleId
+        in a separate table, and brings pitch calls into scope.
+      . Those pitch calls, like any calls, take arbitrary env var args, and
+        in practice take ones like key.
+      . Scales can also be parameterized by instrument range, can that be
+        done with env var too?
+      . Via Scale.Make, the scale can also read from the environ to configure
+        itself.  This is basically like a call, except a completely ad-hoc
+        definition.
+    new ScaleCall:
+      . In the new way, there's a `scale` call which is like ValCall except
+        returns only scales.
+      . Key is resolved only once, at call time.  Doesn't seem to matter for
+        performance though.
+      . It accepts arbitrary arguments via normal parsing, so probably
+        Scale.Make becomes a more normal ScaleCall, though it's still ad-hoc
+        for scales.  But all the duplicate docs and stuff turns into normal
+        CallDoc stuff.
     . doc/plan/unify-java-bali-scales
+    . see parameterized scales:
     . JavaScales gets pathet (key), scale-inst etc args.
       . The idea was to fix the scale variant permutation problem.
         Specifically for instrument-relative octaves.
       . But it makes key static, which is no good, it definitely changes.
     . It's also part of the "scale call" experiment.  I need to make
       a decision about that.
-    . JavaScales has typed Chromatic, Diatonic, ChromaticSteps,
-      DiatonicSteps and uses Util.Affine.  It was an experiment to see if it
-      helped, I'm not sure if it did.
-    . JavaScales reinvents a simpler TheoryFormat, because TheoryFormat is
+    . JavaScales has typed Chromatic, Diatonic, ChromaticSteps, DiatonicSteps
+      and uses Util.Affine.  It was an experiment to see if it helped, I'm not
+      sure if it did.
+    . JavaScales reinvents a simpler Theory, because Theory is
       super complicated and I don't need 90% of it.
-    . On the other hand, if TheoryFormat is so complicated (from being
-      flexible?) but still can't be reused, then what good is it?
-    . Also I don't really need relative I O E U A, in practice I like cipher.
-
+    . On the other hand, if Theory is so complicated (from being flexible?)
+      but still can't be reused, then what good is it?
+    . Also I don't really need relative I O E U A, in practice I use cipher.
     . "legong" and "selisir" are awkward names?
   - mridangam-d: sample again, I play better now and thoppi should be lower
   - mridangam: allow thoppi to change pitch, for pasangan?
@@ -8928,7 +8947,9 @@ pitch: scales: scale: Derive.Scale:
         can't do `scale = (twelve-k x y z)` or similar, but I would do
         `scale twelve-k arg arg` and it would set Derive.derive_scale just
         like the magic env var does.
-      . The big problem is this is incompatible syntax, what about all the old
+      . Well, they could, if I was willing to break the DeriveT.Val <->
+        Derive.Monad circular dep, either with mega-module or .hs-boot.
+      . A big problem is this is incompatible syntax, what about all the old
         scores?  Why can't I make scale=xyz continue to work?
       . A con is that scale is only set when I call it, so if I want an
         instrument to automatically set scale-inst and affect the scale, I'd
@@ -8963,8 +8984,8 @@ pitch: scales: scale: Derive.Scale:
         - To make it work now, I'd want to also make `scale` fallback on
           looking up the old unparameterized scale.
           . Should be in Scale.get
-      - Un-export Perf.find_scale_id, get_scale_id.
-      - Put Scale into Dynamic, so Perf.get_scale can get from Dynamic.
+      - Un-export Perf.findScaleId, getScaleId.
+      - Put Scale into Dynamic, so Perf.getScale can get from Dynamic.
     * implement scale call
     * convert Java to scale
       . I can't have instrument set just scale-inst when overall scale is
@@ -8987,20 +9008,20 @@ pitch: scales: scale: Derive.Scale:
       . But anything I want to change after derivation must be in the env,
         because there's no way I want to do a scale call in postproc.
         So tuning stays in environ.
-    - Perf.get_scale doesn't work with new style scales
+    - Perf.getScale doesn't work with new style scales
       . Will it be harder to figure out scales if it's a call?  I would have
         to either find and evaluate the call, or pick the scale out of
         exising evaluation.
       . The second has the problem where there's no Derive.Dynamic in a new
         or empty block.
       . But, can't I get a Dynamic from GLOBAL?
-      . Perf.find_scale_id goes to crazy lengths to look for a ScaleId.
+      . Perf.findScaleId goes to crazy lengths to look for a ScaleId.
         Instead, I could look in Dynamic, and if that doesn't exist, then
         in a global Dynamic.
-      . Also I can only have find_scale, no more ScaleId.
-        Perf.find_scale_id is used only by SyncKeycaps, which is only used
+      . Also I can only have findScale, no more ScaleId.
+        Perf.findScaleId is used only by SyncKeycaps, which is only used
         for change detection to update the keycaps.  So I think it can get
-        Scale, and then scale_name.
+        Scale, and then scaleName.
       . Except there's no scale in Dynamic, I guess I'll have to put it in?
         It's because scale directly brings things into scope, the scale itself
         doesn't have to be recorded.  Except I do put the name in environ, but
@@ -9028,8 +9049,8 @@ pitch: scales: scale: Derive.Scale:
           it's just scale+transposers, rather than scale+key+???
         . Maybe yes, because the cache would be invalidated by key changes.
       . Parameterized scale via
-        Scale.Make !Pitch.ScaleId !(Text, Derive.DocumentedCall)
-            !(Env.Environ -> LookupScale -> Either DeriveT.PitchError Scale)
+        Scale.Make Pitch.ScaleId (Text, Derive.DocumentedCall)
+            (Env.Environ -> LookupScale -> Either DeriveT.PitchError Scale)
         . Edo - Scale.Make "edo" (pattern, call_doc) (make_edo "edo")
           To get edo-divisions and edo-intervals out of Environ, which affect
           layout, format, etc.

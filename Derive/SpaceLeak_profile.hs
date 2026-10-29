@@ -13,7 +13,7 @@ import qualified Derive.ScoreT as ScoreT
 import qualified Derive.Stream as Stream
 
 
-profileCancel = do
+profile_cancel = do
     let f = Postproc.groupAndCancel
             (Postproc.cancelStrongWeak Postproc.inferDurationMerged)
             Post.handKey 2

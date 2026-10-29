@@ -153,7 +153,6 @@ larasSequoiaPelog = BaliScales.laras "sequoia-pelog" (Pitch.pitch 1 5) id
 
 -- * old
 
-
 oldScales :: [Scale.Definition]
 oldScales = map Scale.Simple $
     -- TODO This permutation game is no good, let's go back to key=pathet
