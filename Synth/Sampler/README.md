@@ -17,8 +17,7 @@ Each patch is different, but there are util functions and conventions.
 
 The format of `convert` is ad-hoc, because every sample set has a different
 naming scheme, and every instrument has a different set of parameters, be they
-pitches, dynamics, articulations, and variations (equivalent samples randomly
-varied).
+pitches, dynamics, articulations, and variations.
 
 There are drum-like patches, which tend to have many different exclusive
 articulations (strokes) and minimal pitches, and then pitched instrument
@@ -38,6 +37,18 @@ and make a Map or function.  Since this is slow and wasteful to do on every
 single note, I do some simple generated code hacks, basically functions that
 will take a Map and emit Haskell code which I then paste at the bottom of the
 file.  This is also important for verification via `allFilenames`.
+
+Variations are equivalent samples randomly varied.  Since the sampler (and
+score) must deterministic to cache, we can put real randomness in the sampler.
+Instead what we do is advertise that we supporte the `variation` control
+in 'Perform.Im.Patch.patchControls'.  Then the instrument has to actually emit
+it, which means its null note call should be wrapped in 'Call.withVariation'.
+This then becomes an index into the list of sample variations.
+
+Symbolic pitch is an alternative to an arbitrary pitch signal in controls.
+This is for instruments that may have their own interpretation of a symbolic
+pitch name, and would just directly select the sample.  Otherwise you'd have
+to emit the exact NoteNumber that the sample is tuned to.
 
 Since samples are quantized by pitch and dynamic (aka velocity), we have
 to interpolate.  Pitch is easy, but we need to know the exact NoteNumber of

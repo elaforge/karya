@@ -1101,7 +1101,8 @@ cUnison = Derive.transformer module_ "unison" Tags.postproc
     \ `only=polos` and only sangsih if `only=sangsih`."
     $ Sig.callt pasangEnv $ \pasang _args deriver -> do
         inst <- Call.getInstrument
-        pasang <- Pasang <$> Derive.getInstrument (polos pasang)
+        pasang <- Pasang
+            <$> Derive.getInstrument (polos pasang)
             <*> Derive.getInstrument (sangsih pasang)
         Post.emapAsc_ (unison inst pasang) <$> deriver
     where

@@ -275,7 +275,7 @@ prettyMap key val m =
     ("Map.fromAscList" :) $
         map (indent<>) $ concat $ list $ map fmt1 (Map.toAscList m)
     where
-    indent = "  "
+    indent = "    "
     fmt1 (k, v) = case val v of
         [x] -> [prefix <> x <> ")"]
         x : xs -> prefix <> x : xs ++ [")"]

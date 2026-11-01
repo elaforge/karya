@@ -125,7 +125,7 @@ data ConvertMap art = ConvertMap
     -- but I think it doesn't work, see TODO above.
     , getFilename :: art -> Util.Dyn -> Signal.Y
         -> (Maybe FilePath, Maybe (Signal.Y, Signal.Y))
-    , allFilenames :: Set FilePath
+    , allFilenames :: ~(Set FilePath)
     }
 
 -- | Create a '_getFilename' with the strategy where each articulation has
