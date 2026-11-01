@@ -62,7 +62,9 @@ attributeMap = Common.attributeMap
 convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.ConvertMap
     { dynRange = (0.4, 1.15)
-    , naturalNn = Just (const naturalNn)
+    , naturalNn = Just $ \case
+        Thom -> 65 -- my thoppi was too high, this lowers it
+        _ -> naturalNn
     , muteTime = Just 0.05
     , getFilename = Drum.variableDynamic 0.15 articulationSamples
     , allFilenames = Drum.allFilenames 356 articulationSamples
@@ -71,7 +73,8 @@ convertMap = Drum.ConvertMap
 naturalNn :: Pitch.NoteNumber
 naturalNn = 62.65
 
-data Articulation = Tha | Thom | Gumki | GumkiUp
+data Articulation
+    = Tha | Thom | Gumki | GumkiUp
     | Ki | Ta | Nam | Din | Chapu | Dheem
     | Kin | Tan
     deriving (Eq, Ord, Show, Enum, Bounded)
@@ -79,7 +82,7 @@ data Articulation = Tha | Thom | Gumki | GumkiUp
 -- | Generate 'articulationSamples'.
 _makeArticulationSamples :: IO ()
 _makeArticulationSamples = Drum.makeFileList (untxt patchName)
-    (map show (Util.enumAll :: [Articulation])) "articulationSamples"
+    (map show [minBound :: Articulation]) "articulationSamples"
 
 articulationSamples :: Articulation -> [FilePath]
 articulationSamples = \case
