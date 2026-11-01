@@ -2,7 +2,13 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-module Synth.Sampler.Calibrate where
+module Synth.Sampler.Calibrate (
+    By(..)
+    , sequence
+    , renderSequence
+    , renderStarts
+) where
+import           Prelude hiding (sequence)
 import qualified Control.Monad.Trans.Resource as Resource
 import qualified Data.Map as Map
 import qualified System.Directory as Directory
@@ -16,6 +22,7 @@ import qualified Util.Lists as Lists
 
 import qualified Derive.Attrs as Attrs
 import qualified Derive.ScoreT as ScoreT
+import qualified Perform.Pitch as Pitch
 import qualified Perform.RealTime as RealTime
 import qualified Synth.Lib.AUtil as AUtil
 import qualified Synth.Sampler.Patch.Lib.Util as Util
@@ -34,11 +41,11 @@ import           Synth.Types
 -- create notes with an even dyn spread
 
 data By = Attr | Pitch | Dyn | Var
-    deriving (Show, Read)
+    deriving (Show, Eq, Ord, Enum, Bounded)
 
 sequence :: ScoreT.Instrument -> By -> Note.PatchName -> RealTime
-    -> [Attrs.Attributes] -> [Note.Element] -> Signal.Y -> Signal.Y
-    -> [Note.Note]
+    -> [Attrs.Attributes] -> [Either Note.Element Pitch.NoteNumber]
+    -> Int -> Int -> [Note.Note]
 sequence inst by patch dur attrs pitches variations dynamics =
     zipWith setStart (Lists.range_ 0 dur) $ case by of
         -- Basic order is [attr, pitch, dyn, var] but the comparison axis
@@ -73,18 +80,26 @@ sequence inst by patch dur attrs pitches variations dynamics =
             , var <- vars
             ]
     where
-    vars = Lists.range 0 1 (1 / (variations-1))
-    dyns = Lists.range 0 1 (1 / (dynamics-1))
+    vars = range variations
+    dyns = range dynamics
     setStart start note = note { Note.start = start }
-    make element dyn var attr = (Note.note patch inst 0 dur)
-        { Note.element = element
+    make elementPitch dyn var attr = (Note.note patch inst 0 dur)
+        { Note.element = either id (const "") elementPitch
         , Note.attributes = attr
         , Note.duration = dur
-        , Note.controls = Map.fromList
+        , Note.controls = Map.fromList $
             [ (Control.dynamic, Signal.constant dyn)
             , (Control.variation, Signal.constant var)
-            ]
+            ] ++ case elementPitch of
+                Left _ -> []
+                Right nn ->
+                    [(Control.pitch, Signal.constant (Pitch.nnToDouble nn))]
         }
+
+range :: Int -> [Double]
+range elts
+    | elts <= 1 = [0]
+    | otherwise = Lists.range 0 1 (1 / (fromIntegral elts - 1))
 
 renderSequence :: FilePath -> RealTime -> [(Sample.SamplePath, Util.Dyn)]
     -> IO ()

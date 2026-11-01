@@ -6,6 +6,7 @@
 module Synth.Sampler.SamplerIm (main) where
 import qualified Control.Concurrent.Async as Async
 import qualified Control.Exception as Exception
+import qualified Data.Char as Char
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
@@ -18,11 +19,13 @@ import qualified System.Environment as Environment
 import qualified System.Exit as Exit
 import qualified System.FilePath as FilePath
 import           System.FilePath ((</>))
+import qualified System.IO as IO
 
 import qualified Text.Read as Read
 
 import qualified Util.Audio.Audio as Audio
 import qualified Util.Audio.Resample as Resample
+import qualified Util.Exceptions as Exceptions
 import qualified Util.Limit as Limit
 import qualified Util.Lists as Lists
 import qualified Util.Log as Log
@@ -34,6 +37,7 @@ import qualified Util.Thread as Thread
 import qualified Cmd.Instrument.ImInst as ImInst
 import qualified Derive.Attrs as Attrs
 import qualified Derive.ScoreT as ScoreT
+import qualified Perform.Pitch as Pitch
 import qualified Perform.RealTime as RealTime
 import qualified Synth.Faust.Effect as Effect
 import qualified Synth.Faust.EffectC as EffectC
@@ -94,18 +98,21 @@ main = do
                     . (++[reference]))
                 samples
         -- Play notes in a dynamic range to calibrate relative dynamics.
-        "calibrate-by" : patch : by : attrs : pitches -> do
+        "calibrate-by" : patch : by : vars : dyns : attrs : pitches -> do
+            vars <- parseInt vars
+            dyns <- parseInt dyns
             let dur = 1
-            let vars = 4
-            let dyns = 16
+            pitches <- mapM parsePitch pitches
             let notes = Calibrate.sequence "inst" (parseBy by) (txt patch) dur
-                    (parseAttrs (txt attrs)) (map txt pitches) vars dyns
+                    (parseAttrs (txt attrs)) pitches vars dyns
             dumpSamples PatchDb.db notes
             -- 'process' will cache in this directory.  However, it won't
             -- notice changes to the code, which I may be testing.  So remove
             -- it each time to avoid confusion.
             let cacheDir = calibrateDir </> "inst"
-            Directory.removeDirectoryRecursive cacheDir
+            Exceptions.ignoreEnoent_ $
+                Directory.removeDirectoryRecursive cacheDir
+            Directory.createDirectoryIfMissing True cacheDir
             process emitProgress PatchDb.db quality notes calibrateDir
             putStrLn $ "mix to " <> calibrateWav
             Mix.mix calibrateWav [cacheDir]
@@ -143,6 +150,13 @@ main = do
     parseInt n = maybe (errorIO $ "expected int: " <> txt n) pure
         (Read.readMaybe n)
 
+parsePitch :: String -> IO (Either Note.Element Pitch.NoteNumber)
+parsePitch pitch = case Lists.dropPrefix "element:" pitch of
+    (pitch, True) -> pure $ Left (txt pitch)
+    _ -> case Read.readMaybe pitch of
+        Nothing -> errorIO $ "either nn or element:x: " <> txt pitch
+        Just nn -> pure $ Right nn
+
 -- Edit this along with calibrateVar, then paste into the patch definition.
 -- I'd rather use the one in the patch, but then I'd have to go through
 -- Note.Note and convert, which means I'd need to knows its internal
@@ -157,8 +171,9 @@ calibrateVar outWav patchName start len = do
     -- Directly play the underlying samples.  Use to calibrate
     -- variations.
     let dur = 1
-    patch <- maybe (errorIO $ "unknown patch: " <> patchName)
-        (pure . fst) =<< getPatch PatchDb.db patchName
+    patch <- getPatch PatchDb.db patchName >>= \case
+        Right (patch, _) -> pure patch
+        Left err -> errorIO err
     -- TODO this winds up being in alphabetical order rather than
     -- dyn.  However, so far I order samples names by general to
     -- specific so it works out.
@@ -181,7 +196,11 @@ parseAttrs =
     map (Attrs.attrs . filter (/="") . Text.splitOn "+") . Text.splitOn ","
 
 parseBy :: String -> Calibrate.By
-parseBy str = fromMaybe (error ("not a By: " <> str)) (Read.readMaybe str)
+parseBy str = fromMaybe (error msg) $ Map.lookup str bys
+    where
+    bys = Map.fromList $
+        Lists.keyOn (map Char.toLower . show) [minBound :: Calibrate.By ..]
+    msg = "not one of: " <> unwords (Map.keys bys) <> ": " <> str
 
 data Flag
     = Quality Resample.Quality
@@ -297,8 +316,10 @@ convertNotes :: Patch.Db -> [Note.Note]
 convertNotes db notes =
     fmap concat $ forM (byPatchInst notes) $ \(patchName, notes) ->
     getPatch db patchName >>= \case
-        Nothing -> pure []
-        Just (patch, mbEffect) -> fmap (map (patch,)) $ forM notes $
+        Left err -> do
+            Text.IO.hPutStrLn IO.stderr err
+            pure []
+        Right (patch, mbEffect) -> fmap (map (patch,)) $ forM notes $
             \(inst, notes) -> do
                 let converted = convert db patch notes
                 sampleNotes <- makeSampleNotes emit mbEffect converted
@@ -343,8 +364,9 @@ process emitProgress db quality allNotes outputDir
     | n : _ <- allNotes, Note.start n < 0 =
         errorIO $ "notes start <0: " <> pretty n
     | otherwise = Async.forConcurrently_ (byPatchInst allNotes) $
-        \(patchName, instNotes) ->
-            whenJustM (getPatch db patchName) $ \(patch, mbEffect) ->
+        \(patchName, instNotes) -> getPatch db patchName >>= \case
+            Left err -> Log.warn err
+            Right (patch, mbEffect) ->
                 Async.forConcurrently_ instNotes $ \(inst, notes) ->
                     processInst patch inst mbEffect notes
     where
@@ -366,30 +388,23 @@ process emitProgress db quality allNotes outputDir
         | otherwise = pure ()
     trackIdsOf = Set.fromList . mapMaybe Note.trackId
 
-
 getPatch :: Patch.Db -> Note.PatchName
-    -> IO (Maybe (Patch.Patch, Maybe Render.InstrumentEffect))
-getPatch db name = case Map.lookup name (Patch._patches db) of
-    Nothing -> do
-        Log.warn $ "patch not found: " <> name
-        pure Nothing
-    Just patch | Just {} <- ImInst.patchDummy (Patch._karyaPatch patch) -> do
-        Log.warn $ "dummy patch: " <> name
-        pure Nothing
+    -> IO (Either Error (Patch.Patch, Maybe Render.InstrumentEffect))
+getPatch db name = prefix $ case Map.lookup name (Patch._patches db) of
+    Nothing -> pure $ Left "not found"
+    Just patch | Just {} <- ImInst.patchDummy (Patch._karyaPatch patch) ->
+        pure $ Left "is dummy"
     Just patch -> case Patch._effect patch of
-        Nothing -> pure $ Just (patch, Nothing)
+        Nothing -> pure $ Right (patch, Nothing)
         Just effectConf -> case Map.lookup ename EffectC.patches of
-            Nothing -> do
-                Log.warn $ name <> ": effect not found: " <> ename
-                pure Nothing
-            Just (Left err) -> do
-                Log.warn $ name <> ": effect " <> ename <> " error: " <> err
-                pure Nothing
+            Nothing -> pure $ Left $ "effect not found: " <> ename
+            Just (Left err) ->
+                pure $ Left $ "effect " <> ename <> " error: " <> err
             Just (Right effect)
-                | not (null warnings) -> do
-                    mapM_ (Log.warn . ((name <> ": ") <>)) warnings
-                    pure Nothing
-                | otherwise -> pure $ Just
+                | not (null warnings) ->
+                    pure $ Left $ Text.intercalate "; " $
+                        map ((name <> ": ") <>) warnings
+                | otherwise -> pure $ Right
                     ( patch
                     , Just $ Render.InstrumentEffect
                         { _effectPatch = effect
@@ -400,6 +415,7 @@ getPatch db name = case Map.lookup name (Patch._patches db) of
                 warnings = Patch.checkControls patch
                     (Map.keysSet (Effect._controls effect)) effectConf
             where ename = Patch._effectName effectConf
+    where prefix = fmap $ first (("patch \"" <> name <> "\": ") <>)
 
 byPatchInst :: [Note.Note]
     -> [(Note.PatchName, [(ScoreT.Instrument, [Note.Note])])]

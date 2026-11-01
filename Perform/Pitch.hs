@@ -228,7 +228,7 @@ instance Show NoteNumber where
 instance Read NoteNumber where
     readPrec = do
         n <- Read.readPrec
-        Read.lift $ ReadP.skipSpaces >> ReadP.string "nn"
+        Read.lift $ ReadP.optional $ ReadP.skipSpaces >> ReadP.string "nn"
         pure (NoteNumber n)
 
 instance ShowVal.ShowVal NoteNumber where
