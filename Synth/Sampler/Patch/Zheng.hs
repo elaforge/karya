@@ -111,7 +111,7 @@ convert note = do
     -- The bottom of the scale should be enough to smooth out the volume
     -- differences between each velocity group.  It's surely highly variable,
     -- but this seems to sound ok in practice.
-    let vol = Num.scale 0 1 (1 - (sampleDyn - dynVal))
+    let vol = 1 - (sampleDyn - dynVal)
     let dampTime = maybe defaultDampTime RealTime.seconds $
             Note.controlAt (Note.end note) cDampTime note
     pure $ (Sample.make filename)
@@ -133,9 +133,7 @@ toFilename nn art dyn var = do
     -- TODO pick some from neighbors, since I lost variations due to combining
     -- them
     -- TODO also scale by difference from maxVel
-    (sampleVel, filenames) <- Map.lookupGE
-        (round (Num.clamp 0 127 (Num.scale 0 127 dyn)))
-        velToFiles
+    (sampleVel, filenames) <- Map.lookupGE (Util.dynToVelocity dyn) velToFiles
     pure
         ( key
         , Num.normalize 0 127 (fromIntegral sampleVel)

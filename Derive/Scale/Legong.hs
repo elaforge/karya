@@ -24,7 +24,7 @@
 -}
 module Derive.Scale.Legong (
     scales
-    , calung, jegog, kantilan, pemade
+    , jegog, calung, ugal, pemade, kantilan
     , penyacah
     , makeInstrumentScale
     , makeScaleSet
@@ -105,7 +105,8 @@ jegog = instrument 1 (Pitch.pitch 3 I) (Pitch.pitch 3 As)
 calung = instrument 2 (Pitch.pitch 4 I) (Pitch.pitch 4 As)
 penyacah = instrument 3 (Pitch.pitch 5 0) (Pitch.pitch 5 As)
 
-pemade, kantilan :: BaliScales.Instrument
+ugal, pemade, kantilan :: BaliScales.Instrument
+ugal = instrument 4 (Pitch.pitch 3 O) (Pitch.pitch 5 I)
 pemade = instrument 5 (Pitch.pitch 4 O) (Pitch.pitch 6 I)
 kantilan = instrument 6 (Pitch.pitch 5 O) (Pitch.pitch 7 I)
 
@@ -174,7 +175,7 @@ allKeys = Map.fromList $ zipWith make [0..]
         )
 
 ugalRange, rambatRange, trompongRange, reyongRange :: Scale.Range
-ugalRange = Scale.Range (Pitch.pitch 3 O) (Pitch.pitch 5 I)
+ugalRange = BaliScales.instrumentRange ugal -- TODO remove, just use ugal
 rambatRange = Scale.Range (Pitch.pitch 3 E) (Pitch.pitch 6 I)
 trompongRange = Scale.Range (Pitch.pitch 3 A) (Pitch.pitch 5 U)
 reyongRange = Scale.Range (Pitch.pitch 4 E) (Pitch.pitch 6 U)
@@ -284,7 +285,7 @@ larasPeteSps7 = BaliScales.laras "pete-sps7" lowPitch (extend 4 I)
 
 peteSps7 :: [Pitch.NoteNumber]
 peteSps7 =
-    [ 61.00 -- 1 ??
+    [ 61.40 -- 1 ??
     , 62.60 -- 2 o
     , 64.00 -- 3 e
     , 67.00 -- 4 ??

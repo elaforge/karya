@@ -4,7 +4,7 @@ At the bottom each patch is a set of samples.
 
 The conversion is driven by the 'Synth.Sampler.Patch.Patch' record, and the
 important part of it is the convert function, which actually selects concrete
-'Synth.Sampler.Sample.Sample'  to play.
+'Synth.Sampler.Sample.Sample' to play.
 
 There is also an 'allFilenames' field, which is used by tests to verify that
 all the samples that 'convert' may emit actually exist.
@@ -36,7 +36,7 @@ but most sample sets are not consistent enough for this.
 So the other direction is to parse the filenames, categorize by parameter,
 and make a Map or function.  Since this is slow and wasteful to do on every
 single note, I do some simple generated code hacks, basically functions that
-will take a Map and emit Haskell code which I think paste at the bottom of the
+will take a Map and emit Haskell code which I then paste at the bottom of the
 file.  This is also important for verification via `allFilenames`.
 
 Since samples are quantized by pitch and dynamic (aka velocity), we have
@@ -52,7 +52,7 @@ to a scaling factor, which is how much the dynamic should descend based on
 the difference between the sample's inherent dynamic and the desired dynamic.
 
 At one point I tried to automate this by normalizing the samples to be all
-"maxiumm" volume, but it turns out perceptual loudness is not this simple
+"maximum" volume, but it turns out perceptual loudness is not this simple
 and it led to even more jagged loudness curves.
 
 # calibrate

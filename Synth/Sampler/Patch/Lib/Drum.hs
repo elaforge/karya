@@ -414,7 +414,7 @@ inferEnd smap note nexts =
     noteArt = fmap snd . (`Common.lookupAttributes` smap.attributeMap)
         . Note.attributes
 
--- * file list
+-- * generated file list
 
 type Articulation = FilePath
 
@@ -434,11 +434,12 @@ makeFileList dir articulations variableName = do
         , variableName <> " = \\case"
         ] ++ concatMap make artSamples
     where
-    make (art, fns) =
+    make (art, fn : fns) =
         [ indent <> art <> " ->"
-        , indent2 <> "[ " <> show (head fns)
-        ] ++ map (\fn -> indent2 <> ", " <> show fn) (tail fns)
+        , indent2 <> "[ " <> show fn
+        ] ++ map (\fn -> indent2 <> ", " <> show fn) fns
         ++ [indent2 <> "]"]
+    make (art, []) = error $ "no filenames for " <> show art
     indent = replicate 4 ' '
     indent2 = indent <> indent
 
@@ -453,11 +454,13 @@ makeFileListWeighted dir articulations variableName = do
     where
     make (art, fns) =
         [ indent <> art <> " ->"
-        , indent2 <> "[ " <> pair (head fnDyns)
-        ] ++ map (\fnDyn -> indent2 <> ", " <> pair fnDyn) (tail fnDyns)
+        , indent2 <> "[ " <> pair fnDyns0
+        ] ++ map (\fnDyn -> indent2 <> ", " <> pair fnDyn) fnDyns
         ++ [indent2 <> "]"]
         where
-        fnDyns = zip fns (map (*step) [1..])
+        (fnDyns0, fnDyns) = case zip fns (map (*step) [1..]) of
+            x : xs -> (x, xs)
+            _ -> error "empty filenames"
         step = 1 / fromIntegral (length fns)
         pair (fn, dyn) = "(" <> show fn <> ", "
             <> untxt (Num.showFloat0 (Just 2) dyn) <> ")"

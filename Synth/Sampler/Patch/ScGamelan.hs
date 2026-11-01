@@ -4,30 +4,58 @@
 
 -- | Various samples from Sonic Couture's Balinese gamelan.
 module Synth.Sampler.Patch.ScGamelan (patches) where
+import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Set as Set
+import qualified Data.Text as Text
+import qualified Data.Text.IO as Text.IO
 
 import qualified System.Directory as Directory
 import           System.FilePath ((</>))
 import qualified Text.Read as Read
 
 import qualified Util.Lists as Lists
+import qualified Util.Maps as Maps
+import qualified Util.Num as Num
+import qualified Util.Regex as Regex
+
 import qualified Cmd.Instrument.CUtil as CUtil
+import qualified Cmd.Instrument.ImInst as ImInst
 import qualified Derive.Attrs as Attrs
+import qualified Derive.EnvKey as EnvKey
+import qualified Derive.Scale as Scale
+import qualified Derive.Scale.BaliScales as BaliScales
+import           Derive.Scale.BaliScales (Tuning(..))
+import qualified Derive.Scale.Legong as Legong
+import qualified Derive.ShowVal as ShowVal
+
+import qualified Instrument.Common as Common
 import qualified Perform.NN as NN
 import qualified Perform.Pitch as Pitch
 import qualified Synth.Sampler.Patch as Patch
+import qualified Synth.Sampler.Patch.Lib.Bali as Lib.Bali
 import qualified Synth.Sampler.Patch.Lib.Code as Code
 import qualified Synth.Sampler.Patch.Lib.Drum as Drum
 import qualified Synth.Sampler.Patch.Lib.Util as Util
+import qualified Synth.Sampler.Sample as Sample
 import qualified Synth.Shared.Config as Config
+import qualified Synth.Shared.Control as Control
+import qualified Synth.Shared.Note as Note
 import qualified Synth.Shared.Signal as Signal
 
 import           Global
+import           Synth.Types
 
+
+baseDir :: FilePath
+baseDir = "sc-gamelan"
 
 patches :: [Patch.Patch]
-patches = [gongPatch]
+patches =
+    [ gongPatch
+    , make Jegog Umbang
+    , make Jegog Isep
+    ]
     -- CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
     -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
     --     (scPatch "kempli")
@@ -41,6 +69,173 @@ patches = [gongPatch]
     -- , pasang False (rangeOf Legong.pemade) "pemade"
     -- , pasang False (rangeOf Legong.kantilan) "kantilan"
     -- ]
+    where
+    make inst tuning =
+        (Patch.patch $ "sc-" <> txt instS <> "-" <> Util.showtLower tuning)
+        { Patch._dir = dir
+        , Patch._convert = convert inst tuning
+        , Patch._karyaPatch = ImInst.code #= code inst tuning $
+            ImInst.range (instRange inst) $ setTuning tuning $
+            ImInst.makePatch $
+        --     Lib.Bali.supportVariableMute $
+            Util.patchPitchDynVar attributeMap
+        , Patch._allFilenames = allFilenames inst tuning
+        }
+        where
+        instS = Util.showLower inst
+        -- data/sampler/sc-gamelan/jegog
+        dir = baseDir </> instS
+        code inst tuning = Lib.Bali.zeroDurMute 0.65
+            <> Util.thru dir (convert inst tuning)
+            -- <> ImInst.postproc DUtil.withSymbolicPitch
+    setTuning tuning = ImInst.environ EnvKey.tuning (ShowVal.showVal tuning)
+
+-- * instruments
+
+instRange :: Instrument -> Scale.Range
+instRange inst = BaliScales.instrumentRange $ case inst of
+    Jegog -> Legong.jegog
+    Calung -> Legong.calung
+    Ugal -> Legong.ugal
+    Pemade -> Legong.pemade
+    Kantilan -> Legong.kantilan
+
+data Instrument = Jegog | Calung | Pemade | Kantilan | Ugal
+    deriving (Eq, Ord, Show, Read)
+
+data Articulation = Open | Mute
+    deriving (Eq, Ord, Show, Enum, Bounded)
+
+-- | This is the scale degrees of the ensemble they sampled.
+type PitchNum = Int
+
+convert :: Instrument -> Tuning -> Note.Note -> Patch.ConvertM Sample.Sample
+convert inst tuning note = do
+    let art = Util.articulationDefault Open attributeMap $ Note.attributes note
+    let noteDyn = Note.initial0 Control.dynamic note
+    noteNn <- Util.initialPitch note
+    (sampleNn, sampleDyn, fname) <- tryJust "no sample" $
+        toFilename inst tuning art noteNn noteDyn
+    -- Since the samples use max vel, sampleDyn > noteDyn.
+    let vol = 1 - (sampleDyn - noteDyn) * dynScaleFactor
+    pure $ (Sample.make fname)
+        { Sample.envelope = Signal.fromPairs
+            [ (Note.start note, vol), (Note.end note, vol)
+            , (Note.end note + dampTime, 0)
+            ]
+        , Sample.ratios = Sample.pitchToRatioSignal sampleNn note
+        }
+
+dynScaleFactor :: Signal.Y
+dynScaleFactor = 0.75
+
+dampTime :: RealTime
+dampTime = 0.15
+
+attributeMap :: Common.AttributeMap Articulation
+attributeMap = Common.attributeMap [(Attrs.mute, Mute), (mempty, Open)]
+
+-- * filenames
+
+type SampleMap =
+    Map Instrument (Map Tuning (Map Articulation
+        (Map Pitch.NoteNumber (Map Util.Velocity FilePath))))
+
+allFilenames :: Instrument -> Tuning -> Set FilePath
+allFilenames inst tuning =
+    Set.fromList $ concatMap Map.elems $ concatMap Map.elems $ Map.elems arts
+    where
+    arts = fromMaybe mempty $ Map.lookup tuning =<< Map.lookup inst sampleMap
+
+toFilename :: Instrument -> Tuning -> Articulation -> Pitch.NoteNumber
+    -> Signal.Y -> Maybe (Pitch.NoteNumber, Util.Dyn, FilePath)
+toFilename inst tuning art nn dyn = do
+    pitchMap <- Map.lookup art =<< Map.lookup tuning
+        =<< Map.lookup inst sampleMap
+    (sampleNn, velToFiles) <- Maps.lookupClosest nn pitchMap
+    (sampleVel, fname) <- Map.lookupGE (Util.dynToVelocity dyn) velToFiles
+    -- TODO find sample in the range, then scale it down by some slope
+    pure (sampleNn, Num.normalize 0 127 (fromIntegral sampleVel), fname)
+
+-- | Map the tuning in the samples to the actual pitches.  Derived by ear.
+samplePitches :: Instrument -> Tuning -> Map PitchNum Pitch.NoteNumber
+samplePitches = \case
+    Jegog -> \case
+        Umbang -> make [49.60, 50.85, 52.43, 55.12, 56.70, 57.88, 59.70]
+        Isep   -> make [50.35, 51.52, 53.06, 55.70, 57.17, 58.35, 60.16]
+    Calung -> \case
+        Umbang -> mempty
+        Isep -> mempty
+    Pemade -> \case
+        Umbang -> mempty
+        Isep -> mempty
+    Kantilan -> \case
+        Umbang -> mempty
+        Isep -> mempty
+    Ugal -> \case
+        Umbang -> mempty
+        Isep -> mempty
+    where
+    make = Map.fromAscList . zip [1..]
+
+-- * generate sampleMap
+
+_makeSampleMap :: IO ()
+_makeSampleMap = do
+    smap <- getSampleMap Jegog
+    putStrLn "sampleMap :: SampleMap"
+    putStr "sampleMap = "
+    mapM_ Text.IO.putStrLn $ prettySampleMap smap
+
+prettySampleMap :: SampleMap -> [Text]
+prettySampleMap =
+    Util.prettyMap showt $
+    Util.prettyMap showt $
+    Util.prettyMap showt $
+    Util.prettyMap (showt . Pitch.nnToDouble) $
+    Util.prettyMap showt ((:[]) . showt)
+
+getSampleMap :: Instrument -> IO SampleMap
+getSampleMap inst = do
+    fnames <- Directory.listDirectory $
+        Config.unsafeSamplerRoot </> baseDir </> Util.showLower inst
+    pure $ Map.singleton inst $
+        fmap (fmap (fmap Map.fromList)) $ fmap (fmap Maps.multimap) $
+        fmap Maps.multimap $ Maps.multimap $
+        map shuffle $ Lists.keyOn parseFilename fnames
+    where
+    shuffle ((_, tuning, art, pitch, maxVel), fname) =
+        case Map.lookup pitch (samplePitches inst tuning) of
+            Just nn -> (tuning, (art, (nn, (maxVel, fname))))
+            Nothing -> error $
+                "no samplesPitches: " <> show (inst, tuning, pitch)
+
+parseFilename :: FilePath
+    -> (Instrument, Tuning, Articulation, PitchNum, Util.Velocity)
+parseFilename fname = fromMaybe (error $ "no parse: " <> show fname) $ do
+    (_, [inst, typ, pitch, vel]) <- Lists.head $ Regex.groups regex (txt fname)
+    pitch :: Int <- Read.readMaybe (untxt pitch)
+    vel :: Int <- Read.readMaybe (untxt vel)
+    let art = if "D" `Text.isSuffixOf` typ then Mute else Open
+    let tuning
+            | "Lo" `Text.isPrefixOf` typ = Umbang
+            | "Hi" `Text.isPrefixOf` typ = Isep
+            | otherwise = Umbang -- assume umbang for ugal
+    inst <- Read.readMaybe (untxt inst)
+    pure (inst, tuning, art, pitch, vel)
+    where
+    -- Jegog-LoD-01-A109.flac
+    -- Calung-Hi-01-A018.flac
+    -- Kantilan-Hi-32-B100.flac
+    -- Ugal-03-B015.flac
+    -- UgalD-03-XA045.flac
+    regex
+        | "Ugal" `List.isPrefixOf` fname = ugal
+        | otherwise = normal
+    normal = Regex.compileUnsafe "^(\\w+)-(\\w+)-(\\d+)-[A-Z]+(\\d+)\\.flac"
+    ugal = Regex.compileUnsafe "^(Ugal)(D?)-(\\d+)-[A-Z]+(\\d+)\\.flac"
+
+-- * gong
 
 gongPatch :: Patch.Patch
 gongPatch = Drum.patch dir "sc-gong" gongStrokeMap gongConvertMap configOf
@@ -71,34 +266,6 @@ gongConvertMap = Drum.ConvertMap
     , allFilenames = gongAllFilenames
     }
 
-{-
-t0 = mapM_ Text.IO.putStrLn $ Texts.columns 2 $ map head $
-    showDyns Kempur 0.05 0.5 1.5
-t1 = mapM_ Text.IO.putStrLn $ Texts.columns 2 $ map head $
-    showDyns2 Kempur 0.05 0.5 1.5
-
-showDyns gong step minDyn maxDyn =
-    map (\dyn -> map (normal dyn) $ gongVariations dyn gong) $
-        Lists.rangeEnd 0 1 step
-    where
-    normal dyn (fname, (low, high)) =
-        [ pp dyn, pp $ dynToVel dyn, txt fname
-        , pp $ Num.scale minDyn maxDyn $ Num.normalize low high dyn
-        ]
-
-showDyns2 gong step minDyn maxDyn =
-    map (\dyn -> map (normal dyn) $ gongVariations dyn gong) $
-        Lists.rangeEnd 0 1 step
-    where
-    normal dyn (fname, (low, high)) =
-        [ pp dyn, pp $ dynToVel dyn, txt fname
-        , pp $ Util.dynamicAutoScale (minDyn, maxDyn) (low, high) dyn
-        ]
-
-pp :: Pretty a => a -> Text
-pp = pretty
--}
-
 gongFilename :: Gong -> Signal.Y -> Signal.Y
     -> (Maybe FilePath, Maybe (Signal.Y, Signal.Y))
 gongFilename gong dyn var =
@@ -106,16 +273,22 @@ gongFilename gong dyn var =
         Nothing -> (Nothing, Nothing)
         Just (fname, range) -> (Just fname, Just range)
 
-baseDir :: FilePath
-baseDir = "sc-gamelan"
-
 gongsDir :: FilePath
 gongsDir = "gongs"
 
+gong :: Attrs.Attributes
 gong = Attrs.attr "gong"
+
+kemong :: Attrs.Attributes
 kemong = Attrs.attr "kemong"
+
+kempur :: Attrs.Attributes
 kempur = Attrs.attr "kempur"
+
+wadon :: Attrs.Attributes
 wadon = Attrs.attr "wadon"
+
+lanang :: Attrs.Attributes
 lanang = Attrs.attr "lanang"
 
 gongVariations :: Signal.Y -> Gong -> [(FilePath, (Signal.Y, Signal.Y))]
@@ -136,11 +309,35 @@ gongNn = \case
     Kempur -> NN.gs2 + 0.24
     Kemong -> NN.as3 - 0.09
 
--- * make gongSamples
+-- ** filenames
 
-groupSamples :: [((String, Char, Int), FilePath)]
+-- | Generate 'gongSamples'.
+_makeGongSamples :: IO ()
+_makeGongSamples =
+    mapM_ putStrLn . Drum.enumFunction "gongSamples" =<< makeGongList gongsDir
+
+gongAllFilenames :: Set FilePath
+gongAllFilenames = Util.assertLength 97 $ Set.fromList
+    [fname | art <- Util.enumAll , (_, fname) <- gongSamples art]
+
+makeGongList :: FilePath -> IO [(Gong, [((Int, Int), FilePath)])]
+makeGongList inst = do
+    fnames <- Directory.listDirectory $
+        Config.unsafeSamplerRoot </> baseDir </> inst
+    pure $ groupGongSamples $ Lists.keyOn parseGongFilename fnames
+
+-- Gongs: $instName-{A,B,C}$maxVel.flac
+parseGongFilename :: FilePath -> (String, Char, Int)
+parseGongFilename fname = fromMaybe (error $ "no parse: " <> show fname) $
+    case Lists.split (=='-') fname of
+        [inst, rest] -> case Lists.split (=='.') rest of
+            [var : maxVel, "flac"] -> (inst, var,) <$> Read.readMaybe maxVel
+            _ -> Nothing
+        _ -> Nothing
+
+groupGongSamples :: [((String, Char, Int), FilePath)]
     -> [(Gong, [((Int, Int), FilePath)])]
-groupSamples =
+groupGongSamples =
     map (fmap group) .  map (bimap parseGong Lists.groupFst)
         . Lists.groupFst . map shuffle
     where
@@ -165,33 +362,352 @@ parseGong n = Map.findWithDefault (error $ "no gong: " <> show n) n toGong
         , ("Klentong", Kemong)
         ]
 
-makeFileList :: FilePath -> IO [(Gong, [((Int, Int), FilePath)])]
-makeFileList inst = do
-    fnames <- Directory.listDirectory $
-        Config.unsafeSamplerRoot </> baseDir </> inst
-    pure $ groupSamples $ Lists.keyOn parseFilename fnames
-
--- Gongs: $instName-{A,B,C}$maxVel.flac
-parseFilename :: FilePath -> (String, Char, Int)
-parseFilename fname = fromMaybe (error $ "no parse: " <> show fname) $
-    case Lists.split (=='-') fname of
-        [inst, rest] -> case Lists.split (=='.') rest of
-            [var : maxVel, "flac"] -> (inst, var,) <$> Read.readMaybe maxVel
-            _ -> Nothing
-        _ -> Nothing
-
--- | Generate 'gongSamples'.
-_makeGongSamples :: IO ()
-_makeGongSamples =
-    mapM_ putStrLn . Drum.enumFunction "gongSamples" =<< makeFileList gongsDir
-
-gongAllFilenames :: Set FilePath
-gongAllFilenames = Util.assertLength 97 $ Set.fromList
-    [fname | art <- Util.enumAll , (_, fname) <- gongSamples art]
-
 -- * generated
 
-gongSamples :: Gong -> [((Int, Int), FilePath)]
+sampleMap :: SampleMap
+sampleMap = Map.fromAscList
+  [ (Jegog, Map.fromAscList
+    [ (Umbang, Map.fromAscList
+      [ (Open, Map.fromAscList
+        [ (49.6, Map.fromAscList
+          [ (31, "Jegog-Lo-01-A31.flac")
+          , (39, "Jegog-Lo-01-B39.flac")
+          , (48, "Jegog-Lo-01-A48.flac")
+          , (57, "Jegog-Lo-01-B57.flac")
+          , (64, "Jegog-Lo-01-A64.flac")
+          , (73, "Jegog-Lo-01-B73.flac")
+          , (81, "Jegog-Lo-01-A81.flac")
+          , (89, "Jegog-Lo-01-B89.flac")
+          , (97, "Jegog-Lo-01-A97.flac")
+          , (104, "Jegog-Lo-01-B104.flac")
+          , (113, "Jegog-Lo-01-A113.flac")
+          , (117, "Jegog-Lo-01-B117.flac")
+          , (127, "Jegog-Lo-01-B127.flac")
+          ]
+        )
+        , (50.85, Map.fromAscList
+          [ (26, "Jegog-Lo-02-B26.flac")
+          , (44, "Jegog-Lo-02-A44.flac")
+          , (60, "Jegog-Lo-02-B60.flac")
+          , (82, "Jegog-Lo-02-A82.flac")
+          , (88, "Jegog-Lo-02-B88.flac")
+          , (101, "Jegog-Lo-02-A101.flac")
+          , (111, "Jegog-Lo-02-B111.flac")
+          , (116, "Jegog-Lo-02-A116.flac")
+          , (127, "Jegog-Lo-02-A127.flac")
+          ]
+        )
+        , (52.43, Map.fromAscList
+          [ (18, "Jegog-Lo-03-A18.flac")
+          , (31, "Jegog-Lo-03-B31.flac")
+          , (38, "Jegog-Lo-03-A38.flac")
+          , (48, "Jegog-Lo-03-B48.flac")
+          , (49, "Jegog-Lo-03-A49.flac")
+          , (66, "Jegog-Lo-03-B66.flac")
+          , (68, "Jegog-Lo-03-A68.flac")
+          , (93, "Jegog-Lo-03-B93.flac")
+          , (97, "Jegog-Lo-03-A97.flac")
+          , (110, "Jegog-Lo-03-B110.flac")
+          , (117, "Jegog-Lo-03-A117.flac")
+          , (127, "Jegog-Lo-03-B127.flac")
+          ]
+        )
+        , (55.12, Map.fromAscList
+          [ (25, "Jegog-Lo-04-A25.flac")
+          , (29, "Jegog-Lo-04-B29.flac")
+          , (53, "Jegog-Lo-04-A53.flac")
+          , (57, "Jegog-Lo-04-B57.flac")
+          , (82, "Jegog-Lo-04-B82.flac")
+          , (84, "Jegog-Lo-04-A84.flac")
+          , (103, "Jegog-Lo-04-B103.flac")
+          , (105, "Jegog-Lo-04-A105.flac")
+          , (118, "Jegog-Lo-04-A118.flac")
+          , (119, "Jegog-Lo-04-B119.flac")
+          , (127, "Jegog-Lo-04-A127.flac")
+          ]
+        )
+        , (56.7, Map.fromAscList
+          [ (23, "Jegog-Lo-05-B23.flac")
+          , (25, "Jegog-Lo-05-A25.flac")
+          , (44, "Jegog-Lo-05-B44.flac")
+          , (50, "Jegog-Lo-05-A50.flac")
+          , (77, "Jegog-Lo-05-B77.flac")
+          , (83, "Jegog-Lo-05-A83.flac")
+          , (100, "Jegog-Lo-05-B100.flac")
+          , (104, "Jegog-Lo-05-A104.flac")
+          , (116, "Jegog-Lo-05-B116.flac")
+          , (117, "Jegog-Lo-05-A117.flac")
+          , (127, "Jegog-Lo-05-B127.flac")
+          ]
+        )
+        , (57.88, Map.fromAscList
+          [ (24, "Jegog-Lo-06-B24.flac")
+          , (47, "Jegog-Lo-06-A47.flac")
+          , (57, "Jegog-Lo-06-B57.flac")
+          , (78, "Jegog-Lo-06-A78.flac")
+          , (82, "Jegog-Lo-06-B82.flac")
+          , (102, "Jegog-Lo-06-A102.flac")
+          , (107, "Jegog-Lo-06-B107.flac")
+          , (119, "Jegog-Lo-06-A119.flac")
+          , (127, "Jegog-Lo-06-A127.flac")
+          ]
+        )
+        , (59.7, Map.fromAscList
+          [ (17, "Jegog-Lo-07-B17.flac")
+          , (41, "Jegog-Lo-07-B41.flac")
+          , (64, "Jegog-Lo-07-A64.flac")
+          , (74, "Jegog-Lo-07-B74.flac")
+          , (93, "Jegog-Lo-07-A93.flac")
+          , (109, "Jegog-Lo-07-B109.flac")
+          , (116, "Jegog-Lo-07-A116.flac")
+          , (127, "Jegog-Lo-07-B127.flac")
+          ]
+        )
+        ]
+      )
+      , (Mute, Map.fromAscList
+        [ (49.6, Map.fromAscList
+          [ (18, "Jegog-LoD-01-X18.flac")
+          , (36, "Jegog-LoD-01-X36.flac")
+          , (54, "Jegog-LoD-01-X54.flac")
+          , (72, "Jegog-LoD-01-X72.flac")
+          , (90, "Jegog-LoD-01-X90.flac")
+          , (108, "Jegog-LoD-01-X108.flac")
+          , (127, "Jegog-LoD-01-X127.flac")
+          ]
+        )
+        , (50.85, Map.fromAscList
+          [ (31, "Jegog-LoD-02-X31.flac")
+          , (57, "Jegog-LoD-02-X57.flac")
+          , (75, "Jegog-LoD-02-X75.flac")
+          , (88, "Jegog-LoD-02-X88.flac")
+          , (101, "Jegog-LoD-02-X101.flac")
+          , (114, "Jegog-LoD-02-X114.flac")
+          , (127, "Jegog-LoD-02-X127.flac")
+          ]
+        )
+        , (52.43, Map.fromAscList
+          [ (19, "Jegog-LoD-03-X19.flac")
+          , (44, "Jegog-LoD-03-X44.flac")
+          , (60, "Jegog-LoD-03-X60.flac")
+          , (79, "Jegog-LoD-03-X79.flac")
+          , (95, "Jegog-LoD-03-X95.flac")
+          , (111, "Jegog-LoD-03-X111.flac")
+          , (127, "Jegog-LoD-03-X127.flac")
+          ]
+        )
+        , (55.12, Map.fromAscList
+          [ (15, "Jegog-LoD-04-X15.flac")
+          , (31, "Jegog-LoD-04-X31.flac")
+          , (47, "Jegog-LoD-04-X47.flac")
+          , (63, "Jegog-LoD-04-X63.flac")
+          , (84, "Jegog-LoD-04-X84.flac")
+          , (108, "Jegog-LoD-04-X108.flac")
+          , (127, "Jegog-LoD-04-X127.flac")
+          ]
+        )
+        , (56.7, Map.fromAscList
+          [ (18, "Jegog-LoD-05-X18.flac")
+          , (32, "Jegog-LoD-05-X32.flac")
+          , (50, "Jegog-LoD-05-X50.flac")
+          , (77, "Jegog-LoD-05-X77.flac")
+          , (104, "Jegog-LoD-05-X104.flac")
+          , (117, "Jegog-LoD-05-X117.flac")
+          , (127, "Jegog-LoD-05-X127.flac")
+          ]
+        )
+        , (57.88, Map.fromAscList
+          [ (26, "Jegog-LoD-06-X26.flac")
+          , (52, "Jegog-LoD-06-X52.flac")
+          , (72, "Jegog-LoD-06-X72.flac")
+          , (90, "Jegog-LoD-06-X90.flac")
+          , (108, "Jegog-LoD-06-X108.flac")
+          , (127, "Jegog-LoD-06-X127.flac")
+          ]
+        )
+        , (59.7, Map.fromAscList
+          [ (32, "Jegog-LoD-07-X32.flac")
+          , (60, "Jegog-LoD-07-X60.flac")
+          , (81, "Jegog-LoD-07-X81.flac")
+          , (92, "Jegog-LoD-07-X92.flac")
+          , (103, "Jegog-LoD-07-X103.flac")
+          , (115, "Jegog-LoD-07-X115.flac")
+          , (127, "Jegog-LoD-07-X127.flac")
+          ]
+        )
+        ]
+      )
+      ]
+    )
+    , (Isep, Map.fromAscList
+      [ (Open, Map.fromAscList
+        [ (50.35, Map.fromAscList
+          [ (47, "Jegog-Hi-01-B47.flac")
+          , (54, "Jegog-Hi-01-A54.flac")
+          , (66, "Jegog-Hi-01-B66.flac")
+          , (78, "Jegog-Hi-01-A78.flac")
+          , (84, "Jegog-Hi-01-B84.flac")
+          , (98, "Jegog-Hi-01-A98.flac")
+          , (102, "Jegog-Hi-01-B102.flac")
+          , (109, "Jegog-Hi-01-A109.flac")
+          , (112, "Jegog-Hi-01-B112.flac")
+          , (122, "Jegog-Hi-01-B122.flac")
+          , (127, "Jegog-Hi-01-B127.flac")
+          ]
+        )
+        , (51.52, Map.fromAscList
+          [ (37, "Jegog-Hi-02-A37.flac")
+          , (64, "Jegog-Hi-02-A64.flac")
+          , (65, "Jegog-Hi-02-B65.flac")
+          , (88, "Jegog-Hi-02-A88.flac")
+          , (90, "Jegog-Hi-02-B90.flac")
+          , (109, "Jegog-Hi-02-A109.flac")
+          , (113, "Jegog-Hi-02-B113.flac")
+          , (123, "Jegog-Hi-02-A123.flac")
+          , (127, "Jegog-Hi-02-A127.flac")
+          ]
+        )
+        , (53.06, Map.fromAscList
+          [ (48, "Jegog-Hi-03-A48.flac")
+          , (56, "Jegog-Hi-03-B56.flac")
+          , (71, "Jegog-Hi-03-A71.flac")
+          , (78, "Jegog-Hi-03-B78.flac")
+          , (90, "Jegog-Hi-03-A90.flac")
+          , (94, "Jegog-Hi-03-B94.flac")
+          , (109, "Jegog-Hi-03-B109.flac")
+          , (111, "Jegog-Hi-03-A111.flac")
+          , (122, "Jegog-Hi-03-B122.flac")
+          , (127, "Jegog-Hi-03-B127.flac")
+          ]
+        )
+        , (55.7, Map.fromAscList
+          [ (34, "Jegog-Hi-04-B34.flac")
+          , (54, "Jegog-Hi-04-A54.flac")
+          , (69, "Jegog-Hi-04-B69.flac")
+          , (77, "Jegog-Hi-04-A77.flac")
+          , (98, "Jegog-Hi-04-B98.flac")
+          , (102, "Jegog-Hi-04-A102.flac")
+          , (118, "Jegog-Hi-04-A118.flac")
+          , (127, "Jegog-Hi-04-A127.flac")
+          ]
+        )
+        , (57.17, Map.fromAscList
+          [ (38, "Jegog-Hi-05-A38.flac")
+          , (48, "Jegog-Hi-05-B48.flac")
+          , (55, "Jegog-Hi-05-A55.flac")
+          , (69, "Jegog-Hi-05-B69.flac")
+          , (72, "Jegog-Hi-05-A72.flac")
+          , (84, "Jegog-Hi-05-A84.flac")
+          , (90, "Jegog-Hi-05-B90.flac")
+          , (100, "Jegog-Hi-05-A100.flac")
+          , (112, "Jegog-Hi-05-B112.flac")
+          , (115, "Jegog-Hi-05-A115.flac")
+          , (127, "Jegog-Hi-05-B127.flac")
+          ]
+        )
+        , (58.35, Map.fromAscList
+          [ (28, "Jegog-Hi-06-A28.flac")
+          , (34, "Jegog-Hi-06-B34.flac")
+          , (39, "Jegog-Hi-06-A39.flac")
+          , (48, "Jegog-Hi-06-B48.flac")
+          , (54, "Jegog-Hi-06-A54.flac")
+          , (63, "Jegog-Hi-06-B63.flac")
+          , (72, "Jegog-Hi-06-A72.flac")
+          , (82, "Jegog-Hi-06-B82.flac")
+          , (90, "Jegog-Hi-06-A90.flac")
+          , (99, "Jegog-Hi-06-B99.flac")
+          , (108, "Jegog-Hi-06-A108.flac")
+          , (116, "Jegog-Hi-06-B116.flac")
+          , (120, "Jegog-Hi-06-A120.flac")
+          , (127, "Jegog-Hi-06-A127.flac")
+          ]
+        )
+        , (60.16, Map.fromAscList
+          [ (26, "Jegog-Hi-07-B26.flac")
+          , (42, "Jegog-Hi-07-A42.flac")
+          , (46, "Jegog-Hi-07-B46.flac")
+          , (69, "Jegog-Hi-07-B69.flac")
+          , (73, "Jegog-Hi-07-A73.flac")
+          , (95, "Jegog-Hi-07-B95.flac")
+          , (99, "Jegog-Hi-07-A99.flac")
+          , (114, "Jegog-Hi-07-B114.flac")
+          , (115, "Jegog-Hi-07-A115.flac")
+          , (127, "Jegog-Hi-07-B127.flac")
+          ]
+        )
+        ]
+      )
+      , (Mute, Map.fromAscList
+        [ (50.35, Map.fromAscList
+          [ (25, "Jegog-HiD-01-X25.flac")
+          , (50, "Jegog-HiD-01-X50.flac")
+          , (76, "Jegog-HiD-01-X76.flac")
+          , (116, "Jegog-HiD-01-X116.flac")
+          , (127, "Jegog-HiD-01-X127.flac")
+          ]
+        )
+        , (51.52, Map.fromAscList
+          [ (25, "Jegog-HiD-02-X25.flac")
+          , (43, "Jegog-HiD-02-X43.flac")
+          , (68, "Jegog-HiD-02-X68.flac")
+          , (116, "Jegog-HiD-02-X116.flac")
+          , (127, "Jegog-HiD-02-X127.flac")
+          ]
+        )
+        , (53.06, Map.fromAscList
+          [ (31, "Jegog-HiD-03-X31.flac")
+          , (47, "Jegog-HiD-03-X47.flac")
+          , (63, "Jegog-HiD-03-X63.flac")
+          , (79, "Jegog-HiD-03-X79.flac")
+          , (95, "Jegog-HiD-03-X95.flac")
+          , (116, "Jegog-HiD-03-X116.flac")
+          , (127, "Jegog-HiD-03-X127.flac")
+          ]
+        )
+        , (55.7, Map.fromAscList
+          [ (25, "Jegog-HiD-04-X25.flac")
+          , (50, "Jegog-HiD-04-X50.flac")
+          , (76, "Jegog-HiD-04-X76.flac")
+          , (116, "Jegog-HiD-04-X116.flac")
+          , (127, "Jegog-HiD-04-X127.flac")
+          ]
+        )
+        , (57.17, Map.fromAscList
+          [ (25, "Jegog-HiD-05-X25.flac")
+          , (50, "Jegog-HiD-05-X50.flac")
+          , (76, "Jegog-HiD-05-X76.flac")
+          , (115, "Jegog-HiD-05-X115.flac")
+          , (127, "Jegog-HiD-05-X127.flac")
+          ]
+        )
+        , (58.35, Map.fromAscList
+          [ (21, "Jegog-HiD-06-X21.flac")
+          , (42, "Jegog-HiD-06-X42.flac")
+          , (64, "Jegog-HiD-06-X64.flac")
+          , (103, "Jegog-HiD-06-X103.flac")
+          , (120, "Jegog-HiD-06-X120.flac")
+          , (127, "Jegog-HiD-06-X127.flac")
+          ]
+        )
+        , (60.16, Map.fromAscList
+          [ (21, "Jegog-HiD-07-X21.flac")
+          , (42, "Jegog-HiD-07-X42.flac")
+          , (63, "Jegog-HiD-07-X63.flac")
+          , (109, "Jegog-HiD-07-X109.flac")
+          , (121, "Jegog-HiD-07-X121.flac")
+          , (127, "Jegog-HiD-07-X127.flac")
+          ]
+        )
+        ]
+      )
+      ]
+    )
+    ]
+  )
+  ]
+
+
+gongSamples :: Gong -> [((Util.Velocity, Util.Velocity), FilePath)]
 gongSamples = \case
     GongLanang ->
         [ ((0, 20), "Gong Lanang-A020.flac")

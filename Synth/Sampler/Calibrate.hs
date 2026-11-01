@@ -81,7 +81,7 @@ sequence inst by patch dur attrs pitches variations dynamics =
             ]
     where
     vars = range variations
-    dyns = range dynamics
+    dyns = if dynamics <= 1 then [1] else range dynamics
     setStart start note = note { Note.start = start }
     make elementPitch dyn var attr = (Note.note patch inst 0 dur)
         { Note.element = either id (const "") elementPitch

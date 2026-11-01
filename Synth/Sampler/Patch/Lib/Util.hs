@@ -109,6 +109,12 @@ type Db = Double
 dbToDyn :: Db -> Dyn
 dbToDyn db = db / (-Control.minimumDb)
 
+-- | MIDI velocity, 0-127.
+type Velocity = Int
+
+dynToVelocity :: Dyn -> Velocity
+dynToVelocity = round . Num.clamp 0 127 . Num.scale 0 127
+
 -- | Standard dynamic ranges.
 data Dynamic = PP | MP | MF | FF
     deriving (Eq, Ord, Show, Read, Bounded, Enum)
@@ -260,6 +266,24 @@ thruFunction sampleDir convert = fmap Thru.Plays . mapM note
                 ]
             }
         pure $ Sample.toThru sampleDir sample
+
+-- * generated source
+
+-- | Dumb little recursive map pretty printer.
+prettyMap :: (k -> Text) -> (a -> [Text]) -> Map k a -> [Text]
+prettyMap key val m =
+    ("Map.fromAscList" :) $
+        map (indent<>) $ concat $ list $ map fmt1 (Map.toAscList m)
+    where
+    indent = "  "
+    fmt1 (k, v) = case val v of
+        [x] -> [prefix <> x <> ")"]
+        x : xs -> prefix <> x : xs ++ [")"]
+        [] -> []
+        where prefix = "(" <> key k <> ", "
+    list :: [[Text]] -> [[Text]]
+    list = (++ [["]"]])
+        . Lists.mapHeadTail (Lists.mapHead ("[ "<>)) (Lists.mapHead (", "<>))
 
 -- * util
 

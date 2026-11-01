@@ -72,12 +72,6 @@ main = do
     (flags, args) <- case GetOpt.getOpt GetOpt.Permute options args of
         (flags, args, []) -> pure (flags, args)
         (_, _, errs) -> usage $ "flag errors:\n" ++ Lists.join ", " errs
-    logFname <- Config.getLogFilename "sampler.log"
-    logHdl <- Log.rotate logFname
-    Log.configure $ const $ Log.State
-        { stateWriteMsg = Log.writeFormatted logHdl
-        , statePriority = if Debug `elem` flags then Log.Debug else Log.Notice
-        }
     let quality = fromMaybe defaultQuality $
             Lists.last [quality | Quality quality <- flags]
         dumpRange = Lists.head [(start, end) | DumpRange start end <- flags]
@@ -125,6 +119,7 @@ main = do
         ["dumps", notesFilename] ->
             dumpNotes True dumpRange dumpTracks notesFilename
         [notesFilename, outputDir] -> do
+            configureLogging flags
             Log.notice $ Text.unwords
                 ["sampler-im", txt notesFilename, txt outputDir]
             notes <- either (errorIO . pretty) pure
@@ -143,12 +138,23 @@ main = do
             (unlines
                 [ "sampler-im [ flags ] path/to/notes path/to/output/dir"
                 , "sampler-im [ flags ] dump[s] path/to/notes"
-                , "sampler-im calibrate-by (Pitch|Dyn) reyong +open 4e 4u 4a 5i"
+                , "sampler-im calibrate-by reyong (attr|pitch|dyn|var)\
+                    \ 4 16 +open 4e 4u 4a 5i"
                 ])
+        -- "calibrate-by" : patch : by : vars : dyns : attrs : pitches -> do
             options
         Exit.exitFailure
     parseInt n = maybe (errorIO $ "expected int: " <> txt n) pure
         (Read.readMaybe n)
+
+configureLogging :: [Flag] -> IO ()
+configureLogging flags = do
+    logFname <- Config.getLogFilename "sampler.log"
+    logHdl <- Log.rotate logFname
+    Log.configure $ const $ Log.State
+        { stateWriteMsg = Log.writeFormatted logHdl
+        , statePriority = if Debug `elem` flags then Log.Debug else Log.Notice
+        }
 
 parsePitch :: String -> IO (Either Note.Element Pitch.NoteNumber)
 parsePitch pitch = case Lists.dropPrefix "element:" pitch of
@@ -402,8 +408,7 @@ getPatch db name = prefix $ case Map.lookup name (Patch._patches db) of
                 pure $ Left $ "effect " <> ename <> " error: " <> err
             Just (Right effect)
                 | not (null warnings) ->
-                    pure $ Left $ Text.intercalate "; " $
-                        map ((name <> ": ") <>) warnings
+                    pure $ Left $ Text.intercalate "; " warnings
                 | otherwise -> pure $ Right
                     ( patch
                     , Just $ Render.InstrumentEffect

@@ -58,8 +58,9 @@ data Patch = Patch
     -- | All samples this patch will read, used to test that they all exist.
     -- Relative to '_dir'.  '_convert' is an arbitrary function, so there's
     -- no way to introspect this out, but most should be created with utilities
-    -- that can also fill in the filenames.
-    , _allFilenames :: Set FilePath
+    -- that can also fill in the filenames.  Lazy because it's expensive and
+    -- only needs to be forced by tests.
+    , _allFilenames :: ~(Set FilePath)
     }
 
 patch :: Note.PatchName -> Patch

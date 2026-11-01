@@ -120,6 +120,18 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
+    . +mute+loose doesn't seem to do that
+    . But +loose seems better for normal reyongan.
+  - bali: unison for pokok instruments is different than gangsa, it would
+    set tuning, not polos/sangsih.
+  - bali: sampler:
+    * jegog
+    - calung
+    - pemade
+    - penyacah
+    - kantilan
+    - ugal
   - unify BaliScales / JavaScales
     old Scale.Definition:
       . In the old way, `scale` is a magic env var which looks up by ScaleId
@@ -140,6 +152,11 @@ UNSORTED
         Scale.Make becomes a more normal ScaleCall, though it's still ad-hoc
         for scales.  But all the duplicate docs and stuff turns into normal
         CallDoc stuff.
+    difference:
+      . Basically it's just explicit call and parameters for scales, and
+        a syntax without the =, but otherwise it's just Scale.Make.
+        I don't have to configure at the scale level.  Also I could retain the
+        = syntax by special casing scale=xyz to `scale xyz`.
     . doc/plan/unify-java-bali-scales
     . see parameterized scales:
     . JavaScales gets pathet (key), scale-inst etc args.
