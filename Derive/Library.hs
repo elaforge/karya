@@ -151,13 +151,13 @@ type Shadowed = ((Text, Module.Module), [(Expr.Symbol, [Derive.CallName])])
 -- type Shadowed = ((Text, Module.Module), [Expr.Symbol])
 
 showShadowed :: Shadowed -> Text
-showShadowed ((name, Module.Module module_), calls) = Text.unwords $ mconcat
-    [ ["shadowed", name, "calls in module", module_ <> ":"]
-    , [ Expr.unsym sym <> " bound by ["
-        <> Text.unwords (map unname names) <> "]"
-      | (sym, names) <- calls
-      ]
-    ]
+showShadowed ((name, Module.Module module_), calls) =
+    Text.unwords ["shadowed", name, "calls in module", module_ <> ":"]
+    <> Text.intercalate "; "
+        [ Expr.unsym sym <> " bound by ["
+          <> Text.unwords (map unname names) <> "]"
+        | (sym, names) <- calls
+        ]
     where unname (Derive.CallName n) = n
 
 -- | Convert Library to Builtins.  This indexes by module and also gives me
