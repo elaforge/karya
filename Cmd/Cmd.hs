@@ -571,8 +571,8 @@ requireRight fmtErr = either (throw . fmtErr) pure
 -}
 data State = State
     { stateConfig :: Config
-    -- | If set, the current 'Ui.State' was loaded from this file.
-    -- This is so save can keep saving to the same file.
+    -- | If set, the current 'Ui.State' was loaded from this file.  This is so
+    -- save can keep saving to the same file.
     , stateSaveFile :: Maybe (Writable, SaveFile)
     , stateSaved :: Saved
     , stateKyCache :: Maybe KyCache
@@ -660,7 +660,7 @@ data Saved = Saved
     , _editorOpen :: Bool
     } deriving (Eq, Show)
 
--- True if state is synced to disk, either because it was just saved and
+-- | True if state is synced to disk, either because it was just saved and
 -- not significantly changed, or because it was just loaded.
 data SavedState
     -- | Just loaded from a file.  This is almost like SavedChanges, except

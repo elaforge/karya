@@ -120,7 +120,9 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
-  - saveStateAs from default doesn't write .ky?
+  * saveStateAs from default doesn't write .ky?
+    . Because it's not in SaveState.
+    . What if I put in SaveState as normal, but maybe it read-only?
   - variaton control doesn't happen on unison from dummy insts
     . Don't the re-dispatch?
     . No, it modifies directly via setInstrument.
@@ -142,6 +144,7 @@ UNSORTED
       sync-2.2.6-5d66ea65:Control.Concurrent.Async.Internal
   - yellow color for status for root id no longer updating
     Not sure I want to keep it anyway, but I do want a root indicator.
+    . Put in the skeleton background?  Or a letter in the edit box?
   - Sometimes repl just crashes with interrupt:
     repl: Uncaught exception
       haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:

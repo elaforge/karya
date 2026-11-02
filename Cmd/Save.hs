@@ -154,14 +154,10 @@ read_ path = inferSaveType path >>= \case
 -- file when you save.
 loadTemplate :: FilePath -> Cmd.CmdT IO ()
 loadTemplate fname = do
-    (state, _) <- read True fname
-    mbErr <- setLoadedState Nothing state
+    (state, saveFile) <- read True fname
+    saveFile <- pure $ first (const Cmd.ReadOnly) <$> saveFile
+    mbErr <- setLoadedState saveFile state
     whenJust mbErr Log.warn
-    -- setLoadedState won't load ky, because it's derived from SaveFile, and
-    -- we didn't set that.
-    mbKy <- liftIO $ Exceptions.ignoreEnoent $
-        Text.IO.readFile $ Cmd.kyPath fname
-    whenJust mbKy $ \ky -> Ky.reload False (Just ky)
     now <- liftIO $ Time.getCurrentTime
     Ui.modifyConfig $ UiConfig.meta#UiConfig.creation #= now
 
@@ -231,8 +227,10 @@ date = do
 -- * plain serialize
 
 saveState :: Cmd.CmdT IO ()
-saveState = saveStateAs =<< Cmd.require "can't save, no save file"
-    =<< getStatePath
+saveState = Cmd.gets Cmd.stateSaveFile >>= \case
+    Nothing -> Cmd.throw "can't save, no save file"
+    Just (Cmd.ReadOnly, _) -> Cmd.throw "can't save, save marked read-only"
+    Just (Cmd.ReadWrite, file) -> saveStateAs (makeStatePath file)
 
 -- | Save the state to the given file and set 'Cmd.stateSaveFile'.
 --
@@ -248,7 +246,7 @@ writeCurrentState :: FilePath -> Cmd.CmdT IO FilePath
 writeCurrentState fname = do
     fname <- expandFilename fname
     state <- Ui.get
-    (fname, metric) <- rethrowIo "write_current_state" $
+    (fname, metric) <- rethrowIo "writeCurrentState" $
         Thread.timeAction $ writeStateDir fname state
     Log.notice $ "wrote state to " <> showt fname
         <> " " <> Transform.shortStats state

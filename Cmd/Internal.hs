@@ -341,8 +341,11 @@ syncStatus uiFrom cmdFrom damage = do
     let updates = fst $ Diff.run $ Diff.diffViews uiFrom uiTo damage
         newViews = mapMaybe isCreateView updates
         editState = Cmd.stateEdit cmdTo
-    when (not (null newViews) || Cmd.stateEdit cmdFrom /= editState
-            || Cmd.stateSaved cmdFrom /= Cmd.stateSaved cmdTo) $
+    let neq get = get cmdFrom /= get cmdTo
+    when (not (null newViews)
+            || neq Cmd.stateEdit
+            || neq Cmd.stateSaved
+            || neq Cmd.stateSaveFile) $
         syncEditState (getSaveStatus cmdTo) editState
     syncPlayState $ Cmd.statePlay cmdTo
     syncSaveFile (Cmd.scorePath cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
@@ -433,18 +436,19 @@ syncEditState saveStatus st = do
 -- it can't save to disk because there is no save file.
 syncEditBox :: Cmd.M m => SaveStatus -> Cmd.EditState -> m ()
 syncEditBox saveStatus st = do
-    let mode = Cmd.stateEditMode st
-    let skel = Block.Box (skelColor mode (Cmd.stateAdvance st)) $
-            (if Cmd.stateChord st then snd else fst) $ case saveStatus of
-                -- Behold my cutesy attempt to fit in both bits of info.
-                CantSave -> ('x', '⊗')
-                Unsaved ->  ('/', 'ø')
-                Saved ->    (' ', 'o')
-        track = Block.Box (editColor mode)
-            (if Cmd.stateKbdEntry st then 'K' else ' ')
     Cmd.setStatus Config.statusRecord $
         if Cmd.stateRecordVelocity st then Just "vel" else Nothing
     Cmd.setEditBox skel track
+    where
+    mode = Cmd.stateEditMode st
+    skel = Block.Box (skelColor mode (Cmd.stateAdvance st)) $
+        (if Cmd.stateChord st then snd else fst) $ case saveStatus of
+            -- Behold my cutesy attempt to fit in both bits of info.
+            CantSave -> ('x', '⊗')
+            Unsaved ->  ('/', 'ø')
+            Saved ->    (' ', 'o')
+    track = Block.Box (editColor mode)
+        (if Cmd.stateKbdEntry st then 'K' else ' ')
 
 data SaveStatus = CantSave | Unsaved | Saved deriving (Eq, Show)
 
