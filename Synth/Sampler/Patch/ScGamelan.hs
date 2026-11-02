@@ -175,11 +175,31 @@ samplePitches = \case
         Umbang -> mempty
         Isep -> mempty
     Kantilan -> \case
-        Umbang -> mempty
-        Isep -> mempty
+        Umbang -> Map.fromAscList $ zip pitches
+            [ 75.35, 76.89, 81.09, 82.24, 86.22, 87.40, 89.00, 91.62, 93.13
+            , 94.34, 96.11, 98.96
+            ]
+        Isep -> Map.fromAscList $ zip pitches
+            [ 75.52, 77.10, 81.21, 82.40, 86.35, 87.49, 89.08, 91.72, 93.20
+            , 94.41, 96.18, 99.02
+            ]
+        where
+        pitches =
+            [ 12, 13, 15, 16, 21, 22, 23, 24, 25
+            , 26, 27, 32
+            ]
     Ugal -> \case
-        Umbang -> mempty
+        -- ugal is umbang, right?
+        Umbang -> Map.fromAscList $ zip pitches
+            [ 51.75, 53.15, 57.21, 58.38, 62.36, 63.53, 65.05, 67.65, 69.20
+            , 70.38, 72.16, 74.35
+            ]
         Isep -> mempty
+        where
+        pitches =
+            [ 2, 3, 5, 6, 11, 12, 13, 14, 15
+            , 16, 17, 21
+            ]
     where
     make = Map.fromAscList . zip [1..]
 
@@ -1627,6 +1647,1630 @@ sampleMap = Map.fromAscList
                         , (112, "Calung-HiD-07-B112.flac")
                         , (120, "Calung-HiD-07-B120.flac")
                         , (127, "Calung-HiD-07-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        ]
+    )
+    , (Ugal, Map.fromAscList
+        [ (Umbang, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (51.75, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Ugal-02-A018.flac")
+                        , (32, "Ugal-02-A032.flac")
+                        , (50, "Ugal-02-A050.flac")
+                        , (68, "Ugal-02-A068.flac")
+                        , (81, "Ugal-02-A081.flac")
+                        , (96, "Ugal-02-A096.flac")
+                        , (111, "Ugal-02-A111.flac")
+                        , (121, "Ugal-02-A121.flac")
+                        , (127, "Ugal-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (12, "Ugal-02-B012.flac")
+                        , (31, "Ugal-02-B031.flac")
+                        , (48, "Ugal-02-B048.flac")
+                        , (65, "Ugal-02-B065.flac")
+                        , (84, "Ugal-02-B084.flac")
+                        , (98, "Ugal-02-B098.flac")
+                        , (111, "Ugal-02-B111.flac")
+                        , (121, "Ugal-02-B121.flac")
+                        , (127, "Ugal-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (53.15, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Ugal-03-A014.flac")
+                        , (33, "Ugal-03-A033.flac")
+                        , (53, "Ugal-03-A053.flac")
+                        , (72, "Ugal-03-A072.flac")
+                        , (86, "Ugal-03-A086.flac")
+                        , (98, "Ugal-03-A098.flac")
+                        , (111, "Ugal-03-A111.flac")
+                        , (121, "Ugal-03-A121.flac")
+                        , (127, "Ugal-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (15, "Ugal-03-B015.flac")
+                        , (32, "Ugal-03-B032.flac")
+                        , (46, "Ugal-03-B046.flac")
+                        , (65, "Ugal-03-B065.flac")
+                        , (85, "Ugal-03-B085.flac")
+                        , (98, "Ugal-03-B098.flac")
+                        , (110, "Ugal-03-B110.flac")
+                        , (121, "Ugal-03-B121.flac")
+                        , (127, "Ugal-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (57.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Ugal-05-A022.flac")
+                        , (38, "Ugal-05-A038.flac")
+                        , (53, "Ugal-05-A053.flac")
+                        , (68, "Ugal-05-A068.flac")
+                        , (80, "Ugal-05-A080.flac")
+                        , (93, "Ugal-05-A093.flac")
+                        , (108, "Ugal-05-A108.flac")
+                        , (120, "Ugal-05-A120.flac")
+                        , (127, "Ugal-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (10, "Ugal-05-B010.flac")
+                        , (23, "Ugal-05-B023.flac")
+                        , (39, "Ugal-05-B039.flac")
+                        , (54, "Ugal-05-B054.flac")
+                        , (68, "Ugal-05-B068.flac")
+                        , (81, "Ugal-05-B081.flac")
+                        , (95, "Ugal-05-B095.flac")
+                        , (109, "Ugal-05-B109.flac")
+                        , (120, "Ugal-05-B120.flac")
+                        , (127, "Ugal-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (58.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (28, "Ugal-06-A028.flac")
+                        , (46, "Ugal-06-A046.flac")
+                        , (65, "Ugal-06-A065.flac")
+                        , (81, "Ugal-06-A081.flac")
+                        , (97, "Ugal-06-A097.flac")
+                        , (111, "Ugal-06-A111.flac")
+                        , (127, "Ugal-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (29, "Ugal-06-B029.flac")
+                        , (46, "Ugal-06-B046.flac")
+                        , (59, "Ugal-06-B059.flac")
+                        , (73, "Ugal-06-B073.flac")
+                        , (88, "Ugal-06-B088.flac")
+                        , (102, "Ugal-06-B102.flac")
+                        , (116, "Ugal-06-B116.flac")
+                        , (127, "Ugal-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (62.36, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (10, "Ugal-11-A010.flac")
+                        , (23, "Ugal-11-A023.flac")
+                        , (38, "Ugal-11-A038.flac")
+                        , (54, "Ugal-11-A054.flac")
+                        , (70, "Ugal-11-A070.flac")
+                        , (85, "Ugal-11-A085.flac")
+                        , (100, "Ugal-11-A100.flac")
+                        , (116, "Ugal-11-A116.flac")
+                        , (127, "Ugal-11-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Ugal-11-B018.flac")
+                        , (33, "Ugal-11-B033.flac")
+                        , (50, "Ugal-11-B050.flac")
+                        , (71, "Ugal-11-B071.flac")
+                        , (95, "Ugal-11-B095.flac")
+                        , (108, "Ugal-11-B108.flac")
+                        , (118, "Ugal-11-B118.flac")
+                        , (127, "Ugal-11-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.53, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Ugal-12-A023.flac")
+                        , (50, "Ugal-12-A050.flac")
+                        , (71, "Ugal-12-A071.flac")
+                        , (90, "Ugal-12-A090.flac")
+                        , (104, "Ugal-12-A104.flac")
+                        , (117, "Ugal-12-A117.flac")
+                        , (127, "Ugal-12-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "Ugal-12-B021.flac")
+                        , (49, "Ugal-12-B049.flac")
+                        , (69, "Ugal-12-B069.flac")
+                        , (88, "Ugal-12-B088.flac")
+                        , (104, "Ugal-12-B104.flac")
+                        , (116, "Ugal-12-B116.flac")
+                        , (127, "Ugal-12-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.05, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Ugal-13-A013.flac")
+                        , (31, "Ugal-13-A031.flac")
+                        , (46, "Ugal-13-A046.flac")
+                        , (61, "Ugal-13-A061.flac")
+                        , (82, "Ugal-13-A082.flac")
+                        , (99, "Ugal-13-A099.flac")
+                        , (114, "Ugal-13-A114.flac")
+                        , (127, "Ugal-13-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (16, "Ugal-13-B016.flac")
+                        , (37, "Ugal-13-B037.flac")
+                        , (53, "Ugal-13-B053.flac")
+                        , (71, "Ugal-13-B071.flac")
+                        , (91, "Ugal-13-B091.flac")
+                        , (108, "Ugal-13-B108.flac")
+                        , (121, "Ugal-13-B121.flac")
+                        , (127, "Ugal-13-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.65, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Ugal-14-A025.flac")
+                        , (39, "Ugal-14-A039.flac")
+                        , (53, "Ugal-14-A053.flac")
+                        , (69, "Ugal-14-A069.flac")
+                        , (87, "Ugal-14-A087.flac")
+                        , (102, "Ugal-14-A102.flac")
+                        , (116, "Ugal-14-A116.flac")
+                        , (127, "Ugal-14-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (17, "Ugal-14-B017.flac")
+                        , (31, "Ugal-14-B031.flac")
+                        , (46, "Ugal-14-B046.flac")
+                        , (62, "Ugal-14-B062.flac")
+                        , (79, "Ugal-14-B079.flac")
+                        , (93, "Ugal-14-B093.flac")
+                        , (106, "Ugal-14-B106.flac")
+                        , (118, "Ugal-14-B118.flac")
+                        , (127, "Ugal-14-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Ugal-15-A015.flac")
+                        , (27, "Ugal-15-A027.flac")
+                        , (53, "Ugal-15-A053.flac")
+                        , (68, "Ugal-15-A068.flac")
+                        , (81, "Ugal-15-A081.flac")
+                        , (92, "Ugal-15-A092.flac")
+                        , (107, "Ugal-15-A107.flac")
+                        , (119, "Ugal-15-A119.flac")
+                        , (127, "Ugal-15-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (29, "Ugal-15-B029.flac")
+                        , (46, "Ugal-15-B046.flac")
+                        , (64, "Ugal-15-B064.flac")
+                        , (78, "Ugal-15-B078.flac")
+                        , (93, "Ugal-15-B093.flac")
+                        , (108, "Ugal-15-B108.flac")
+                        , (120, "Ugal-15-B120.flac")
+                        , (127, "Ugal-15-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Ugal-16-A019.flac")
+                        , (35, "Ugal-16-A035.flac")
+                        , (51, "Ugal-16-A051.flac")
+                        , (67, "Ugal-16-A067.flac")
+                        , (83, "Ugal-16-A083.flac")
+                        , (99, "Ugal-16-A099.flac")
+                        , (115, "Ugal-16-A115.flac")
+                        , (127, "Ugal-16-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Ugal-16-B025.flac")
+                        , (42, "Ugal-16-B042.flac")
+                        , (59, "Ugal-16-B059.flac")
+                        , (76, "Ugal-16-B076.flac")
+                        , (92, "Ugal-16-B092.flac")
+                        , (110, "Ugal-16-B110.flac")
+                        , (127, "Ugal-16-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (72.16, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Ugal-17-A009.flac")
+                        , (23, "Ugal-17-A023.flac")
+                        , (36, "Ugal-17-A036.flac")
+                        , (47, "Ugal-17-A047.flac")
+                        , (58, "Ugal-17-A058.flac")
+                        , (69, "Ugal-17-A069.flac")
+                        , (80, "Ugal-17-A080.flac")
+                        , (91, "Ugal-17-A091.flac")
+                        , (102, "Ugal-17-A102.flac")
+                        , (116, "Ugal-17-A116.flac")
+                        , (127, "Ugal-17-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (10, "Ugal-17-B010.flac")
+                        , (25, "Ugal-17-B025.flac")
+                        , (39, "Ugal-17-B039.flac")
+                        , (52, "Ugal-17-B052.flac")
+                        , (65, "Ugal-17-B065.flac")
+                        , (76, "Ugal-17-B076.flac")
+                        , (87, "Ugal-17-B087.flac")
+                        , (98, "Ugal-17-B098.flac")
+                        , (109, "Ugal-17-B109.flac")
+                        , (119, "Ugal-17-B119.flac")
+                        , (127, "Ugal-17-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Ugal-21-A015.flac")
+                        , (29, "Ugal-21-A029.flac")
+                        , (42, "Ugal-21-A042.flac")
+                        , (53, "Ugal-21-A053.flac")
+                        , (65, "Ugal-21-A065.flac")
+                        , (80, "Ugal-21-A080.flac")
+                        , (94, "Ugal-21-A094.flac")
+                        , (106, "Ugal-21-A106.flac")
+                        , (119, "Ugal-21-A119.flac")
+                        , (127, "Ugal-21-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (8, "Ugal-21-B008.flac")
+                        , (22, "Ugal-21-B022.flac")
+                        , (35, "Ugal-21-B035.flac")
+                        , (49, "Ugal-21-B049.flac")
+                        , (63, "Ugal-21-B063.flac")
+                        , (78, "Ugal-21-B078.flac")
+                        , (92, "Ugal-21-B092.flac")
+                        , (102, "Ugal-21-B102.flac")
+                        , (116, "Ugal-21-B116.flac")
+                        , (127, "Ugal-21-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (51.75, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (42, "UgalD-02-XA042.flac")
+                        , (58, "UgalD-02-XA058.flac")
+                        , (74, "UgalD-02-XA074.flac")
+                        , (90, "UgalD-02-XA090.flac")
+                        , (106, "UgalD-02-XA106.flac")
+                        , (119, "UgalD-02-XA119.flac")
+                        , (127, "UgalD-02-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (35, "UgalD-02-XB035.flac")
+                        , (51, "UgalD-02-XB051.flac")
+                        , (68, "UgalD-02-XB068.flac")
+                        , (86, "UgalD-02-XB086.flac")
+                        , (103, "UgalD-02-XB103.flac")
+                        , (117, "UgalD-02-XB117.flac")
+                        , (127, "UgalD-02-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (53.15, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "UgalD-03-XA033.flac")
+                        , (45, "UgalD-03-XA045.flac")
+                        , (57, "UgalD-03-XA057.flac")
+                        , (69, "UgalD-03-XA069.flac")
+                        , (81, "UgalD-03-XA081.flac")
+                        , (93, "UgalD-03-XA093.flac")
+                        , (105, "UgalD-03-XA105.flac")
+                        , (117, "UgalD-03-XA117.flac")
+                        , (127, "UgalD-03-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "UgalD-03-XB027.flac")
+                        , (39, "UgalD-03-XB039.flac")
+                        , (51, "UgalD-03-XB051.flac")
+                        , (63, "UgalD-03-XB063.flac")
+                        , (75, "UgalD-03-XB075.flac")
+                        , (88, "UgalD-03-XB088.flac")
+                        , (103, "UgalD-03-XB103.flac")
+                        , (118, "UgalD-03-XB118.flac")
+                        , (127, "UgalD-03-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (57.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (31, "UgalD-05-XA031.flac")
+                        , (47, "UgalD-05-XA047.flac")
+                        , (61, "UgalD-05-XA061.flac")
+                        , (75, "UgalD-05-XA075.flac")
+                        , (90, "UgalD-05-XA090.flac")
+                        , (104, "UgalD-05-XA104.flac")
+                        , (118, "UgalD-05-XA118.flac")
+                        , (127, "UgalD-05-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (34, "UgalD-05-XB034.flac")
+                        , (46, "UgalD-05-XB046.flac")
+                        , (59, "UgalD-05-XB059.flac")
+                        , (72, "UgalD-05-XB072.flac")
+                        , (86, "UgalD-05-XB086.flac")
+                        , (103, "UgalD-05-XB103.flac")
+                        , (117, "UgalD-05-XB117.flac")
+                        , (127, "UgalD-05-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (58.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "UgalD-06-XA030.flac")
+                        , (43, "UgalD-06-XA043.flac")
+                        , (55, "UgalD-06-XA055.flac")
+                        , (67, "UgalD-06-XA067.flac")
+                        , (80, "UgalD-06-XA080.flac")
+                        , (93, "UgalD-06-XA093.flac")
+                        , (106, "UgalD-06-XA106.flac")
+                        , (118, "UgalD-06-XA118.flac")
+                        , (127, "UgalD-06-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "UgalD-06-XB021.flac")
+                        , (33, "UgalD-06-XB033.flac")
+                        , (45, "UgalD-06-XB045.flac")
+                        , (57, "UgalD-06-XB057.flac")
+                        , (69, "UgalD-06-XB069.flac")
+                        , (81, "UgalD-06-XB081.flac")
+                        , (93, "UgalD-06-XB093.flac")
+                        , (105, "UgalD-06-XB105.flac")
+                        , (117, "UgalD-06-XB117.flac")
+                        , (127, "UgalD-06-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (62.36, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (31, "UgalD-11-XA031.flac")
+                        , (43, "UgalD-11-XA043.flac")
+                        , (55, "UgalD-11-XA055.flac")
+                        , (67, "UgalD-11-XA067.flac")
+                        , (80, "UgalD-11-XA080.flac")
+                        , (93, "UgalD-11-XA093.flac")
+                        , (106, "UgalD-11-XA106.flac")
+                        , (118, "UgalD-11-XA118.flac")
+                        , (127, "UgalD-11-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "UgalD-11-XB021.flac")
+                        , (33, "UgalD-11-XB033.flac")
+                        , (45, "UgalD-11-XB045.flac")
+                        , (57, "UgalD-11-XB057.flac")
+                        , (69, "UgalD-11-XB069.flac")
+                        , (81, "UgalD-11-XB081.flac")
+                        , (93, "UgalD-11-XB093.flac")
+                        , (105, "UgalD-11-XB105.flac")
+                        , (117, "UgalD-11-XB117.flac")
+                        , (127, "UgalD-11-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.53, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "UgalD-12-XA024.flac")
+                        , (36, "UgalD-12-XA036.flac")
+                        , (48, "UgalD-12-XA048.flac")
+                        , (61, "UgalD-12-XA061.flac")
+                        , (73, "UgalD-12-XA073.flac")
+                        , (84, "UgalD-12-XA084.flac")
+                        , (96, "UgalD-12-XA096.flac")
+                        , (109, "UgalD-12-XA109.flac")
+                        , (119, "UgalD-12-XA119.flac")
+                        , (127, "UgalD-12-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "UgalD-12-XB030.flac")
+                        , (42, "UgalD-12-XB042.flac")
+                        , (54, "UgalD-12-XB054.flac")
+                        , (66, "UgalD-12-XB066.flac")
+                        , (78, "UgalD-12-XB078.flac")
+                        , (91, "UgalD-12-XB091.flac")
+                        , (105, "UgalD-12-XB105.flac")
+                        , (118, "UgalD-12-XB118.flac")
+                        , (127, "UgalD-12-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.05, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (29, "UgalD-13-XA029.flac")
+                        , (40, "UgalD-13-XA040.flac")
+                        , (51, "UgalD-13-XA051.flac")
+                        , (65, "UgalD-13-XA065.flac")
+                        , (77, "UgalD-13-XA077.flac")
+                        , (87, "UgalD-13-XA087.flac")
+                        , (98, "UgalD-13-XA098.flac")
+                        , (110, "UgalD-13-XA110.flac")
+                        , (119, "UgalD-13-XA119.flac")
+                        , (127, "UgalD-13-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (29, "UgalD-13-XB029.flac")
+                        , (42, "UgalD-13-XB042.flac")
+                        , (53, "UgalD-13-XB053.flac")
+                        , (65, "UgalD-13-XB065.flac")
+                        , (78, "UgalD-13-XB078.flac")
+                        , (90, "UgalD-13-XB090.flac")
+                        , (100, "UgalD-13-XB100.flac")
+                        , (110, "UgalD-13-XB110.flac")
+                        , (120, "UgalD-13-XB120.flac")
+                        , (127, "UgalD-13-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.65, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "UgalD-14-XA019.flac")
+                        , (34, "UgalD-14-XA034.flac")
+                        , (49, "UgalD-14-XA049.flac")
+                        , (63, "UgalD-14-XA063.flac")
+                        , (74, "UgalD-14-XA074.flac")
+                        , (86, "UgalD-14-XA086.flac")
+                        , (98, "UgalD-14-XA098.flac")
+                        , (109, "UgalD-14-XA109.flac")
+                        , (119, "UgalD-14-XA119.flac")
+                        , (127, "UgalD-14-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "UgalD-14-XB031.flac")
+                        , (47, "UgalD-14-XB047.flac")
+                        , (60, "UgalD-14-XB060.flac")
+                        , (71, "UgalD-14-XB071.flac")
+                        , (82, "UgalD-14-XB082.flac")
+                        , (94, "UgalD-14-XB094.flac")
+                        , (106, "UgalD-14-XB106.flac")
+                        , (118, "UgalD-14-XB118.flac")
+                        , (127, "UgalD-14-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (31, "UgalD-15-XA031.flac")
+                        , (46, "UgalD-15-XA046.flac")
+                        , (58, "UgalD-15-XA058.flac")
+                        , (71, "UgalD-15-XA071.flac")
+                        , (84, "UgalD-15-XA084.flac")
+                        , (97, "UgalD-15-XA097.flac")
+                        , (110, "UgalD-15-XA110.flac")
+                        , (120, "UgalD-15-XA120.flac")
+                        , (127, "UgalD-15-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "UgalD-15-XB024.flac")
+                        , (41, "UgalD-15-XB041.flac")
+                        , (54, "UgalD-15-XB054.flac")
+                        , (68, "UgalD-15-XB068.flac")
+                        , (80, "UgalD-15-XB080.flac")
+                        , (92, "UgalD-15-XB092.flac")
+                        , (106, "UgalD-15-XB106.flac")
+                        , (117, "UgalD-15-XB117.flac")
+                        , (127, "UgalD-15-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "UgalD-16-XA033.flac")
+                        , (50, "UgalD-16-XA050.flac")
+                        , (63, "UgalD-16-XA063.flac")
+                        , (76, "UgalD-16-XA076.flac")
+                        , (89, "UgalD-16-XA089.flac")
+                        , (99, "UgalD-16-XA099.flac")
+                        , (109, "UgalD-16-XA109.flac")
+                        , (119, "UgalD-16-XA119.flac")
+                        , (127, "UgalD-16-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (29, "UgalD-16-XB029.flac")
+                        , (47, "UgalD-16-XB047.flac")
+                        , (63, "UgalD-16-XB063.flac")
+                        , (74, "UgalD-16-XB074.flac")
+                        , (85, "UgalD-16-XB085.flac")
+                        , (97, "UgalD-16-XB097.flac")
+                        , (109, "UgalD-16-XB109.flac")
+                        , (120, "UgalD-16-XB120.flac")
+                        , (127, "UgalD-16-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (72.16, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (26, "UgalD-17-XA026.flac")
+                        , (40, "UgalD-17-XA040.flac")
+                        , (54, "UgalD-17-XA054.flac")
+                        , (67, "UgalD-17-XA067.flac")
+                        , (80, "UgalD-17-XA080.flac")
+                        , (90, "UgalD-17-XA090.flac")
+                        , (103, "UgalD-17-XA103.flac")
+                        , (113, "UgalD-17-XA113.flac")
+                        , (121, "UgalD-17-XA121.flac")
+                        , (127, "UgalD-17-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "UgalD-17-XB023.flac")
+                        , (34, "UgalD-17-XB034.flac")
+                        , (47, "UgalD-17-XB047.flac")
+                        , (60, "UgalD-17-XB060.flac")
+                        , (73, "UgalD-17-XB073.flac")
+                        , (85, "UgalD-17-XB085.flac")
+                        , (98, "UgalD-17-XB098.flac")
+                        , (109, "UgalD-17-XB109.flac")
+                        , (119, "UgalD-17-XB119.flac")
+                        , (127, "UgalD-17-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "UgalD-21-XA023.flac")
+                        , (31, "UgalD-21-XA031.flac")
+                        , (38, "UgalD-21-XA038.flac")
+                        , (48, "UgalD-21-XA048.flac")
+                        , (60, "UgalD-21-XA060.flac")
+                        , (71, "UgalD-21-XA071.flac")
+                        , (83, "UgalD-21-XA083.flac")
+                        , (95, "UgalD-21-XA095.flac")
+                        , (105, "UgalD-21-XA105.flac")
+                        , (111, "UgalD-21-XA111.flac")
+                        , (116, "UgalD-21-XA116.flac")
+                        , (122, "UgalD-21-XA122.flac")
+                        , (127, "UgalD-21-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (26, "UgalD-21-XB026.flac")
+                        , (37, "UgalD-21-XB037.flac")
+                        , (48, "UgalD-21-XB048.flac")
+                        , (59, "UgalD-21-XB059.flac")
+                        , (66, "UgalD-21-XB066.flac")
+                        , (75, "UgalD-21-XB075.flac")
+                        , (88, "UgalD-21-XB088.flac")
+                        , (98, "UgalD-21-XB098.flac")
+                        , (109, "UgalD-21-XB109.flac")
+                        , (119, "UgalD-21-XB119.flac")
+                        , (127, "UgalD-21-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        ]
+    )
+    , (Kantilan, Map.fromAscList
+        [ (Umbang, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (75.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Kantilan-Lo-12-A015.flac")
+                        , (36, "Kantilan-Lo-12-A036.flac")
+                        , (57, "Kantilan-Lo-12-A057.flac")
+                        , (80, "Kantilan-Lo-12-A080.flac")
+                        , (103, "Kantilan-Lo-12-A103.flac")
+                        , (118, "Kantilan-Lo-12-A118.flac")
+                        , (127, "Kantilan-Lo-12-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Kantilan-Lo-12-B025.flac")
+                        , (43, "Kantilan-Lo-12-B043.flac")
+                        , (63, "Kantilan-Lo-12-B063.flac")
+                        , (84, "Kantilan-Lo-12-B084.flac")
+                        , (103, "Kantilan-Lo-12-B103.flac")
+                        , (118, "Kantilan-Lo-12-B118.flac")
+                        , (127, "Kantilan-Lo-12-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.89, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (52, "Kantilan-Lo-13-A052.flac")
+                        , (80, "Kantilan-Lo-13-A080.flac")
+                        , (102, "Kantilan-Lo-13-A102.flac")
+                        , (117, "Kantilan-Lo-13-A117.flac")
+                        , (127, "Kantilan-Lo-13-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (39, "Kantilan-Lo-13-B039.flac")
+                        , (67, "Kantilan-Lo-13-B067.flac")
+                        , (92, "Kantilan-Lo-13-B092.flac")
+                        , (112, "Kantilan-Lo-13-B112.flac")
+                        , (127, "Kantilan-Lo-13-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Kantilan-Lo-15-A024.flac")
+                        , (54, "Kantilan-Lo-15-A054.flac")
+                        , (76, "Kantilan-Lo-15-A076.flac")
+                        , (97, "Kantilan-Lo-15-A097.flac")
+                        , (115, "Kantilan-Lo-15-A115.flac")
+                        , (127, "Kantilan-Lo-15-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (32, "Kantilan-Lo-15-B032.flac")
+                        , (58, "Kantilan-Lo-15-B058.flac")
+                        , (78, "Kantilan-Lo-15-B078.flac")
+                        , (99, "Kantilan-Lo-15-B099.flac")
+                        , (116, "Kantilan-Lo-15-B116.flac")
+                        , (127, "Kantilan-Lo-15-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.24, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Kantilan-Lo-16-A018.flac")
+                        , (43, "Kantilan-Lo-16-A043.flac")
+                        , (67, "Kantilan-Lo-16-A067.flac")
+                        , (92, "Kantilan-Lo-16-A092.flac")
+                        , (114, "Kantilan-Lo-16-A114.flac")
+                        , (127, "Kantilan-Lo-16-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Kantilan-Lo-16-B031.flac")
+                        , (60, "Kantilan-Lo-16-B060.flac")
+                        , (84, "Kantilan-Lo-16-B084.flac")
+                        , (101, "Kantilan-Lo-16-B101.flac")
+                        , (115, "Kantilan-Lo-16-B115.flac")
+                        , (127, "Kantilan-Lo-16-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Kantilan-Lo-21-A018.flac")
+                        , (37, "Kantilan-Lo-21-A037.flac")
+                        , (56, "Kantilan-Lo-21-A056.flac")
+                        , (77, "Kantilan-Lo-21-A077.flac")
+                        , (98, "Kantilan-Lo-21-A098.flac")
+                        , (116, "Kantilan-Lo-21-A116.flac")
+                        , (127, "Kantilan-Lo-21-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Kantilan-Lo-21-B023.flac")
+                        , (41, "Kantilan-Lo-21-B041.flac")
+                        , (62, "Kantilan-Lo-21-B062.flac")
+                        , (83, "Kantilan-Lo-21-B083.flac")
+                        , (100, "Kantilan-Lo-21-B100.flac")
+                        , (114, "Kantilan-Lo-21-B114.flac")
+                        , (127, "Kantilan-Lo-21-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (87.4, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Kantilan-Lo-22-A019.flac")
+                        , (46, "Kantilan-Lo-22-A046.flac")
+                        , (72, "Kantilan-Lo-22-A072.flac")
+                        , (95, "Kantilan-Lo-22-A095.flac")
+                        , (114, "Kantilan-Lo-22-A114.flac")
+                        , (127, "Kantilan-Lo-22-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (26, "Kantilan-Lo-22-B026.flac")
+                        , (50, "Kantilan-Lo-22-B050.flac")
+                        , (75, "Kantilan-Lo-22-B075.flac")
+                        , (97, "Kantilan-Lo-22-B097.flac")
+                        , (114, "Kantilan-Lo-22-B114.flac")
+                        , (127, "Kantilan-Lo-22-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (89.0, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Kantilan-Lo-23-A022.flac")
+                        , (49, "Kantilan-Lo-23-A049.flac")
+                        , (72, "Kantilan-Lo-23-A072.flac")
+                        , (94, "Kantilan-Lo-23-A094.flac")
+                        , (113, "Kantilan-Lo-23-A113.flac")
+                        , (127, "Kantilan-Lo-23-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (43, "Kantilan-Lo-23-B043.flac")
+                        , (67, "Kantilan-Lo-23-B067.flac")
+                        , (90, "Kantilan-Lo-23-B090.flac")
+                        , (112, "Kantilan-Lo-23-B112.flac")
+                        , (127, "Kantilan-Lo-23-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (91.62, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "Kantilan-Lo-24-A030.flac")
+                        , (56, "Kantilan-Lo-24-A056.flac")
+                        , (76, "Kantilan-Lo-24-A076.flac")
+                        , (95, "Kantilan-Lo-24-A095.flac")
+                        , (113, "Kantilan-Lo-24-A113.flac")
+                        , (127, "Kantilan-Lo-24-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Kantilan-Lo-24-B018.flac")
+                        , (43, "Kantilan-Lo-24-B043.flac")
+                        , (70, "Kantilan-Lo-24-B070.flac")
+                        , (94, "Kantilan-Lo-24-B094.flac")
+                        , (112, "Kantilan-Lo-24-B112.flac")
+                        , (127, "Kantilan-Lo-24-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (93.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (32, "Kantilan-Lo-25-A032.flac")
+                        , (55, "Kantilan-Lo-25-A055.flac")
+                        , (78, "Kantilan-Lo-25-A078.flac")
+                        , (97, "Kantilan-Lo-25-A097.flac")
+                        , (114, "Kantilan-Lo-25-A114.flac")
+                        , (127, "Kantilan-Lo-25-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Kantilan-Lo-25-B027.flac")
+                        , (50, "Kantilan-Lo-25-B050.flac")
+                        , (75, "Kantilan-Lo-25-B075.flac")
+                        , (97, "Kantilan-Lo-25-B097.flac")
+                        , (115, "Kantilan-Lo-25-B115.flac")
+                        , (127, "Kantilan-Lo-25-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (94.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (26, "Kantilan-Lo-26-A026.flac")
+                        , (47, "Kantilan-Lo-26-A047.flac")
+                        , (71, "Kantilan-Lo-26-A071.flac")
+                        , (95, "Kantilan-Lo-26-A095.flac")
+                        , (114, "Kantilan-Lo-26-A114.flac")
+                        , (127, "Kantilan-Lo-26-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Kantilan-Lo-26-B022.flac")
+                        , (46, "Kantilan-Lo-26-B046.flac")
+                        , (68, "Kantilan-Lo-26-B068.flac")
+                        , (92, "Kantilan-Lo-26-B092.flac")
+                        , (113, "Kantilan-Lo-26-B113.flac")
+                        , (127, "Kantilan-Lo-26-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (96.11, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Kantilan-Lo-27-A019.flac")
+                        , (44, "Kantilan-Lo-27-A044.flac")
+                        , (61, "Kantilan-Lo-27-A061.flac")
+                        , (80, "Kantilan-Lo-27-A080.flac")
+                        , (98, "Kantilan-Lo-27-A098.flac")
+                        , (114, "Kantilan-Lo-27-A114.flac")
+                        , (127, "Kantilan-Lo-27-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Kantilan-Lo-27-B023.flac")
+                        , (44, "Kantilan-Lo-27-B044.flac")
+                        , (65, "Kantilan-Lo-27-B065.flac")
+                        , (90, "Kantilan-Lo-27-B090.flac")
+                        , (113, "Kantilan-Lo-27-B113.flac")
+                        , (127, "Kantilan-Lo-27-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (98.96, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (32, "Kantilan-Lo-32-A032.flac")
+                        , (53, "Kantilan-Lo-32-A053.flac")
+                        , (73, "Kantilan-Lo-32-A073.flac")
+                        , (95, "Kantilan-Lo-32-A095.flac")
+                        , (114, "Kantilan-Lo-32-A114.flac")
+                        , (127, "Kantilan-Lo-32-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Kantilan-Lo-32-B022.flac")
+                        , (45, "Kantilan-Lo-32-B045.flac")
+                        , (67, "Kantilan-Lo-32-B067.flac")
+                        , (94, "Kantilan-Lo-32-B094.flac")
+                        , (114, "Kantilan-Lo-32-B114.flac")
+                        , (127, "Kantilan-Lo-32-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (75.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Kantilan-LoD-12-X016.flac")
+                        , (25, "Kantilan-LoD-12-X025.flac")
+                        , (33, "Kantilan-LoD-12-X033.flac")
+                        , (42, "Kantilan-LoD-12-X042.flac")
+                        , (50, "Kantilan-LoD-12-X050.flac")
+                        , (59, "Kantilan-LoD-12-X059.flac")
+                        , (67, "Kantilan-LoD-12-X067.flac")
+                        , (76, "Kantilan-LoD-12-X076.flac")
+                        , (84, "Kantilan-LoD-12-X084.flac")
+                        , (93, "Kantilan-LoD-12-X093.flac")
+                        , (101, "Kantilan-LoD-12-X101.flac")
+                        , (110, "Kantilan-LoD-12-X110.flac")
+                        , (118, "Kantilan-LoD-12-X118.flac")
+                        , (127, "Kantilan-LoD-12-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.89, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (11, "Kantilan-LoD-13-X011.flac")
+                        , (23, "Kantilan-LoD-13-X023.flac")
+                        , (34, "Kantilan-LoD-13-X034.flac")
+                        , (46, "Kantilan-LoD-13-X046.flac")
+                        , (57, "Kantilan-LoD-13-X057.flac")
+                        , (69, "Kantilan-LoD-13-X069.flac")
+                        , (80, "Kantilan-LoD-13-X080.flac")
+                        , (92, "Kantilan-LoD-13-X092.flac")
+                        , (103, "Kantilan-LoD-13-X103.flac")
+                        , (115, "Kantilan-LoD-13-X115.flac")
+                        , (127, "Kantilan-LoD-13-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-15-X009.flac")
+                        , (19, "Kantilan-LoD-15-X019.flac")
+                        , (29, "Kantilan-LoD-15-X029.flac")
+                        , (39, "Kantilan-LoD-15-X039.flac")
+                        , (48, "Kantilan-LoD-15-X048.flac")
+                        , (58, "Kantilan-LoD-15-X058.flac")
+                        , (68, "Kantilan-LoD-15-X068.flac")
+                        , (78, "Kantilan-LoD-15-X078.flac")
+                        , (87, "Kantilan-LoD-15-X087.flac")
+                        , (97, "Kantilan-LoD-15-X097.flac")
+                        , (107, "Kantilan-LoD-15-X107.flac")
+                        , (117, "Kantilan-LoD-15-X117.flac")
+                        , (127, "Kantilan-LoD-15-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.24, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (7, "Kantilan-LoD-16-X007.flac")
+                        , (15, "Kantilan-LoD-16-X015.flac")
+                        , (23, "Kantilan-LoD-16-X023.flac")
+                        , (31, "Kantilan-LoD-16-X031.flac")
+                        , (39, "Kantilan-LoD-16-X039.flac")
+                        , (47, "Kantilan-LoD-16-X047.flac")
+                        , (55, "Kantilan-LoD-16-X055.flac")
+                        , (63, "Kantilan-LoD-16-X063.flac")
+                        , (71, "Kantilan-LoD-16-X071.flac")
+                        , (79, "Kantilan-LoD-16-X079.flac")
+                        , (87, "Kantilan-LoD-16-X087.flac")
+                        , (95, "Kantilan-LoD-16-X095.flac")
+                        , (103, "Kantilan-LoD-16-X103.flac")
+                        , (111, "Kantilan-LoD-16-X111.flac")
+                        , (119, "Kantilan-LoD-16-X119.flac")
+                        , (127, "Kantilan-LoD-16-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (10, "Kantilan-LoD-21-X010.flac")
+                        , (21, "Kantilan-LoD-21-X021.flac")
+                        , (31, "Kantilan-LoD-21-X031.flac")
+                        , (42, "Kantilan-LoD-21-X042.flac")
+                        , (52, "Kantilan-LoD-21-X052.flac")
+                        , (63, "Kantilan-LoD-21-X063.flac")
+                        , (74, "Kantilan-LoD-21-X074.flac")
+                        , (84, "Kantilan-LoD-21-X084.flac")
+                        , (95, "Kantilan-LoD-21-X095.flac")
+                        , (105, "Kantilan-LoD-21-X105.flac")
+                        , (116, "Kantilan-LoD-21-X116.flac")
+                        , (127, "Kantilan-LoD-21-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (87.4, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-22-X009.flac")
+                        , (19, "Kantilan-LoD-22-X019.flac")
+                        , (29, "Kantilan-LoD-22-X029.flac")
+                        , (39, "Kantilan-LoD-22-X039.flac")
+                        , (48, "Kantilan-LoD-22-X048.flac")
+                        , (58, "Kantilan-LoD-22-X058.flac")
+                        , (68, "Kantilan-LoD-22-X068.flac")
+                        , (78, "Kantilan-LoD-22-X078.flac")
+                        , (87, "Kantilan-LoD-22-X087.flac")
+                        , (97, "Kantilan-LoD-22-X097.flac")
+                        , (107, "Kantilan-LoD-22-X107.flac")
+                        , (117, "Kantilan-LoD-22-X117.flac")
+                        , (127, "Kantilan-LoD-22-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (89.0, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-23-X009.flac")
+                        , (19, "Kantilan-LoD-23-X019.flac")
+                        , (29, "Kantilan-LoD-23-X029.flac")
+                        , (39, "Kantilan-LoD-23-X039.flac")
+                        , (48, "Kantilan-LoD-23-X048.flac")
+                        , (58, "Kantilan-LoD-23-X058.flac")
+                        , (68, "Kantilan-LoD-23-X068.flac")
+                        , (78, "Kantilan-LoD-23-X078.flac")
+                        , (87, "Kantilan-LoD-23-X087.flac")
+                        , (97, "Kantilan-LoD-23-X097.flac")
+                        , (107, "Kantilan-LoD-23-X107.flac")
+                        , (117, "Kantilan-LoD-23-X117.flac")
+                        , (127, "Kantilan-LoD-23-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (91.62, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-24-X009.flac")
+                        , (19, "Kantilan-LoD-24-X019.flac")
+                        , (29, "Kantilan-LoD-24-X029.flac")
+                        , (39, "Kantilan-LoD-24-X039.flac")
+                        , (48, "Kantilan-LoD-24-X048.flac")
+                        , (58, "Kantilan-LoD-24-X058.flac")
+                        , (68, "Kantilan-LoD-24-X068.flac")
+                        , (78, "Kantilan-LoD-24-X078.flac")
+                        , (87, "Kantilan-LoD-24-X087.flac")
+                        , (97, "Kantilan-LoD-24-X097.flac")
+                        , (107, "Kantilan-LoD-24-X107.flac")
+                        , (117, "Kantilan-LoD-24-X117.flac")
+                        , (127, "Kantilan-LoD-24-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (93.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-25-X009.flac")
+                        , (19, "Kantilan-LoD-25-X019.flac")
+                        , (29, "Kantilan-LoD-25-X029.flac")
+                        , (39, "Kantilan-LoD-25-X039.flac")
+                        , (48, "Kantilan-LoD-25-X048.flac")
+                        , (58, "Kantilan-LoD-25-X058.flac")
+                        , (68, "Kantilan-LoD-25-X068.flac")
+                        , (78, "Kantilan-LoD-25-X078.flac")
+                        , (87, "Kantilan-LoD-25-X087.flac")
+                        , (97, "Kantilan-LoD-25-X097.flac")
+                        , (107, "Kantilan-LoD-25-X107.flac")
+                        , (117, "Kantilan-LoD-25-X117.flac")
+                        , (127, "Kantilan-LoD-25-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (94.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (9, "Kantilan-LoD-26-X009.flac")
+                        , (19, "Kantilan-LoD-26-X019.flac")
+                        , (29, "Kantilan-LoD-26-X029.flac")
+                        , (39, "Kantilan-LoD-26-X039.flac")
+                        , (48, "Kantilan-LoD-26-X048.flac")
+                        , (58, "Kantilan-LoD-26-X058.flac")
+                        , (68, "Kantilan-LoD-26-X068.flac")
+                        , (78, "Kantilan-LoD-26-X078.flac")
+                        , (87, "Kantilan-LoD-26-X087.flac")
+                        , (97, "Kantilan-LoD-26-X097.flac")
+                        , (107, "Kantilan-LoD-26-X107.flac")
+                        , (117, "Kantilan-LoD-26-X117.flac")
+                        , (127, "Kantilan-LoD-26-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (96.11, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (10, "Kantilan-LoD-27-X010.flac")
+                        , (21, "Kantilan-LoD-27-X021.flac")
+                        , (31, "Kantilan-LoD-27-X031.flac")
+                        , (42, "Kantilan-LoD-27-X042.flac")
+                        , (52, "Kantilan-LoD-27-X052.flac")
+                        , (63, "Kantilan-LoD-27-X063.flac")
+                        , (74, "Kantilan-LoD-27-X074.flac")
+                        , (84, "Kantilan-LoD-27-X084.flac")
+                        , (95, "Kantilan-LoD-27-X095.flac")
+                        , (105, "Kantilan-LoD-27-X105.flac")
+                        , (116, "Kantilan-LoD-27-X116.flac")
+                        , (127, "Kantilan-LoD-27-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (98.96, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Kantilan-LoD-32-X018.flac")
+                        , (27, "Kantilan-LoD-32-X027.flac")
+                        , (36, "Kantilan-LoD-32-X036.flac")
+                        , (45, "Kantilan-LoD-32-X045.flac")
+                        , (54, "Kantilan-LoD-32-X054.flac")
+                        , (63, "Kantilan-LoD-32-X063.flac")
+                        , (72, "Kantilan-LoD-32-X072.flac")
+                        , (81, "Kantilan-LoD-32-X081.flac")
+                        , (90, "Kantilan-LoD-32-X090.flac")
+                        , (99, "Kantilan-LoD-32-X099.flac")
+                        , (108, "Kantilan-LoD-32-X108.flac")
+                        , (117, "Kantilan-LoD-32-X117.flac")
+                        , (127, "Kantilan-LoD-32-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        , (Isep, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (75.52, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Kantilan-Hi-12-A022.flac")
+                        , (61, "Kantilan-Hi-12-A061.flac")
+                        , (90, "Kantilan-Hi-12-A090.flac")
+                        , (114, "Kantilan-Hi-12-A114.flac")
+                        , (127, "Kantilan-Hi-12-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (40, "Kantilan-Hi-12-B040.flac")
+                        , (58, "Kantilan-Hi-12-B058.flac")
+                        , (74, "Kantilan-Hi-12-B074.flac")
+                        , (89, "Kantilan-Hi-12-B089.flac")
+                        , (104, "Kantilan-Hi-12-B104.flac")
+                        , (117, "Kantilan-Hi-12-B117.flac")
+                        , (127, "Kantilan-Hi-12-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Kantilan-Hi-13-A018.flac")
+                        , (41, "Kantilan-Hi-13-A041.flac")
+                        , (60, "Kantilan-Hi-13-A060.flac")
+                        , (80, "Kantilan-Hi-13-A080.flac")
+                        , (99, "Kantilan-Hi-13-A099.flac")
+                        , (116, "Kantilan-Hi-13-A116.flac")
+                        , (127, "Kantilan-Hi-13-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (36, "Kantilan-Hi-13-B036.flac")
+                        , (59, "Kantilan-Hi-13-B059.flac")
+                        , (80, "Kantilan-Hi-13-B080.flac")
+                        , (100, "Kantilan-Hi-13-B100.flac")
+                        , (116, "Kantilan-Hi-13-B116.flac")
+                        , (127, "Kantilan-Hi-13-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (41, "Kantilan-Hi-15-A041.flac")
+                        , (78, "Kantilan-Hi-15-A078.flac")
+                        , (100, "Kantilan-Hi-15-A100.flac")
+                        , (115, "Kantilan-Hi-15-A115.flac")
+                        , (127, "Kantilan-Hi-15-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "Kantilan-Hi-15-B021.flac")
+                        , (52, "Kantilan-Hi-15-B052.flac")
+                        , (81, "Kantilan-Hi-15-B081.flac")
+                        , (102, "Kantilan-Hi-15-B102.flac")
+                        , (116, "Kantilan-Hi-15-B116.flac")
+                        , (127, "Kantilan-Hi-15-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.4, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Kantilan-Hi-16-A019.flac")
+                        , (35, "Kantilan-Hi-16-A035.flac")
+                        , (52, "Kantilan-Hi-16-A052.flac")
+                        , (68, "Kantilan-Hi-16-A068.flac")
+                        , (86, "Kantilan-Hi-16-A086.flac")
+                        , (102, "Kantilan-Hi-16-A102.flac")
+                        , (116, "Kantilan-Hi-16-A116.flac")
+                        , (127, "Kantilan-Hi-16-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (26, "Kantilan-Hi-16-B026.flac")
+                        , (41, "Kantilan-Hi-16-B041.flac")
+                        , (56, "Kantilan-Hi-16-B056.flac")
+                        , (71, "Kantilan-Hi-16-B071.flac")
+                        , (88, "Kantilan-Hi-16-B088.flac")
+                        , (105, "Kantilan-Hi-16-B105.flac")
+                        , (127, "Kantilan-Hi-16-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (38, "Kantilan-Hi-21-A038.flac")
+                        , (60, "Kantilan-Hi-21-A060.flac")
+                        , (82, "Kantilan-Hi-21-A082.flac")
+                        , (101, "Kantilan-Hi-21-A101.flac")
+                        , (116, "Kantilan-Hi-21-A116.flac")
+                        , (127, "Kantilan-Hi-21-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Kantilan-Hi-21-B018.flac")
+                        , (43, "Kantilan-Hi-21-B043.flac")
+                        , (63, "Kantilan-Hi-21-B063.flac")
+                        , (83, "Kantilan-Hi-21-B083.flac")
+                        , (101, "Kantilan-Hi-21-B101.flac")
+                        , (116, "Kantilan-Hi-21-B116.flac")
+                        , (127, "Kantilan-Hi-21-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (87.49, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Kantilan-Hi-22-A022.flac")
+                        , (44, "Kantilan-Hi-22-A044.flac")
+                        , (63, "Kantilan-Hi-22-A063.flac")
+                        , (82, "Kantilan-Hi-22-A082.flac")
+                        , (100, "Kantilan-Hi-22-A100.flac")
+                        , (116, "Kantilan-Hi-22-A116.flac")
+                        , (127, "Kantilan-Hi-22-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (33, "Kantilan-Hi-22-B033.flac")
+                        , (53, "Kantilan-Hi-22-B053.flac")
+                        , (70, "Kantilan-Hi-22-B070.flac")
+                        , (87, "Kantilan-Hi-22-B087.flac")
+                        , (103, "Kantilan-Hi-22-B103.flac")
+                        , (116, "Kantilan-Hi-22-B116.flac")
+                        , (127, "Kantilan-Hi-22-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (89.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (40, "Kantilan-Hi-23-A040.flac")
+                        , (63, "Kantilan-Hi-23-A063.flac")
+                        , (82, "Kantilan-Hi-23-A082.flac")
+                        , (100, "Kantilan-Hi-23-A100.flac")
+                        , (115, "Kantilan-Hi-23-A115.flac")
+                        , (127, "Kantilan-Hi-23-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (32, "Kantilan-Hi-23-B032.flac")
+                        , (63, "Kantilan-Hi-23-B063.flac")
+                        , (87, "Kantilan-Hi-23-B087.flac")
+                        , (106, "Kantilan-Hi-23-B106.flac")
+                        , (127, "Kantilan-Hi-23-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (91.72, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Kantilan-Hi-24-A018.flac")
+                        , (44, "Kantilan-Hi-24-A044.flac")
+                        , (65, "Kantilan-Hi-24-A065.flac")
+                        , (83, "Kantilan-Hi-24-A083.flac")
+                        , (97, "Kantilan-Hi-24-A097.flac")
+                        , (113, "Kantilan-Hi-24-A113.flac")
+                        , (127, "Kantilan-Hi-24-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "Kantilan-Hi-24-B030.flac")
+                        , (57, "Kantilan-Hi-24-B057.flac")
+                        , (79, "Kantilan-Hi-24-B079.flac")
+                        , (96, "Kantilan-Hi-24-B096.flac")
+                        , (113, "Kantilan-Hi-24-B113.flac")
+                        , (127, "Kantilan-Hi-24-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (93.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Kantilan-Hi-25-A014.flac")
+                        , (34, "Kantilan-Hi-25-A034.flac")
+                        , (57, "Kantilan-Hi-25-A057.flac")
+                        , (80, "Kantilan-Hi-25-A080.flac")
+                        , (98, "Kantilan-Hi-25-A098.flac")
+                        , (115, "Kantilan-Hi-25-A115.flac")
+                        , (127, "Kantilan-Hi-25-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Kantilan-Hi-25-B027.flac")
+                        , (50, "Kantilan-Hi-25-B050.flac")
+                        , (75, "Kantilan-Hi-25-B075.flac")
+                        , (98, "Kantilan-Hi-25-B098.flac")
+                        , (115, "Kantilan-Hi-25-B115.flac")
+                        , (127, "Kantilan-Hi-25-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (94.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Kantilan-Hi-26-A019.flac")
+                        , (45, "Kantilan-Hi-26-A045.flac")
+                        , (65, "Kantilan-Hi-26-A065.flac")
+                        , (83, "Kantilan-Hi-26-A083.flac")
+                        , (99, "Kantilan-Hi-26-A099.flac")
+                        , (115, "Kantilan-Hi-26-A115.flac")
+                        , (127, "Kantilan-Hi-26-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Kantilan-Hi-26-B031.flac")
+                        , (54, "Kantilan-Hi-26-B054.flac")
+                        , (76, "Kantilan-Hi-26-B076.flac")
+                        , (97, "Kantilan-Hi-26-B097.flac")
+                        , (115, "Kantilan-Hi-26-B115.flac")
+                        , (127, "Kantilan-Hi-26-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (96.18, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (27, "Kantilan-Hi-27-A027.flac")
+                        , (50, "Kantilan-Hi-27-A050.flac")
+                        , (72, "Kantilan-Hi-27-A072.flac")
+                        , (94, "Kantilan-Hi-27-A094.flac")
+                        , (113, "Kantilan-Hi-27-A113.flac")
+                        , (127, "Kantilan-Hi-27-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Kantilan-Hi-27-B018.flac")
+                        , (43, "Kantilan-Hi-27-B043.flac")
+                        , (64, "Kantilan-Hi-27-B064.flac")
+                        , (88, "Kantilan-Hi-27-B088.flac")
+                        , (111, "Kantilan-Hi-27-B111.flac")
+                        , (127, "Kantilan-Hi-27-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (99.02, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (29, "Kantilan-Hi-32-A029.flac")
+                        , (48, "Kantilan-Hi-32-A048.flac")
+                        , (66, "Kantilan-Hi-32-A066.flac")
+                        , (84, "Kantilan-Hi-32-A084.flac")
+                        , (101, "Kantilan-Hi-32-A101.flac")
+                        , (115, "Kantilan-Hi-32-A115.flac")
+                        , (127, "Kantilan-Hi-32-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Kantilan-Hi-32-B018.flac")
+                        , (41, "Kantilan-Hi-32-B041.flac")
+                        , (61, "Kantilan-Hi-32-B061.flac")
+                        , (81, "Kantilan-Hi-32-B081.flac")
+                        , (100, "Kantilan-Hi-32-B100.flac")
+                        , (116, "Kantilan-Hi-32-B116.flac")
+                        , (127, "Kantilan-Hi-32-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (75.52, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Kantilan-HiD-12-X023.flac")
+                        , (34, "Kantilan-HiD-12-X034.flac")
+                        , (46, "Kantilan-HiD-12-X046.flac")
+                        , (57, "Kantilan-HiD-12-X057.flac")
+                        , (69, "Kantilan-HiD-12-X069.flac")
+                        , (86, "Kantilan-HiD-12-X086.flac")
+                        , (103, "Kantilan-HiD-12-X103.flac")
+                        , (115, "Kantilan-HiD-12-X115.flac")
+                        , (127, "Kantilan-HiD-12-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Kantilan-HiD-13-X015.flac")
+                        , (25, "Kantilan-HiD-13-X025.flac")
+                        , (35, "Kantilan-HiD-13-X035.flac")
+                        , (48, "Kantilan-HiD-13-X048.flac")
+                        , (58, "Kantilan-HiD-13-X058.flac")
+                        , (68, "Kantilan-HiD-13-X068.flac")
+                        , (78, "Kantilan-HiD-13-X078.flac")
+                        , (87, "Kantilan-HiD-13-X087.flac")
+                        , (97, "Kantilan-HiD-13-X097.flac")
+                        , (107, "Kantilan-HiD-13-X107.flac")
+                        , (117, "Kantilan-HiD-13-X117.flac")
+                        , (127, "Kantilan-HiD-13-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Kantilan-HiD-15-X024.flac")
+                        , (39, "Kantilan-HiD-15-X039.flac")
+                        , (48, "Kantilan-HiD-15-X048.flac")
+                        , (58, "Kantilan-HiD-15-X058.flac")
+                        , (68, "Kantilan-HiD-15-X068.flac")
+                        , (78, "Kantilan-HiD-15-X078.flac")
+                        , (87, "Kantilan-HiD-15-X087.flac")
+                        , (97, "Kantilan-HiD-15-X097.flac")
+                        , (107, "Kantilan-HiD-15-X107.flac")
+                        , (117, "Kantilan-HiD-15-X117.flac")
+                        , (127, "Kantilan-HiD-15-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.4, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Kantilan-HiD-16-X025.flac")
+                        , (33, "Kantilan-HiD-16-X033.flac")
+                        , (46, "Kantilan-HiD-16-X046.flac")
+                        , (59, "Kantilan-HiD-16-X059.flac")
+                        , (67, "Kantilan-HiD-16-X067.flac")
+                        , (76, "Kantilan-HiD-16-X076.flac")
+                        , (84, "Kantilan-HiD-16-X084.flac")
+                        , (93, "Kantilan-HiD-16-X093.flac")
+                        , (101, "Kantilan-HiD-16-X101.flac")
+                        , (110, "Kantilan-HiD-16-X110.flac")
+                        , (118, "Kantilan-HiD-16-X118.flac")
+                        , (127, "Kantilan-HiD-16-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (12, "Kantilan-HiD-21-X012.flac")
+                        , (25, "Kantilan-HiD-21-X025.flac")
+                        , (38, "Kantilan-HiD-21-X038.flac")
+                        , (57, "Kantilan-HiD-21-X057.flac")
+                        , (75, "Kantilan-HiD-21-X075.flac")
+                        , (97, "Kantilan-HiD-21-X097.flac")
+                        , (114, "Kantilan-HiD-21-X114.flac")
+                        , (127, "Kantilan-HiD-21-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (87.49, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (12, "Kantilan-HiD-22-X012.flac")
+                        , (25, "Kantilan-HiD-22-X025.flac")
+                        , (38, "Kantilan-HiD-22-X038.flac")
+                        , (50, "Kantilan-HiD-22-X050.flac")
+                        , (63, "Kantilan-HiD-22-X063.flac")
+                        , (76, "Kantilan-HiD-22-X076.flac")
+                        , (95, "Kantilan-HiD-22-X095.flac")
+                        , (114, "Kantilan-HiD-22-X114.flac")
+                        , (127, "Kantilan-HiD-22-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (89.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Kantilan-HiD-23-X017.flac")
+                        , (29, "Kantilan-HiD-23-X029.flac")
+                        , (37, "Kantilan-HiD-23-X037.flac")
+                        , (45, "Kantilan-HiD-23-X045.flac")
+                        , (53, "Kantilan-HiD-23-X053.flac")
+                        , (61, "Kantilan-HiD-23-X061.flac")
+                        , (69, "Kantilan-HiD-23-X069.flac")
+                        , (79, "Kantilan-HiD-23-X079.flac")
+                        , (87, "Kantilan-HiD-23-X087.flac")
+                        , (95, "Kantilan-HiD-23-X095.flac")
+                        , (103, "Kantilan-HiD-23-X103.flac")
+                        , (111, "Kantilan-HiD-23-X111.flac")
+                        , (119, "Kantilan-HiD-23-X119.flac")
+                        , (127, "Kantilan-HiD-23-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (91.72, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (12, "Kantilan-HiD-24-X012.flac")
+                        , (25, "Kantilan-HiD-24-X025.flac")
+                        , (38, "Kantilan-HiD-24-X038.flac")
+                        , (50, "Kantilan-HiD-24-X050.flac")
+                        , (63, "Kantilan-HiD-24-X063.flac")
+                        , (76, "Kantilan-HiD-24-X076.flac")
+                        , (88, "Kantilan-HiD-24-X088.flac")
+                        , (101, "Kantilan-HiD-24-X101.flac")
+                        , (114, "Kantilan-HiD-24-X114.flac")
+                        , (127, "Kantilan-HiD-24-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (93.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Kantilan-HiD-25-X019.flac")
+                        , (30, "Kantilan-HiD-25-X030.flac")
+                        , (40, "Kantilan-HiD-25-X040.flac")
+                        , (51, "Kantilan-HiD-25-X051.flac")
+                        , (61, "Kantilan-HiD-25-X061.flac")
+                        , (72, "Kantilan-HiD-25-X072.flac")
+                        , (83, "Kantilan-HiD-25-X083.flac")
+                        , (95, "Kantilan-HiD-25-X095.flac")
+                        , (105, "Kantilan-HiD-25-X105.flac")
+                        , (116, "Kantilan-HiD-25-X116.flac")
+                        , (127, "Kantilan-HiD-25-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (94.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Kantilan-HiD-26-X014.flac")
+                        , (29, "Kantilan-HiD-26-X029.flac")
+                        , (39, "Kantilan-HiD-26-X039.flac")
+                        , (48, "Kantilan-HiD-26-X048.flac")
+                        , (58, "Kantilan-HiD-26-X058.flac")
+                        , (68, "Kantilan-HiD-26-X068.flac")
+                        , (78, "Kantilan-HiD-26-X078.flac")
+                        , (87, "Kantilan-HiD-26-X087.flac")
+                        , (97, "Kantilan-HiD-26-X097.flac")
+                        , (117, "Kantilan-HiD-26-X117.flac")
+                        , (127, "Kantilan-HiD-26-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (96.18, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (11, "Kantilan-HiD-27-X011.flac")
+                        , (23, "Kantilan-HiD-27-X023.flac")
+                        , (34, "Kantilan-HiD-27-X034.flac")
+                        , (46, "Kantilan-HiD-27-X046.flac")
+                        , (63, "Kantilan-HiD-27-X063.flac")
+                        , (80, "Kantilan-HiD-27-X080.flac")
+                        , (92, "Kantilan-HiD-27-X092.flac")
+                        , (103, "Kantilan-HiD-27-X103.flac")
+                        , (115, "Kantilan-HiD-27-X115.flac")
+                        , (127, "Kantilan-HiD-27-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (99.02, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (29, "Kantilan-HiD-32-X029.flac")
+                        , (39, "Kantilan-HiD-32-X039.flac")
+                        , (49, "Kantilan-HiD-32-X049.flac")
+                        , (59, "Kantilan-HiD-32-X059.flac")
+                        , (68, "Kantilan-HiD-32-X068.flac")
+                        , (78, "Kantilan-HiD-32-X078.flac")
+                        , (88, "Kantilan-HiD-32-X088.flac")
+                        , (107, "Kantilan-HiD-32-X107.flac")
+                        , (117, "Kantilan-HiD-32-X117.flac")
+                        , (127, "Kantilan-HiD-32-X127.flac")
                         ]
                     )
                     ]
