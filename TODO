@@ -129,8 +129,7 @@ UNSORTED
       always for im instruments.
     . Why don't events always have seed?  And isn't that sort of the same as
       variation?
-  - randomize cf-rnd dyn is useless, dyn too sensitive?
-    dyn messed up in save/complete/wayang/p1-im
+  - dyn messed up in save/complete/wayang/p1-im
   - bug: sampler-im crash:
     Uncaught exception
     hsndfl-0.8.0-b3d1d1a1:Sound.File.Sndfile.Exception.Exception:
@@ -154,7 +153,15 @@ UNSORTED
       hPutBuf: resource vanished (Broken pipe)
   - mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
     Should be possible like ,-dyn = xyz?
-  - mridangam: Cmd.Instrument.Mridangam: support soft strokes
+    Should be but no seem to work.
+  * mridangam: Cmd.Instrument.Mridangam: support soft strokes
+    . extraCalls doesn't support flam.
+    . o. as low thom conflicts with o. as thom + mi.  Changed Thom Low to o_
+  - mridangam: support flam
+  - mridangam: accent and weak not useful because they're too extreme
+    . I think this is probably dyn curve is not right.
+    . What if I compare to kontakt?
+    . randomize cf-rnd dyn is useless, dyn too sensitive?
   - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
     . +mute+loose doesn't seem to do that
     . But +loose seems better for normal reyongan.

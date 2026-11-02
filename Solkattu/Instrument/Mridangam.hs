@@ -45,9 +45,12 @@ import           Global
 
 
 data Stroke
-    = Thoppi Thoppi | Valantalai Valantalai
-    | Both Thoppi Valantalai | Flam Thoppi Valantalai
+    = Thoppi Thoppi
+    | Valantalai Valantalai
+    | Both Thoppi Valantalai
+    | Flam Thoppi Valantalai
     deriving (Eq, Ord, Show)
+
 data Thoppi
     = Tha Tha | Thom Thom
     -- | Just the gumiki movement, no strike.  Or possibly a light strike to
@@ -56,6 +59,7 @@ data Thoppi
     -- thom.
     | Gum
     deriving (Eq, Ord, Show)
+
 data Valantalai
     = Ki
     | Ta
@@ -167,7 +171,7 @@ overline = "\x0305"
 instance Solkattu.Notation Thoppi where
     notation = Solkattu.textNotation . \case
         Thom Open -> "o"
-        Thom Low -> "o."
+        Thom Low -> "o_"
         Thom Up -> "o/"
         Tha Fingertips -> ":"
         Tha _ -> "p"
@@ -274,7 +278,7 @@ _printStrokes = mapM_ Text.IO.putStrLn $ Texts.columns 2 $ concat
     where
     v = Valantalai
     t = Solkattu.notationText
-    rhs = [Ki ..]
+    rhs = [minBound ..]
     lhs = [Tha Palm, Tha Fingertips, Thom Open, Thom Up, Gum]
     Strokes { od } = strokes
 

@@ -123,6 +123,20 @@ data Stroke stroke = Stroke
     , _stroke :: stroke
     } deriving (Eq, Ord, Show, Functor, Foldable, Traversable)
 
+-- There's no general ToCall instance for Stroke because individual instruments
+-- may have special cases.
+
+-- | The emphasis will be propagated to the underlying stroke.
+data Emphasis = Light | Normal | Heavy deriving (Eq, Ord, Show)
+
+instance Semigroup Emphasis where (<>) = max
+instance Monoid Emphasis where mempty = Normal
+
+instance Pretty Emphasis where
+    pretty Light = "^"
+    pretty Normal = ""
+    pretty Heavy = "v"
+
 toExpr :: Expr.ToExpr a => Stroke a -> Expr.Expr Expr.MiniVal
 toExpr (Stroke emphasis stroke) = case emphasis of
     Normal -> Expr.toExpr stroke
@@ -166,20 +180,6 @@ strokeToSequence = S.singleton . S.Note . Solkattu.Note . Solkattu.note . stroke
 strokeToSequence2 :: Stroke stroke
     -> S.Sequence g (Solkattu.Note (Stroke stroke))
 strokeToSequence2 = S.singleton . S.Note . Solkattu.Note . Solkattu.note
-
--- There's no general ToCall instance for Stroke because individual instruments
--- may have special cases.
-
--- | The emphasis will be propagated to the underlying stroke.
-data Emphasis = Light | Normal | Heavy deriving (Eq, Ord, Show)
-
-instance Semigroup Emphasis where (<>) = max
-instance Monoid Emphasis where mempty = Normal
-
-instance Pretty Emphasis where
-    pretty Light = "^"
-    pretty Normal = ""
-    pretty Heavy = "v"
 
 instance S.HasMatras (Note stroke) where
     matrasOf = \case
