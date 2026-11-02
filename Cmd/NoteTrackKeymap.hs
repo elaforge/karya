@@ -4,20 +4,29 @@
 
 -- | Keymap cmds for a NoteTrack.  These apply regardless of the edit mode.
 module Cmd.NoteTrackKeymap where
-import qualified Ui.Key as Key
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Keymap as Keymap
 import qualified Cmd.ModifyEvents as ModifyEvents
 
+import qualified Derive.Expr as Expr
 import qualified Derive.ParseTitle as ParseTitle
-import Global
+import qualified Derive.Symbols as Symbols
+
+import qualified Ui.Key as Key
+
+import           Global
 
 
 keymap :: Cmd.Keymap Cmd.CmdId
 errors :: [Text]
 (keymap, errors) = Keymap.makeKeymap $ concat $
     map addTransform
-        [('.', "."), ('v', "v"), ('6', "^"), ('=', "+"), ('-', "-")]
+        [ ('.', ".") -- staccato from Articulation
+        , ('v', Expr.unsym Symbols.accent)
+        , ('6', Expr.unsym Symbols.weak)
+        , ('=', "+") -- Articulation cShortenLengthen
+        , ('-', "-") -- Articulation cShortenLengthen
+        ]
     where
     addTransform (c, name) = Keymap.bindKey [Keymap.SecondaryCommand]
         (Key.Char c) ("add " <> name) (addTransformGenerator name)
