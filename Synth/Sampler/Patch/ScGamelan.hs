@@ -55,6 +55,8 @@ patches =
     [ gongPatch
     , make Jegog Umbang
     , make Jegog Isep
+    , make Calung Umbang
+    , make Calung Isep
     ]
     -- CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
     -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
@@ -167,8 +169,8 @@ samplePitches = \case
         Umbang -> make [49.60, 50.85, 52.43, 55.12, 56.70, 57.88, 59.70]
         Isep   -> make [50.35, 51.52, 53.06, 55.70, 57.17, 58.35, 60.16]
     Calung -> \case
-        Umbang -> mempty
-        Isep -> mempty
+        Umbang -> make [61.91, 63.13, 64.70, 67.38, 68.94, 70.12, 71.96]
+        Isep ->   make [62.33, 63.50, 65.06, 67.70, 69.21, 70.39, 72.17]
     Pemade -> \case
         Umbang -> mempty
         Isep -> mempty
@@ -183,9 +185,9 @@ samplePitches = \case
 
 -- * generate sampleMap
 
-_makeSampleMap :: IO ()
-_makeSampleMap = do
-    smap <- getSampleMap Jegog
+_makeSampleMap :: Instrument -> IO ()
+_makeSampleMap inst = do
+    smap <- getSampleMap inst
     putStrLn "sampleMap :: SampleMap"
     putStr "sampleMap = "
     mapM_ Text.IO.putStrLn $ prettySampleMap smap
@@ -851,6 +853,780 @@ sampleMap = Map.fromAscList
                         , (109, "Jegog-HiD-07-X109.flac")
                         , (121, "Jegog-HiD-07-X121.flac")
                         , (127, "Jegog-HiD-07-X127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        ]
+      )
+    , (Calung, Map.fromAscList
+        [ (Umbang, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (61.91, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Calung-Lo-01-A021.flac")
+                        , (38, "Calung-Lo-01-A038.flac")
+                        , (57, "Calung-Lo-01-A057.flac")
+                        , (78, "Calung-Lo-01-A078.flac")
+                        , (96, "Calung-Lo-01-A096.flac")
+                        , (114, "Calung-Lo-01-A114.flac")
+                        , (127, "Calung-Lo-01-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (20, "Calung-Lo-01-B020.flac")
+                        , (36, "Calung-Lo-01-B036.flac")
+                        , (55, "Calung-Lo-01-B055.flac")
+                        , (75, "Calung-Lo-01-B075.flac")
+                        , (94, "Calung-Lo-01-B094.flac")
+                        , (109, "Calung-Lo-01-B109.flac")
+                        , (120, "Calung-Lo-01-B120.flac")
+                        , (127, "Calung-Lo-01-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Calung-Lo-02-A014.flac")
+                        , (25, "Calung-Lo-02-A025.flac")
+                        , (36, "Calung-Lo-02-A036.flac")
+                        , (47, "Calung-Lo-02-A047.flac")
+                        , (60, "Calung-Lo-02-A060.flac")
+                        , (74, "Calung-Lo-02-A074.flac")
+                        , (85, "Calung-Lo-02-A085.flac")
+                        , (95, "Calung-Lo-02-A095.flac")
+                        , (105, "Calung-Lo-02-A105.flac")
+                        , (115, "Calung-Lo-02-A115.flac")
+                        , (121, "Calung-Lo-02-A121.flac")
+                        , (127, "Calung-Lo-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (9, "Calung-Lo-02-B009.flac")
+                        , (20, "Calung-Lo-02-B020.flac")
+                        , (31, "Calung-Lo-02-B031.flac")
+                        , (42, "Calung-Lo-02-B042.flac")
+                        , (54, "Calung-Lo-02-B054.flac")
+                        , (65, "Calung-Lo-02-B065.flac")
+                        , (81, "Calung-Lo-02-B081.flac")
+                        , (100, "Calung-Lo-02-B100.flac")
+                        , (112, "Calung-Lo-02-B112.flac")
+                        , (121, "Calung-Lo-02-B121.flac")
+                        , (127, "Calung-Lo-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (64.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Calung-Lo-03-A015.flac")
+                        , (27, "Calung-Lo-03-A027.flac")
+                        , (47, "Calung-Lo-03-A047.flac")
+                        , (66, "Calung-Lo-03-A066.flac")
+                        , (78, "Calung-Lo-03-A078.flac")
+                        , (88, "Calung-Lo-03-A088.flac")
+                        , (101, "Calung-Lo-03-A101.flac")
+                        , (112, "Calung-Lo-03-A112.flac")
+                        , (120, "Calung-Lo-03-A120.flac")
+                        , (127, "Calung-Lo-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Calung-Lo-03-B025.flac")
+                        , (49, "Calung-Lo-03-B049.flac")
+                        , (71, "Calung-Lo-03-B071.flac")
+                        , (85, "Calung-Lo-03-B085.flac")
+                        , (103, "Calung-Lo-03-B103.flac")
+                        , (120, "Calung-Lo-03-B120.flac")
+                        , (127, "Calung-Lo-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (20, "Calung-Lo-04-A020.flac")
+                        , (41, "Calung-Lo-04-A041.flac")
+                        , (60, "Calung-Lo-04-A060.flac")
+                        , (79, "Calung-Lo-04-A079.flac")
+                        , (96, "Calung-Lo-04-A096.flac")
+                        , (109, "Calung-Lo-04-A109.flac")
+                        , (119, "Calung-Lo-04-A119.flac")
+                        , (127, "Calung-Lo-04-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (33, "Calung-Lo-04-B033.flac")
+                        , (52, "Calung-Lo-04-B052.flac")
+                        , (70, "Calung-Lo-04-B070.flac")
+                        , (88, "Calung-Lo-04-B088.flac")
+                        , (105, "Calung-Lo-04-B105.flac")
+                        , (118, "Calung-Lo-04-B118.flac")
+                        , (127, "Calung-Lo-04-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (68.94, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Calung-Lo-05-A016.flac")
+                        , (34, "Calung-Lo-05-A034.flac")
+                        , (53, "Calung-Lo-05-A053.flac")
+                        , (70, "Calung-Lo-05-A070.flac")
+                        , (85, "Calung-Lo-05-A085.flac")
+                        , (97, "Calung-Lo-05-A097.flac")
+                        , (109, "Calung-Lo-05-A109.flac")
+                        , (119, "Calung-Lo-05-A119.flac")
+                        , (127, "Calung-Lo-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Calung-Lo-05-B027.flac")
+                        , (45, "Calung-Lo-05-B045.flac")
+                        , (64, "Calung-Lo-05-B064.flac")
+                        , (80, "Calung-Lo-05-B080.flac")
+                        , (94, "Calung-Lo-05-B094.flac")
+                        , (108, "Calung-Lo-05-B108.flac")
+                        , (119, "Calung-Lo-05-B119.flac")
+                        , (127, "Calung-Lo-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.12, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Calung-Lo-06-A021.flac")
+                        , (40, "Calung-Lo-06-A040.flac")
+                        , (58, "Calung-Lo-06-A058.flac")
+                        , (73, "Calung-Lo-06-A073.flac")
+                        , (87, "Calung-Lo-06-A087.flac")
+                        , (100, "Calung-Lo-06-A100.flac")
+                        , (110, "Calung-Lo-06-A110.flac")
+                        , (119, "Calung-Lo-06-A119.flac")
+                        , (127, "Calung-Lo-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (28, "Calung-Lo-06-B028.flac")
+                        , (47, "Calung-Lo-06-B047.flac")
+                        , (64, "Calung-Lo-06-B064.flac")
+                        , (81, "Calung-Lo-06-B081.flac")
+                        , (97, "Calung-Lo-06-B097.flac")
+                        , (109, "Calung-Lo-06-B109.flac")
+                        , (119, "Calung-Lo-06-B119.flac")
+                        , (127, "Calung-Lo-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (71.96, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (11, "Calung-Lo-07-A011.flac")
+                        , (29, "Calung-Lo-07-A029.flac")
+                        , (49, "Calung-Lo-07-A049.flac")
+                        , (67, "Calung-Lo-07-A067.flac")
+                        , (83, "Calung-Lo-07-A083.flac")
+                        , (98, "Calung-Lo-07-A098.flac")
+                        , (109, "Calung-Lo-07-A109.flac")
+                        , (119, "Calung-Lo-07-A119.flac")
+                        , (127, "Calung-Lo-07-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Calung-Lo-07-B025.flac")
+                        , (42, "Calung-Lo-07-B042.flac")
+                        , (59, "Calung-Lo-07-B059.flac")
+                        , (75, "Calung-Lo-07-B075.flac")
+                        , (92, "Calung-Lo-07-B092.flac")
+                        , (107, "Calung-Lo-07-B107.flac")
+                        , (119, "Calung-Lo-07-B119.flac")
+                        , (127, "Calung-Lo-07-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (61.91, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Calung-LoD-01-A022.flac")
+                        , (36, "Calung-LoD-01-A036.flac")
+                        , (51, "Calung-LoD-01-A051.flac")
+                        , (67, "Calung-LoD-01-A067.flac")
+                        , (82, "Calung-LoD-01-A082.flac")
+                        , (95, "Calung-LoD-01-A095.flac")
+                        , (108, "Calung-LoD-01-A108.flac")
+                        , (118, "Calung-LoD-01-A118.flac")
+                        , (127, "Calung-LoD-01-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (16, "Calung-LoD-01-B016.flac")
+                        , (30, "Calung-LoD-01-B030.flac")
+                        , (45, "Calung-LoD-01-B045.flac")
+                        , (61, "Calung-LoD-01-B061.flac")
+                        , (79, "Calung-LoD-01-B079.flac")
+                        , (93, "Calung-LoD-01-B093.flac")
+                        , (107, "Calung-LoD-01-B107.flac")
+                        , (119, "Calung-LoD-01-B119.flac")
+                        , (127, "Calung-LoD-01-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Calung-LoD-02-A014.flac")
+                        , (35, "Calung-LoD-02-A035.flac")
+                        , (54, "Calung-LoD-02-A054.flac")
+                        , (73, "Calung-LoD-02-A073.flac")
+                        , (92, "Calung-LoD-02-A092.flac")
+                        , (107, "Calung-LoD-02-A107.flac")
+                        , (118, "Calung-LoD-02-A118.flac")
+                        , (127, "Calung-LoD-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Calung-LoD-02-B025.flac")
+                        , (42, "Calung-LoD-02-B042.flac")
+                        , (62, "Calung-LoD-02-B062.flac")
+                        , (82, "Calung-LoD-02-B082.flac")
+                        , (103, "Calung-LoD-02-B103.flac")
+                        , (119, "Calung-LoD-02-B119.flac")
+                        , (127, "Calung-LoD-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (64.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Calung-LoD-03-A019.flac")
+                        , (37, "Calung-LoD-03-A037.flac")
+                        , (57, "Calung-LoD-03-A057.flac")
+                        , (74, "Calung-LoD-03-A074.flac")
+                        , (90, "Calung-LoD-03-A090.flac")
+                        , (105, "Calung-LoD-03-A105.flac")
+                        , (117, "Calung-LoD-03-A117.flac")
+                        , (127, "Calung-LoD-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (17, "Calung-LoD-03-B017.flac")
+                        , (35, "Calung-LoD-03-B035.flac")
+                        , (52, "Calung-LoD-03-B052.flac")
+                        , (69, "Calung-LoD-03-B069.flac")
+                        , (85, "Calung-LoD-03-B085.flac")
+                        , (101, "Calung-LoD-03-B101.flac")
+                        , (117, "Calung-LoD-03-B117.flac")
+                        , (127, "Calung-LoD-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Calung-LoD-04-A023.flac")
+                        , (37, "Calung-LoD-04-A037.flac")
+                        , (50, "Calung-LoD-04-A050.flac")
+                        , (63, "Calung-LoD-04-A063.flac")
+                        , (79, "Calung-LoD-04-A079.flac")
+                        , (95, "Calung-LoD-04-A095.flac")
+                        , (109, "Calung-LoD-04-A109.flac")
+                        , (119, "Calung-LoD-04-A119.flac")
+                        , (127, "Calung-LoD-04-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Calung-LoD-04-B019.flac")
+                        , (34, "Calung-LoD-04-B034.flac")
+                        , (49, "Calung-LoD-04-B049.flac")
+                        , (63, "Calung-LoD-04-B063.flac")
+                        , (77, "Calung-LoD-04-B077.flac")
+                        , (93, "Calung-LoD-04-B093.flac")
+                        , (107, "Calung-LoD-04-B107.flac")
+                        , (119, "Calung-LoD-04-B119.flac")
+                        , (127, "Calung-LoD-04-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (68.94, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (35, "Calung-LoD-05-A035.flac")
+                        , (56, "Calung-LoD-05-A056.flac")
+                        , (75, "Calung-LoD-05-A075.flac")
+                        , (93, "Calung-LoD-05-A093.flac")
+                        , (108, "Calung-LoD-05-A108.flac")
+                        , (118, "Calung-LoD-05-A118.flac")
+                        , (127, "Calung-LoD-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Calung-LoD-05-B024.flac")
+                        , (43, "Calung-LoD-05-B043.flac")
+                        , (61, "Calung-LoD-05-B061.flac")
+                        , (82, "Calung-LoD-05-B082.flac")
+                        , (101, "Calung-LoD-05-B101.flac")
+                        , (116, "Calung-LoD-05-B116.flac")
+                        , (127, "Calung-LoD-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.12, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Calung-LoD-06-A019.flac")
+                        , (37, "Calung-LoD-06-A037.flac")
+                        , (58, "Calung-LoD-06-A058.flac")
+                        , (77, "Calung-LoD-06-A077.flac")
+                        , (94, "Calung-LoD-06-A094.flac")
+                        , (109, "Calung-LoD-06-A109.flac")
+                        , (119, "Calung-LoD-06-A119.flac")
+                        , (127, "Calung-LoD-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Calung-LoD-06-B019.flac")
+                        , (34, "Calung-LoD-06-B034.flac")
+                        , (50, "Calung-LoD-06-B050.flac")
+                        , (68, "Calung-LoD-06-B068.flac")
+                        , (85, "Calung-LoD-06-B085.flac")
+                        , (101, "Calung-LoD-06-B101.flac")
+                        , (116, "Calung-LoD-06-B116.flac")
+                        , (127, "Calung-LoD-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (71.96, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Calung-LoD-07-A018.flac")
+                        , (34, "Calung-LoD-07-A034.flac")
+                        , (50, "Calung-LoD-07-A050.flac")
+                        , (65, "Calung-LoD-07-A065.flac")
+                        , (79, "Calung-LoD-07-A079.flac")
+                        , (95, "Calung-LoD-07-A095.flac")
+                        , (109, "Calung-LoD-07-A109.flac")
+                        , (119, "Calung-LoD-07-A119.flac")
+                        , (127, "Calung-LoD-07-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (28, "Calung-LoD-07-B028.flac")
+                        , (43, "Calung-LoD-07-B043.flac")
+                        , (58, "Calung-LoD-07-B058.flac")
+                        , (74, "Calung-LoD-07-B074.flac")
+                        , (90, "Calung-LoD-07-B090.flac")
+                        , (104, "Calung-LoD-07-B104.flac")
+                        , (116, "Calung-LoD-07-B116.flac")
+                        , (127, "Calung-LoD-07-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        , (Isep, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (62.33, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Calung-Hi-01-A018.flac")
+                        , (27, "Calung-Hi-01-A027.flac")
+                        , (38, "Calung-Hi-01-A038.flac")
+                        , (47, "Calung-Hi-01-A047.flac")
+                        , (56, "Calung-Hi-01-A056.flac")
+                        , (64, "Calung-Hi-01-A064.flac")
+                        , (74, "Calung-Hi-01-A074.flac")
+                        , (83, "Calung-Hi-01-A083.flac")
+                        , (94, "Calung-Hi-01-A094.flac")
+                        , (106, "Calung-Hi-01-A106.flac")
+                        , (115, "Calung-Hi-01-A115.flac")
+                        , (121, "Calung-Hi-01-A121.flac")
+                        , (127, "Calung-Hi-01-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Calung-Hi-01-B019.flac")
+                        , (26, "Calung-Hi-01-B026.flac")
+                        , (36, "Calung-Hi-01-B036.flac")
+                        , (45, "Calung-Hi-01-B045.flac")
+                        , (55, "Calung-Hi-01-B055.flac")
+                        , (66, "Calung-Hi-01-B066.flac")
+                        , (74, "Calung-Hi-01-B074.flac")
+                        , (86, "Calung-Hi-01-B086.flac")
+                        , (100, "Calung-Hi-01-B100.flac")
+                        , (113, "Calung-Hi-01-B113.flac")
+                        , (122, "Calung-Hi-01-B122.flac")
+                        , (127, "Calung-Hi-01-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Calung-Hi-02-A018.flac")
+                        , (34, "Calung-Hi-02-A034.flac")
+                        , (50, "Calung-Hi-02-A050.flac")
+                        , (67, "Calung-Hi-02-A067.flac")
+                        , (84, "Calung-Hi-02-A084.flac")
+                        , (97, "Calung-Hi-02-A097.flac")
+                        , (107, "Calung-Hi-02-A107.flac")
+                        , (114, "Calung-Hi-02-A114.flac")
+                        , (120, "Calung-Hi-02-A120.flac")
+                        , (127, "Calung-Hi-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Calung-Hi-02-B019.flac")
+                        , (35, "Calung-Hi-02-B035.flac")
+                        , (49, "Calung-Hi-02-B049.flac")
+                        , (66, "Calung-Hi-02-B066.flac")
+                        , (82, "Calung-Hi-02-B082.flac")
+                        , (98, "Calung-Hi-02-B098.flac")
+                        , (108, "Calung-Hi-02-B108.flac")
+                        , (115, "Calung-Hi-02-B115.flac")
+                        , (121, "Calung-Hi-02-B121.flac")
+                        , (127, "Calung-Hi-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.06, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Calung-Hi-03-A023.flac")
+                        , (38, "Calung-Hi-03-A038.flac")
+                        , (54, "Calung-Hi-03-A054.flac")
+                        , (70, "Calung-Hi-03-A070.flac")
+                        , (85, "Calung-Hi-03-A085.flac")
+                        , (98, "Calung-Hi-03-A098.flac")
+                        , (110, "Calung-Hi-03-A110.flac")
+                        , (119, "Calung-Hi-03-A119.flac")
+                        , (127, "Calung-Hi-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Calung-Hi-03-B019.flac")
+                        , (33, "Calung-Hi-03-B033.flac")
+                        , (47, "Calung-Hi-03-B047.flac")
+                        , (63, "Calung-Hi-03-B063.flac")
+                        , (79, "Calung-Hi-03-B079.flac")
+                        , (94, "Calung-Hi-03-B094.flac")
+                        , (106, "Calung-Hi-03-B106.flac")
+                        , (117, "Calung-Hi-03-B117.flac")
+                        , (127, "Calung-Hi-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "Calung-Hi-04-A033.flac")
+                        , (49, "Calung-Hi-04-A049.flac")
+                        , (66, "Calung-Hi-04-A066.flac")
+                        , (78, "Calung-Hi-04-A078.flac")
+                        , (87, "Calung-Hi-04-A087.flac")
+                        , (95, "Calung-Hi-04-A095.flac")
+                        , (104, "Calung-Hi-04-A104.flac")
+                        , (112, "Calung-Hi-04-A112.flac")
+                        , (120, "Calung-Hi-04-A120.flac")
+                        , (127, "Calung-Hi-04-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (20, "Calung-Hi-04-B020.flac")
+                        , (38, "Calung-Hi-04-B038.flac")
+                        , (59, "Calung-Hi-04-B059.flac")
+                        , (77, "Calung-Hi-04-B077.flac")
+                        , (86, "Calung-Hi-04-B086.flac")
+                        , (93, "Calung-Hi-04-B093.flac")
+                        , (103, "Calung-Hi-04-B103.flac")
+                        , (114, "Calung-Hi-04-B114.flac")
+                        , (127, "Calung-Hi-04-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (18, "Calung-Hi-05-A018.flac")
+                        , (30, "Calung-Hi-05-A030.flac")
+                        , (44, "Calung-Hi-05-A044.flac")
+                        , (56, "Calung-Hi-05-A056.flac")
+                        , (70, "Calung-Hi-05-A070.flac")
+                        , (84, "Calung-Hi-05-A084.flac")
+                        , (96, "Calung-Hi-05-A096.flac")
+                        , (106, "Calung-Hi-05-A106.flac")
+                        , (114, "Calung-Hi-05-A114.flac")
+                        , (121, "Calung-Hi-05-A121.flac")
+                        , (127, "Calung-Hi-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "Calung-Hi-05-B021.flac")
+                        , (36, "Calung-Hi-05-B036.flac")
+                        , (51, "Calung-Hi-05-B051.flac")
+                        , (66, "Calung-Hi-05-B066.flac")
+                        , (80, "Calung-Hi-05-B080.flac")
+                        , (92, "Calung-Hi-05-B092.flac")
+                        , (103, "Calung-Hi-05-B103.flac")
+                        , (111, "Calung-Hi-05-B111.flac")
+                        , (119, "Calung-Hi-05-B119.flac")
+                        , (127, "Calung-Hi-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.39, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Calung-Hi-06-A019.flac")
+                        , (32, "Calung-Hi-06-A032.flac")
+                        , (46, "Calung-Hi-06-A046.flac")
+                        , (58, "Calung-Hi-06-A058.flac")
+                        , (72, "Calung-Hi-06-A072.flac")
+                        , (86, "Calung-Hi-06-A086.flac")
+                        , (98, "Calung-Hi-06-A098.flac")
+                        , (108, "Calung-Hi-06-A108.flac")
+                        , (119, "Calung-Hi-06-A119.flac")
+                        , (127, "Calung-Hi-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Calung-Hi-06-B024.flac")
+                        , (37, "Calung-Hi-06-B037.flac")
+                        , (51, "Calung-Hi-06-B051.flac")
+                        , (65, "Calung-Hi-06-B065.flac")
+                        , (79, "Calung-Hi-06-B079.flac")
+                        , (95, "Calung-Hi-06-B095.flac")
+                        , (108, "Calung-Hi-06-B108.flac")
+                        , (118, "Calung-Hi-06-B118.flac")
+                        , (127, "Calung-Hi-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (72.17, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (32, "Calung-Hi-07-A032.flac")
+                        , (45, "Calung-Hi-07-A045.flac")
+                        , (57, "Calung-Hi-07-A057.flac")
+                        , (68, "Calung-Hi-07-A068.flac")
+                        , (79, "Calung-Hi-07-A079.flac")
+                        , (89, "Calung-Hi-07-A089.flac")
+                        , (100, "Calung-Hi-07-A100.flac")
+                        , (109, "Calung-Hi-07-A109.flac")
+                        , (119, "Calung-Hi-07-A119.flac")
+                        , (127, "Calung-Hi-07-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "Calung-Hi-07-B021.flac")
+                        , (37, "Calung-Hi-07-B037.flac")
+                        , (50, "Calung-Hi-07-B050.flac")
+                        , (61, "Calung-Hi-07-B061.flac")
+                        , (74, "Calung-Hi-07-B074.flac")
+                        , (86, "Calung-Hi-07-B086.flac")
+                        , (97, "Calung-Hi-07-B097.flac")
+                        , (108, "Calung-Hi-07-B108.flac")
+                        , (119, "Calung-Hi-07-B119.flac")
+                        , (127, "Calung-Hi-07-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (62.33, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "Calung-HiD-01-A033.flac")
+                        , (49, "Calung-HiD-01-A049.flac")
+                        , (63, "Calung-HiD-01-A063.flac")
+                        , (74, "Calung-HiD-01-A074.flac")
+                        , (88, "Calung-HiD-01-A088.flac")
+                        , (104, "Calung-HiD-01-A104.flac")
+                        , (118, "Calung-HiD-01-A118.flac")
+                        , (127, "Calung-HiD-01-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (29, "Calung-HiD-01-B029.flac")
+                        , (41, "Calung-HiD-01-B041.flac")
+                        , (55, "Calung-HiD-01-B055.flac")
+                        , (68, "Calung-HiD-01-B068.flac")
+                        , (79, "Calung-HiD-01-B079.flac")
+                        , (94, "Calung-HiD-01-B094.flac")
+                        , (111, "Calung-HiD-01-B111.flac")
+                        , (127, "Calung-HiD-01-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (63.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (45, "Calung-HiD-02-A045.flac")
+                        , (57, "Calung-HiD-02-A057.flac")
+                        , (71, "Calung-HiD-02-A071.flac")
+                        , (86, "Calung-HiD-02-A086.flac")
+                        , (103, "Calung-HiD-02-A103.flac")
+                        , (118, "Calung-HiD-02-A118.flac")
+                        , (127, "Calung-HiD-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (47, "Calung-HiD-02-B047.flac")
+                        , (63, "Calung-HiD-02-B063.flac")
+                        , (82, "Calung-HiD-02-B082.flac")
+                        , (101, "Calung-HiD-02-B101.flac")
+                        , (117, "Calung-HiD-02-B117.flac")
+                        , (127, "Calung-HiD-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.06, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (28, "Calung-HiD-03-A028.flac")
+                        , (39, "Calung-HiD-03-A039.flac")
+                        , (50, "Calung-HiD-03-A050.flac")
+                        , (59, "Calung-HiD-03-A059.flac")
+                        , (70, "Calung-HiD-03-A070.flac")
+                        , (82, "Calung-HiD-03-A082.flac")
+                        , (93, "Calung-HiD-03-A093.flac")
+                        , (103, "Calung-HiD-03-A103.flac")
+                        , (111, "Calung-HiD-03-A111.flac")
+                        , (120, "Calung-HiD-03-A120.flac")
+                        , (127, "Calung-HiD-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (34, "Calung-HiD-03-B034.flac")
+                        , (45, "Calung-HiD-03-B045.flac")
+                        , (53, "Calung-HiD-03-B053.flac")
+                        , (63, "Calung-HiD-03-B063.flac")
+                        , (75, "Calung-HiD-03-B075.flac")
+                        , (87, "Calung-HiD-03-B087.flac")
+                        , (98, "Calung-HiD-03-B098.flac")
+                        , (107, "Calung-HiD-03-B107.flac")
+                        , (114, "Calung-HiD-03-B114.flac")
+                        , (120, "Calung-HiD-03-B120.flac")
+                        , (127, "Calung-HiD-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (67.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (28, "Calung-HiD-04-A028.flac")
+                        , (41, "Calung-HiD-04-A041.flac")
+                        , (54, "Calung-HiD-04-A054.flac")
+                        , (68, "Calung-HiD-04-A068.flac")
+                        , (81, "Calung-HiD-04-A081.flac")
+                        , (92, "Calung-HiD-04-A092.flac")
+                        , (102, "Calung-HiD-04-A102.flac")
+                        , (112, "Calung-HiD-04-A112.flac")
+                        , (120, "Calung-HiD-04-A120.flac")
+                        , (127, "Calung-HiD-04-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (21, "Calung-HiD-04-B021.flac")
+                        , (36, "Calung-HiD-04-B036.flac")
+                        , (48, "Calung-HiD-04-B048.flac")
+                        , (60, "Calung-HiD-04-B060.flac")
+                        , (73, "Calung-HiD-04-B073.flac")
+                        , (86, "Calung-HiD-04-B086.flac")
+                        , (98, "Calung-HiD-04-B098.flac")
+                        , (109, "Calung-HiD-04-B109.flac")
+                        , (119, "Calung-HiD-04-B119.flac")
+                        , (127, "Calung-HiD-04-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Calung-HiD-05-A017.flac")
+                        , (29, "Calung-HiD-05-A029.flac")
+                        , (43, "Calung-HiD-05-A043.flac")
+                        , (57, "Calung-HiD-05-A057.flac")
+                        , (70, "Calung-HiD-05-A070.flac")
+                        , (80, "Calung-HiD-05-A080.flac")
+                        , (90, "Calung-HiD-05-A090.flac")
+                        , (101, "Calung-HiD-05-A101.flac")
+                        , (111, "Calung-HiD-05-A111.flac")
+                        , (120, "Calung-HiD-05-A120.flac")
+                        , (127, "Calung-HiD-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Calung-HiD-05-B027.flac")
+                        , (41, "Calung-HiD-05-B041.flac")
+                        , (57, "Calung-HiD-05-B057.flac")
+                        , (75, "Calung-HiD-05-B075.flac")
+                        , (89, "Calung-HiD-05-B089.flac")
+                        , (99, "Calung-HiD-05-B099.flac")
+                        , (110, "Calung-HiD-05-B110.flac")
+                        , (120, "Calung-HiD-05-B120.flac")
+                        , (127, "Calung-HiD-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.39, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (34, "Calung-HiD-06-A034.flac")
+                        , (50, "Calung-HiD-06-A050.flac")
+                        , (63, "Calung-HiD-06-A063.flac")
+                        , (79, "Calung-HiD-06-A079.flac")
+                        , (100, "Calung-HiD-06-A100.flac")
+                        , (117, "Calung-HiD-06-A117.flac")
+                        , (127, "Calung-HiD-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (33, "Calung-HiD-06-B033.flac")
+                        , (50, "Calung-HiD-06-B050.flac")
+                        , (65, "Calung-HiD-06-B065.flac")
+                        , (88, "Calung-HiD-06-B088.flac")
+                        , (108, "Calung-HiD-06-B108.flac")
+                        , (120, "Calung-HiD-06-B120.flac")
+                        , (127, "Calung-HiD-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (72.17, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (36, "Calung-HiD-07-A036.flac")
+                        , (53, "Calung-HiD-07-A053.flac")
+                        , (69, "Calung-HiD-07-A069.flac")
+                        , (79, "Calung-HiD-07-A079.flac")
+                        , (88, "Calung-HiD-07-A088.flac")
+                        , (98, "Calung-HiD-07-A098.flac")
+                        , (107, "Calung-HiD-07-A107.flac")
+                        , (114, "Calung-HiD-07-A114.flac")
+                        , (120, "Calung-HiD-07-A120.flac")
+                        , (127, "Calung-HiD-07-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (37, "Calung-HiD-07-B037.flac")
+                        , (56, "Calung-HiD-07-B056.flac")
+                        , (73, "Calung-HiD-07-B073.flac")
+                        , (84, "Calung-HiD-07-B084.flac")
+                        , (94, "Calung-HiD-07-B094.flac")
+                        , (103, "Calung-HiD-07-B103.flac")
+                        , (112, "Calung-HiD-07-B112.flac")
+                        , (120, "Calung-HiD-07-B120.flac")
+                        , (127, "Calung-HiD-07-B127.flac")
                         ]
                     )
                     ]

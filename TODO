@@ -120,6 +120,7 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - saveStateAs from default doesn't write .ky?
   - variaton control doesn't happen on unison from dummy insts
     . Don't the re-dispatch?
     . No, it modifies directly via setInstrument.
@@ -172,7 +173,7 @@ UNSORTED
     * But they have variations!
       . They have different velocities, so I guess I have to pick variation
         before velocity.
-    - calung
+    + calung
     - pemade
     - penyacah
     - kantilan
