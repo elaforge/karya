@@ -220,6 +220,8 @@ UNSORTED
     . Also I don't really need relative I O E U A, in practice I use cipher.
     . "legong" and "selisir" are awkward names?
   - mridangam-d: sample again, I play better now and thoppi should be lower
+    record: gum pitches, dry thoppi, palm, fingers, fingertips tha
+      mi, tra, kra
   - mridangam: allow thoppi to change pitch, for pasangan?
   - bali: kendang needs a soft lh pak and soft rh
   - im instrument ml: .25s: sample .883 > .75, this may destroy your ears or
@@ -255,7 +257,7 @@ UNSORTED
       maybe shift+cmd click?
     . Just never going to remember this though.
     . Double click on the skeleton area opens a floating input?
-  - I want some kind of automatically dump to text, so eg I can print out
+  * I want some kind of automatically dump to text, so eg I can print out
     kendang parts.  Or at least display them in a compact way.
   - This in turn is revealing that horizontal really is more compact when
     I can fit into 1 or 2 chars.

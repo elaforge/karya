@@ -9,6 +9,7 @@ import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
+import qualified Util.Test.ApproxEq as ApproxEq
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Create as Create
 import qualified Cmd.ModifyEvents as ModifyEvents
@@ -34,6 +35,25 @@ list = do
     trackIds <- Ui.allTrackIds
     counts <- map length <$> mapM Ui.blocksWithTrackId trackIds
     pure $ zip trackIds counts
+
+-- | Extract event text into  a flat string.  Useful for drum parts.
+dump :: Int -> TrackTime -> Cmd.CmdL Text
+dump width dur = do
+    trackEvents <- Selection.events
+    pure $ Text.unlines $
+        map (flatten width dur . map extract . snd) trackEvents
+    where extract e = (Event.start e, Event.text e)
+
+flatten :: Int -> TrackTime -> [(TrackTime, Text)] -> Text
+flatten width dur = mconcat . collect (Lists.range_ 0 dur)
+    where
+    collect (t:ts) events@((start, text) : es)
+        | ApproxEq.eq 0.001 t start =
+            Text.justifyLeft width ' ' (Text.take width text) : collect ts es
+        | t < start = Text.replicate width " " : collect ts events
+        | otherwise = collect (t:ts) events
+    collect _ [] = []
+    collect [] _ = []
 
 gc :: Cmd.CmdL [TrackId]
 gc = do
