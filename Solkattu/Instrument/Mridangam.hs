@@ -290,6 +290,7 @@ instance Expr.ToExpr Stroke where
     toExpr stroke = case stroke of
         Thoppi t -> Expr.toExpr t
         Valantalai v -> Expr.toExpr v
+        -- TODO maybe I could still have some exceptions like D for od?
         Both t v -> call $ Solkattu.notationText t <> Solkattu.notationText v
         Flam (Tha _) Ki -> call $ Solkattu.notationText stroke
         Flam t v -> Expr.generator $ Expr.call "f"
@@ -328,15 +329,10 @@ data Strokes a = Strokes
     , r :: a
     , l :: a
     , n :: a, d :: a, u :: a, v :: a, i :: a
-    -- | Mnemonic: y = kin = , uses 3 fingers, j = tan = ^ uses 1.
     , y :: a, j :: a
     , p :: a, p' :: a
-    , o :: a, o' :: a -- ^ gumiki up, should be o/ but invalid syntax
+    , o :: a, o' :: a
     , _' :: a -- Gum
-    -- | @do@ would match score notation, but @do@ is a keyword.  Ultimately
-    -- that's because score uses + for tha, and +o is an attr, while o+ is
-    -- a bareword.  But perhaps I should change + to p in the score, and then
-    -- the left hand can go on the left side?
     , od :: a
     -- Less common combinations can use (&).
     } deriving (Functor, Show)
@@ -346,20 +342,21 @@ strokes = Strokes
     { k = Valantalai Ki
     , t = Valantalai Ta
     , r = Valantalai Tra
-    , l = Valantalai Mi
+    , l = Valantalai Mi -- called .
     , n = Valantalai Nam
     , d = Valantalai Din
     , u = Valantalai AraiChapu
+    -- Mnemonic: y = kin = , uses 3 fingers, j = tan = ^ uses 1.
     , v = Valantalai MuruChapu
     , i = Valantalai Dim
-    , y = Valantalai Kin
-    , j = Valantalai Tan
+    , y = Valantalai Kin -- called ,
+    , j = Valantalai Tan -- called ^
     , p = Thoppi (Tha Palm)
-    , p' = Thoppi (Tha Fingertips)
+    , p' = Thoppi (Tha Fingertips) -- called :
     , o = Thoppi (Thom Open)
-    , o' = Thoppi (Thom Up)
-    , _' = Thoppi Gum
-    , od = Both (Thom Open) Din
+    , o' = Thoppi (Thom Up) -- called /
+    , _' = Thoppi Gum -- called ´
+    , od = Both (Thom Open) Din -- called D
     }
 
 notes :: Strokes (S.Sequence g (Solkattu.Note (Realize.Stroke Stroke)))
