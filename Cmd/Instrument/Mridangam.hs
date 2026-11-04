@@ -21,6 +21,7 @@ import qualified Data.Either as Either
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
+import qualified Util.Lists as Lists
 import qualified Cmd.Instrument.CUtil as CUtil
 import qualified Cmd.Instrument.Drums as Drums
 import qualified Cmd.Instrument.ImInst as ImInst
@@ -55,11 +56,19 @@ code thru naturalNn transform =
 data Binding
     -- | Define a call that dispatches to several others, like @ok@ for
     -- thom+ki, and optionally bind a key to it.
-    = MultipleCall Expr.Symbol [Expr.Symbol] (Maybe Char)
+    = MultipleCall (Maybe Char) Expr.Symbol [Expr.Symbol]
     -- | Bind a key to insert an expression, without defining a new call.
     -- This is for things like @^ | p@, which are an existing call with a
     -- transformer.
     | InsertExpr Char DeriveT.Expr
+    deriving (Show)
+
+instance Pretty Binding where pretty = showt
+
+bindingChar :: Binding -> Maybe Char
+bindingChar = \case
+    MultipleCall mbChar _ _ -> mbChar
+    InsertExpr c _ -> Just c
 
 -- | Strokes which have a pitch, which should change with the sruti.
 pitchedStrokes :: [Attrs.Attributes]
@@ -88,11 +97,18 @@ pitchedStrokes =
 
 allStrokes :: [Drums.Stroke]
 bindings :: [Binding]
-(allStrokes, bindings) = Either.partitionEithers $ concatMap make $
+(allStrokes, bindings) = Either.partitionEithers $ check $ concatMap make $
     map (first Just) keys
     ++ map (Nothing,)
         (filter (`Set.notMember` mappedStrokes) (map n mridangamStrokes))
     where
+    check xs
+        | null dups = xs
+        | otherwise = error $ untxt (Text.intercalate "; " dups)
+        where
+        dups = Drums.checkStrokes (Either.lefts xs)
+            ++ Drums.checkDups "char"
+                (Lists.keyOnJust (either Drums._char bindingChar) xs)
     make :: (Maybe Char, Realize.Stroke Stroke) -> [Either Drums.Stroke Binding]
     make (mbChar, rStroke) = case Expr.toExpr rStroke of
         -- A plain symbol gets its own call, and maybe a key.
@@ -100,8 +116,8 @@ bindings :: [Binding]
             Thoppi t -> [Left $ single sym (Left t)]
             Valantalai v -> [Left $ single sym (Right v)]
             Both t v -> map Right $
-                MultipleCall sym subcalls mbChar
-                : [ MultipleCall (Expr.Symbol extra) subcalls Nothing
+                MultipleCall mbChar sym subcalls
+                : [ MultipleCall Nothing (Expr.Symbol extra) subcalls
                   | Just extra <- [Mridangam.extraCalls t v]
                   ]
                 where subcalls = [strokeSym t, strokeSym v]
@@ -307,7 +323,7 @@ makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
     generators = maybe id add transform $ concat
         [ CUtil.drumCalls (zip strokes (map config strokes))
         , [ (call, DUtil.multipleCall subcalls)
-          | MultipleCall call subcalls _ <- bindings
+          | MultipleCall _ call subcalls <- bindings
           ]
         ]
     config = CUtil.pitchedStrokes pitchedStrokes naturalNn
@@ -321,7 +337,7 @@ makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
         [ [ (c, Expr.generator0 _name)
           | Drums.Stroke { _char = Just c, _name } <- strokes
           ]
-        , [(c, Expr.generator0 call) | MultipleCall call _ (Just c) <- bindings]
+        , [(c, Expr.generator0 call) | MultipleCall (Just c) call _ <- bindings]
         , [(c, expr) | InsertExpr c expr <- bindings]
         ]
 
@@ -331,7 +347,7 @@ makeBoth :: [Drums.Stroke] -> [Drums.Stroke]
     -> [(Expr.Symbol, [Expr.Symbol])] -- ^ special names for pairs
     -> [(Expr.Symbol, Char)] -> [Binding]
 makeBoth left right specialNames keys =
-    [ MultipleCall call subcalls (lookup call keys)
+    [ MultipleCall (lookup call keys) call subcalls
     | (call, subcalls) <- specialNames ++ pairs
     ]
     where

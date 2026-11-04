@@ -6,6 +6,9 @@
 -- be imported by both Local.Instrument definitions and Derive.Call instrument
 -- calls.
 module Cmd.Instrument.Drums where
+import qualified Data.Text as Text
+
+import qualified Util.Lists as Lists
 import qualified Util.Pretty as Pretty
 import qualified Derive.Attrs as Attrs
 import qualified Derive.Expr as Expr
@@ -49,6 +52,20 @@ stroke char name attrs = Stroke
 
 strokeDyn :: Char -> Expr.Symbol -> Attributes -> Signal.Y -> Stroke
 strokeDyn char name attrs dyn = (stroke char name attrs) { _dynamic = dyn }
+
+checkStrokes :: [Stroke] -> [Text]
+checkStrokes strokes = concat
+    [ checkDups "sym" (Lists.keyOn _name strokes)
+    , checkDups "attrs" (Lists.keyOn _attributes strokes)
+    , checkDups "char" (Lists.keyOnJust _char strokes)
+    ]
+
+checkDups :: (Ord k, Pretty k, Pretty a) => Text -> [(k, a)] -> [Text]
+checkDups kind xs =
+    [ "dup " <> kind <> " " <> pretty (fst s) <> ": "
+        <> Text.intercalate "; " (map (pretty . snd) (s : ss : sss))
+    | (s, ss :| sss) <- Lists.findDups fst xs
+    ]
 
 instance Pretty Stroke where
     format (Stroke name attrs char dyn group) = Pretty.record "Stroke"

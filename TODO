@@ -168,7 +168,7 @@ UNSORTED
       uniformly.
       . I think I just want the plain character ones, P X
       . Also tracklang can do just two tracks, that seems better all around
-    - Check the unique Drums.Stroke assumption.
+    * Check the unique Drums.Stroke assumption.
       Library shadowing picks it up, but it's hard to understand, and still
       doesn't pick up CUtil.drumCalls and CUtil.makeCallMap Map.fromList
     . In order to not having a lying toSym, it has to actually use toSym
