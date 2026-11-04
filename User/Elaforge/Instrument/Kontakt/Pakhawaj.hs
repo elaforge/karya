@@ -11,14 +11,13 @@ import qualified Cmd.Instrument.Mridangam as Mridangam
 
 import qualified Derive.Attrs as Attrs
 import qualified Derive.C.India.Pakhawaj as Pakhawaj
-import Derive.C.India.Pakhawaj (Stroke(..))
-import qualified Derive.Expr as Expr
+import           Derive.C.India.Pakhawaj (Stroke(..))
 
 import qualified Midi.Key2 as Key2
 import qualified Perform.NN as NN
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
 
-import Global
+import           Global
 
 
 patches :: [MidiInst.Patch]
@@ -46,7 +45,7 @@ pitchedStrokes :: CUtil.PitchedStrokes
 
 -- | Create calls for all simultaneous left and right hand combinations, and
 -- key bindings for a few common ones.
-bothCalls :: [(Expr.Symbol, [Expr.Symbol], Maybe Char)]
+bothCalls :: [Mridangam.Binding]
 bothCalls = Mridangam.makeBoth leftStrokes rightStrokes specialNames
     [ ("D", 'c')
     , ("T", 'f')

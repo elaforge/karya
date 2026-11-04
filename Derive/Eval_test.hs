@@ -43,7 +43,7 @@ test_reapply_generator = do
     equal (run [(">", [(0, 0, "ab")]), dyn]) (["+a", "+b"], [])
     where
     with = CallTest.withNoteGenerators $
-        ("ab", DUtil.multipleCall "ab" ["a", "b"])
+        ("ab", DUtil.multipleCall ["a", "b"])
         : CUtil.drumCalls (map (,CUtil.callConfig)
             [ Drums.stroke 'a' "a" (Attrs.attr "a")
             , Drums.stroke 'b' "b" (Attrs.attr "b")

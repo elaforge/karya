@@ -27,7 +27,7 @@ module Derive.Eval (
     , evalOne, evalOneCall, evalOneAt
     , evalEvent, reapplyGenerator, reapplyGeneratorNormalized
     , reapply, reapplyCall, evalPitch, evalNote, applyPitch
-    , evalExpr
+    , evalExpr, convertMinival
 ) where
 import qualified Data.Char as Char
 import qualified Data.List.NonEmpty as NonEmpty

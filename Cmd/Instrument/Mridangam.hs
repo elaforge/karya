@@ -14,9 +14,10 @@ module Cmd.Instrument.Mridangam (
     , tha, thom
     , palm, fingers, fingertips
     -- * used by pakhawaj
-    , makeBoth, makeCode
+    , Binding(..), makeBoth, makeCode
 ) where
 import           Prelude hiding (min, tan)
+import qualified Data.Either as Either
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
@@ -28,6 +29,8 @@ import qualified Derive.Attrs as Attrs
 import qualified Derive.Call.Make as Make
 import qualified Derive.Call.Module as Module
 import qualified Derive.Derive as Derive
+import qualified Derive.DeriveT as DeriveT
+import qualified Derive.Eval as Eval
 import qualified Derive.Expr as Expr
 import qualified Derive.Instrument.DUtil as DUtil
 import qualified Derive.PSignal as PSignal
@@ -37,6 +40,7 @@ import qualified Solkattu.Instrument.Mridangam as Mridangam
 import           Solkattu.Instrument.Mridangam
     (Stroke(..), Tha(..), Thom(..), Thoppi(..), Valantalai(..))
 import qualified Solkattu.Realize as Realize
+import qualified Solkattu.Solkattu as Solkattu
 
 import           Global
 
@@ -44,16 +48,18 @@ import           Global
 code :: CUtil.Thru -> Pitch.NoteNumber
     -> Maybe (Derive.TransformerF Derive.Note) -> ImInst.Code
 code thru naturalNn transform =
-    makeCode thru pitchedStrokes naturalNn transform allStrokes bothCalls
+    makeCode thru pitchedStrokes naturalNn transform allStrokes bindings
 
--- | (symbol, dispatchTo, bindToKey)
-type BothStroke = (Expr.Symbol, [Expr.Symbol], Maybe Char)
-
--- TODO this is Expr.ToExpr, which is different from Solkattu.notationText,
--- but is defined to be the same.  I should probably make them actually the
--- same, except... then I can't change it without updating all scores.
-toSym :: Expr.ToExpr a => a -> Expr.Symbol
-toSym = Expr.Symbol . Expr.showValExpr . Expr.toExpr
+-- | Calls and key bindings beyond the single strokes in 'Drums.Stroke'.
+-- Unlike a Drums.Stroke, these don't add attributes or stop groups.
+data Binding
+    -- | Define a call that dispatches to several others, like @ok@ for
+    -- thom+ki, and optionally bind a key to it.
+    = MultipleCall Expr.Symbol [Expr.Symbol] (Maybe Char)
+    -- | Bind a key to insert an expression, without defining a new call.
+    -- This is for things like @^ | p@, which are an existing call with a
+    -- transformer.
+    | InsertExpr Char DeriveT.Expr
 
 -- | Strokes which have a pitch, which should change with the sruti.
 pitchedStrokes :: [Attrs.Attributes]
@@ -81,42 +87,44 @@ pitchedStrokes =
 -}
 
 allStrokes :: [Drums.Stroke]
-bothCalls :: [BothStroke]
-(allStrokes, bothCalls) =
-    ( mapMaybe (makeSingle . first Just) keys
-        ++ mapMaybe (makeSingle . (Nothing,))
-            (filter (`Set.notMember` mappedStrokes) (map n mridangamStrokes))
-    , concatMap (makeBoth . first Just) keys
-        ++ concatMap (makeBoth . (Nothing,))
-            (filter (`Set.notMember` mappedStrokes) (map n mridangamStrokes))
-    )
+bindings :: [Binding]
+(allStrokes, bindings) = Either.partitionEithers $ concatMap make $
+    map (first Just) keys
+    ++ map (Nothing,)
+        (filter (`Set.notMember` mappedStrokes) (map n mridangamStrokes))
     where
-    -- problem is extraCalls of flam.
-    -- But I want to just use notationText for everything.
-    -- Except now the extras are the od etc.
-    makeBoth (mbChar, stroke) = case categorize stroke of
-        Right ((t, v), False) -> -- TODO support Flam
-            ( toSym $ Both t v -- if flam then Flam t v else Both t v
-            , [toSym t, toSym v]
-            , mbChar
-            ) : case Mridangam.extraCalls t v of
-                Nothing -> []
-                Just sym -> [(Expr.Symbol sym, [toSym t, toSym v], Nothing)]
+    make :: (Maybe Char, Realize.Stroke Stroke) -> [Either Drums.Stroke Binding]
+    make (mbChar, rStroke) = case Expr.toExpr rStroke of
+        -- A plain symbol gets its own call, and maybe a key.
+        Expr.Call sym [] :| [] -> case rStroke._stroke of
+            Thoppi t -> [Left $ single sym (Left t)]
+            Valantalai v -> [Left $ single sym (Right v)]
+            Both t v -> map Right $
+                MultipleCall sym subcalls mbChar
+                : [ MultipleCall (Expr.Symbol extra) subcalls Nothing
+                  | Just extra <- [Mridangam.extraCalls t v]
+                  ]
+                where subcalls = [strokeSym t, strokeSym v]
+            -- TODO there's no flam call yet.
+            Flam {} -> []
+        -- Otherwise it's a transformer applied to an existing call, like `^ |
+        -- p`.  There's no new call to define, so it's only useful if there's a
+        -- key to bind.
+        expr | Just c <- mbChar ->
+            [Right $ InsertExpr c (Eval.convertMinival expr)]
         _ -> []
+        where
+        single sym tv = Drums.Stroke
+            { _name = sym
+            , _attributes = either thoppiAttrs valantalaiAttrs tv
+            , _char = mbChar
+            , _dynamic = if tv `elem` soft then 0.8 else 1
+            , _group = strokeGroup tv
+            }
+
     -- There are two ways for light strokes.  One is 'Realize.Light', which
     -- will emit a `^ | s` call.  The other is _dynamic, which makes the
     -- call inherently soft.  It's only suitable if it has a unique sym.
-    makeSingle (mbChar, rStroke) = case categorize rStroke of
-        Left rStroke -> Just $ Drums.Stroke
-            { _name = toSym $ either (fmap Thoppi) (fmap Valantalai) rStroke
-            , _attributes = either thoppiAttrs valantalaiAttrs stroke
-            , _char = mbChar
-            , _dynamic = if stroke `elem` soft then 0.8 else 1
-            , _group = strokeGroup stroke
-            }
-            where stroke = bimap (._stroke) (._stroke) rStroke
-        _ -> Nothing
-
     -- TODO these are inherently soft, but I can't use Realize.Light because
     -- I don't want `^ | ,` everywhere.
     soft = map Right [Kin, Tan]
@@ -155,7 +163,7 @@ bothCalls :: [BothStroke]
             , ('y', Dim)
             , (',', Tra)
             ]
-        , [('.', n $ Flam (Tha Palm) Ki)]
+        -- TODO ('.', n $ Flam (Tha Palm) Ki) when there's a flam call
         , map (second (n . uncurry Both))
             [ ('g', (Thom Open, Nam))
             , ('b', (Thom Open, Din))
@@ -166,26 +174,21 @@ bothCalls :: [BothStroke]
             ]
         ]
 
--- Stroke is not divided by single or both, so have to awkwardly juggle it.
-categorize :: Realize.Stroke Stroke
-    -> Either
-        (Either (Realize.Stroke Thoppi) (Realize.Stroke Valantalai))
-        ((Thoppi, Valantalai), Bool)
-categorize (Realize.Stroke emph s) = case s of
-    Thoppi a -> Left $ Left (make a)
-    Valantalai a -> Left $ Right (make a)
-    Both t v -> Right $ ((t, v), False)
-    Flam t v -> Right $ ((t, v), True)
-    where make = Realize.Stroke emph
+-- | This should be ToExpr because technically that's the only one
+-- that promises to give a valid symbol.  However, it also doesn't statically
+-- give a single Symbol even though I know it does for single strokes.
+-- And in practice they're defined the same.
+strokeSym :: Solkattu.Notation a => a -> Expr.Symbol
+strokeSym = Expr.Symbol . Solkattu.notationText
 
 mridangamStrokes :: [Stroke]
 mridangamStrokes = concat
     [ map Valantalai rhs
     , map Thoppi lhs
     , [Both lh rh | rh <- rhs, lh <- lhs]
-    , [ Flam (Tha Palm) Ki
-      , Flam (Thom Low) Ki
-      ]
+    -- , [ Flam (Tha Palm) Ki
+    --   , Flam (Thom Low) Ki
+    --   ]
     ]
     where
     rhs = [minBound :: Valantalai ..]
@@ -293,17 +296,19 @@ fingertips = Attrs.attr "fingertips"
 -- | Make code for a pitched two-handed drum.  This isn't mridangam-specific.
 makeCode :: CUtil.Thru -> [Attrs.Attributes] -> Pitch.NoteNumber
     -> Maybe (Derive.TransformerF Derive.Note) -> [Drums.Stroke]
-    -> [BothStroke] -> ImInst.Code
-makeCode thru pitchedStrokes naturalNn transform strokes both = mconcat
+    -> [Binding] -> ImInst.Code
+makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
     [ ImInst.noteGenerators generators
     , ImInst.valCalls vals
-    , ImInst.cmd (CUtil.insertCall thru charToCall)
+    , ImInst.cmd (CUtil.insertExprs thru charToExpr)
     ]
     where
     add t = map (second (Make.modifyGenerator_ "" t))
     generators = maybe id add transform $ concat
         [ CUtil.drumCalls (zip strokes (map config strokes))
-        , DUtil.multipleCalls [(call, subcalls) | (call, subcalls, _) <- both]
+        , [ (call, DUtil.multipleCall subcalls)
+          | MultipleCall call subcalls _ <- bindings
+          ]
         ]
     config = CUtil.pitchedStrokes pitchedStrokes naturalNn
         . Drums._attributes
@@ -312,18 +317,21 @@ makeCode thru pitchedStrokes naturalNn transform strokes both = mconcat
             doc (PSignal.nnPitch naturalNn))
         ]
         where doc = "Emit the drum's recorded pitch. Use like `#=(natural)`."
-    charToCall = concat
-        [ [(c, _name) | Drums.Stroke { _char = Just c, _name } <- strokes]
-        , [(char, call) | (call, _, Just char) <- both]
+    charToExpr = concat
+        [ [ (c, Expr.generator0 _name)
+          | Drums.Stroke { _char = Just c, _name } <- strokes
+          ]
+        , [(c, Expr.generator0 call) | MultipleCall call _ (Just c) <- bindings]
+        , [(c, expr) | InsertExpr c expr <- bindings]
         ]
 
 -- | Create calls for all simultaneous left and right hand combinations, and
 -- key bindings for a few common ones.
 makeBoth :: [Drums.Stroke] -> [Drums.Stroke]
     -> [(Expr.Symbol, [Expr.Symbol])] -- ^ special names for pairs
-    -> [(Expr.Symbol, Char)] -> [BothStroke]
+    -> [(Expr.Symbol, Char)] -> [Binding]
 makeBoth left right specialNames keys =
-    [ (call, subcalls, lookup call keys)
+    [ MultipleCall call subcalls (lookup call keys)
     | (call, subcalls) <- specialNames ++ pairs
     ]
     where

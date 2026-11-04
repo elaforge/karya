@@ -42,7 +42,6 @@ import qualified System.Directory as Directory
 import qualified System.FilePath as FilePath
 import           System.FilePath ((</>))
 
-import qualified Util.Exceptions as Exceptions
 import qualified Util.Files as Files
 import qualified Util.Git as Git
 import qualified Util.Lists as Lists

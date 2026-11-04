@@ -122,20 +122,18 @@ postprocGenerator name newDoc (Derive.Call _ oldDoc func) f = Derive.Call
 
 multipleCalls :: [(Expr.Symbol, [Expr.Symbol])]
     -> [(Expr.Symbol, Derive.Generator Derive.Note)]
-multipleCalls calls = do
-    (call, subcalls) <- calls
-    let name = Text.intercalate "-" [sym | Expr.Symbol sym <- subcalls]
-    pure (call, multipleCall (Derive.CallName name) subcalls)
+multipleCalls = map (fmap multipleCall)
 
 -- | Create a call that just dispatches to other calls.
-multipleCall :: Derive.CallName -> [Expr.Symbol]
-    -> Derive.Generator Derive.Note
-multipleCall name calls = generator0 name
+multipleCall :: [Expr.Symbol] -> Derive.Generator Derive.Note
+multipleCall calls = generator0 (Derive.CallName name)
     -- I intentionally omit the calls from the doc string, so they will
     -- combine in the call doc.  Presumably the calls are apparent from the
     -- name.
     "Dispatch to multiple calls." $ \args ->
         mconcatMap (Eval.reapplyGenerator args) calls
+    where
+    name = Text.intercalate "-" [sym | Expr.Symbol sym <- calls]
 
 -- | The grace note falls either before or after the beat.
 data Placement = Before | After deriving (Show, Eq)

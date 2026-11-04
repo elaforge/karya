@@ -155,6 +155,51 @@ UNSORTED
         in ghc-internal:GHC.Internal.IO.Handle.Internals
     *** Cmd/Repl.hs:120 caught exception from socket write: <socket: 84>:
       hPutBuf: resource vanished (Broken pipe)
+  * mridangam: lt ^ implementation broken
+    . Because it casts an Expr back to a Symbol, and Drums.Stroke assumes
+      unique (name, attrs) pairs, where name is a symbol, not expr.
+    . The attrs way to do soft strokes would be add Attrs.soft and pick
+      a different symbol.  But this is less general than `v` and `^` calls,
+      which apply in the same way to all notes.
+    . I also have inherent dynamic, which I guess is the unique symbol case.
+    . I also want to unify better with Solkattu mridangam.
+      Well but do I?  That one is for dispaly, it does hacks to avoid >1 char.
+      But 2 char in tracklang is no problem, so both strokes can be treated
+      uniformly.
+      . I think I just want the plain character ones, P X
+      . Also tracklang can do just two tracks, that seems better all around
+    - Check the unique Drums.Stroke assumption.
+      Library shadowing picks it up, but it's hard to understand, and still
+      doesn't pick up CUtil.drumCalls and CUtil.makeCallMap Map.fromList
+    . In order to not having a lying toSym, it has to actually use toSym
+      or Solkattu.notationText.  Then I can't support Realize.Stroke directly,
+      but I don't think I need to, I can just hardcode to apply a transformer.
+    . That means put an optional transform on Drums.Stroke.
+      But what is BothStrokes?
+    . Drums.Stroke is a bunch of things together:
+      . add a call that emits with those attrs
+      . optionally bind keystroke to emit that call
+      . collect the attributes into AttributeMap
+      . _groups, which is used in the patch for stop groups, either directly
+        for im or via KSP for kontakt.
+    . BothStrokes: no new attrs, yes keystroke, no new _groups.
+    . Soft strokes: same.
+    . So maybe I generalize BothStrokes.  Could be to just (Char, Call)
+    . The point of Realize.Stroke was that I might have a different symbol for
+      light.  Kendang has a bunch of these.
+    . In this case, it's more like toSym :: stroke -> Maybe Expr.Symbol
+    . Or just ask it and see if it's a Sym or not.
+    . What about Both?  toExpr can't express it, except as say `od`, which
+      is correct... except I still need to emit as a different kind of call.
+    . So use toExpr, but also must check single / both.
+    . What if I replace Stroke _name with _expr?  Then use the call for
+      the call and AttributeMap.
+    ? Wait I already have Attrs.soft built-in to CUtil.resolveStroke!?
+    . So, Drums.Stroke must either be unique
+  - I ran into a problem where auto skeleton doesn't like to put
+    two note tracks under one dyn track.
+  - BTW what is this call map and what is it for?  Some integrate reversal
+    thing?
   - mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
     Should be possible like ,-dyn = xyz?
     Should be but no seem to work.
@@ -179,8 +224,8 @@ UNSORTED
     + calung
     - pemade
     - penyacah
-    - kantilan
-    - ugal
+    + kantilan
+    + ugal
   - unify BaliScales / JavaScales
     old Scale.Definition:
       . In the old way, `scale` is a magic env var which looks up by ScaleId

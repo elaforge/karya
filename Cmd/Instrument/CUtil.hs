@@ -61,11 +61,12 @@ import           Types
 -- * eval call
 
 insertCall :: Cmd.M m => Thru -> [(Char, Expr.Symbol)] -> Cmd.Handler m
-insertCall thru charSyms = insertExpr thru (Cmd.WithoutOctave charToExpr)
-    where
-    toExpr call = Expr.generator0 call
-    charToExpr = Map.fromList $
-        map (bimap PhysicalKey.physicalKey toExpr) charSyms
+insertCall thru = insertExprs thru . map (second Expr.generator0)
+
+-- | Like 'insertCall', but the keys can insert arbitrary expressions.
+insertExprs :: Cmd.M m => Thru -> [(Char, DeriveT.Expr)] -> Cmd.Handler m
+insertExprs thru charExprs = insertExpr thru $ Cmd.WithoutOctave $
+    Map.fromList $ map (first PhysicalKey.physicalKey) charExprs
 
 strokesToCalls :: [Drums.Stroke] -> [(Char, Expr.Symbol)]
 strokesToCalls strokes =
