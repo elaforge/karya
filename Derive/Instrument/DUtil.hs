@@ -130,10 +130,22 @@ multipleCall calls = generator0 (Derive.CallName name)
     -- I intentionally omit the calls from the doc string, so they will
     -- combine in the call doc.  Presumably the calls are apparent from the
     -- name.
-    "Dispatch to multiple calls." $ \args ->
-        mconcatMap (Eval.reapplyGenerator args) calls
+    "Dispatch to multiple calls."
+    -- reapplyGenerator passes the same args, so if they pass a dyn arg, it
+    -- goes to both.
+    $ \args -> mconcatMap (Eval.reapplyGenerator args) calls
     where
-    name = Text.intercalate "-" [sym | Expr.Symbol sym <- calls]
+    name = mconcat [sym | Expr.Symbol sym <- calls]
+
+-- | Dispatch to "fl".
+flamCall :: [Expr.Symbol] -> Derive.Generator Derive.Note
+flamCall calls = generator0 (Derive.CallName name)
+    "Dispatch to multiple calls."
+    $ \args -> do
+        let ctx = Derive.passedCtx args
+        Eval.reapplyCall ctx "fl" (map (Expr.Literal . Typecheck.toVal) calls)
+    where
+    name = "flam-" <> mconcat [sym | Expr.Symbol sym <- calls]
 
 -- | The grace note falls either before or after the beat.
 data Placement = Before | After deriving (Show, Eq)

@@ -120,6 +120,13 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - for cFlam, I used reapplyGenerator, but missed that it keeps the same
+    args.  This is confusing.
+    . Then I needed this boilerplate:
+      start <- Args.realStart args
+      delay <- Call.scoreDuration start dur
+      let ctx = Derive.passedCtx args
+      Eval.reapplyCall ctx stroke1 []
   * saveStateAs from default doesn't write .ky?
     . Because it's not in SaveState.
     . What if I put in SaveState as normal, but maybe it read-only?
@@ -145,6 +152,7 @@ UNSORTED
   - yellow color for status for root id no longer updating
     Not sure I want to keep it anyway, but I do want a root indicator.
     . Put in the skeleton background?  Or a letter in the edit box?
+    . Or just put the name in global status?
   - Sometimes repl just crashes with interrupt:
     repl: Uncaught exception
       haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:
@@ -206,11 +214,33 @@ UNSORTED
   * mridangam: Cmd.Instrument.Mridangam: support soft strokes
     . extraCalls doesn't support flam.
     . o. as low thom conflicts with o. as thom + mi.  Changed Thom Low to o_
-  - mridangam: support flam
+  mridangam:
+    - q x notation in solkattu is ambiguous in two ways:
+      . Could be any tha/thom
+      . Could be eiher flam or just 2x speed two notes.
+      . Will this lead to confusion in e.g. seq arg?
+    - Solkattu ambiguity tha palm/fingers, thom open/low, chapus.
+      I think ideally I'd not specify one and they'd default.  I could
+      override with a specific one when I care.
+  * mridangam: support flam
+  * mridangam: confusing error with +tra:
+    . x: im instrument mr: attributes not found: +
+    . Probably because Im.Convert filters out attrs not in patch attributeMap.
+    . Presumably convert should throw the error then.
+    . It could but it has to guess, if *all* the attributes are filtered out.
+      But it'll then spam on normal notes with no intended attributes.
+    . Maybe instead sampler should guess what happened?  Then it can't say
+      what it did have.
+    . I think the only way is to send the attrs over, and then it can report
+      what it did get.
   - mridangam: accent and weak not useful because they're too extreme
     . I think this is probably dyn curve is not right.
     . What if I compare to kontakt?
-    . randomize cf-rnd dyn is useless, dyn too sensitive?
+    . Definitely less useful than say pianoteq.
+    . Record pianoteq dyn sequence, then record sampler, compare side-by-side.
+    . Is it as simple as increasing the bottom of dynRange?  This just cuts
+      off the lower end.
+  - sps7/rejang: randomize cf-rnd dyn is useless, dyn too sensitive?
   - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
     . +mute+loose doesn't seem to do that
     . But +loose seems better for normal reyongan.

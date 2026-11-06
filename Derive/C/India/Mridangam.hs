@@ -43,6 +43,7 @@ import           Types
 library :: Library.Library
 library = Library.generators
     [ ("seq", cSequence sequenceArg)
+    , ("fl", cFlam)
     , ("pat", cPattern)
     , ("tir", cTirmanam)
 
@@ -125,6 +126,22 @@ instance Pretty Stroke where pretty = ShowVal.showVal
 instance ShowVal.ShowVal Stroke where
     showVal Rest = "_"
     showVal (Stroke c) = Text.singleton c
+
+cFlam :: Derive.Generator Derive.Note
+cFlam = Derive.generator module_ "flam" Tags.inst
+    "Play strokes in rapid succession."
+    $ Sig.call (
+    (,,)
+    <$> Sig.required "first" "First stroke."
+    <*> Sig.required "second" "Second stroke."
+    <*> Sig.defaultedEnv "dur" Sig.Prefixed (0.035 :: RealTime)
+        "Dur before second stroke."
+    ) $ \(stroke1, stroke2, Typecheck.DefaultReal dur) args -> do
+        start <- Args.realStart args
+        delay <- Call.scoreDuration start dur
+        let ctx = Derive.passedCtx args
+        Eval.reapplyCall ctx stroke1 []
+            <> Derive.at delay (Eval.reapplyCall ctx stroke2 [])
 
 -- * cPattern
 

@@ -4,15 +4,16 @@
 
 module Derive.C.India.Mridangam_test where
 import qualified Util.Lists as Lists
-import Util.Test
-import qualified Ui.UiTest as UiTest
 import qualified Derive.C.India.Mridangam as Mridangam
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.Score as Score
 
+import qualified Ui.UiTest as UiTest
 import qualified User.Elaforge.Instrument.Kontakt as Kontakt
-import Global
+
+import           Global
+import           Util.Test
 
 
 test_sequence :: Test
@@ -45,6 +46,16 @@ test_sequence = do
     -- hardcoded pattern
     equal (run [(2, 2, "tk")]) ([(2, "+ki"), (3, "+tha")], [])
 
+test_flam :: Test
+test_flam = do
+    let run = DeriveTest.extract extract . deriveTracks ""
+        extract e = (Score.eventStart e, DeriveTest.eAttributes e)
+    equal (run [(0, 0, "fl p k")]) ([(0, "+tha"), (0.035, "+ki")], [])
+    -- Dispatches to fl call, which accepts flam-dur.
+    equal (run [(0, 0, "flam-dur=.1 | q")]) ([(0, "+tha"), (0.1, "+ki")], [])
+    equal (run [(0, 0, "Q")]) ([(0, "+thom"), (0.035, "+ki")], [])
+    equal (run [(0, 0, "x")]) ([(0, "+tra")], [])
+
 test_strokes :: Test
 test_strokes = do
     let run = DeriveTest.extract extract . deriveTracks "" . mkevents
@@ -54,8 +65,6 @@ test_strokes = do
     equal (run ["D", "od"])
         ([(0, "+thom"), (0, "+din"), (1, "+thom"), (1, "+din")], [])
     equal (run ["Kt", "x"]) ([(0, "+thom"), (0, "+tra"), (1, "+tra")], [])
-    -- -- or realize kra as f p k
-    -- equal (run ["x", "z"]) ([(0, "+tra"), (1, "+kra")], [])
 
 test_tirmanam :: Test
 test_tirmanam = do

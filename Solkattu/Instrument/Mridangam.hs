@@ -290,10 +290,18 @@ instance Expr.ToExpr Stroke where
     toExpr stroke = case stroke of
         Thoppi t -> Expr.toExpr t
         Valantalai v -> Expr.toExpr v
-        -- TODO maybe I could still have some exceptions like D for od?
+        -- Special abbreviations like D for od is added via 'extraCalls'
         Both t v -> call $ Solkattu.notationText t <> Solkattu.notationText v
-        Flam (Tha _) Ki -> call $ Solkattu.notationText stroke
-        Flam t v -> Expr.generator $ Expr.call "f"
+        -- TODO duplicated with 'notation' above.  But I don't make them
+        -- ambiguous, since I need to map to something to play.  At some point
+        -- I should figure out palm/fingers and chapu types.  Also Open vs Low.
+        -- TODO also this is a different way to do extraCalls, only it's not
+        -- extra because generic fl has no notation in solkattu, only in
+        -- tracklang.  Oof.
+        Flam (Tha Palm) Ki -> call $ Solkattu.notationText stroke
+        Flam (Thom Open) Ki -> call $ Solkattu.notationText stroke
+        -- "fl" corresponds to "fl" call in india.mridangam.
+        Flam t v -> Expr.generator $ Expr.call "fl"
             [ s $ Solkattu.notationText t
             , s $ Solkattu.notationText v
             ]
@@ -301,8 +309,8 @@ instance Expr.ToExpr Stroke where
 
 -- | For consistency, I use t<>v for all Both, but I also want to understand
 -- the usual solkattu single character abbreviations.
-extraCalls :: Thoppi -> Valantalai -> Maybe Text
-extraCalls t v = case t of
+extraCalls :: Thoppi -> Valantalai -> Maybe Expr.Symbol
+extraCalls t v = fmap Expr.Symbol $ case t of
     Tha Palm | v `elem` [Ki, Ta, AraiChapu, MuruChapu] ->
         Just $ Solkattu.notationText $ Both t v
     Thom Open | v `notElem` [Kin, Mi, Min, Tan] ->

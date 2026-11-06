@@ -56,7 +56,7 @@ code thru naturalNn transform =
 data Binding
     -- | Define a call that dispatches to several others, like @ok@ for
     -- thom+ki, and optionally bind a key to it.
-    = MultipleCall (Maybe Char) Expr.Symbol [Expr.Symbol]
+    = MultipleCall (Maybe Char) Bool Expr.Symbol [Expr.Symbol]
     -- | Bind a key to insert an expression, without defining a new call.
     -- This is for things like @^ | p@, which are an existing call with a
     -- transformer.
@@ -67,7 +67,7 @@ instance Pretty Binding where pretty = showt
 
 bindingChar :: Binding -> Maybe Char
 bindingChar = \case
-    MultipleCall mbChar _ _ -> mbChar
+    MultipleCall mbChar _ _ _ -> mbChar
     InsertExpr c _ -> Just c
 
 -- | Strokes which have a pitch, which should change with the sruti.
@@ -115,14 +115,8 @@ bindings :: [Binding]
         Expr.Call sym [] :| [] -> case rStroke._stroke of
             Thoppi t -> [Left $ single sym (Left t)]
             Valantalai v -> [Left $ single sym (Right v)]
-            Both t v -> map Right $
-                MultipleCall mbChar sym subcalls
-                : [ MultipleCall Nothing (Expr.Symbol extra) subcalls
-                  | Just extra <- [Mridangam.extraCalls t v]
-                  ]
-                where subcalls = [strokeSym t, strokeSym v]
-            -- TODO there's no flam call yet.
-            Flam {} -> []
+            Both t v -> map Right $ multiple sym False t v
+            Flam t v -> map Right $ multiple sym True t v
         -- Otherwise it's a transformer applied to an existing call, like `^ |
         -- p`.  There's no new call to define, so it's only useful if there's a
         -- key to bind.
@@ -130,6 +124,15 @@ bindings :: [Binding]
             [Right $ InsertExpr c (Eval.convertMinival expr)]
         _ -> []
         where
+        -- This is a single stroke that represents flam.
+        -- If it toExpr makes it into a fl call, then it'll wind up in
+        -- InsertExpr above.
+        multiple sym flam t v =
+            MultipleCall mbChar flam sym subcalls : if flam then [] else
+                [ MultipleCall Nothing flam extra subcalls
+                | Just extra <- [Mridangam.extraCalls t v]
+                ]
+            where subcalls = [strokeSym t, strokeSym v]
         single sym tv = Drums.Stroke
             { _name = sym
             , _attributes = either thoppiAttrs valantalaiAttrs tv
@@ -179,7 +182,7 @@ bindings :: [Binding]
             , ('y', Dim)
             , (',', Tra)
             ]
-        -- TODO ('.', n $ Flam (Tha Palm) Ki) when there's a flam call
+        , [('.', n $ Flam (Tha Palm) Ki)]
         , map (second (n . uncurry Both))
             [ ('g', (Thom Open, Nam))
             , ('b', (Thom Open, Din))
@@ -202,9 +205,9 @@ mridangamStrokes = concat
     [ map Valantalai rhs
     , map Thoppi lhs
     , [Both lh rh | rh <- rhs, lh <- lhs]
-    -- , [ Flam (Tha Palm) Ki
-    --   , Flam (Thom Low) Ki
-    --   ]
+    , [ Flam (Tha Palm) Ki
+      , Flam (Thom Open) Ki
+      ]
     ]
     where
     rhs = [minBound :: Valantalai ..]
@@ -322,8 +325,10 @@ makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
     add t = map (second (Make.modifyGenerator_ "" t))
     generators = maybe id add transform $ concat
         [ CUtil.drumCalls (zip strokes (map config strokes))
-        , [ (call, DUtil.multipleCall subcalls)
-          | MultipleCall _ call subcalls <- bindings
+        , [ ( call
+            , (if flam then DUtil.flamCall else DUtil.multipleCall) subcalls
+            )
+          | MultipleCall _ flam call subcalls <- bindings
           ]
         ]
     config = CUtil.pitchedStrokes pitchedStrokes naturalNn
@@ -337,7 +342,9 @@ makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
         [ [ (c, Expr.generator0 _name)
           | Drums.Stroke { _char = Just c, _name } <- strokes
           ]
-        , [(c, Expr.generator0 call) | MultipleCall (Just c) call _ <- bindings]
+        , [ (c, Expr.generator0 call)
+          | MultipleCall (Just c) _ call _ <- bindings
+          ]
         , [(c, expr) | InsertExpr c expr <- bindings]
         ]
 
@@ -347,7 +354,7 @@ makeBoth :: [Drums.Stroke] -> [Drums.Stroke]
     -> [(Expr.Symbol, [Expr.Symbol])] -- ^ special names for pairs
     -> [(Expr.Symbol, Char)] -> [Binding]
 makeBoth left right specialNames keys =
-    [ MultipleCall (lookup call keys) call subcalls
+    [ MultipleCall (lookup call keys) False call subcalls
     | (call, subcalls) <- specialNames ++ pairs
     ]
     where
