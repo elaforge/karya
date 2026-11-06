@@ -139,7 +139,6 @@ UNSORTED
       always for im instruments.
     . Why don't events always have seed?  And isn't that sort of the same as
       variation?
-  - dyn messed up in save/complete/wayang/p1-im
   - bug: sampler-im crash:
     Uncaught exception
     hsndfl-0.8.0-b3d1d1a1:Sound.File.Sndfile.Exception.Exception:
@@ -223,7 +222,7 @@ UNSORTED
       I think ideally I'd not specify one and they'd default.  I could
       override with a specific one when I care.
   * mridangam: support flam
-  * mridangam: confusing error with +tra:
+  / mridangam: confusing error with +tra:
     . x: im instrument mr: attributes not found: +
     . Probably because Im.Convert filters out attrs not in patch attributeMap.
     . Presumably convert should throw the error then.
@@ -233,17 +232,20 @@ UNSORTED
       what it did have.
     . I think the only way is to send the attrs over, and then it can report
       what it did get.
-  - mridangam: accent and weak not useful because they're too extreme
-    . I think this is probably dyn curve is not right.
-    . What if I compare to kontakt?
-    . Definitely less useful than say pianoteq.
-    . Record pianoteq dyn sequence, then record sampler, compare side-by-side.
-    . Is it as simple as increasing the bottom of dynRange?  This just cuts
-      off the lower end.
-  - sps7/rejang: randomize cf-rnd dyn is useless, dyn too sensitive?
-  - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
-    . +mute+loose doesn't seem to do that
-    . But +loose seems better for normal reyongan.
+    . Just remind in the error that they may have been filtered.
+  dynamics:
+    - mridangam: accent and weak not useful because they're too extreme
+      . I think this is probably dyn curve is not right.
+      . What if I compare to kontakt?
+      . Definitely less useful than say pianoteq.
+      . Record pianoteq dyn sequence, then record sampler, compare side-by-side.
+      . Is it as simple as increasing the bottom of dynRange?  This just cuts
+        off the lower end.
+    - sps7/rejang: randomize cf-rnd dyn is useless, dyn too sensitive?
+    - dyn messed up in save/complete/wayang/p1-im
+    - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
+      . +mute+loose doesn't seem to do that
+      . But +loose seems better for normal reyongan.
   - bali: unison for pokok instruments is different than gangsa, it would
     set tuning, not polos/sangsih.
   - bali: sampler:

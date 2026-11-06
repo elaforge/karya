@@ -90,9 +90,11 @@ findPitchRatio nnToSample nn = (fname, Sample.pitchToRatio sampleNn nn)
 articulation :: Except.MonadError Text m => Common.AttributeMap a
     -> Attrs.Attributes -> m a
 articulation attributeMap attrs =
-    maybe (Except.throwError $ "attributes not found: " <> pretty attrs)
-        (pure . snd) $
-    Common.lookupAttributes attrs attributeMap
+    maybe (Except.throwError msg) (pure . snd) $
+        Common.lookupAttributes attrs attributeMap
+    where
+    msg = "attributes not found: " <> pretty attrs
+        <> ", remember unsupported ones are filtered out"
 
 articulationDefault :: a -> Common.AttributeMap a -> Attrs.Attributes -> a
 articulationDefault deflt attributeMap  =

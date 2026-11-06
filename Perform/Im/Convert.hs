@@ -97,6 +97,11 @@ convertEvent blockId event patch patchName = run $ do
     pitch <- if Map.member Control.pitch supported
         then Just . convertSignal <$> convertPitch event
         else pure Nothing
+    -- Restrict attributes to the ones it says it accepts, to protect
+    -- against false advertising.
+    let attributes = maybe mempty fst $
+            Common.lookupAttributes (Score.eventAttributes event)
+                (Patch.patchAttributeMap patch)
     pure $ Note.Note
         { patch = patchName
         , instrument = Score.eventInstrument event
@@ -113,13 +118,13 @@ convertEvent blockId event patch patchName = run $ do
         , duration = Score.eventDuration event
         , controls = maybe id (Map.insert Control.pitch) pitch $
             convertControls supported controls
-        -- Restrict attributes to the ones it says it accepts, to protect
-        -- against false advertising.
-        , attributes = maybe mempty fst $
-            Common.lookupAttributes (Score.eventAttributes event)
-                (Patch.patchAttributeMap patch)
+        , attributes
         , stack = Score.eventStack event
         }
+
+run :: Log.LogId a -> [LEvent.LEvent a]
+run action = LEvent.Event note : map LEvent.Log logs
+    where (note, logs) = Log.runId action
 
 -- | The event TrackId is later used to display render progress.  Progress is
 -- only displayed on the root block, so find its tracks.  The innermost track
@@ -127,10 +132,6 @@ convertEvent blockId event patch patchName = run $ do
 eventTrackId :: BlockId -> Score.Event -> Maybe TrackId
 eventTrackId blockId = Lists.last <=< lookup blockId . Stack.blockTracksOf
     . Score.eventStack
-
-run :: Log.LogId a -> [LEvent.LEvent a]
-run action = LEvent.Event note : map LEvent.Log logs
-    where (note, logs) = Log.runId action
 
 convertSignal :: Perform.Signal.Signal a -> Signal.Signal
 convertSignal = Perform.Signal.coerce
