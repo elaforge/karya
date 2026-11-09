@@ -208,8 +208,10 @@ UNSORTED
   - BTW what is this call map and what is it for?  Some integrate reversal
     thing?
   - mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
-    Should be possible like ,-dyn = xyz?
-    Should be but no seem to work.
+    . Should be possible like ,-dyn = xyz?
+    . Would be, except: equal: tried to assign to invalid symbol name: ',-dyn'
+    . Because Id.validSymbol.  Why do I enforce this?  It's inconsistent with
+      allowing call name to be almost anything.
   * mridangam: Cmd.Instrument.Mridangam: support soft strokes
     . extraCalls doesn't support flam.
     . o. as low thom conflicts with o. as thom + mi.  Changed Thom Low to o_
@@ -778,7 +780,7 @@ UNSORTED
   + wayang pemade calung 3u sample has a clunk
     ? is there the same in im-sampler?
     . 71-65-108-calung2.ncw
-  - I keep looking for LBlock.doc in LDoc, should I move it there?
+  * I keep looking for LBlock.doc in LDoc, should I move it there?
   / ^z on vi from a repl messes up tty state
     . Probably have to stty restore or something?
     . If I'm making ky more central, then maybe I have a way to edit it
@@ -10402,6 +10404,7 @@ research:
     numerics:
       https://www.tweag.io/blog/2023-06-08-announcing-halide-haskell/
   rust-gui: gui: ui:
+    https://gpui.rs/
     what could I do with fancy gui:
       . See better drawing:
       . Faster.  The caching made scrolling fast, but it's now slow to zoom in

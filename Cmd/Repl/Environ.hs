@@ -36,9 +36,11 @@ import qualified Cmd.Repl.LBlock as LBlock
 import qualified Cmd.Repl.LCmd as LCmd
 import qualified Cmd.Repl.LControl as LControl
 import qualified Cmd.Repl.LDebug as LDebug
+import qualified Cmd.Repl.LDoc as LDoc
 import qualified Cmd.Repl.LEvent as LEvent
 import qualified Cmd.Repl.LInst as LInst
 import qualified Cmd.Repl.LIntegrate as LIntegrate
+import qualified Cmd.Repl.LJScore as LJScore
 import qualified Cmd.Repl.LKeycaps as LKeycaps
 import qualified Cmd.Repl.LLily as LLily
 import qualified Cmd.Repl.LNote as LNote
@@ -48,7 +50,6 @@ import qualified Cmd.Repl.LRuler as LRuler
 import qualified Cmd.Repl.LSol as LSol
 import qualified Cmd.Repl.LState as LState
 import qualified Cmd.Repl.LSymbol as LSymbol
-import qualified Cmd.Repl.LJScore as LJScore
 import qualified Cmd.Repl.LTala as LTala
 import qualified Cmd.Repl.LTrack as LTrack
 import qualified Cmd.Repl.LTuning as LTuning

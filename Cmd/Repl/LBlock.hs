@@ -7,23 +7,17 @@ module Cmd.Repl.LBlock where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Text as Text
-import qualified Data.Text.IO as Text.IO
-import qualified Data.Text.Lazy as Lazy
 
-import qualified Util.Html as Html
 import qualified Util.Lists as Lists
 import qualified Util.Pretty as Pretty
-
 import qualified Cmd.BlockConfig as BlockConfig
 import qualified Cmd.BlockResize as BlockResize
-import qualified Cmd.CallDoc as CallDoc
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Create as Create
 import qualified Cmd.ModifyEvents as ModifyEvents
 import qualified Cmd.Repl.Util as Util
 import qualified Cmd.Selection as Selection
 
-import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
 import qualified Derive.Parse as Parse
@@ -112,49 +106,6 @@ setImplicit :: Cmd.M m => m ()
 setImplicit = do
     blockId <- Cmd.getFocusedBlock
     Ui.setSkeletonConfig blockId Block.Implicit
-
--- * doc
-
-doc :: Cmd.CmdL Text
-doc = Lazy.toStrict . CallDoc.docText <$> trackDoc
-
-docEqual :: CallDoc.SymbolName -> Cmd.CmdL Text
-docEqual name = findDoc (\sym _call -> sym == name)
-
-docLike :: Text -> Cmd.CmdL Text
-docLike pattern = findDoc $ \sym (Derive.CallName call) ->
-    pattern `Text.isInfixOf` sym || pattern `Text.isInfixOf` call
-
-findDoc :: (CallDoc.SymbolName -> Derive.CallName -> Bool) -> Cmd.CmdL Text
-findDoc matches  = Lazy.toStrict . CallDoc.docText
-    . CallDoc.filterCalls matches <$> trackDoc
-
--- | Write HTML documentation for the selected track to
--- @build/derive_doc.html@.
-htmlDoc :: Cmd.CmdL ()
-htmlDoc = do
-    doc <- trackDoc
-    appDir <- Cmd.gets (Cmd.configAppDir . Cmd.stateConfig)
-    hstate <- liftIO $ Html.getHtmlState "haddock" appDir
-    liftIO $ Text.IO.writeFile "build/derive_doc.html" $
-        Html.unHtml $ CallDoc.docHtml hstate doc
-
--- | Print a summary of bindings in scope, grouped by namespace and sorted by
--- shadow priority.  This is useful to see if your call is being shadowed.
---
--- If the same call shows up twice it may mean you imported the same module
--- twice.
-bindingsEqual :: CallDoc.SymbolName -> Cmd.CmdL Text
-bindingsEqual name = findBindings (==name)
-
-findBindings :: (CallDoc.SymbolName -> Bool) -> Cmd.CmdL Text
-findBindings matches = CallDoc.bindingsText
-    . CallDoc.filterCalls (\sym _call -> matches sym) <$> trackDoc
-
-trackDoc :: Cmd.CmdL CallDoc.Document
-trackDoc = do
-    (blockId, _, trackId, _) <- Selection.getInsert
-    CallDoc.track blockId trackId
 
 -- * block call
 
