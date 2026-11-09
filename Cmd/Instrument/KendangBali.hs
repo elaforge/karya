@@ -141,7 +141,7 @@ cPasangStroke sym pstroke = Derive.generator Module.instrument
         Both w l -> dispatch wadon w <> dispatch lanang l
         where
         dispatch inst note = Derive.withInstrument (inst pasang) $
-            Eval.reapplyGenerator args (toCall note)
+            Eval.delegateGenerator args (toCall note)
 
 bothCalls :: [(Expr.Symbol, PasangStroke)]
 bothCalls =

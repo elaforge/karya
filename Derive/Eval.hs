@@ -25,7 +25,8 @@ module Derive.Eval (
 
     -- * util
     , evalOne, evalOneCall, evalOneAt
-    , evalEvent, reapplyGenerator, reapplyGeneratorNormalized
+    , evalEvent
+    , delegateGenerator, delegateGeneratorNormalized
     , reapply, reapplyCall, evalPitch, evalNote, applyPitch
     , evalExpr, convertMinival
 ) where
@@ -348,19 +349,19 @@ evalEvent event = case Parse.parseExpr (Event.text event) of
 
 -- | Evaluate a generator, reusing the passed args but replacing the Symbol.
 -- Generators can use this to delegate to other generators.
-reapplyGenerator :: Derive.Callable (Derive.Generator d)
+delegateGenerator :: Derive.Callable (Derive.Generator d)
     => Derive.PassedArgs d -> Expr.Symbol -> Derive.Deriver (Stream.Stream d)
-reapplyGenerator args sym = do
+delegateGenerator args sym = do
     let ctx = Derive.passedCtx args
     call <- getGenerator sym
     applyGenerator ctx call (Derive.passedVals args)
 
--- | Like 'reapplyGenerator', but the note is given normalized time, 0--1,
+-- | Like 'delegateGenerator', but the note is given normalized time, 0--1,
 -- instead of inheriting the start and duration from the args.  This is
 -- essential if you want to shift or stretch the note.
-reapplyGeneratorNormalized :: Derive.Callable (Derive.Generator d)
+delegateGeneratorNormalized :: Derive.Callable (Derive.Generator d)
     => Derive.PassedArgs d -> Expr.Symbol -> Derive.Deriver (Stream.Stream d)
-reapplyGeneratorNormalized args = reapplyGenerator $ args
+delegateGeneratorNormalized args = delegateGenerator $ args
     { Derive.passedCtx = ctx
         { Derive.ctxEvent = Event.place 0 1 (Derive.ctxEvent ctx)
         , Derive.ctxEventEnd = 1
@@ -377,6 +378,7 @@ reapply :: Derive.CallableExpr d => Derive.Context d -> DeriveT.Expr
     -> Derive.Deriver (Stream.Stream d)
 reapply = evalExpr True
 
+-- | 'reapply' but assume a generator call.
 reapplyCall :: Derive.CallableExpr d => Derive.Context d -> Expr.Symbol
     -> [DeriveT.Term] -> Derive.Deriver (Stream.Stream d)
 reapplyCall ctx sym callArgs =

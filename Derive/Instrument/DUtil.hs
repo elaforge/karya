@@ -131,9 +131,9 @@ multipleCall calls = generator0 (Derive.CallName name)
     -- combine in the call doc.  Presumably the calls are apparent from the
     -- name.
     "Dispatch to multiple calls."
-    -- reapplyGenerator passes the same args, so if they pass a dyn arg, it
+    -- delegateGenerator passes the same args, so if they pass a dyn arg, it
     -- goes to both.
-    $ \args -> mconcatMap (Eval.reapplyGenerator args) calls
+    $ \args -> mconcatMap (Eval.delegateGenerator args) calls
     where
     name = mconcat [sym | Expr.Symbol sym <- calls]
 
@@ -162,7 +162,7 @@ doubledCall callee name place defaultTime defaultDynScale = generator name
     ) $ \(Typecheck.DefaultReal time, dynScale) -> Sub.inverting $ \args -> do
         dyn <- Call.dynamic =<< Args.realStart args
         let withDyn = Call.withDynamic (dyn * dynScale)
-        let note = Eval.reapplyGeneratorNormalized args callee
+        let note = Eval.delegateGeneratorNormalized args callee
         notes <- GraceUtil.repeatNotes note 2 time
             (Typecheck.Normalized $ if place == Before then 0 else 1) args
         case notes of
@@ -263,7 +263,7 @@ compositeCall args composites = mconcatMap (split args) composites
     split args (Composite call inst pitch controls) =
         Derive.withInstrument inst $ withPitch pitch $
         replaceControls controls $
-        Eval.reapplyGenerator args call
+        Eval.delegateGenerator args call
     withPitch p deriver = case p of
         NoPitch -> Derive.withPitch mempty deriver
         Pitch control

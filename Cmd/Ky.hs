@@ -240,8 +240,8 @@ simpleGenerator fname name expr =
     case assignSymbol expr of
         Nothing -> Sig.call0 generator
         Just sym ->
-            Sig.call (Sig.manyVals "arg" "Args parsed by reapplied call.") $
-                \_vals args -> Eval.reapplyGenerator args sym
+            Sig.call (Sig.manyVals "arg" "Args parsed by delegated call.") $
+                \_vals args -> Eval.delegateGenerator args sym
     where generator args = Eval.evalToplevel (Derive.passedCtx args) expr
 
 simpleTransformer :: Derive.CallableExpr d => FilePath -> Derive.CallName

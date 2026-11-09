@@ -120,13 +120,8 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
-  - for cFlam, I used reapplyGenerator, but missed that it keeps the same
+  * for cFlam, I used reapplyGenerator, but missed that it keeps the same
     args.  This is confusing.
-    . Then I needed this boilerplate:
-      start <- Args.realStart args
-      delay <- Call.scoreDuration start dur
-      let ctx = Derive.passedCtx args
-      Eval.reapplyCall ctx stroke1 []
   * saveStateAs from default doesn't write .ky?
     . Because it's not in SaveState.
     . What if I put in SaveState as normal, but maybe it read-only?
