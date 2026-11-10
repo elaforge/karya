@@ -434,41 +434,49 @@ instance Serialize Block.Divider where
     get = Block.Divider <$> get
 
 instance Serialize Block.View where
-    put (Block.View a b c d e f g) = putVersion 7
-        >> put a >> put b >> put c >> put d >> put e >> put f >> put g
+    put (Block.View a b c d e f) = putVersion 8
+        >> put a >> put b >> put c >> put d >> put e >> put f
     get = getVersion >>= \case
         5 -> do
             block :: Types.BlockId <- get
             rect :: Rect.Rect <- get
             trackPadding :: Int <- get
             timePadding :: Int <- get
-            status :: Map (Int, Text) Text <- get
+            _status :: Map (Int, Text) Text <- get
             trackScroll :: Types.Width <- get
             zoom :: Zoom.Zoom <- get
             selections :: Map Sel.Num OldSelection <- get
             let padding = Block.Padding trackPadding timePadding 0
-            pure $ Block.View block rect padding status trackScroll zoom
+            pure $ Block.View block rect padding trackScroll zoom
                 (upgrade <$> selections)
         6 -> do
             block :: Types.BlockId <- get
             rect :: Rect.Rect <- get
             padding :: Block.Padding <- get
-            status :: Map (Int, Text) Text <- get
+            _status :: Map (Int, Text) Text <- get
             trackScroll :: Types.Width <- get
             zoom :: Zoom.Zoom <- get
             selections :: Map Sel.Num OldSelection <- get
-            pure $ Block.View block rect padding status trackScroll zoom
+            pure $ Block.View block rect padding trackScroll zoom
                 (upgrade <$> selections)
         7 -> do
             block :: Types.BlockId <- get
             rect :: Rect.Rect <- get
             padding :: Block.Padding <- get
-            status :: Map (Int, Text) Text <- get
+            _status :: Map (Int, Text) Text <- get
             trackScroll :: Types.Width <- get
             zoom :: Zoom.Zoom <- get
             selections :: Map Sel.Num Sel.Selection <- get
-            pure $ Block.View block rect padding status trackScroll zoom
+            pure $ Block.View block rect padding trackScroll zoom
                 selections
+        8 -> do
+            block :: Types.BlockId <- get
+            rect :: Rect.Rect <- get
+            padding :: Block.Padding <- get
+            trackScroll :: Types.Width <- get
+            zoom :: Zoom.Zoom <- get
+            selections :: Map Sel.Num Sel.Selection <- get
+            pure $ Block.View block rect padding trackScroll zoom selections
         v -> badVersion "Block.View" v
         where
         upgrade (OldSelection a b c d) = Sel.Selection a b c d Sel.Positive

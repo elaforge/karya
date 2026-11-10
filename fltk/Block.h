@@ -5,9 +5,9 @@
 #pragma once
 
 /*
-      _________ block (Group) ___
-     /              |            \
-title               |           status_line (Output)
+      _________ block (Group)
+     /              |
+title               |
       ________ body (Tile) ___________________________________
      /           |           \                                \
 skel_box  skel_display  ruler_group _____________        track_group
@@ -114,9 +114,8 @@ public:
     void set_title(const char *s);
     void set_title_focus() { title.take_focus(); }
     const char *get_title() const { return title.value(); }
-    void set_status(const char *s, const Color &color) {
-        status_line.value(s);
-        status_line.color(color.fl());
+    void set_status(const char *s) {
+        skel_display.set_title(s);
     }
 
     void insert_track(int tracknum, const Tracklike &track, int width);
@@ -171,8 +170,6 @@ public:
 
     void print_debug() const;
     const char *dump() const;
-    // Just so the MsgCollector can know if the mouse is in a track.
-    int status_top() const { return status_line.y(); }
 
     bool event_in_track_area() const {
         return Fl::event_inside(&track_scroll);
@@ -189,7 +186,6 @@ private:
     // be replaced by insert_track.
 
     WrappedInput title;
-    SymbolOutput status_line;
     Fl_Tile body;
         // Dummy group to limit body tile drag to the ruler track.
         Fl_Group body_resize_group;

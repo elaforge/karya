@@ -265,13 +265,11 @@ setTitle viewId title = fltk "set_title" (viewId, title) $ do
     FFI.withText title (cSetTitle viewp)
 foreign import ccall "set_title" cSetTitle :: Ptr CView -> CString -> IO ()
 
-setStatus :: ViewId -> Text -> Color.Color -> Fltk ()
-setStatus viewId status color = fltk "set_status" (viewId, status) $ do
+setStatus :: ViewId -> Text -> Fltk ()
+setStatus viewId status = fltk "set_status" (viewId, status) $ do
     viewp <- PtrMap.get viewId
-    FFI.withText status $ \statusp -> with color $ \colorp ->
-        cSetStatus viewp statusp colorp
-foreign import ccall "set_status"
-    cSetStatus :: Ptr CView -> CString -> Ptr Color.Color -> IO ()
+    FFI.withText status $ \statusp -> cSetStatus viewp statusp
+foreign import ccall "set_status" cSetStatus :: Ptr CView -> CString -> IO ()
 
 -- | Set block-local track status.
 setDisplayTrack :: ViewId -> TrackNum -> Block.DisplayTrack -> Fltk ()

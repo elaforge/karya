@@ -174,16 +174,6 @@ test_zoom_scroll = do
         run state $ Ui.modifyZoom tViewId $ const (Zoom.Zoom 0 0)
     pure ()
 
-test_set_status :: Test
-test_set_status = do
-    state <- runSetup
-    state <- ioHuman "status set" $ run state $ do
-        Ui.setViewStatus tViewId (0, "lol") (Just "o hai")
-        Ui.setViewStatus tViewId (1, "brick") (Just "krazy")
-    _ <- ioHuman "'lol' status cleared" $ run state $ do
-        Ui.setViewStatus tViewId (0, "lol") Nothing
-    pure ()
-
 test_set_track_flags :: Test
 test_set_track_flags = do
     state <- run Ui.empty $ do

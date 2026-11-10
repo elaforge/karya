@@ -104,8 +104,11 @@ data AuxMsg = Enter | Leave | Focus | Unfocus | Shortcut | Deactivate
     | Activate | Hide | Show
     deriving (Eq, Ord, Show)
 
-data MouseState = MouseMove | MouseDrag Types.MouseButton
-    | MouseDown Types.MouseButton | MouseUp Types.MouseButton
+data MouseState
+    = MouseMove
+    | MouseDrag Types.MouseButton
+    | MouseDown Types.MouseButton
+    | MouseUp Types.MouseButton
     deriving (Eq, Ord, Show)
 data KbdState = KeyDown | KeyRepeat | KeyUp deriving (Eq, Ord, Show)
 

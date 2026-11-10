@@ -141,10 +141,6 @@ statusNote = (5, "_n")
 statusNoteText :: (SortKey, Text)
 statusNoteText = (5, "note")
 
--- | Show the source block for blocks integrated from another block.
-statusIntegrateSource :: (SortKey, Text)
-statusIntegrateSource = (8, "src")
-
 -- ** global
 
 statusSaveFile :: (SortKey, Text)
@@ -292,22 +288,6 @@ trackBg, rulerBg :: Color.Color
 trackBg = Color.white
 rulerBg = Color.rgb 1 0.85 0.5
 
--- | Default color for the block status line background.
-statusDefault :: Color.Color
-statusDefault = Color.white
-
--- | Color for the status of the root block.
-statusRoot :: Color.Color
-statusRoot = Color.rgb 1 1 0.8
-
--- | Color for the status of a block integrated from another block.
-statusIntegrateDestination :: Color.Color
-statusIntegrateDestination = Color.rgb 1 0.85 0.85
-
--- | Like 'status_integrate_destination', but for score integration.
-statusScoreIntegrateDestination :: Color.Color
-statusScoreIntegrateDestination = Color.rgb 0.85 1 0.85
-
 -- | Color of the skeleton lines.
 skeleton :: Color.Color
 skeleton = Color.black
@@ -406,7 +386,6 @@ trackTitleHeight = #const Config::Block::track_title_height
 viewBottomPadding :: Int
 viewBottomPadding =
     #const Config::Block::sb_size
-    + #const Config::Block::status_size
     + 2 -- tweak for track bevel, same as in Block::get_padding()
 
 viewLeftPadding :: Int

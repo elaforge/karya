@@ -38,7 +38,6 @@ module Ui.Block (
     , View(..)
     , view
     , Padding(..)
-    , statusColor, showStatus
     , visibleTrack, visibleTime
     , trackRect, setTrackRect
     , viewVisibleTime, viewVisibleTrack
@@ -568,30 +567,25 @@ data View = View
     { viewBlock :: BlockId
     , viewRect :: Rect.Rect
     , viewPadding :: Padding
-    -- | Contents of the status line.  Map (sortOrder, name) contents.  This
-    -- is formatted with 'showStatus' and goes in the bar at the bottom of the
-    -- window.
-    , viewStatus :: Map (Int, Text) Text
     , viewTrackScroll :: Types.Width
     , viewZoom :: Zoom.Zoom
     , viewSelections :: Map Sel.Num Sel.Selection
     } deriving (Eq, Ord, Show)
 
 instance Pretty View where
-    format (View block rect padding status tscroll zoom sels) =
+    format (View block rect padding tscroll zoom sels) =
         Pretty.record "View"
             [ ("block", Pretty.format block)
             , ("rect", Pretty.format rect)
             , ("padding", Pretty.format padding)
-            , ("status", Pretty.format status)
             , ("scroll/zoom", Pretty.format (tscroll, zoom))
             , ("selections", Pretty.format sels)
             ]
 
 instance DeepSeq.NFData View where
-    rnf (View bid rect padding status scroll zoom selections) =
-        bid `seq` rect `seq` padding `seq` status `seq` scroll
-        `seq` zoom `seq` selections `seq` ()
+    rnf (View bid rect padding scroll zoom selections) =
+        bid `seq` rect `seq` padding `seq` scroll `seq` zoom
+            `seq` selections `seq` ()
 
 -- | Construct a View, using default values for most of its fields.
 -- Don't construct views using View directly since 'State.createView'
@@ -603,7 +597,6 @@ view block blockId rect zoom = View
     -- These will be filled in when the new view emits its initial resize msg,
     -- but it should start off with the defaults.
     , viewPadding = defaultPadding block
-    , viewStatus = Map.empty
     , viewTrackScroll = 0
     , viewZoom = zoom
     , viewSelections = Map.empty
@@ -633,20 +626,6 @@ defaultPadding block = Padding
         + if Text.null (blockTitle block) then 0 else Config.blockTitleHeight
     , bottom = Config.viewBottomPadding
     }
-
--- | Figure out what color the background of the status line should be.
-statusColor :: BlockId -> Block -> Maybe BlockId -> Color.Color
-statusColor blockId block maybeRootId
-    | Just blockId == maybeRootId = Config.statusRoot
-    | Just (_, dests) <- blockIntegrated block = case dests of
-        DeriveDestinations {} -> Config.statusIntegrateDestination
-        ScoreDestinations {} -> Config.statusScoreIntegrateDestination
-    | otherwise = Config.statusDefault
-
-showStatus :: Map (Int, Text) Text -> Text
-showStatus = Text.intercalate " | " . map snd . Map.toAscList
-    -- I used to display the keys, but they take up too much space, so now
-    -- I just use them for sorting.
 
 -- | Return how much track is in view.
 visibleTime :: View -> TrackTime

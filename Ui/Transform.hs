@@ -74,7 +74,7 @@ mapBlockIds f = do
     maybeRoot <- Ui.lookupRootId
     let newRoot = fmap (Id.BlockId . f . Id.unpackId) maybeRoot
     blocks <- Ui.gets Ui.stateBlocks
-    newBlocks <- safeMapKeys "state_blocks" modify blocks
+    newBlocks <- safeMapKeys "stateBlocks" modify blocks
     views <- Ui.gets Ui.stateViews
     let newViews = Map.map
             (\v -> v { Block.viewBlock = modify $ Block.viewBlock v })

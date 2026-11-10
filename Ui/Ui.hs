@@ -46,7 +46,7 @@ module Ui.Ui (
     -- * view
     , getView, lookupView, allViewIds
     , createView, destroyView, putViews
-    , setViewStatus
+    , viewStatus
     -- ** zoom and track scroll
     , getZoom, modifyZoom, setTrackScroll, setViewRect
     , setViewPadding
@@ -343,7 +343,7 @@ put state = unsafePut state >> updateAll
 
 -- | An arbitrary modify.  It's unsafe because it doesn't check internal
 -- invariants, and inefficient because it damages all tracks.  Use more
--- specific modify_* functions, if possible.
+-- specific modify* functions, if possible.
 modify :: M m => (State -> State) -> m ()
 modify f = do
     state <- get
@@ -456,8 +456,11 @@ lookupRootId :: M m => m (Maybe BlockId)
 lookupRootId = getConfig UiConfig.configRoot
 
 setRootId :: M m => BlockId -> m ()
-setRootId blockId =
+setRootId blockId = do
+    oldRoot <- lookupRootId
     modifyConfig $ \st -> st { UiConfig.configRoot = Just blockId }
+    whenJust oldRoot (mapM_ damageView . Map.keys <=< viewsOf)
+    mapM_ damageView . Map.keys =<< viewsOf blockId
 
 -- | Unlike other State fields, you can modify Config freely without worrying
 -- about breaking invariants.  TODO except allocations have invariants.
@@ -513,8 +516,7 @@ allViewIds = gets (Map.keys . stateViews)
 --
 -- Throw if the ViewId already exists.
 createView :: M m => Id.Id -> Block.View -> m ViewId
-createView id view = do
-    view <- _updateViewStatus view
+createView id view =
     insert (Id.ViewId id) view damageView stateViews $ \views st ->
         st { stateViews = views }
 
@@ -527,25 +529,40 @@ destroyView viewId = do
 putViews :: M m => Map ViewId Block.View -> m ()
 putViews viewMap = do
     let (viewIds, views) = unzip (Map.toList viewMap)
-    views <- mapM _updateViewStatus views
-    unsafeModify $ \st -> st
-        { stateViews = Map.fromList (zip viewIds views) }
+    unsafeModify $ \st -> st { stateViews = Map.fromList (zip viewIds views) }
     mapM_ damageView viewIds
 
--- | Set a status variable on a view.
-setViewStatus :: M m => ViewId -> (Int, Text) -> Maybe Text -> m ()
-setViewStatus viewId key val = modifyView viewId $ \view -> view
-    { Block.viewStatus = Map.alter (const val) key (Block.viewStatus view) }
+-- | Compute the view status text, which now winds up in SkeletonDisplay.
+-- Having it be fully computed is less flexible than arbitrary anything, but
+-- means it can't get out of sync.
+viewStatus :: State -> ViewId -> Block.View -> Text
+viewStatus state viewId view = makeViewStatus ns mbRoot mbBlock viewId view
+    where
+    ns = UiConfig.configNamespace (stateConfig state)
+    mbRoot = UiConfig.configRoot (stateConfig state)
+    mbBlock = Map.lookup (Block.viewBlock view) $ stateBlocks state
 
-_updateViewStatus :: M m => Block.View -> m Block.View
-_updateViewStatus view = do
-    block <- getBlock (Block.viewBlock view)
-    pure $ case Block.blockIntegrated block of
-        Just (sourceBlock, _) -> view
-            { Block.viewStatus = Map.insert Config.statusIntegrateSource
-                (Id.identText sourceBlock) (Block.viewStatus view)
-            }
-        Nothing -> view
+makeViewStatus :: Id.Namespace -> Maybe BlockId -> Maybe Block.Block
+    -> ViewId -> Block.View -> Text
+makeViewStatus ns mbRoot mbBlock viewId view = mconcat $
+    [ rootS, blockS, rootS, " ", viewS
+    ] ++ case Block.blockIntegrated =<< mbBlock of
+        Nothing -> []
+        Just (sourceBlock, dests) ->
+            [" ", symbol dests, Id.identText sourceBlock]
+    where
+    -- From Sync.blockWindowTitle
+    rootS = if Just blockId == mbRoot then "•" else ""
+    blockS = Id.showShort ns (Id.unpackId blockId)
+    viewS = strip blockS $ Id.showShort ns (Id.unpackId viewId)
+    strip prefix txt = fromMaybe txt $ Text.stripPrefix prefix txt
+    blockId = Block.viewBlock view
+    symbol = \case
+        -- Actually << is used for block derive integrate, and < for block
+        -- track integrate.  Score integrate is triggered manually via
+        -- LIntegrate.scoreBlock or scoreTrack.
+        Block.DeriveDestinations {} -> "<<"
+        Block.ScoreDestinations {} -> "<"
 
 -- ** zoom and track scroll
 
@@ -689,8 +706,9 @@ setIntegratedBlock blockId integrated = do
     modifyBlock blockId $ \block ->
         block { Block.blockIntegrated = integrated }
     block <- getBlock blockId
-    requireValid ("set_integrated_block " <> pretty blockId)
+    requireValid ("setIntegratedBlock " <> pretty blockId)
         (fixIntegratedBlock blockId block)
+    mapM_ damageView . Map.keys =<< viewsOf blockId
 
 modifyIntegratedTracks :: M m => BlockId
     -> ([(TrackId, Block.TrackDestinations)]

@@ -182,9 +182,9 @@ set_title(BlockWindow *view, const char *title)
 }
 
 void
-set_status(BlockWindow *view, const char *status, Color *color)
+set_status(BlockWindow *view, const char *status)
 {
-    view->block.set_status(status, *color);
+    view->block.set_status(status);
 }
 
 void

@@ -19,10 +19,6 @@
 
 #include "Block.h"
 
-// Try to avoid running into the little resize tab on the mac.
-// Actually, it's ok if it overlaps, since it's just the status field.
-static const int mac_resizer_width = 0;
-
 // Multiply mousewheel scroll pixels by this.
 // TODO: probably it should be configurable from Local.Config, which should
 // then ship it over at boot time.
@@ -40,7 +36,7 @@ static const double mousewheel_track_scale = 3;
 static const int min_height =
     Config::Block::block_title_height
     + Config::Block::track_title_height
-    + Config::Block::skel_height + Config::Block::status_size
+    + Config::Block::skel_height
     + Config::Block::sb_size;
 static const int min_width = Config::Block::sb_size + 10;
 
@@ -55,7 +51,6 @@ Block::Block(int x, int y, int w, int h,
     Fl_Group(x, y, w, h),
 
     title(0, 0, 1, 1, true, WrappedInput::match_width),
-    status_line(0, 0, 1, 1),
     body(0, 0, 1, 1),
         body_resize_group(0, 0, 1, 1, "resize group"),
         skel_box(0, 0, 1, 1),
@@ -89,7 +84,6 @@ Block::Block(int x, int y, int w, int h,
     this->replace_ruler_track(no_ruler, 0);
 
     skel_box.box(FL_FLAT_BOX);
-    status_line.box(FL_FLAT_BOX);
     track_box.box(FL_FLAT_BOX);
     sb_box.box(FL_FLAT_BOX);
     time_sb.callback(Block::scrollbar_cb, static_cast<void *>(this));
@@ -98,7 +92,6 @@ Block::Block(int x, int y, int w, int h,
     track_tile.callback(Block::track_tile_cb, static_cast<void *>(this));
 
     skel_display.color(Config::skeleton_display_bg.fl());
-    skel_display.set_title(window_title);
 
     resizable(body);
     body.resizable(body_resize_group);
@@ -159,7 +152,6 @@ Block::resize(int x, int y, int w, int h)
 {
     int old_w = this->w();
     Fl_Group::resize(x, y, w, h);
-    status_line.size(this->w() - mac_resizer_width, status_line.h());
 
     // Only check for title height changes if width has changed.  Otherwise,
     // the position(0, 0) call in set_widget_sizes causes recursion.
@@ -198,10 +190,7 @@ Block::set_widget_sizes()
     int title_h = title.visible() ? title.text_height() : 0;
     title.resize(wx, wy, w(), title_h);
 
-    status_line.resize(
-        wx, h() - Config::Block::status_size,
-        w() - mac_resizer_width, Config::Block::status_size);
-    body.resize(wx, wy + title_h, w(), h() - title_h - status_line.h());
+    body.resize(wx, wy + title_h, w(), h() - title_h);
     body_resize_group.resize(
         body.x() + Config::Block::sb_size, body.y(),
         body.w() - Config::Block::sb_size, body.h());
@@ -376,7 +365,7 @@ Padding
 Block::get_padding() const
 {
     int left = time_sb.w();
-    int bottom = track_sb.h() + status_line.h();
+    int bottom = track_sb.h();
     int top = h() - time_sb.h() - bottom;
     // There are a few pixels of track bevel in there that don't count.
     return Padding(left, top + 2, bottom + 2);

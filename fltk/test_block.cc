@@ -562,8 +562,6 @@ main(int argc, char **argv)
         view.block.insert_track(4, Tracklike(&empty_track, &ruler), 40);
         view.block.insert_track(5, Tracklike(&track2, &ruler), 80);
 
-        view.block.set_status("ABC`tamil-i` ABC `xie`", Color::white);
-
         TrackSignal *control_tsig = control_track_signal();
         view.block.set_track_signal(3, *control_tsig);
         view.block.set_track_signal(4, *control_tsig);
@@ -588,6 +586,8 @@ main(int argc, char **argv)
         view.block.set_track_signal(1, *control_track_signal());
     }
     view.block.set_title("clocky blocky");
+    view.block.set_status("status");
+    // view.block.set_status("ABC`tamil-i` ABC `xie`");
 
     Fl::add_timeout(1, timeout_func, nullptr);
 

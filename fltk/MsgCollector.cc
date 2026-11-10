@@ -151,10 +151,7 @@ set_event_context(UiMsg::Context &c, BlockWindow *view, bool track_drag)
     Track *t = 0;
     int tracks = c.focus->block.tracks();
 
-    // This implementation means that dragging upward from the status bar
-    // will start to select tracks, which ok I think.
-    if (track_drag || Fl::event_y() < c.focus->block.status_top())
-        c.track_type = UiMsg::track_normal;
+    c.track_type = UiMsg::track_normal;
     if (c.track_type) {
         int i = 0;
         for (; i < tracks; i++) {

@@ -118,7 +118,7 @@ data View
     = CreateView
     | DestroyView
     | ViewSize Rect.Rect
-    | Status (Map (Int, Text) Text) Color.Color -- ^ background color
+    | Status Text
     | TrackScroll Types.Width
     | Zoom Zoom.Zoom
     | Selection Sel.Num (Maybe Sel.Selection)
@@ -193,8 +193,7 @@ instance Pretty View where
         CreateView -> "CreateView"
         DestroyView -> "DestroyView"
         ViewSize rect -> Pretty.constructor "ViewSize" [Pretty.format rect]
-        Status status isRoot -> Pretty.constructor "Status"
-            [Pretty.format status, Pretty.format isRoot]
+        Status status -> Pretty.constructor "Status" [Pretty.format status]
         TrackScroll width ->
             Pretty.constructor "TrackScroll" [Pretty.format width]
         Zoom zoom -> Pretty.constructor "Zoom" [Pretty.format zoom]

@@ -56,7 +56,6 @@ namespace Block {
         track_title_height = 17,
         skel_height = 16,
         sb_size = 6,
-        status_size = 16,
         // Pixels added to block.get_padding().y.  Otherwise it winds up being
         // a few pixels too small for 'ViewConfig.zoom_to_ruler' to get the
         // bottom of the ruler in sight, probably due to those all-important
@@ -75,10 +74,10 @@ namespace font_size {
         input = 12,
         // Text labels in the ruler.
         ruler = 9,
-        // Per-track status, drawn in the SkeletonDisplay.
-        track_status = 12,
+        // Size of font used by SymbolOutput
+        symbol_output = 12,
         // Title drawn in the SkeletonDisplay.
-        skeleton_title = 10,
+        skeleton_title = 12,
 
         // Keycap char for Keycaps.
         keycaps_label = 8,

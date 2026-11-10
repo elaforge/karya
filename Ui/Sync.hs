@@ -354,19 +354,15 @@ updateView trackSignals setStyle viewId Update.CreateView = do
         forM_ selnumSels $ \(selnum, tracknumsSels) ->
             forM_ tracknumsSels $ \(tracknums, sels) ->
                 BlockC.setSelection viewId selnum tracknums sels
-        BlockC.setStatus viewId (Block.showStatus (Block.viewStatus view))
-            (Block.statusColor (Block.viewBlock view) block
-                (UiConfig.configRoot (Ui.stateConfig state)))
+        BlockC.setStatus viewId $ Ui.viewStatus state viewId view
         BlockC.setZoom viewId (Block.viewZoom view)
         BlockC.setTrackScroll viewId (Block.viewTrackScroll view)
 
 updateView _ _ viewId update = case update of
     Update.DestroyView -> pure [BlockC.destroyView viewId]
     Update.ViewSize rect -> pure [BlockC.setSize viewId rect]
-    Update.Status status color ->
-        pure [BlockC.setStatus viewId (Block.showStatus status) color]
-    Update.TrackScroll offset ->
-        pure [BlockC.setTrackScroll viewId offset]
+    Update.Status status -> pure [BlockC.setStatus viewId status]
+    Update.TrackScroll offset -> pure [BlockC.setTrackScroll viewId offset]
     Update.Zoom zoom -> pure [BlockC.setZoom viewId zoom]
     Update.Selection selnum maybeSel -> pure $ (:[]) $ do
         tracks <- BlockC.tracks viewId

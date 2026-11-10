@@ -22,21 +22,19 @@ import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.Control as Control
+import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Maps as Maps
 import qualified Util.Ranges as Ranges
-import qualified Util.Lists as Lists
 
 import qualified App.Config as Config
 import qualified Derive.Deriver.Monad as Derive
 import qualified Ui.Block as Block
-import qualified Ui.Color as Color
 import qualified Ui.Event as Event
 import qualified Ui.Events as Events
 import qualified Ui.Sel as Sel
 import qualified Ui.Track as Track
 import qualified Ui.Ui as Ui
-import qualified Ui.UiConfig as UiConfig
 import qualified Ui.Update as Update
 
 import           Global
@@ -192,9 +190,12 @@ diffView st1 st2 viewId view1 view2 = do
     let unequal f = unequalOn f view1 view2
     when (unequal Block.viewRect) $
         emit $ Update.ViewSize (Block.viewRect view2)
-    let color = statusColor st2 view2
-    when (unequal Block.viewStatus || statusColor st1 view1 /= color) $
-        emit $ Update.Status (Block.viewStatus view2) color
+    let oldStatus = Ui.viewStatus st1 viewId view1
+    let newStatus = Ui.viewStatus st2 viewId view2
+    -- This is less efficient because I compute it any time there is any
+    -- change.  I think it doesn't matter, but if it did I could bring back
+    -- Block.viewStatus and cache it there.
+    when (oldStatus /= newStatus) $ emit $ Update.Status newStatus
     when (unequal Block.viewTrackScroll) $
         emit $ Update.TrackScroll (Block.viewTrackScroll view2)
     when (unequal Block.viewZoom) $
@@ -203,14 +204,6 @@ diffView st1 st2 viewId view1 view2 = do
     -- If the view doesn't have a block I should have failed long before here.
     mapM_ (uncurry (diffSelection emit))
         (Maps.pairs (Block.viewSelections view1) (Block.viewSelections view2))
-
-statusColor :: Ui.State -> Block.View -> Color.Color
-statusColor state view =
-    case Map.lookup blockId (Ui.stateBlocks state) of
-        Just block -> Block.statusColor blockId block
-            (UiConfig.configRoot (Ui.stateConfig state))
-        Nothing -> Config.statusDefault
-    where blockId = Block.viewBlock view
 
 diffSelection :: (Update.View -> DiffM ())
     -> Sel.Num -> Lists.Paired Sel.Selection Sel.Selection -> DiffM ()

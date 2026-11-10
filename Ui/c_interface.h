@@ -53,7 +53,7 @@ void bring_to_front(BlockWindow *view);
 void set_config(BlockWindow *view, BlockConfig *config);
 void set_skeleton(BlockWindow *view, SkeletonConfig *skel);
 void set_title(BlockWindow *view, const char *title);
-void set_status(BlockWindow *view, const char *status, Color *color);
+void set_status(BlockWindow *view, const char *status);
 void set_display_track(BlockWindow *view, int tracknum, DisplayTrack *dtrack);
 
 void floating_open(BlockWindow *view, int tracknum, double pos,

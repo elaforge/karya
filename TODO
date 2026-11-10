@@ -143,10 +143,9 @@ UNSORTED
     HasCallStack backtrace:
       throwIO, called at ./Control/Concurrent/Async/Internal.hs:681:24 in
       sync-2.2.6-5d66ea65:Control.Concurrent.Async.Internal
-  - yellow color for status for root id no longer updating
-    Not sure I want to keep it anyway, but I do want a root indicator.
-    . Put in the skeleton background?  Or a letter in the edit box?
-    . Or just put the name in global status?
+  - rename block by double clicking on skeleton display?
+    . Mouse: MouseDown 1 [] (42,23) click: True 1 {focus=(vid "untitled/b1.v1")}
+    . I'll need a floating input.
   - Sometimes repl just crashes with interrupt:
     repl: Uncaught exception
       haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:
@@ -1922,7 +1921,7 @@ window management:
       Possible refactor is to accumulate Updates directly in UiDamage.
   - Unclear what to do on linux.  Perhaps they all go to logview, which should
     now tile with the rest.
-  + then remove the status bar
+  * then remove the status bar
     . I'd lose statusColor: Config.statusRoot for root
       DeriveDestinations -> Config.statusIntegrateDestination
       ScoreDestinations -> Config.statusScoreIntegrateDestination
@@ -1933,6 +1932,22 @@ window management:
           (Id.identText sourceBlock) (Block.viewStatus view)
       }
     . Harder to find a place for this, but do I need it?
+    . What if I put a * in front of the name for root?  Then when I add the
+      ability to edit from the UI, put a * in to make it root?
+    . This would require block-id updates to the ui.
+    . Essentially this moves status bar to the skeleton spot.
+    . In fact I could just change Ui.setViewStatus to that, and include
+      BlockId via that.
+    * update Block.viewStatus
+    * Use the same block-id - view-id format as current?
+      . It's from Sync.blockWindowTitle
+    * make it sync to fltk like status did
+    . It seems kind of more cluttered and harder to read.
+      The font is the same size though, and it's not tucked at the bottom.
+      Pink is not very satisfactory as a focus indicator.  It would be more
+      normal to dim the whole window slightly.
+    * Brighter colors seem to help.
+
   - what about logview?  It seems to want to be at the bottom
     . Could make it just a window inside seq, have it tile with the rest.
     . But then I need some amount of horizontal tiling.  I suppose I could

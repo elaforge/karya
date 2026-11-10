@@ -250,7 +250,7 @@ SkeletonDisplay::draw()
     }
 
     // Draw status letters.
-    fl_font(Config::font + FL_BOLD, Config::font_size::track_status);
+    fl_font(Config::font + FL_BOLD, Config::font_size::skeleton_title);
     for (int i = 0; i < ntracks; i++) {
         std::string str;
         if (tracks[i].status.c1)

@@ -71,8 +71,8 @@ setSkeleton viewId skel integrateEdges = fltk $ pure ()
 setTitle :: ViewId -> Text -> Fltk ()
 setTitle viewId title = fltk $ pure ()
 
-setStatus :: ViewId -> Text -> Color.Color -> Fltk ()
-setStatus viewId status color = fltk $ pure ()
+setStatus :: ViewId -> Text -> Fltk ()
+setStatus viewId status = fltk $ pure ()
 
 setDisplayTrack :: ViewId -> TrackNum -> Block.DisplayTrack -> Fltk ()
 setDisplayTrack viewId tracknum dtrack = fltk $ pure ()

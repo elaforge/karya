@@ -605,10 +605,7 @@ data State = State
     , stateKeycaps :: Maybe KeycapsState
     , stateKeycapsUpdate :: Maybe KeycapsUpdate
 
-    -- | This is similar to 'Ui.Block.viewStatus', except that it's global
-    -- instead of per-view.  So changes are logged with a special prefix so
-    -- logview can catch them.  Really I only need this map to suppress log
-    -- spam.
+    -- | Synced to the global status display, which is the menubar on OSX.
     , stateGlobalStatus :: Map (SortKey, Text) Text
     , statePlay :: PlayState
     , stateHooks :: Hooks

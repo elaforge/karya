@@ -283,8 +283,7 @@ stripUnsaved viewsOnly state = state
     }
     where
     clearView view = view
-        { Block.viewStatus = mempty
-        , Block.viewSelections =
+        { Block.viewSelections =
             -- Non-insert selections indicate ephemeral state.
             maybe mempty (Map.singleton Config.insertSelnum) $
                 Map.lookup Config.insertSelnum (Block.viewSelections view)
