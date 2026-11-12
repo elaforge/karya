@@ -61,7 +61,7 @@ attributeMap = Common.attributeMap
 
 convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.ConvertMap
-    { dynRange = (0.4, 1.15)
+    { dynRange = (0.6, 1)
     , naturalNn = Just $ \case
         Thom -> 65 -- my thoppi was too high, this lowers it
         _ -> naturalNn

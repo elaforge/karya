@@ -199,8 +199,6 @@ UNSORTED
     . So, Drums.Stroke must either be unique
   - I ran into a problem where auto skeleton doesn't like to put
     two note tracks under one dyn track.
-  - BTW what is this call map and what is it for?  Some integrate reversal
-    thing?
   - mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
     . Should be possible like ,-dyn = xyz?
     . Would be, except: equal: tried to assign to invalid symbol name: ',-dyn'
@@ -230,7 +228,7 @@ UNSORTED
       what it did get.
     . Just remind in the error that they may have been filtered.
   dynamics:
-    - mridangam: accent and weak not useful because they're too extreme
+    + mridangam: accent and weak not useful because they're too extreme
       . I think this is probably dyn curve is not right.
       . What if I compare to kontakt?
       . Definitely less useful than say pianoteq.

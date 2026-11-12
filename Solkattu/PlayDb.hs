@@ -21,6 +21,6 @@ play akshara i mbIndex = playScore akshara korvai
 playScore :: RealTime -> Korvai.Score -> IO Bool
 playScore akshara score = do
     printScore score
-    Play.play_m akshara $ case score of
+    Play.playM akshara $ case score of
         Korvai.Single k -> k
         Korvai.Tani _ _parts -> error "tani not supported yet"

@@ -80,3 +80,19 @@ articulation will be inconsistent.  In the end the only way is to just use them,
 and when you discover some sample pops out alarmingly, apply a specific fix.
 In those cases, I sometimes have a map of exceptions that can tweak individual
 samples or pitches.
+
+# drums
+
+Because drum strokes rely heavily on dynamic levels, my technique for sampling
+is to try to record a smoothly increasing set of samples.  Then they are all
+normalized, which in theory should create all the same perceptual loudness
+but of course doesn't really.  Then I can choose one based on dynamic, and
+scale it as well
+
+Since this removes variations in favor of many dynamic splits, I recover
+variation with 'Drum.variableDynamic', which will borrow samples from a
+range of neighbor dynamics.
+
+Note this all depends on normalization creating perceptually same loudness
+samples, which is not really true, so it's not ideal.  But it's a lot less
+work than hand-tuning each individual sample.

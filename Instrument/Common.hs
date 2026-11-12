@@ -61,8 +61,11 @@ tags = Lens.lens commonTags (\r a -> r { commonTags = a })
 doc = Lens.lens commonDoc (\r a -> r { commonDoc = a })
 flags = Lens.lens commonFlags (\r a -> r { commonFlags = a })
 callMap = Lens.lens commonCallMap (\r a -> r { commonCallMap = a })
+
 -- | Map attributes to the names of the calls they should map to.  This
 -- is used by the integrator to turn score events into UI events.
+-- This is a specific hack that's pretty much just for drums, which
+-- use attributes to address the specific stroke.
 type CallMap = Map Attrs.Attributes Expr.Symbol
 
 common :: code -> Common code
@@ -79,11 +82,11 @@ instance Pretty code => Pretty (Common code) where
     format (Common code env tags doc flags callMap) =
         Pretty.record "Instrument"
             [ ("code", Pretty.format code)
-            , ("restricted_environ", Pretty.format env)
+            , ("environ", Pretty.format env)
             , ("tags", Pretty.format tags)
             , ("doc", Pretty.format doc)
             , ("flags", Pretty.format flags)
-            , ("call_map", Pretty.format callMap)
+            , ("callMap", Pretty.format callMap)
             ]
 
 data Flag =
