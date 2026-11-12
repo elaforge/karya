@@ -555,17 +555,21 @@ interleaveV vs = V.create $ do
 
 -- | Synchronize block size for two streams.  If one stream runs out ahead of
 -- the other, it will emit Nothings.
+--
+-- Once a stream ends, replace it with an empty one.  Streams don't memoize
+-- their effects, so pulling the original again would re-run the EOF, which
+-- for a file means reading a closed handle.
 synchronize :: forall m rate chan1 chan2.
     (Monad m, KnownNat chan1, KnownNat chan2)
     => Audio m rate chan1 -> Audio m rate chan2
     -> S.Stream (S.Of (Maybe Block, Maybe Block)) m ()
 synchronize audio1 audio2 = S.unfoldr unfold (_stream audio1, _stream audio2)
     where
-    unfold (a1, a2) = recons a1 a2 <$> ((,) <$> S.uncons a1 <*> S.uncons a2)
-    recons a1 a2 = \case
+    unfold (a1, a2) = recons <$> ((,) <$> S.uncons a1 <*> S.uncons a2)
+    recons = \case
         (Nothing, Nothing) -> Left ()
-        (Just (b1, as1), Nothing) -> Right ((Just b1, Nothing), (as1, a2))
-        (Nothing, Just (b2, as2)) -> Right ((Nothing, Just b2), (a1, as2))
+        (Just (b1, as1), Nothing) -> Right ((Just b1, Nothing), (as1, pure ()))
+        (Nothing, Just (b2, as2)) -> Right ((Nothing, Just b2), (pure (), as2))
         (Just (b1, as1), Just (b2, as2)) -> Right $
             case compare frames1 frames2 of
                 LT -> ((Just b1, Just pre2), (as1, S.cons post2 as2))
@@ -669,8 +673,9 @@ zeroPadN :: Monad m => Frames -> NAudio m rate -> NAudio m rate
 zeroPadN size_ naudio = naudio { _nstream = S.unfoldr unfold (_nstream naudio) }
     where
     unfold audio = S.uncons audio >>= pure . \case
+        -- As in 'synchronize', don't pull the exhausted stream again.
         Nothing ->
-            Right (replicate (_nchannels naudio) (Constant size 0), audio)
+            Right (replicate (_nchannels naudio) (Constant size 0), pure ())
         Just (blocks, audio) -> Right (map pad blocks, audio)
     pad (Constant count val) | val == 0 = Constant (max size count) 0
     pad block

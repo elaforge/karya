@@ -255,9 +255,12 @@ resampleBlock chan rate state start maxFrames prevSegment segment audio = do
     -- lots of state inside so it would only work if preceding audio was all
     -- 0, and in that case I probably will be prepend the silence before
     -- resampling.
-    next audio =
-        either (const (Nothing, audio)) (first (Just . Audio.blockVector)) <$>
-        lift (S.next audio)
+    -- On EOF, return the terminated stream rather than the original one,
+    -- since re-running the original would repeat the EOF effects, namely
+    -- reading a closed file handle.
+    next audio = lift (S.next audio) >>= pure . \case
+        Left r -> (Nothing, pure r)
+        Right (block, audio) -> (Just (Audio.blockVector block), audio)
     toFrames = Audio.secondsToFrames rate . RealTime.toSeconds
     toSeconds = RealTime.seconds . Audio.framesToSeconds rate
 

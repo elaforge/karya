@@ -104,15 +104,15 @@ addNow frames config = config { Resample._now = frames + Resample._now config }
 
 applyEnvelope :: IO () -> RealTime -> Signal.Signal -> AUtil.Audio
     -> AUtil.Audio
-applyEnvelope close start sig
-    | Just val <- Signal.constantValFrom start sig =
-        if ApproxEq.eq 0.01 val 1 then id
-            else Audio.gain (AUtil.dynToLinear (Num.d2f val))
-    | otherwise = AUtil.volume $ clipEnd $ realizeSignal start sig
+applyEnvelope close start envelope audio
+    | Just val <- Signal.constantValFrom start envelope =
+        if ApproxEq.eq 0.01 val 1 then audio
+            else Audio.gain (AUtil.dynToLinear (Num.d2f val)) audio
+    | otherwise = AUtil.volume (realizeSignal start envelope) (clipEnd audio)
     where
     clipEnd = maybe id
         (Audio.takeCloseS (liftIO close) . RealTime.toSeconds)
-        (envelopeDuration start sig)
+        (envelopeDuration start envelope)
 
 applyPan :: RealTime -> Signal.Signal -> AUtil.Audio -> AUtil.Audio
 applyPan start sig

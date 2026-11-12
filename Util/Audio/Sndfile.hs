@@ -10,12 +10,14 @@ module Util.Audio.Sndfile (
     , ignoreEnoent
     , module Sndfile
 ) where
+import qualified Control.Concurrent.MVar as MVar
 import qualified Control.Exception as Exception
 import qualified Data.IORef as IORef
 import qualified Data.List as List
 import qualified Sound.File.Sndfile as Sndfile
-import           Sound.File.Sndfile
-       hiding (Handle, openFile, hInfo, hClose, hSeek, hGetBuffer, hPutBuffer)
+import           Sound.File.Sndfile hiding
+    (Handle, openFile, hInfo, hClose, hSeek, hGetBuffer, hPutBuffer)
+import qualified System.IO.Unsafe as Unsafe
 
 import           Global
 
@@ -34,7 +36,7 @@ instance Show Handle where
 
 openFile :: FilePath -> IOMode -> Info -> IO Handle
 openFile fname mode info = withFilename "openFile" fname $ do
-    hdl <- Sndfile.openFile fname mode info
+    hdl <- withGlobalLock $ Sndfile.openFile fname mode info
     open <- IORef.newIORef True
     pure $ Handle fname open hdl
 
@@ -46,13 +48,27 @@ hClose hdl = whenM (IORef.readIORef (_isOpen hdl)) $ do
     IORef.atomicWriteIORef (_isOpen hdl) False
     -- hsndfile is buggy and calls sf_error(nullptr) after closing the handle,
     -- which gets any previous error that might still be in a static variable.
-    Sndfile.hClose (_handle hdl)
+    withGlobalLock (Sndfile.hClose (_handle hdl))
         `Exception.catch` \(_exc :: Sndfile.Exception) -> pure ()
+
+-- | libsndfile reports open failures through process-global variables
+-- (sf_errno, sf_syserr), and hsndfile reads them in 'Sndfile.openFile' and
+-- 'Sndfile.hClose' via sf_error(NULL).  With concurrent opens and closes on
+-- different threads, one thread can see or clobber another's error, so
+-- serialize them.  Per-handle operations (read, seek) don't touch the globals
+-- and don't need the lock.
+withGlobalLock :: IO a -> IO a
+withGlobalLock = MVar.withMVar globalLock . const
+
+{-# NOINLINE globalLock #-}
+globalLock :: MVar.MVar ()
+globalLock = Unsafe.unsafePerformIO $ MVar.newMVar ()
 
 hSeek :: Handle -> Count -> IO Count
 hSeek hdl count
     | 0 <= count && count <= hFrames hdl =
-        Sndfile.hSeek (_handle hdl) AbsoluteSeek count
+        checkHandle "hSeek" hdl $
+            Sndfile.hSeek (_handle hdl) AbsoluteSeek count
     -- Otherwise libsndfile will throw a much more confusing error:
     -- "Internal psf_fseek() failed."
     -- It's ok to seek to the end of the file though, and that happens when the
@@ -65,11 +81,18 @@ hFrames :: Handle -> Count
 hFrames = Sndfile.frames . Sndfile.hInfo . _handle
 
 hGetBuffer :: (Sample e, Buffer a e) => Handle -> Count -> IO (Maybe (a e))
-hGetBuffer hdl count = withFilename "hGetBuffer" (_filename hdl) $
+hGetBuffer hdl count = checkHandle "hGetBuffer" hdl $
     Sndfile.hGetBuffer (_handle hdl) count
 
 hPutBuffer :: (Sample e, Buffer a e) => Handle -> a e -> IO Count
-hPutBuffer hdl buf = Sndfile.hPutBuffer (_handle hdl) buf
+hPutBuffer hdl buf = checkHandle "hPutBuffer" hdl $
+    Sndfile.hPutBuffer (_handle hdl) buf
+
+-- * util
+
+checkHandle :: String -> Handle -> IO a -> IO a
+checkHandle operation hdl =
+    withFilename operation (_filename hdl) . checkOpen hdl
 
 -- | Sndfile's errors don't include the filename.
 withFilename :: String -> FilePath -> IO a -> IO a
@@ -94,3 +117,8 @@ ignoreEnoent = ignoreError $ \case
 ignoreError :: Exception.Exception e => (e -> Bool) -> IO a -> IO (Maybe a)
 ignoreError ignore action = Exception.handleJust (guard . ignore)
     (const (pure Nothing)) (fmap Just action)
+
+checkOpen :: Handle -> IO a -> IO a
+checkOpen hdl action =
+    ifM (IORef.readIORef (_isOpen hdl)) action $
+        Exception.throwIO $ Sndfile.Exception "handle is closed"
