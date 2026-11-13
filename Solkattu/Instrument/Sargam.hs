@@ -114,7 +114,7 @@ toScore durStrokes = (noteTrack, [("*", pitchTrack)])
         [ (start, 0, scorePitch (_pitch (Realize._stroke note)))
         | (start, Just note) <- zip starts (map noteOf strokes)
         ]
-    (durs, strokes) = unzip durStrokes
+    (durs, strokes) = unzip $ concat durStrokes
     starts = scanl (+) 0 durs
 
 noteOf :: Realize.Note a -> Maybe (Realize.Stroke a)

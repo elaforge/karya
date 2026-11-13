@@ -6918,6 +6918,28 @@ REPL: repl:
     . https://gitlab.haskell.org/haskell/ghc-api-compat
 
 solkattu:
+  * playM is messed up by final strokes
+    . Play.toNoteTrack -> ToScore.fromStrokes
+    . I need the special case where either the final note doesn't consume
+      time, or I just omit it.  First is better.
+    . Would have to infer it like Format does, it's a stroke that lands on
+      sam and is the final note with only rests after it.
+    . I would want it to set Duration = 0, from S.withDurations.
+    . Format.formatFinalAvartanam
+    . This must be done much higher, at Korvai.realize, because it needs to
+      know last note of a section, before they are flattened out.
+    . -> S.Flat (Realize.Group (Realize.Stroke stroke)) (Realize.Note stroke)
+    . What are the durations of these?
+      It's from HasMatras
+    . Or keep sections in ToScore
+    . It seems complicated to figure out, can't I have realize do it or
+      something?  Like put a flag on final strokes on sam?
+    . I guess it wouldn't help formatFinalAvartanam because this is a textual
+      unwrapping.
+    . Though it could centralize the dropping trailing spaces...
+  - figure out Matra vs Tatum
+    . Matra is the nadai per akshara.  But since I reduce to the smallest step
+      for notating, that should be called Tatum.
   - add a bpm range annotation
     . This is sort of more dynamic, in that it's to do with my practice,
       but isn't all of it?

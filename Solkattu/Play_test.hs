@@ -12,6 +12,7 @@ import qualified Instrument.InstT as InstT
 import qualified Solkattu.Dsl.Mridangam as M
 import qualified Solkattu.Korvai as Korvai
 import qualified Solkattu.Play as Play
+import qualified Solkattu.PlayDb as PlayDb
 import qualified Solkattu.Tala as Tala
 
 import qualified Ui.Ui as Ui
@@ -20,6 +21,12 @@ import qualified Ui.UiTest as UiTest
 import           Global
 import           Util.Test
 
+
+test_playDb :: Test
+test_playDb = do
+    -- Force PlayDb to compile, just for typechecking.
+    let _ = PlayDb.play
+    equal 1 1
 
 test_to_state :: Test
 test_to_state = do
@@ -57,7 +64,7 @@ extract = snd . fst . snd . head . UiTest.dumpBlocks
 toState :: M.Sequence -> Either Text Ui.State
 toState =
     Play.toState Korvai.IMridangam
-        (InstT.Qualified "sampler" "mridangam-d") "" 1
+        (InstT.Qualified "sampler" "mridangam-d") "" 60
     . M.korvaiS1 tala4
 
 tala4 :: Tala.Tala

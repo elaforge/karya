@@ -14,13 +14,13 @@ import           Solkattu.Db
 import           Types
 
 
-play :: RealTime -> Int -> Maybe Int -> IO Bool
-play akshara i mbIndex = playScore akshara korvai
+play :: Double -> Int -> Maybe Int -> IO Bool
+play bpm i mbIndex = playScore bpm korvai
     where korvai = maybe id index mbIndex $ snd $ Db.scores !! i
 
-playScore :: RealTime -> Korvai.Score -> IO Bool
-playScore akshara score = do
+playScore :: Double -> Korvai.Score -> IO Bool
+playScore bpm score = do
     printScore score
-    Play.playM akshara $ case score of
+    Play.playM bpm $ case score of
         Korvai.Single k -> k
         Korvai.Tani _ _parts -> error "tani not supported yet"

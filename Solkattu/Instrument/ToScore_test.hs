@@ -31,7 +31,7 @@ test_toScore = do
 run :: G.StrokeMap Mridangam.Stroke -> Format.Abstraction -> G.Sequence
     -> [ToScore.Event]
 run smap abstraction =
-    fst . ToScore.fromStrokes ToScore.toScore
+    fst . ToScore.fromStrokes ToScore.toScore 16 . (:[])
     . Format.makeGroupsAbstractScore abstraction
     . realize smap
 

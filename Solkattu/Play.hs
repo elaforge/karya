@@ -38,7 +38,6 @@ import qualified Derive.ShowVal as ShowVal
 import qualified Instrument.Inst as Inst
 import qualified Instrument.InstT as InstT
 import qualified Perform.Pitch as Pitch
-import qualified Perform.RealTime as RealTime
 import qualified Solkattu.Instrument.ToScore as ToScore
 import qualified Solkattu.Korvai as Korvai
 import qualified Solkattu.Realize as Realize
@@ -53,6 +52,7 @@ import qualified Ui.Block as Block
 import qualified Ui.Event as Event
 import qualified Ui.Events as Events
 import qualified Ui.GenId as GenId
+import qualified Ui.ScoreTime as ScoreTime
 import qualified Ui.Track as Track
 import qualified Ui.Ui as Ui
 import qualified Ui.UiConfig as UiConfig
@@ -61,18 +61,25 @@ import           Global
 import           Types
 
 
+type BPM = Double
+
 -- | Play mridangam realization for the korvai.
-playM :: RealTime -- ^ akshara dur
-    -> Korvai.Korvai -> IO Bool
-playM = playInstrument Korvai.IMridangam
+playM :: BPM -> Korvai.Korvai -> IO Bool
+playM bpm = playInstrument Korvai.IMridangam
     (InstT.Qualified "sampler" "mridangam-d")
     "# = (natural) | dyn = .75"
+    bpm
+
+-- TODO use ky instruments:
+-- instruments =
+--     >instrument sampler/mridangam-d [ms] im
+--     >metronome sampler/metronome [ms] im
 
 -- | Show the generated UI state.
-printM :: RealTime -> Korvai.Korvai -> Either Text Simple.State
-printM aksharaDur korvai =
+printM :: BPM -> Korvai.Korvai -> Either Text Simple.State
+printM bpm korvai =
     merge $ dump <$> toState Korvai.IMridangam
-        (InstT.Qualified "sampler" "mridangam-d") "" aksharaDur korvai
+        (InstT.Qualified "sampler" "mridangam-d") "" bpm korvai
     where
     dump state = Ui.eval state Simple.dumpState
     merge = \case
@@ -80,15 +87,18 @@ printM aksharaDur korvai =
         Right (Left e) -> Left $ pretty e
         Right (Right x) -> Right x
 
+bpmToAkshara :: BPM -> ScoreTime
+bpmToAkshara bpm = (60 / ScoreTime.fromDouble bpm)
+
 playInstrument
     :: ( Solkattu.Notation stroke, Expr.ToExpr (Realize.Stroke stroke)
        , Ord stroke
        )
     => Korvai.Instrument stroke
-    -> InstT.Qualified -> Text -> RealTime -> Korvai.Korvai -> IO Bool
-playInstrument instrument imInstrument transform aksharaDur korvai = do
+    -> InstT.Qualified -> Text -> BPM -> Korvai.Korvai -> IO Bool
+playInstrument instrument imInstrument transform bpm korvai = do
     state <- either errorIO pure $
-        toState instrument imInstrument transform aksharaDur korvai
+        toState instrument imInstrument transform bpm korvai
     (procs, outputDir) <- deriveToDisk "solkattu" state
     Log.debug $ "procs: " <> showt procs <> " out_dir: " <> txt outputDir
     playProcs procs outputDir
@@ -143,17 +153,17 @@ loadCmdState = Cmd.initialState <$> DeriveSaved.cmdConfig db
 -- * toState
 
 -- | Realize and convert to Ui.State.
-toState :: (Solkattu.Notation stroke, Expr.ToExpr (Realize.Stroke stroke),
-        Ord stroke)
+toState ::
+    (Solkattu.Notation stroke, Expr.ToExpr (Realize.Stroke stroke), Ord stroke)
     => Korvai.Instrument stroke
-    -> InstT.Qualified -> Text -> RealTime -> Korvai.Korvai
+    -> InstT.Qualified -> Text -> BPM -> Korvai.Korvai
     -> Either Text Ui.State
-toState instrument imInstrument transform aksharaDur_ korvai = do
+toState instrument imInstrument transform bpm korvai = do
     results <- sequence $ Korvai.realize instrument korvai
-    let (strokes, _warnings) = first concat $ unzip results
+    let (sections, _warnings) = unzip results
     -- Leave the warnings for the realize call.
     let notes = toNoteTrack (Korvai.instToScore instrument) aksharaDur
-            strokes
+            (Talas.aksharas (Korvai.korvaiTala korvai)) sections
     let end = case notes of
             NoteTrack _ events _ -> Events.timeEnd events
     first pretty $ makeState imInstrument transform $ map makeTracks
@@ -162,15 +172,17 @@ toState instrument imInstrument transform aksharaDur_ korvai = do
             talaMetronome (Korvai.korvaiTala korvai) aksharaDur end
         ]
     where
-    aksharaDur = RealTime.toScore aksharaDur_
+    aksharaDur = bpmToAkshara bpm
 
 makeState :: InstT.Qualified -> Text -> [[Track.Track]]
     -> Either Ui.Error Ui.State
 makeState instrument transform trackGroups = Ui.exec Ui.empty $ do
     bid <- GenId.blockId Nothing
     let title = Text.intercalate " | " $ filter (not . Text.null)
+            -- TODO what is inst=instrument for?
             [ "inst = " <> ShowVal.showVal instName
             , transform
+            -- TODO awkward hardcoding for mridangam
             , "scale = just-r"
             , "key = d-maj"
             -- , "just-base = (hz (<-#))"
@@ -180,9 +192,9 @@ makeState instrument transform trackGroups = Ui.exec Ui.empty $ do
             ]
     bid <- Ui.createBlock bid title []
     Ui.setRootId bid
-    tids <- forM (concat trackGroups) $ \t -> do
+    tids <- forM (concat trackGroups) $ \track -> do
         tid <- GenId.trackId bid
-        Ui.createTrack tid t
+        Ui.createTrack tid track
     Ui.insertTrack bid 0 $ Block.track (Block.RId Ui.noRuler) 40
     mapM_ (Ui.insertTrack bid 999 . blockTrack) tids
     -- Ui.setSkeleton bid $ Skeleton.make $ noteTrackEdges trackGroups
@@ -235,13 +247,13 @@ controlToTitle control = case control of
     Control c -> ParseTitle.controlToTitle $ ScoreT.untyped c
     Pitch scaleId -> ParseTitle.scaleToTitle scaleId
 
-toNoteTrack :: ToScore.ToScore stroke -> TrackTime
-    -> [S.Flat g (Realize.Note stroke)] -> NoteTrack
-toNoteTrack toScore aksharaDur strokes =
+toNoteTrack :: ToScore.ToScore stroke -> TrackTime -> Tala.Akshara
+    -> [[S.Flat g (Realize.Note stroke)]] -> NoteTrack
+toNoteTrack toScore aksharaDur avartanam sections =
     NoteTrack ScoreT.emptyInstrument (mkEvents notes) controlTracks
     where
     controls :: [(Text, [ToScore.Event])]
-    (notes, controls) = ToScore.fromStrokes toScore strokes
+    (notes, controls) = ToScore.fromStrokes toScore avartanam sections
     pitches = fromMaybe [] $ lookup "*" controls
     pitchTrack
         | null pitches = Nothing
@@ -266,10 +278,11 @@ talaMetronome :: Talas.Tala -> TrackTime -> TrackTime
     -> [(TrackTime, TrackTime, Text, Double)]
 talaMetronome (Talas.Hindustani _) _ _ = error "hindustani not implemented"
 talaMetronome (Talas.Carnatic tala) aksharaDur end =
-        takeWhile (\(s, _, _, _) -> s < end)
-    [ (s, 0, pitch, dyn)
-    | (s, Just (pitch, dyn)) <- zip (Lists.range_ 0 aksharaDur) (cycle pattern)
-    ]
+    takeWhile (\(s, _, _, _) -> s < end)
+        [ (s, 0, pitch, dyn)
+        | (s, Just (pitch, dyn))
+            <- zip (Lists.range_ 0 aksharaDur) (cycle pattern)
+        ]
     where
     pattern = concatMap make (Tala._angas tala)
     make = \case

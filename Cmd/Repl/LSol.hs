@@ -114,7 +114,7 @@ toNoteTrack toScore stretch shift strokes =
     ModifyNotes.NoteTrack (mkEvents notes) controlTracks
     where
     controls :: [(Text, [ToScore.Event])]
-    (notes, controls) = ToScore.fromStrokes toScore strokes
+    (notes, controls) = ToScore.fromStrokes toScore 0 [strokes]
     pitches = fromMaybe [] $ lookup "*" controls
     pitchTrack = if null pitches then Nothing
         else Just (ModifyNotes.Pitch Pitch.emptyScale, mkEvents pitches)
