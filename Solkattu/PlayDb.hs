@@ -11,7 +11,6 @@ import qualified Solkattu.Korvai as Korvai
 import qualified Solkattu.Play as Play
 
 import           Solkattu.Db
-import           Types
 
 
 play :: Double -> Int -> Maybe Int -> IO Bool

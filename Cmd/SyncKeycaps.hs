@@ -10,8 +10,8 @@ import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
-import qualified Util.Rect as Rect
 import qualified Util.Lists as Lists
+import qualified Util.Rect as Rect
 import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.EditUtil as EditUtil
@@ -63,15 +63,18 @@ update = whenJustM (Cmd.gets Cmd.stateKeycaps) $ \oldState -> do
             (Keycaps.resolveBindings layout bindings)
 
 setUpdate :: Cmd.M m => Cmd.KeycapsUpdate -> m ()
-setUpdate kcUpdate = Cmd.modify $ \st ->
-    st { Cmd.stateKeycapsUpdate = Just kcUpdate }
+setUpdate kcUpdate =
+    Cmd.modify $ \st ->
+        st { Cmd.stateKeycapsUpdate = Just kcUpdate }
 
 layout :: KeycapsT.Layout
 layout = Keycaps.makeLayout Keycaps.macLabels
 
 keycapsState :: Cmd.M m => m Cmd.KeycapsState
 keycapsState = do
-    kcMods <- Cmd.gets $ keyMods . Cmd.stateKeysDown
+    -- Keybindings don't change due to mouse down, so omit them for now.
+    kcMods <- Set.filter ((== Nothing) . Key.toMouse) <$>
+        Cmd.gets Cmd.stateModifiers
     kcOctave <- Cmd.gets $ Cmd.stateKbdEntryOctave . Cmd.stateEdit
     kcIsKbdEntry <- Cmd.isKbdEntry
     -- This could fail if there is no focused block.
@@ -92,10 +95,6 @@ keycapsState = do
         , kcTrackType, kcInstrument, kcScaleId
         }
 
-keyMods :: Map Cmd.Modifier Cmd.Modifier -> Set Cmd.Modifier
-keyMods keysDown =
-    Set.fromList [Cmd.KeyMod m | Cmd.KeyMod m <- Map.keys keysDown]
-
 -- | Get the applicable bindings for the KeycapsState.
 --
 -- This duplicates Cmd.Track, and the checks duplicate the checks inside
@@ -107,10 +106,7 @@ keyMods keysDown =
 -- But the duplication means that the keycaps can be inaccurate, especially the
 -- exact shadowing situtaion may be incorrect.
 getBindings :: Cmd.M m => Cmd.KeycapsState -> m KeycapsT.Bindings
-getBindings (Cmd.KeycapsState
-        { kcMods, kcOctave, kcIsKbdEntry, kcTrackType, kcInstrument
-        , kcScaleId
-        }) = do
+getBindings state = do
     instBindings <- case (kcIsKbdEntry, kcTrackType, kcInstrument) of
         (True, Just ParseTitle.NoteTrack, Just inst)
             | kcMods `elem` [mempty, shift] ->
@@ -131,7 +127,10 @@ getBindings (Cmd.KeycapsState
         , instBindings
         ]
     where
-    shift = Set.singleton $ Cmd.KeyMod Key.Shift
+    Cmd.KeycapsState
+        { kcMods, kcOctave, kcIsKbdEntry, kcTrackType, kcInstrument, kcScaleId
+        } = state
+    shift = Set.singleton Key.Shift
     pitchBindings = fromMaybe mempty $ Map.lookup kcOctave
         =<< (\scaleId -> Map.lookup scaleId scaleToBindings)
         =<< kcScaleId
@@ -153,7 +152,7 @@ mergeNoteEntry shifted octave = Map.unions . map get
         | otherwise = Just
 
 charToKeycap :: Char -> KeycapsT.Keycap
-charToKeycap = Key.toMacLabel . Key.Char
+charToKeycap = Key.toLabel . Key.Char
 
 -- ** instrument bindings
 
@@ -235,24 +234,25 @@ makePitches charNotes = Map.fromList
 
 -- ** global bindings
 
-globalBindings :: Map (Set Cmd.Modifier) KeycapsT.Bindings
+globalBindings :: Map (Set Key.Modifier) KeycapsT.Bindings
 globalBindings = bindingsCache Nothing GlobalKeymap.allKeymap
 
-noteTrackBindings :: Map (Set Cmd.Modifier) KeycapsT.Bindings
+noteTrackBindings :: Map (Set Key.Modifier) KeycapsT.Bindings
 noteTrackBindings =
     bindingsCache (Just Config.noteColor) NoteTrackKeymap.keymap
 
 bindingsCache :: Maybe Color.Color -> Cmd.Keymap m
-    -> Map (Set Cmd.Modifier) KeycapsT.Bindings
-bindingsCache mbColor keymap = Map.fromList $ Lists.keyOnSnd modBindings $
+    -> Map (Set Key.Modifier) KeycapsT.Bindings
+bindingsCache mbColor keymap =
+    Map.fromList $ Lists.keyOnSnd modBindings $
     map (Set.fromList . mapMaybe Keymap.simpleToMod)
-    [ []
-    , [Keymap.Shift]
-    , [Keymap.PrimaryCommand]
-    , [Keymap.Shift, Keymap.PrimaryCommand]
-    , [Keymap.SecondaryCommand]
-    , [Keymap.Shift, Keymap.SecondaryCommand]
-    ]
+        [ []
+        , [Keymap.Shift]
+        , [Keymap.PrimaryCommand]
+        , [Keymap.Shift, Keymap.PrimaryCommand]
+        , [Keymap.SecondaryCommand]
+        , [Keymap.Shift, Keymap.SecondaryCommand]
+        ]
     where
     modBindings kmods =
         Map.fromList $ map (second binding) $ keymapDocs kmods keymap
@@ -262,10 +262,10 @@ bindingsCache mbColor keymap = Map.fromList $ Lists.keyOnSnd modBindings $
         , bDoc = doc
         }
 
-keymapDocs :: Set Cmd.Modifier -> Cmd.Keymap m
+keymapDocs :: Set Key.Modifier -> Cmd.Keymap m
     -> [(KeycapsT.KeyDoc, KeycapsT.Doc)]
 keymapDocs mods =
-    map (bimap toLogical (\(Cmd.NamedCmd name _) -> name))
+    map (bimap toLogical Cmd.cmdName)
     . Lists.mapMaybeFst (keySpecLabel mods)
     . Map.toList
 
@@ -296,9 +296,9 @@ wordSymbol = Map.fromList $ concatMap (\(ks, v) -> map (,v) ks)
     , (["bottom"], '下')
     ]
 
-keySpecLabel :: Set Cmd.Modifier -> Cmd.KeySpec -> Maybe KeycapsT.Keycap
+keySpecLabel :: Set Key.Modifier -> Cmd.KeySpec -> Maybe KeycapsT.Keycap
 keySpecLabel mods (Cmd.KeySpec smods bindable) | mods == smods =
     case bindable of
-        Cmd.Key _repeat key -> Just $ Key.toMacLabel key
+        Cmd.Key _repeat key -> Just $ Key.toLabel key
         _ -> Nothing
 keySpecLabel _ _ = Nothing

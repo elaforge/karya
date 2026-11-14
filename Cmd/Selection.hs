@@ -450,15 +450,13 @@ mouseDrag :: Cmd.M m => Types.MouseButton -> Msg.Msg
     -> m ((TrackNum, UiMsg.Track), (TrackNum, UiMsg.Track))
     -- ^ (mouse down at, mouse currently at)
 mouseDrag btn msg = do
-    (isDown, mod, mouseAt) <- Cmd.abortUnless (mouseMod msg)
+    (isDown, msgBtn, mouseAt) <- Cmd.abortUnless (mouseMod msg)
     when (isDown && fst mouseAt == 0) Cmd.abort
-    msgBtn <- Cmd.abortUnless (Cmd.mouseModBtn mod)
     -- The button down should be the same one as expected.
     when (msgBtn /= btn) Cmd.abort
-    keysDown <- Cmd.keysDown
-    let mouseDown = Map.lookup (Cmd.stripModifier mod) keysDown
-    let downAt = case (isDown, mouseDown) of
-            (False, Just (Cmd.MouseMod _ (Just track))) -> track
+    mbCtx <- Cmd.gets Cmd.stateMouseContext
+    let downAt = case mbCtx of
+            Just (tracknum, track) -> (tracknum, track)
             -- If it's not already held down, it starts here.
             _ -> mouseAt
     -- MsgCollector is back to clamping at track-1, but leave this in in
@@ -538,7 +536,8 @@ autoTrackScroll block view sel
 -- ** mouse
 
 -- | (mouseDown, mouseModifier, (mouseTrack, mousePos))
-mouseMod :: Msg.Msg -> Maybe (Bool, Cmd.Modifier, (TrackNum, UiMsg.Track))
+-- TODO doesn't it duplicate Internal.recordModifiers?
+mouseMod :: Msg.Msg -> Maybe (Bool, Types.MouseButton, (TrackNum, UiMsg.Track))
 mouseMod msg = do
     mouse <- Msg.mouse msg
     (down, btn) <- case UiMsg.mouseState mouse of
@@ -547,7 +546,7 @@ mouseMod msg = do
         UiMsg.MouseUp btn -> Just (False, btn)
         _ -> Nothing
     track <- Msg.contextTrack msg
-    pure (down, Cmd.MouseMod btn (Just track), track)
+    pure (down, btn, track)
 
 -- * util
 

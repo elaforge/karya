@@ -177,12 +177,12 @@ simpleModMap = Map.fromList $ case Config.platform of
         , (SecondaryCommand, Key.Alt)
         ]
 
-simpleToMod :: SimpleMod -> Maybe Cmd.Modifier
-simpleToMod (Mouse btn) = Just $ Cmd.MouseMod btn Nothing
-simpleToMod simple = Cmd.KeyMod <$> Map.lookup simple simpleModMap
+simpleToMod :: SimpleMod -> Maybe Key.Modifier
+simpleToMod (Mouse btn) = Just $ Key.Mouse btn
+simpleToMod simple = Map.lookup simple simpleModMap
 
-keySpec :: [Cmd.Modifier] -> Cmd.Bindable -> Cmd.KeySpec
-keySpec mods bindable = Cmd.KeySpec (Set.fromList mods) bindable
+keySpec :: [Key.Modifier] -> Cmd.Bindable -> Cmd.KeySpec
+keySpec = Cmd.KeySpec . Set.fromList
 
 -- ** Bindable
 
@@ -198,7 +198,7 @@ expandBindable :: Cmd.Bindable -> [Cmd.Bindable]
 expandBindable (Cmd.Key True key) = [Cmd.Key False key, Cmd.Key True key]
 expandBindable b = [b]
 
-expandMods :: Cmd.Bindable -> [SimpleMod] -> [Cmd.Modifier]
+expandMods :: Cmd.Bindable -> [SimpleMod] -> [Key.Modifier]
 expandMods bindable smods = mapMaybe simpleToMod (prefix ++ smods)
     where
     -- You can't have a click or drag without having that button down!

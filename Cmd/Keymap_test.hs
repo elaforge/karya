@@ -4,6 +4,7 @@
 
 module Cmd.Keymap_test where
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 
 import qualified Util.Log as Log
 import qualified Cmd.Cmd as Cmd
@@ -33,7 +34,7 @@ test_make_cmd = do
         didRun cname cmdlog = ["running command: " <> cname, cmdlog]
         aborted = Right (Nothing, [])
     let run mods msg = extractLogs (runCmd cmd mods msg)
-    let runChar mods char = run (map Cmd.KeyMod mods) (CmdTest.keyDown char)
+    let runChar mods char = run mods (CmdTest.keyDown char)
     -- pprint $ zip (Map.keys keymap)
     --     (map (\(Keymap.CmdSpec name _) -> name) (Map.elems keymap))
     equal (runChar [] 'a') noRun
@@ -52,16 +53,16 @@ test_make_cmd = do
 
     -- mouse chording and dragging
     equal (run [] (CmdTest.mouse True 2 0 0)) noRun
-    equal (run [Cmd.MouseMod 1 Nothing] (CmdTest.mouse True 2 0 0))
+    equal (run [Key.Mouse 1] (CmdTest.mouse True 2 0 0))
         (didRun "chord-12" "cmd1")
     -- mouse release is not bound
-    equal (CmdTest.extract id (runCmd cmd [Cmd.MouseMod 1 Nothing]
+    equal (CmdTest.extract id (runCmd cmd [Key.Mouse 1]
             (CmdTest.mouse False 2 0 0)))
         (Right (Just Cmd.Continue, []))
     -- bindDrag binds both the click and the drag
-    equal (run [Cmd.MouseMod 3 Nothing] (CmdTest.mouse True 3 0 0))
+    equal (run [Key.Mouse 3] (CmdTest.mouse True 3 0 0))
         (didRun "drag-3" "cmd1")
-    equal (run [Cmd.MouseMod 3 Nothing] (CmdTest.drag 3 0 0))
+    equal (run [Key.Mouse 3] (CmdTest.drag 3 0 0))
         (didRun "drag-3" "cmd1")
 
 test_key_repeat :: Test
@@ -84,16 +85,16 @@ test_key_repeat = do
 extractLogs :: CmdTest.Result val -> [Text]
 extractLogs = map DeriveTest.showLog . CmdTest.resultLogs
 
-runCmd :: (Msg.Msg -> Cmd.CmdId a) -> [Cmd.Modifier] -> Msg.Msg
+runCmd :: (Msg.Msg -> Cmd.CmdId a) -> [Key.Modifier] -> Msg.Msg
     -> CmdTest.Result a
 runCmd cmd mods msg = CmdTest.run Ui.empty cstate (cmd msg)
     where
-    cstate = CmdTest.defaultCmdState { Cmd.stateKeysDown = stateMods }
-    stateMods = Map.fromList [(m, m) | m <- mods ++ extraMods]
+    cstate = CmdTest.defaultCmdState
+        { Cmd.stateModifiers = Set.fromList $ mods ++ extraMods }
     -- A click or drag implies that mouse button must be down.
     extraMods = case fmap UiMsg.mouseState (Msg.mouse msg) of
-        Just (UiMsg.MouseDown b) -> [Cmd.MouseMod b Nothing]
-        Just (UiMsg.MouseDrag b) -> [Cmd.MouseMod b Nothing]
+        Just (UiMsg.MouseDown n) -> [Key.Mouse n]
+        Just (UiMsg.MouseDrag n) -> [Key.Mouse n]
         _ -> []
 
 cmd1, cmd2 :: Cmd.CmdId ()

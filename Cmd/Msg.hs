@@ -207,8 +207,7 @@ instance Pretty Performance where
 -- with the ViewPatterns feature.
 
 mouse :: Msg -> Maybe UiMsg.MouseEvent
-mouse (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent (UiMsg.Mouse mouse)))) =
-    Just mouse
+mouse (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent (UiMsg.Mouse mouse)))) = Just mouse
 mouse _ = Nothing
 
 mouseDown :: Msg -> Bool
@@ -233,10 +232,6 @@ keyDown _ = Nothing
 text :: Msg -> Maybe (Key.Key, Maybe Char)
 text (kbd -> Just (UiMsg.KeyDown, _, key, text)) = Just (key, text)
 text _ = Nothing
-
-keyMods :: Msg -> Maybe (Set Key.Modifier)
-keyMods (kbd -> Just (_, mods, _, _)) = Just mods
-keyMods _ = Nothing
 
 -- | A key action by keycap.  This is different from 'text' because it should
 -- be just the keycap, not taking shift or alt or anything into account.

@@ -144,18 +144,9 @@ call handler = \msg ->
         Handler _ cmd -> run cmd
         Keymap keymap -> do
             bindable <- abortUnless (msgToBindable msg)
-            mods <- modsDown
+            mods <- gets stateModifiers
             maybe (pure Continue) run $
                 Map.lookup (KeySpec mods bindable) keymap
-
--- | Return the mods currently down, stripping out non-modifier keys and notes,
--- so that overlapping keys will still match.  Mouse mods are not filtered, so
--- each mouse chord can be bound individually.
-modsDown :: M m => m (Set Modifier)
-modsDown = Set.fromList <$> fmap (filter isMod . Map.keys) keysDown
-    where
-    isMod (KeyMod {}) = True
-    isMod (MouseMod {}) = True
 
 -- | Pair a Cmd with a Doc that can be used for logging, undo, etc.
 data NamedCmd m = NamedCmd
@@ -179,7 +170,7 @@ noteEntryLookup octave char = \case
 
 type Keymap m = Map KeySpec (NamedCmd m)
 
-data KeySpec = KeySpec (Set Modifier) Bindable
+data KeySpec = KeySpec (Set Key.Modifier) Bindable
     deriving (Eq, Ord, Show)
 
 data Bindable
@@ -239,13 +230,8 @@ instance Pretty (NamedCmd m) where
 instance Pretty KeySpec where
     pretty (KeySpec mods bindable) =
         Texts.join2 " " (showMods mods) (showBindable True bindable)
-        where showMods = Text.intercalate " + " . map showMod . Set.toList
-
-showMod :: Modifier -> Text
-showMod m = case m of
-    -- TODO this is only true on OS X
-    KeyMod mod -> Key.showMacMod mod
-    MouseMod button _ -> "mouse " <> showt button
+        where
+        showMods = Text.intercalate " + " . map Key.showModifier . Set.toList
 
 instance Pretty Bindable where
     pretty = showBindable True
@@ -594,11 +580,12 @@ data State = State
     , stateHistoryCollect :: HistoryCollect
     , stateSelectionHistory :: SelectionHistory
 
-    -- | Map of keys held down.  Maintained by cmdRecordKeys and accessed
-    -- with 'keysDown'.
-    -- The key is the modifier stripped of extraneous info, like mousedown
-    -- position.  The value has complete info.
-    , stateKeysDown :: Map Modifier Modifier
+    , stateModifiers :: Set Key.Modifier
+    -- | If the mouse is down in 'stateModifiers', whis is where it went down.
+    --
+    -- Do I need the mouse button that originally went down?  I think only if I
+    -- want to do plan9-style chording.
+    , stateMouseContext :: Maybe (TrackNum, UiMsg.Track)
     -- | The block and track that have focus.  Commands that address
     -- a particular block or track will address these.
     , stateFocusedView :: Maybe ViewId
@@ -643,7 +630,7 @@ data KeycapsUpdate
 -- the window has to be updated.  I assume the KeycapsT.Layout is constant, so
 -- it's not in here, which allows me to cache global keymaps in CAFs.
 data KeycapsState = KeycapsState
-    { kcMods :: Set Modifier
+    { kcMods :: Set Key.Modifier
     , kcOctave :: Pitch.Octave
     , kcIsKbdEntry :: Bool
     , kcTrackType :: Maybe ParseTitle.Type
@@ -749,7 +736,8 @@ initialState config = State
     , stateHistoryConfig = emptyHistoryConfig
     , stateHistoryCollect = emptyHistoryCollect
     , stateSelectionHistory = emptySelectionHistory
-    , stateKeysDown = Map.empty
+    , stateModifiers = mempty
+    , stateMouseContext = Nothing
     , stateFocusedView = Nothing
     , stateScreens = []
     , stateKeycaps = Nothing
@@ -1352,32 +1340,6 @@ instance Pretty SelectionHistory where
         , ("future", Pretty.format future)
         ]
 
--- *** modifier
-
-data Modifier
-    = KeyMod Key.Modifier
-    -- | Mouse button, and track it went down at, if any.  The block is not
-    -- recorded.  You can't drag across blocks so you know any click must
-    -- apply to the focused block.
-    | MouseMod Types.MouseButton (Maybe (TrackNum, UiMsg.Track))
-    deriving (Eq, Ord, Show)
-
-instance Pretty Modifier where
-    pretty = \case
-        KeyMod mod -> pretty mod
-        MouseMod button mbTrack -> "MouseMod" <> pretty (button, mbTrack)
-
-mouseModBtn :: Modifier -> Maybe Types.MouseButton
-mouseModBtn (MouseMod btn _) = Just btn
-mouseModBtn _ = Nothing
-
--- | Take a modifier to its key in the modifier map which has extra info like
--- mouse down position stripped.
-stripModifier :: Modifier -> Modifier
-stripModifier (MouseMod btn _) = MouseMod btn Nothing
-stripModifier mod = mod
-
-
 -- ** state access
 
 gets :: M m => (State -> a) -> m a
@@ -1432,10 +1394,6 @@ clearImCache blockId = do
         Exceptions.ignoreEnoent $ Directory.removeDirectoryRecursive $
             Shared.Config.outputDirectory imDir path blockId
     pure ()
-
--- | Keys currently held down, as in 'stateKeysDown'.
-keysDown :: M m => m (Map Modifier Modifier)
-keysDown = gets stateKeysDown
 
 getFocusedView :: M m => m ViewId
 getFocusedView = abortUnless =<< gets stateFocusedView

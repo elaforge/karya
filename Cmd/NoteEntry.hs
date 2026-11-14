@@ -17,7 +17,6 @@ module Cmd.NoteEntry (
 ) where
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
-import qualified Data.Set as Set
 
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.EditUtil as EditUtil
@@ -88,7 +87,7 @@ runCmdsWithInput cmds msg = do
 msgToInputs :: Cmd.M m => Bool -> Maybe Patch.Config -> Msg.Msg
     -> m (Maybe [InputNote.Input])
 msgToInputs kbdEntry maybeConfig msg = do
-    hasMods <- areModifiersDown
+    hasMods <- (/= mempty) <$> Cmd.gets Cmd.stateModifiers
     newMsgs <- if kbdEntry && not hasMods
         then do
             octave <- Cmd.gets (Cmd.stateKbdEntryOctave . Cmd.stateEdit)
@@ -97,9 +96,6 @@ msgToInputs kbdEntry maybeConfig msg = do
             pure $ kbdInput isPressure octave msg
         else pure Nothing
     maybe (midiInput msg) (pure . Just) newMsgs
-
-areModifiersDown :: Cmd.M m => m Bool
-areModifiersDown = fmap (not . Set.null) Cmd.modsDown
 
 -- ** kbd
 

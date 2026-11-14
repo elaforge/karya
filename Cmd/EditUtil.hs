@@ -28,7 +28,6 @@ module Cmd.EditUtil (
 ) where
 import qualified Data.Char as Char
 import qualified Data.Either as Either
-import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
@@ -204,22 +203,15 @@ data Fallthrough = WantBackspace | NoBackspace
 -- msgs should go through anyway.
 fallthrough :: Cmd.M m => Fallthrough -> Msg.Msg -> m ()
 fallthrough wantBackspace msg = do
-    keysDown <- fmap Map.keys Cmd.keysDown
-    when (any isMod keysDown) --  || Msg.keyDown msg == Just Key.Backspace)
-        Cmd.abort
+    mods <- Cmd.gets Cmd.stateModifiers
+    -- Abort if there are modifiers down, so commands still work.
+    -- Except shift, of course.
+    when (mods /= mempty && mods /= Set.singleton Key.Shift) Cmd.abort
     when (Msg.keyDown msg == Just Key.Backspace) $ case wantBackspace of
         -- When a range is selected, always let the global
         -- Edit.cmdClearSelected handle it.
         WantBackspace -> whenM (not . Sel.isPoint <$> Selection.get) Cmd.abort
         NoBackspace -> Cmd.abort
-    where
-    -- Abort if there are modifiers down, so commands still work.
-    -- Except shift, of course.
-    isMod = \case
-        Cmd.KeyMod m -> case m of
-            Key.Shift -> False
-            _ -> True
-        _ -> True
 
 -- | Convert an InputKey to the symbolic Note that it should be.
 --

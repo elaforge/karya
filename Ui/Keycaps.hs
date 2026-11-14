@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Higher level wrapper around KeycapsC.
-module Ui.Keycaps where
+module Ui.Keycaps (macLabels, makeLayout, resolveBindings) where
 import qualified Data.Map as Map
 
 import qualified Util.Rect as Rect
@@ -61,7 +61,7 @@ makeLayout labels = KeycapsT.Layout
     , ltHighlightColor = Color.rgb 0.85 0.85 1
     , ltLabelColor = Color.gray5
     , ltBindingColor = Color.black
-    , ltLabels = Map.mapKeys Key.toMacLabel labels
+    , ltLabels = Map.mapKeys Key.toLabel labels
     }
     where
     w = 5 + maximum (0 : map Rect.r (Map.elems labels))
@@ -76,6 +76,6 @@ resolveBindings layout bindings =
             Map.findWithDefault KeycapsT.noBinding label bindings
         where
         offset
-            | label `elem` map Key.toMacLabel arrows = 5
+            | label `elem` map Key.toLabel arrows = 5
             | otherwise = 15
     arrows = [Key.Left, Key.Up, Key.Down, Key.Right]

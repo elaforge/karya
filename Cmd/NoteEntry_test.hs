@@ -96,7 +96,7 @@ test_cmds_with_input = do
 
 withKey :: Msg.Msg -> Cmd.State
 withKey key = CmdTest.resultCmdState $
-    CmdTest.run Ui.empty CmdTest.defaultCmdState (Internal.recordKeys key)
+    CmdTest.run Ui.empty CmdTest.defaultCmdState (Internal.recordModifiers key)
 
 kbdNoteOn :: Int -> Pitch.Octave -> Pitch.PitchClass -> Pitch.Accidentals
     -> InputNote.Input

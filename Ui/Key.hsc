@@ -4,7 +4,8 @@
 
 module Ui.Key (
     Key(..), Modifier(..)
-    , toLabel, toMacLabel, showMacMod
+    , toMouse
+    , toLabel, showModifier
     , decodeKey, decodeModifiers
 ) where
 import Prelude hiding (Char, Left, Right)
@@ -38,6 +39,7 @@ data Key = Char Char.Char
 
 data Modifier
     = Shift | CapsLock | Control | Alt | NumLock | Meta | ScrollLock
+    | Mouse Int
     deriving (Eq, Ord, Show)
 
 instance Pretty Key where
@@ -47,8 +49,19 @@ instance Pretty Key where
 
 instance Pretty Modifier where pretty = showt
 
+toMouse :: Modifier -> Maybe Int
+toMouse = \case
+    Mouse n -> Just n
+    _ -> Nothing
+
+isDarwin :: Bool
+isDarwin = System.Info.os == "darwin"
+
 toLabel :: Key -> Text
-toLabel = \case
+toLabel = if isDarwin then toLabelMac else toLabelNormal
+
+toLabelNormal :: Key -> Text
+toLabelNormal = \case
     Char ' ' -> "space"
     Char char -> Text.singleton char
     ControlL -> "ctl"
@@ -65,17 +78,21 @@ toLabel = \case
     Right -> "→"
     key -> Text.toLower (showt key)
 
-toMacLabel :: Key -> Text
-toMacLabel = \case
+toLabelMac :: Key -> Text
+toLabelMac = \case
     AltL -> "optl"
     AltR -> "optr"
     MetaL -> "cmdl"
     MetaR -> "cmdr"
     Backspace -> "del"
-    key -> toLabel key
+    key -> toLabelNormal key
 
-showMacMod :: Modifier -> Text
-showMacMod = \case
+showModifier :: Modifier -> Text
+showModifier =
+    if isDarwin then showModifierMac else txt . map Char.toLower . show
+
+showModifierMac :: Modifier -> Text
+showModifierMac = \case
     Alt -> "opt"
     Meta -> "cmd"
     mod -> txt $ map Char.toLower $ show mod
@@ -132,12 +149,17 @@ decodeModifiers code = foldr add Set.empty pairs
         , ((#const FL_NUM_LOCK), NumLock)
         , ((#const FL_META), Meta)
         , ((#const FL_SCROLL_LOCK), ScrollLock)
+        , ((#const FL_BUTTON1), Mouse 1)
+        , ((#const FL_BUTTON2), Mouse 2)
+        , ((#const FL_BUTTON3), Mouse 3)
+        , ((#const FL_BUTTON4), Mouse 4)
+        , ((#const FL_BUTTON5), Mouse 5)
         ]
 
 unshift :: Char.Char -> Char.Char
-unshift = case System.Info.os of
-    "darwin" -> \c -> Map.findWithDefault c c unshiftedOsxUsa
-    _ -> id
+unshift
+    | isDarwin = \c -> Map.findWithDefault c c unshiftedOsxUsa
+    | otherwise = id
 
 -- | Map a shifted symbol back to its unshifted variant for a US key layout.
 -- This is because fltk has a bug on OS X that makes shifted symbols emit the

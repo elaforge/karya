@@ -359,11 +359,11 @@ UNSORTED
       I actually ad-hoc define a mode?
     . Ad-hoc mode sounds cooler, I guess it would affect diatonic
       transposition.
-  - bug: Cmd/Internal.hs:116 keydown for MouseMod 1 (Just (3,Track 0.4))
+  * bug: Cmd/Internal.hs:116 keydown for MouseMod 1 (Just (3,Track 0.4))
       already in modifiers
     . I think it means I got two mouse downs, presumably the mouse up lost.
     . I get this when editing block title
-  - bug: unfocus on block title not the same as return, doesn't strip space
+  * bug: unfocus on block title not the same as return, doesn't strip space
   - no thru for im dummy pasang
     . Simple way would be special case way to pick a stand-in.
     . Complex way would be to instrument transformer, e.g. unison or kempyung,
@@ -1927,6 +1927,7 @@ window management:
       Possible refactor is to accumulate Updates directly in UiDamage.
   - Unclear what to do on linux.  Perhaps they all go to logview, which should
     now tile with the rest.
+    . Or dedicated window that imitates the menubar.
   * then remove the status bar
     . I'd lose statusColor: Config.statusRoot for root
       DeriveDestinations -> Config.statusIntegrateDestination
@@ -1961,7 +1962,11 @@ window management:
     . Or just set a constant width, it's not that complicated to tile.
   steps:
     - auto tile, when windows change size or position, automatically retile
+      . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
     - auto width for windows.  Like continual Views.resizeToFit
+      . Happens every time something would change the width, like collapse or
+        track width change.
+      . Maybe fltk should send an update for it?
   End goal:
     . Tiled decorationless windows, can drag to rearrange or use keys.
     . Windows automatically sized to fit tracks.  No horizontal scroll.

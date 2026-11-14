@@ -14,7 +14,7 @@ module Cmd.Internal (
     , syncZoomStatus
     , canCheckpoint
 #ifdef TESTING
-    , recordKeys
+    , recordModifiers
 #endif
 ) where
 import qualified Data.Map as Map
@@ -24,8 +24,6 @@ import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
 import qualified Util.Lists as Lists
-import qualified Util.Log as Log
-import qualified Util.Maps as Maps
 import qualified Util.Pretty as Pretty
 import qualified Util.Rect as Rect
 import qualified Util.Texts as Texts
@@ -87,71 +85,37 @@ import           Types
 -}
 handleUnsynced :: Msg.Msg -> Cmd.CmdId Cmd.Status
 handleUnsynced msg = do
-    recordKeys msg
+    recordModifiers msg
     unsyncedUiUpdates msg
 
--- | Record keydowns into the 'State' modifier map.
-recordKeys :: Msg.Msg -> Cmd.CmdId ()
-recordKeys msg = whenJust (msgToMod msg) $ \(down, mbMod) -> do
-    mods <- Cmd.keysDown
-    -- The kbd model is that absolute sets of modifiers are sent over, but the
-    -- other modifiers take downs and ups and incrementally modify the state.
-    -- It's rather awkward, but keyups and keydowns may be missed if focus
-    -- has left the app.
-    mods <- pure $ setKeyMods mods
-    mods <- case (down, mbMod) of
-        (True, Just mod) -> insert mod mods
-        (False, Just mod) -> delete mod mods
-        _ -> pure mods
-    -- whenJust mbMod $ \m ->
-    --     Log.warn $ (if down then "keydown " else "keyup ")
-    --         ++ show (Cmd.stripModifier m) ++ " in " ++ show (Map.keys mods)
-    Cmd.modify $ \st -> st { Cmd.stateKeysDown = mods }
-    where
-    insert mod mods = do
-        let key = Cmd.stripModifier mod
-        when (key `Map.member` mods) $
-            Log.warn $ "keydown for " <> showt mod <> " already in modifiers"
-        pure $ Map.insert key mod mods
-    delete mod mods = do
-        let key = Cmd.stripModifier mod
-        when (key `Map.notMember` mods) $
-            Log.warn $ "keyup for " <> showt key <> " not in modifiers "
-                <> showt (Map.keys mods)
-        pure $ Map.delete key mods
-    setKeyMods mods = case msgToKeyMods msg of
-        Just kmods -> Maps.insertList
-            [(Cmd.KeyMod c, Cmd.KeyMod c) | c <- Set.toList kmods]
-            (Map.filter notKeyMod mods)
-        Nothing -> mods
-    notKeyMod (Cmd.KeyMod _) = False
-    notKeyMod _ = True
-
--- | Get the set of Key.Modifiers from the msg.
-msgToKeyMods :: Msg.Msg -> Maybe (Set Key.Modifier)
-msgToKeyMods = \case
-    Msg.Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent evt)) -> case evt of
+recordModifiers :: Msg.Msg -> Cmd.CmdId ()
+recordModifiers (Msg.Ui (UiMsg.UiMsg ctx (UiMsg.MsgEvent evt))) = do
+    mods <- Cmd.abortUnless $ case evt of
         UiMsg.Kbd _ mods _ _ -> Just mods
         UiMsg.Mouse mouse -> Just $ UiMsg.mouseModifiers mouse
         _ -> Nothing
-    _ -> Nothing
+    Cmd.modify $ \st -> st { Cmd.stateModifiers = mods }
+    -- Record track context when a mouse button goes down and it's the only
+    -- one.  Otherwise, keep it, so a chord will retain the context from
+    -- where the first button went down.  Clear when all buttons are up.
+    case isMouseDown evt of
+        Just btn | btns == [btn] -> set (UiMsg.ctxTrack ctx)
+            where btns = mapMaybe Key.toMouse (Set.toList mods)
+        _ | not (hasMouse mods) -> set Nothing
+        _ -> pure ()
+    where
+    set stateMouseContext = Cmd.modify $ \st -> st { Cmd.stateMouseContext }
+recordModifiers _ = pure ()
 
--- | Convert a Msg to (isKeyDown, Modifier).
-msgToMod :: Msg.Msg -> Maybe (Bool, Maybe Cmd.Modifier)
-msgToMod = \case
-    Msg.Ui (UiMsg.UiMsg context (UiMsg.MsgEvent evt)) -> case evt of
-        UiMsg.Kbd state _ _ _ -> case state of
-            UiMsg.KeyDown -> Just (True, Nothing)
-            UiMsg.KeyUp -> Just (False, Nothing)
-            _ -> Nothing
-        UiMsg.Mouse (UiMsg.MouseEvent
-                { UiMsg.mouseState = UiMsg.MouseDown btn }) ->
-            Just (True, Just $ Cmd.MouseMod btn (UiMsg.ctxTrack context))
-        UiMsg.Mouse (UiMsg.MouseEvent
-                { UiMsg.mouseState = UiMsg.MouseUp btn }) ->
-            Just (False, Just $ Cmd.MouseMod btn (UiMsg.ctxTrack context))
+hasMouse :: Set Key.Modifier -> Bool
+hasMouse = any (Maybe.isJust . Key.toMouse)
+
+isMouseDown :: UiMsg.MsgEvent -> Maybe Types.MouseButton
+isMouseDown (UiMsg.Mouse (UiMsg.MouseEvent { mouseState })) =
+    case mouseState of
+        UiMsg.MouseDown btn -> Just btn
         _ -> Nothing
-    _ -> Nothing
+isMouseDown _ = Nothing
 
 -- Returning Done here is a kind of micro-optimization, I could probably
 -- also just let them through.
