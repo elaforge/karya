@@ -19,6 +19,7 @@ module Cmd.Internal (
 ) where
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
@@ -120,19 +121,18 @@ recordKeys msg = whenJust (msgToMod msg) $ \(down, mbMod) -> do
         pure $ Map.delete key mods
     setKeyMods mods = case msgToKeyMods msg of
         Just kmods -> Maps.insertList
-            [(Cmd.KeyMod c, Cmd.KeyMod c) | c <- kmods]
+            [(Cmd.KeyMod c, Cmd.KeyMod c) | c <- Set.toList kmods]
             (Map.filter notKeyMod mods)
         Nothing -> mods
     notKeyMod (Cmd.KeyMod _) = False
     notKeyMod _ = True
 
 -- | Get the set of Key.Modifiers from the msg.
-msgToKeyMods :: Msg.Msg -> Maybe [Key.Modifier]
+msgToKeyMods :: Msg.Msg -> Maybe (Set Key.Modifier)
 msgToKeyMods = \case
     Msg.Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent evt)) -> case evt of
         UiMsg.Kbd _ mods _ _ -> Just mods
-        UiMsg.Mouse (UiMsg.MouseEvent { UiMsg.mouseModifiers = mods }) ->
-            Just mods
+        UiMsg.Mouse mouse -> Just $ UiMsg.mouseModifiers mouse
         _ -> Nothing
     _ -> Nothing
 

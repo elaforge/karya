@@ -6,6 +6,7 @@
     them on to the event handling mechanism (the responder).
 -}
 module Ui.UiMsg where
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -84,7 +85,7 @@ data MsgEvent
     = Mouse MouseEvent
     -- | The Char is the text that this key wants to enter, if any.  The Key is
     -- just the keycap, without taking shift or other modifiers into account.
-    | Kbd KbdState [Key.Modifier] Key.Key (Maybe Char)
+    | Kbd KbdState (Set Key.Modifier) Key.Key (Maybe Char)
     | AuxMsg AuxMsg
     | Unhandled Int
     deriving (Eq, Ord, Show)
@@ -95,7 +96,7 @@ data MsgEvent
 
 data MouseEvent = MouseEvent
     { mouseState :: MouseState
-    , mouseModifiers :: [Key.Modifier]
+    , mouseModifiers :: Set Key.Modifier
     , mouseCoords :: (Int, Int)
     -- | As per fltk, 0 is the first click, 1 is a double click, etc.
     , mouseClicks :: Int
@@ -122,9 +123,9 @@ instance Pretty KbdState where pretty = showt
 showShort :: UiMsg -> Text
 showShort = \case
     UiMsg _ctx (MsgEvent mdata) -> case mdata of
-        Mouse (MouseEvent { mouseState = state }) -> showt state
+        Mouse (MouseEvent { mouseState }) -> showt mouseState
         Kbd kstate mods key _maybeChar -> mconcat $ concat
-            [ map ((<>"+") . showt) mods
+            [ map ((<>"+") . showt) (Set.toList mods)
             , [pretty key]
             , case kstate of
                 KeyDown -> []

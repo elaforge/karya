@@ -216,7 +216,7 @@ mouseDown msg = case mouse msg of
     Just (UiMsg.MouseEvent { UiMsg.mouseState = UiMsg.MouseDown _ }) -> True
     _ -> False
 
-kbd :: Msg -> Maybe (UiMsg.KbdState, [Key.Modifier], Key.Key, Maybe Char)
+kbd :: Msg -> Maybe (UiMsg.KbdState, Set Key.Modifier, Key.Key, Maybe Char)
 kbd (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent (UiMsg.Kbd state mods key text)))) =
     Just (state, mods, key, text)
 kbd _ = Nothing
@@ -234,7 +234,7 @@ text :: Msg -> Maybe (Key.Key, Maybe Char)
 text (kbd -> Just (UiMsg.KeyDown, _, key, text)) = Just (key, text)
 text _ = Nothing
 
-keyMods :: Msg -> Maybe [Key.Modifier]
+keyMods :: Msg -> Maybe (Set Key.Modifier)
 keyMods (kbd -> Just (_, mods, _, _)) = Just mods
 keyMods _ = Nothing
 

@@ -1360,7 +1360,7 @@ data Modifier
     -- recorded.  You can't drag across blocks so you know any click must
     -- apply to the focused block.
     | MouseMod Types.MouseButton (Maybe (TrackNum, UiMsg.Track))
-    deriving (Eq, Ord, Show, Read)
+    deriving (Eq, Ord, Show)
 
 instance Pretty Modifier where
     pretty = \case

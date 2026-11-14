@@ -8,9 +8,10 @@ module Ui.Key (
     , decodeKey, decodeModifiers
 ) where
 import Prelude hiding (Char, Left, Right)
-import Data.Bits ((.&.))
+import           Data.Bits ((.&.))
 import qualified Data.Char as Char
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified System.Info
 
@@ -33,10 +34,11 @@ data Key = Char Char.Char
     | Keypad Char.Char
     | Function -- fn key on macbook
     | Unknown Int
-    deriving (Eq, Ord, Read, Show)
+    deriving (Eq, Ord, Show)
 
-data Modifier = Shift | CapsLock | Control | Alt | NumLock | Meta | ScrollLock
-    deriving (Eq, Ord, Read, Show)
+data Modifier
+    = Shift | CapsLock | Control | Alt | NumLock | Meta | ScrollLock
+    deriving (Eq, Ord, Show)
 
 instance Pretty Key where
     pretty (Char ' ') = "␣" -- unicode space symbol
@@ -116,11 +118,11 @@ decodeKey code
         (#const FL_KP_Enter) -> KPEnter
         _ -> Unknown (fromIntegral code)
 
-decodeModifiers :: CInt -> [Modifier]
-decodeModifiers code = foldr f [] pairs
+decodeModifiers :: CInt -> Set Modifier
+decodeModifiers code = foldr add Set.empty pairs
     where
-    f (bit, mod) mods
-        | bit .&. code /= 0 = mod : mods
+    add (bit, mod) mods
+        | bit .&. code /= 0 = Set.insert mod mods
         | otherwise = mods
     pairs =
         [ ((#const FL_SHIFT), Shift)

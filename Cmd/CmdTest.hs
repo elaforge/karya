@@ -7,6 +7,7 @@ module Cmd.CmdTest where
 import qualified Control.Concurrent.Async as Async
 import qualified Control.Concurrent.Chan as Chan
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
 
@@ -398,8 +399,9 @@ emptyContext = UiMsg.Context
     }
 
 makeKeyMods :: [Key.Modifier] -> UiMsg.KbdState -> Key.Key -> Msg.Msg
-makeKeyMods mods state k = Msg.Ui
-    (UiMsg.UiMsg emptyContext (UiMsg.MsgEvent (UiMsg.Kbd state mods k text)))
+makeKeyMods mods state k =
+    Msg.Ui $ UiMsg.UiMsg emptyContext $ UiMsg.MsgEvent $
+        UiMsg.Kbd state (Set.fromList mods) k text
     where
     text = case (k, state) of
         (Key.Char c, UiMsg.KeyDown) -> Just c
@@ -425,7 +427,7 @@ backspace = makeKey UiMsg.KeyDown Key.Backspace
 
 mouse :: Bool -> Types.MouseButton -> TrackNum -> ScoreTime -> Msg.Msg
 mouse down btn track pos = Msg.Ui $ UiMsg.UiMsg context $
-    UiMsg.MsgEvent $ UiMsg.Mouse $ UiMsg.MouseEvent state [] (42, 2) 0 True
+    UiMsg.MsgEvent $ UiMsg.Mouse $ UiMsg.MouseEvent state mempty (42, 2) 0 True
     where
     state = if down then UiMsg.MouseDown btn else UiMsg.MouseUp btn
     context = emptyContext { UiMsg.ctxTrack = Just (track, UiMsg.Track pos) }
@@ -433,7 +435,7 @@ mouse down btn track pos = Msg.Ui $ UiMsg.UiMsg context $
 drag :: Types.MouseButton -> TrackNum -> ScoreTime -> Msg.Msg
 drag btn track pos = Msg.Ui $ UiMsg.UiMsg context $
     UiMsg.MsgEvent $ UiMsg.Mouse $
-        UiMsg.MouseEvent (UiMsg.MouseDrag btn) [] (42, 2) 0 False
+        UiMsg.MouseEvent (UiMsg.MouseDrag btn) mempty (42, 2) 0 False
     where
     context = emptyContext { UiMsg.ctxTrack = Just (track, UiMsg.Track pos) }
 
