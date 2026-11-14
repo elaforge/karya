@@ -214,13 +214,11 @@ fallthrough wantBackspace msg = do
         NoBackspace -> Cmd.abort
     where
     -- Abort if there are modifiers down, so commands still work.
-    -- Except shift, of course.  Oh, and midi, otherwise a note off would
-    -- always fall through.
+    -- Except shift, of course.
     isMod = \case
         Cmd.KeyMod m -> case m of
             Key.Shift -> False
             _ -> True
-        Cmd.MidiMod _ _ -> False
         _ -> True
 
 -- | Convert an InputKey to the symbolic Note that it should be.

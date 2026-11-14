@@ -44,7 +44,6 @@ import qualified Derive.ParseTitle as ParseTitle
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
 
-import qualified Midi.Midi as Midi
 import qualified Perform.RealTime as RealTime
 import qualified Perform.Signal as Signal
 import qualified Ui.Block as Block
@@ -91,8 +90,6 @@ handleUnsynced msg = do
     unsyncedUiUpdates msg
 
 -- | Record keydowns into the 'State' modifier map.
--- TODO if it weren't for Cmd.MidiMod, this could work with just
--- (ctxTrack, UiMsg.MsgEvent).  I've never used MidiMod, it can be dumped.
 recordKeys :: Msg.Msg -> Cmd.CmdId ()
 recordKeys msg = whenJust (msgToMod msg) $ \(down, mbMod) -> do
     mods <- Cmd.keysDown
@@ -153,13 +150,6 @@ msgToMod = \case
         UiMsg.Mouse (UiMsg.MouseEvent
                 { UiMsg.mouseState = UiMsg.MouseUp btn }) ->
             Just (False, Just $ Cmd.MouseMod btn (UiMsg.ctxTrack context))
-        _ -> Nothing
-    -- TODO I never used this, remove it?
-    Msg.Midi (Midi.ReadMessage { Midi.rmsgMsg = msg }) -> case msg of
-        Midi.ChannelMessage chan (Midi.NoteOn key _vel) ->
-            Just (True, Just $ Cmd.MidiMod chan key)
-        Midi.ChannelMessage chan (Midi.NoteOff key _vel) ->
-            Just (False, Just $ Cmd.MidiMod chan key)
         _ -> Nothing
     _ -> Nothing
 

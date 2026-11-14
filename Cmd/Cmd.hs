@@ -155,7 +155,6 @@ modsDown :: M m => m (Set Modifier)
 modsDown = Set.fromList <$> fmap (filter isMod . Map.keys) keysDown
     where
     isMod (KeyMod {}) = True
-    isMod (MidiMod {}) = False
     isMod (MouseMod {}) = True
 
 -- | Pair a Cmd with a Doc that can be used for logging, undo, etc.
@@ -247,7 +246,6 @@ showMod m = case m of
     -- TODO this is only true on OS X
     KeyMod mod -> Key.showMacMod mod
     MouseMod button _ -> "mouse " <> showt button
-    MidiMod chan key -> "midi " <> showt key <> " chan " <> showt chan
 
 instance Pretty Bindable where
     pretty = showBindable True
@@ -1356,22 +1354,18 @@ instance Pretty SelectionHistory where
 
 -- *** modifier
 
-data Modifier = KeyMod Key.Modifier
+data Modifier
+    = KeyMod Key.Modifier
     -- | Mouse button, and track it went down at, if any.  The block is not
     -- recorded.  You can't drag across blocks so you know any click must
     -- apply to the focused block.
     | MouseMod Types.MouseButton (Maybe (TrackNum, UiMsg.Track))
-    -- | Only chan and key are stored.  While it may be useful to map according
-    -- to the device, this code doesn't know which devices are available.
-    -- Block or track level handlers can query the device themselves.
-    | MidiMod Midi.Channel Midi.Key
     deriving (Eq, Ord, Show, Read)
 
 instance Pretty Modifier where
     pretty = \case
         KeyMod mod -> pretty mod
         MouseMod button mbTrack -> "MouseMod" <> pretty (button, mbTrack)
-        MidiMod chan key -> "MidiMod" <> pretty (chan, key)
 
 mouseModBtn :: Modifier -> Maybe Types.MouseButton
 mouseModBtn (MouseMod btn _) = Just btn
