@@ -18,4 +18,4 @@ runghc Shake/Shakefile.hs --digest build/opt/shakefile
 bin/mk --digest typecheck-ci
 
 export skip_hpc=t # tell tools/run_tests to not run hpc
-bin/mk --digest tests-normal
+bin/mk --digest tests

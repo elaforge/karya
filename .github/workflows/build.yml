@@ -12,15 +12,15 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
-      - uses: cachix/install-nix-action@v22
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
         with:
           # Consistent with my-poison in nix/nixpkgs.nix, I have a pinned
           # nixpkgs but maybe it'll download a bit less this way.
-          nix_path: nixpkgs=channel:nixos-21.11
+          nix_path: nixpkgs=channel:nixos-23.11
           # extra_nix_config: append to /etc/nix/nix.conf
           extra_nix_config: extra-experimental-features = nix-command
-      - uses: cachix/cachix-action@v12
+      - uses: cachix/cachix-action@v17
         with:
           name: elaforge
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -35,7 +35,7 @@ jobs:
         run: |
           echo "date=$(/bin/date -u +%Y%m%d)" >> $GITHUB_OUTPUT
         shell: bash
-      - uses: actions/cache@v3
+      - uses: actions/cache@v6
         with:
           path: build
           key: ${{ runner.os }}-v1-${{ steps.get-date.outputs.date }}

@@ -1,5 +1,5 @@
 let
-  my-poison = v22-11; # pick your poison
+  my-poison = v23-11; # pick your poison
 
   # https://channels.nixos.org/
   # Navigate to a subdir, get git-revision
