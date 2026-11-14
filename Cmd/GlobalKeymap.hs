@@ -209,6 +209,9 @@ mouseBindings = concat
     , bindClick [PrimaryCommand] btn Cmd.OnTrack 2 "open block"
         (const (BlockConfig.cmdOpenBlock True))
 
+    -- TODO or double click?
+    , Keymap.bindStatus [] (Cmd.Click Config.mouseRight Cmd.OnSkeleton 0)
+        "edit block id" (const Edit.editBlockId)
     -- TODO without a trackDrag equivalent for skeleton clicks, this
     -- will interfere with the OnTrack bindDrag when you drag into the
     -- track.

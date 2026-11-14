@@ -391,7 +391,11 @@ setSynthsSimple synths simpleAllocs uiState cmdState =
 -- * msg
 
 emptyContext :: UiMsg.Context
-emptyContext = UiMsg.Context Nothing Nothing False
+emptyContext = UiMsg.Context
+    { ctxFocus = Nothing
+    , ctxTrack = Nothing
+    , ctxFloatingInput = UiMsg.NoFloating
+    }
 
 makeKeyMods :: [Key.Modifier] -> UiMsg.KbdState -> Key.Key -> Msg.Msg
 makeKeyMods mods state k = Msg.Ui

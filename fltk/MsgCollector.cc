@@ -86,7 +86,10 @@ operator<<(std::ostream &os, const UiMsg::Context &c)
             os << "normal tracknum=" << c.tracknum;
             break;
         case UiMsg::track_floating_input:
-            os << "floating_input";
+            os << "track_floating_input";
+            break;
+        case UiMsg::skeleton_floating_input:
+            os << "skeleton_floating_input";
             break;
         case UiMsg::track_divider:
             os << "div tracknum=" << c.tracknum;
@@ -204,6 +207,7 @@ static UiMsg::Context
 context(BlockWindow *view)
 {
     UiMsg::Context c;
+    c.track_type = UiMsg::track_none;
     set_context(c, view);
     return c;
 }
@@ -370,6 +374,15 @@ MsgCollector::track(UiMsg::MsgType type, const Track *track)
 
 
 void
+MsgCollector::block_title(BlockWindow *view, const char *text)
+{
+    UiMsg::Context c(context(view));
+    c.track_type = UiMsg::track_none;
+    push_update(UiMsg::msg_input, c, text);
+}
+
+
+void
 MsgCollector::track_title(const EventTrack *track, const char *text)
 {
     BlockWindow *win = window(track);
@@ -381,11 +394,13 @@ MsgCollector::track_title(const EventTrack *track, const char *text)
 
 
 void
-MsgCollector::floating_input(Fl_Widget *w, const char *floating_input)
+MsgCollector::floating_input(Fl_Widget *w, const char *text, bool on_skeleton)
 {
+    // text is null if there was no change.
     UiMsg::Context c(context(window(w)));
-    c.track_type = UiMsg::track_floating_input;
-    push_update(UiMsg::msg_input, c, floating_input);
+    c.track_type = on_skeleton
+        ? UiMsg::skeleton_floating_input : UiMsg::track_floating_input;
+    push_update(UiMsg::msg_input, c, text);
 }
 
 

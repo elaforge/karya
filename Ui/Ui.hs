@@ -38,7 +38,8 @@ module Ui.Ui (
 
     -- * config
     , getNamespace, setNamespace
-    , getDefault, modifyDefault, getRootId, lookupRootId, setRootId
+    , getDefault, modifyDefault, getRootId, lookupRootId
+    , setRootId, setRootIdMaybe
     , modifyConfig, getConfig, withConfig
     , modifyMeta
     , modifyAllocation, allocation
@@ -456,11 +457,15 @@ lookupRootId :: M m => m (Maybe BlockId)
 lookupRootId = getConfig UiConfig.configRoot
 
 setRootId :: M m => BlockId -> m ()
-setRootId blockId = do
+setRootId = setRootIdMaybe . Just
+
+setRootIdMaybe :: M m => Maybe BlockId -> m ()
+setRootIdMaybe mbBlockId = do
     oldRoot <- lookupRootId
-    modifyConfig $ \st -> st { UiConfig.configRoot = Just blockId }
+    modifyConfig $ \st -> st { UiConfig.configRoot = mbBlockId }
     whenJust oldRoot (mapM_ damageView . Map.keys <=< viewsOf)
-    mapM_ damageView . Map.keys =<< viewsOf blockId
+    whenJust mbBlockId $ \blockId ->
+        mapM_ damageView . Map.keys =<< viewsOf blockId
 
 -- | Unlike other State fields, you can modify Config freely without worrying
 -- about breaking invariants.  TODO except allocations have invariants.

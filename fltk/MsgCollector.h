@@ -115,6 +115,8 @@ struct UiMsg {
         // Combined with msg_input, this indicates that the input text
         // was from the floating_input, not the track title.
         track_floating_input,
+        // Like track_floating_input, but floating input was on skel_display.
+        skeleton_floating_input,
         track_divider
     };
 
@@ -203,8 +205,9 @@ public:
     // window.
     void track(UiMsg::MsgType type, const Track *track);
     // Record msg_input for text changes.
+    void block_title(BlockWindow *view, const char *text);
     void track_title(const EventTrack *track, const char *text);
-    void floating_input(Fl_Widget *w, const char *floating_input);
+    void floating_input(Fl_Widget *w, const char *text, bool on_skeleton);
     void view(
         UiMsg::MsgType type, BlockWindow *view, const char *text = nullptr);
 

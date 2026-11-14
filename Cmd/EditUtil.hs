@@ -6,7 +6,7 @@
 {-# LANGUAGE ViewPatterns #-}
 -- | Utilities for editing events.
 module Cmd.EditUtil (
-    Pos(..), getPos
+    Pos(..), getPos, getPosOf
     -- * events
     , Modify
     , modifyEventAt, modifyEventAtTrigger
@@ -32,6 +32,7 @@ import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
+import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Msg as Msg
 import qualified Cmd.Perf as Perf
@@ -65,8 +66,11 @@ data Pos = Pos BlockId TrackNum TrackTime TrackTime
 instance Pretty Pos where pretty = showt
 
 getPos :: Cmd.M m => m Pos
-getPos = do
-    (viewId, sel) <- Selection.getViewSel
+getPos = getPosOf =<< Cmd.getFocusedView
+
+getPosOf :: Cmd.M m => ViewId -> m Pos
+getPosOf viewId = do
+    sel <- Cmd.abortUnless =<< Ui.getSelection viewId Config.insertSelnum
     blockId <- Ui.blockIdOf viewId
     let (start, dur) = let (s, e) = Sel.range sel
             in case Sel.orientation sel of

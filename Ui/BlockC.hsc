@@ -296,6 +296,7 @@ foreign import ccall "floating_open"
     cFloatingOpen :: Ptr CView -> CInt -> CDouble -> CString -> CInt -> CInt
         -> IO ()
 
+-- | Insert text into an already existing floating input.
 floatingInsert :: [ViewId] -> Text -> Fltk ()
 floatingInsert viewIds text = fltk "floating_insert" (viewIds, text) $
     FFI.withText text $ \textp -> forM_ viewIds $ \viewId -> do

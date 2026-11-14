@@ -47,11 +47,12 @@ module Cmd.Edit (
     , runActionAt
 
     -- * floating text input
-    , handleFloatingInput
     , appendText
     , prependText
     , replaceLastCall
     , replaceFirstCall
+    , editBlockId
+    , handleFloatingInput
 ) where
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
@@ -74,9 +75,11 @@ import qualified Perform.Pitch as Pitch
 import qualified Ui.Block as Block
 import qualified Ui.Event as Event
 import qualified Ui.Events as Events
+import qualified Ui.Id as Id
 import qualified Ui.Meter.Meter as Meter
 import qualified Ui.ScoreTime as ScoreTime
 import qualified Ui.Sel as Sel
+import qualified Ui.Transform as Transform
 import qualified Ui.Types as Types
 import qualified Ui.Ui as Ui
 import qualified Ui.UiMsg as UiMsg
@@ -760,15 +763,8 @@ replaceFirstCall = openFloating $ \text -> case Text.breakOn "|" text of
 replaceLastCall :: Cmd.M m => m Cmd.Status
 replaceLastCall = openFloating $ \text -> case Text.breakOnEnd "|" text of
     (pre, post) ->
-        let space = " " `Text.isPrefixOf` post
-        in (Text.length pre + (if space then 1 else 0), Text.length text)
-
--- | If a selection is used to create an event, this is where the event's start
--- is.
-editPoint :: Sel.Selection -> TrackTime
-editPoint sel = case Sel.orientation sel of
-    Sel.Negative -> Sel.max sel
-    _ -> Sel.min sel
+        (Text.length pre + (if space then 1 else 0), Text.length text)
+        where space = " " `Text.isPrefixOf` post
 
 -- | Open a floating text entry with a selection set.
 openFloating :: Cmd.M m => (Text -> (Int, Int)) -> m Cmd.Status
@@ -788,6 +784,22 @@ openFloating selection = do
     pure $ Cmd.FloatingInput $ Cmd.FloatingOpen viewId tracknum openPos text
         (selection text)
 
+editBlockId :: Cmd.M m => m Cmd.Status
+editBlockId = do
+    viewId <- Cmd.getFocusedView
+    blockId <- Block.viewBlock <$> Ui.getView viewId
+    isRoot <- (== Just blockId) <$> Ui.lookupRootId
+    text <- ((if isRoot then "*" else "") <>) <$> getShortBlockId blockId
+    pure $ Cmd.floatingInputSkeleton viewId
+        text (if isRoot then 1 else 0, Text.length text)
+
+-- | If a selection is used to create an event, this is where the event's start
+-- is.
+editPoint :: Sel.Selection -> TrackTime
+editPoint sel = case Sel.orientation sel of
+    Sel.Negative -> Sel.max sel
+    _ -> Sel.min sel
+
 eventTextAt :: Ui.M m => TrackId -> TrackTime -> Types.Orientation
     -> m (Maybe Text)
 eventTextAt trackId pos = fmap (fmap Event.text) . eventAt trackId pos
@@ -801,13 +813,45 @@ eventAt trackId pos orient = Events.at pos orient <$> Ui.getEvents trackId
 -- | Handle UpdateInput that comes back from the floating input.
 --
 -- A leading space will create a zero duration event.
-handleFloatingInput :: Cmd.M m =>
-    Bool -- ^ True to always create a zero duration event.
-    -> Msg.Msg -> m Cmd.Status
+handleFloatingInput :: Cmd.M m => Bool -> Msg.Msg -> m Cmd.Status
 handleFloatingInput alwaysZeroDur msg = do
-    text <- Cmd.abortUnless $ floatingInputMsg msg
-    EditUtil.Pos blockId tracknum start dur <- EditUtil.getPos
-    trackId <- Cmd.require "handle_floating_input on non-event track"
+    (viewId, text, onSkeleton) <- Cmd.abortUnless $ floatingInputMsg msg
+    if onSkeleton
+        then handleEditBlockId viewId text
+        else handleTrackFloating viewId alwaysZeroDur text
+    pure Cmd.Done
+
+handleEditBlockId :: Cmd.M m => ViewId -> Text -> m ()
+handleEditBlockId viewId text = do
+    (isRoot, text) <- pure $ case Text.uncons text of
+        Just ('*', text) -> (True, text)
+        _ -> (False, text)
+    blockId <- Block.viewBlock <$> Ui.getView viewId
+    ns <- Ui.getNamespace
+    let newId = Id.readShort ns text
+    newBlockId <- Cmd.require ("invalid block id: " <> showt text) $
+        Id.make newId
+    -- I could do LBlock.renameAll, but it feels like too much for a direct
+    -- edit.
+    when (blockId /= newBlockId) $
+        Transform.mapBlockIds $ \id ->
+            if Id.BlockId id == blockId then newId else id
+    currentRoot <- Ui.lookupRootId
+    if
+        | not isRoot && currentRoot == Just newBlockId ->
+            Ui.setRootIdMaybe Nothing
+        | isRoot -> Ui.setRootId newBlockId
+        | otherwise -> pure ()
+
+getShortBlockId :: Ui.M m => BlockId -> m Text
+getShortBlockId blockId = do
+    ns <- Ui.getNamespace
+    pure $ Id.showShort ns (Id.unpackId blockId)
+
+handleTrackFloating :: Cmd.M m => ViewId -> Bool -> Text -> m ()
+handleTrackFloating viewId alwaysZeroDur text = do
+    EditUtil.Pos blockId tracknum start dur <- EditUtil.getPosOf viewId
+    trackId <- Cmd.require "handleFloatingInput on non-event track"
         =<< Ui.eventTrackAt blockId tracknum
     oldText <- eventTextAt trackId start (Event.orientationOf dur)
     let zeroDur = alwaysZeroDur || " " `Text.isPrefixOf` text
@@ -820,7 +864,6 @@ handleFloatingInput alwaysZeroDur msg = do
         | otherwise -> Just dur
     when (oldText == Nothing) $
         trySetCallDuration blockId trackId start (Event.orientationOf dur)
-    pure Cmd.Done
 
 -- | Set the event's duration to its CallDuration, if it has one.
 trySetCallDuration :: Cmd.M m => BlockId -> TrackId -> TrackTime
@@ -831,8 +874,11 @@ trySetCallDuration blockId trackId pos orient =
             when (dur /= Event.duration event) $
                 Ui.insertEvent trackId (Event.duration_ #= dur $ event)
 
-floatingInputMsg :: Msg.Msg -> Maybe Text
+floatingInputMsg :: Msg.Msg -> Maybe (ViewId, Text, Bool)
 floatingInputMsg (Msg.Ui (UiMsg.UiMsg ctx
-        (UiMsg.UiUpdate _ (UiMsg.UpdateInput (Just text)))))
-    | UiMsg.ctxFloatingInput ctx = Just text
+        (UiMsg.UiUpdate viewId (UiMsg.UpdateInput (Just text)))))
+    = case UiMsg.ctxFloatingInput ctx of
+        UiMsg.NoFloating -> Nothing
+        UiMsg.FloatingTrack -> Just (viewId, text, False)
+        UiMsg.FloatingSkeleton -> Just (viewId, text, True)
 floatingInputMsg _ = Nothing

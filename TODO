@@ -146,9 +146,6 @@ UNSORTED
     . Now I get:
       ---  Cmd/Performance.hs:387 - hGetBuffer "/Users/elaforge/src/seq/main/data/sampler/mridangam-d/Nam/60-66-71-95-97-nam.flac": handle is closed
 
-  - rename block by double clicking on skeleton display?
-    . Mouse: MouseDown 1 [] (42,23) click: True 1 {focus=(vid "untitled/b1.v1")}
-    . I'll need a floating input.
   - Sometimes repl just crashes with interrupt:
     repl: Uncaught exception
       haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:
@@ -317,6 +314,8 @@ UNSORTED
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
+    - nixos pin is ancient, upgrade to ghc 9.12
+    - have to do it on linux though, no nix on laptop
   * bug: playback loses the playback marker.
     . Seems like when that happens space doesn't stop, but just starts again.
     . It thinks playing is done, but keeps playing.
@@ -331,13 +330,14 @@ UNSORTED
   - bali: how to cancel finals if they coincide?
     cancel-pasang?  cancel?  Should be cancel-pasang, but it makes finals too
     long.
-  - edit block name from the UI, no need to LBlock.rename?
+  * edit block name from the UI, no need to LBlock.rename?
     . Would be nice to edit in the window title, but probably can't.
       Besides I'd like to remove the title.
     . Or edit by clicking the text in skeleton area.  Shift and cmd taken,
       maybe shift+cmd click?
     . Just never going to remember this though.
     . Double click on the skeleton area opens a floating input?
+    . Mouse: MouseDown 1 [] (42,23) click: True 1 {focus=(vid "untitled/b1.v1")}
   * I want some kind of automatically dump to text, so eg I can print out
     kendang parts.  Or at least display them in a compact way.
   - This in turn is revealing that horizontal really is more compact when
@@ -362,6 +362,8 @@ UNSORTED
   - bug: Cmd/Internal.hs:116 keydown for MouseMod 1 (Just (3,Track 0.4))
       already in modifiers
     . I think it means I got two mouse downs, presumably the mouse up lost.
+    . I get this when editing block title
+  - bug: unfocus on block title not the same as return, doesn't strip space
   - no thru for im dummy pasang
     . Simple way would be special case way to pick a stand-in.
     . Complex way would be to instrument transformer, e.g. unison or kempyung,

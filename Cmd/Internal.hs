@@ -196,7 +196,7 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
             -- implicitly means turn off stateFloatingInput.  TODO It's a bit
             -- unpleasant that it's implicit, maybe there should be a dedicated
             -- floating input open marker, like there is with focus.
-            when (UiMsg.ctxFloatingInput ctx) $
+            when (UiMsg.ctxFloatingInput ctx /= UiMsg.NoFloating) $
                 Cmd.modifyEditState $ \st -> st
                     { Cmd.stateFloatingInput = False }
             pure Cmd.Continue
@@ -262,7 +262,7 @@ uiUpdateState :: Cmd.M m => UiMsg.Context -> ViewId -> UiMsg.UiUpdate
 uiUpdateState ctx viewId = \case
     UiMsg.UpdateInput (Just text)
         -- Let Edit.handleFloatingInput get it.
-        | UiMsg.ctxFloatingInput ctx -> pure Cmd.Continue
+        | UiMsg.ctxFloatingInput ctx /= UiMsg.NoFloating -> pure Cmd.Continue
         | otherwise -> do
             view <- Ui.getView viewId
             updateInput (Block.viewBlock view) text

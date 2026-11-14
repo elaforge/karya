@@ -335,12 +335,20 @@ data PlayDirectArgs = PlayDirectArgs
     } deriving (Eq, Show)
 
 data FloatingInput
-    -- | Open a new floating text input.
-    -- View, track, pos, (select start, select end).
-    = FloatingOpen ViewId TrackNum ScoreTime Text (Int, Int)
+    -- | Open a new floating text input.  When it closes, it'll emit a
+    -- 'UiMsg.UpdateInput' with 'UiMsg.ctxFloatingInput' set, then interpreted
+    -- by 'Edit.handleFloatingInput'.
+    --
+    -- View, track, pos, (text select start, text select end).
+    = FloatingOpen ViewId TrackNum TrackTime Text (Int, Int)
     -- | Insert the given text into an already open edit box.
     | FloatingInsert Text
     deriving (Show)
+
+-- | TrackNum = 0 is special cased in the UI to open on the skeleton display.
+floatingInputSkeleton :: ViewId -> Text -> (Int, Int) -> Status
+floatingInputSkeleton viewId text =
+    FloatingInput . FloatingOpen viewId 0 0 text
 
 -- | Cmds can run in either Identity or IO, but are generally returned in IO,
 -- just to make things uniform.

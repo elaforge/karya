@@ -68,8 +68,11 @@ peekContext msgp = do
         ( UiMsg.Context
             { ctxFocus
             , ctxTrack = decodeTrack trackType tracknum hasPos cpos
-            , ctxFloatingInput =
-                trackType == (#const UiMsg::track_floating_input)
+            , ctxFloatingInput = case trackType of
+                (#const UiMsg::track_floating_input) -> UiMsg.FloatingTrack
+                (#const UiMsg::skeleton_floating_input) ->
+                    UiMsg.FloatingSkeleton
+                _ -> UiMsg.NoFloating
             }
         , view
         )

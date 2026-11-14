@@ -22,7 +22,8 @@ TrackTile::TrackTile(int x, int y, int w, int h, Color bg_color,
     title_height(title_height),
     track_pad(x, y, w, h),
     floating_input(nullptr),
-    track_title(nullptr)
+    track_title(nullptr),
+    floating_on_skeleton(false)
 {
     ASSERT(title_height >= 0);
     end(); // don't automatically put more children in here
@@ -102,21 +103,32 @@ void
 TrackTile::floating_open(int tracknum, ScoreTime pos, const char *text,
     int select_start, int select_end)
 {
-    ASSERT_MSG(0 <= tracknum && tracknum < tracks(), std::to_string(tracknum));
+    ASSERT_MSG(-1 <= tracknum && tracknum < tracks(), std::to_string(tracknum));
     this->floating_close();
-    int ypos = this->zoom.to_pixels(pos - zoom.offset);
-    ypos = std::max(0, std::min(h(), ypos));
-    int xpos = tracks() == 0 ? x() : track_at(tracknum)->x();
-    // The OS will make sure the window doesn't go off the right edge.
-    const int width = tracks() == 0 ? 60 : track_at(tracknum)->w() - 3;
+    int ypos, xpos, width;
+    if (tracknum == -1) {
+        this->floating_on_skeleton = true;
+        // I'd like to put it on skel_display.y(), but the draw on top hack in
+        // TrackTile::draw only works for stuff on top of TrackTile.
+        ypos = y();
+        xpos = x();
+        width = w();
+    } else {
+        this->floating_on_skeleton = false;
+        ypos = this->zoom.to_pixels(pos - zoom.offset);
+        ypos = std::max(0, std::min(h(), ypos));
+        xpos = tracks() == 0 ? x() : track_at(tracknum)->x();
+        // The OS will make sure the window doesn't go off the right edge.
+        width = tracks() == 0 ? 60 : track_at(tracknum)->w() - 3;
 
-    // +3 gets the input right below the trigger line of an event at this
-    // position.
-    ypos += y() + title_height + 3;
-    // More pixel tweaks to keep the input from going off the bottom.
-    int max_y = this->y() + this->h() - Config::font_size::input - 4;
-    ypos = std::min(ypos, max_y);
-    xpos += 2;
+        // +3 gets the input right below the trigger line of an event at this
+        // position.
+        ypos += y() + title_height + 3;
+        // More pixel tweaks to keep the input from going off the bottom.
+        int max_y = this->y() + this->h() - Config::font_size::input - 4;
+        ypos = std::min(ypos, max_y);
+        xpos += 2;
+    }
     int max_w = window()->w() - xpos;
     this->floating_input = new WrappedInput(
         xpos, ypos, width, Config::Block::track_title_height,
@@ -140,12 +152,14 @@ TrackTile::floating_close()
 {
     if (!this->floating_input)
         return;
+    // Modify text to remove wrapping newlines.
     floating_input->unwrap();
     // Send a UiMsg::track_floating_input even when there is no change.
     // Cmd.State relies on this to keep Cmd.state_floating_input up to date.
     MsgCollector::get()->floating_input(
         this,
-        floating_input->text_changed() ? floating_input->value() : nullptr);
+        floating_input->text_changed() ? floating_input->value() : nullptr,
+        this->floating_on_skeleton);
     this->remove(floating_input);
     floating_input->hide();
     // This function can be called from the callback, and you can't delete

@@ -83,6 +83,9 @@ private:
     WrappedInput *floating_input;
     // Will be set when a track title is focused.
     Fl_Widget *track_title;
+    // Remember if the floating_input was created for UiMsg::
+    // skeleton_floating_input
+    bool floating_on_skeleton;
 
     void update_sizes();
     static void title_input_cb_dispatch(Fl_Widget *w, void *arg);

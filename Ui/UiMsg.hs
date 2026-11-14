@@ -31,8 +31,11 @@ data Context = Context
     , ctxTrack :: Maybe (TrackNum, Track)
     -- | Indicates that the msg originated from the floating input.
     -- It should be an 'UpdateInput'.
-    , ctxFloatingInput :: Bool
+    , ctxFloatingInput :: FloatingInput
     } deriving (Show)
+
+data FloatingInput = NoFloating | FloatingTrack | FloatingSkeleton
+    deriving (Show, Eq)
 
 -- | Whether the context is on the track itself or the skeleton display above
 -- the track.
@@ -161,7 +164,7 @@ instance Pretty Context where
         contents = Text.unwords $ filter (not . Text.null)
             [ showMaybe "focus" focus
             , maybe "" showTrack track
-            , if floatingInput then "floating_input" else ""
+            , showt floatingInput
             ]
         showTrack (tnum, track) =
             "track=" <> showt tnum <> ":" <> pretty track

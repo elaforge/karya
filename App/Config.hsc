@@ -187,6 +187,9 @@ replSocketName = "seq-repl"
 mouseSelect :: Types.MouseButton
 mouseSelect = 1
 
+mouseRight :: Types.MouseButton
+mouseRight = 3
+
 -- * selnums
 
 -- | The insertion selection is what just about all Cmds should look at to

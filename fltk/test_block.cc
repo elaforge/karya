@@ -417,7 +417,7 @@ timeout_func(void *unused)
         //     1, 0, PeakCache::Params(audio_chunk0, ScoreTime(0), ratios));
         // PeakCache::get()->gc();
 
-        // block.floating_open(1, ScoreTime(16), "floaty boaty", 20, 20);
+        // block.floating_open(0, ScoreTime(16), "floaty boaty", 20, 20);
         // set_suggested_track_widths(&block);
         BlockWindow::set_global_status(99, "end", "end");
         BlockWindow::set_global_status(1, "_1", "hi");

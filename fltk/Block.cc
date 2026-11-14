@@ -470,10 +470,7 @@ Block::floating_open(int tracknum, ScoreTime pos, const char *text,
     int select_start, int select_end)
 {
     ASSERT(0 <= tracknum && tracknum < this->tracks());
-    if (tracknum > 0) {
-        track_tile.floating_open(
-            tracknum-1, pos, text, select_start, select_end);
-    }
+    track_tile.floating_open(tracknum-1, pos, text, select_start, select_end);
 }
 
 
@@ -733,7 +730,7 @@ Block::title_cb()
 {
     BlockWindow *view = static_cast<BlockWindow *>(window());
     if (Fl::event() == FL_UNFOCUS && title.text_changed())
-        MsgCollector::get()->view(UiMsg::msg_input, view, title.value());
+        MsgCollector::get()->block_title(view, title.value());
     // If it got focus or changed size, then update the block sizes.
     bool changed = false;
     if (!*title.value()) {
