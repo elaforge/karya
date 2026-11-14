@@ -202,11 +202,12 @@ UNSORTED
     . So, Drums.Stroke must either be unique
   - I ran into a problem where auto skeleton doesn't like to put
     two note tracks under one dyn track.
-  - mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
+  * mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
     . Should be possible like ,-dyn = xyz?
     . Would be, except: equal: tried to assign to invalid symbol name: ',-dyn'
     . Because Id.validSymbol.  Why do I enforce this?  It's inconsistent with
       allowing call name to be almost anything.
+    . Relax it, but what about Parse/Ky.hs?  It's just for instrument names.
   * mridangam: Cmd.Instrument.Mridangam: support soft strokes
     . extraCalls doesn't support flam.
     . o. as low thom conflicts with o. as thom + mi.  Changed Thom Low to o_
@@ -216,8 +217,10 @@ UNSORTED
       . Could be eiher flam or just 2x speed two notes.
       . Will this lead to confusion in e.g. seq arg?
     - Solkattu ambiguity tha palm/fingers, thom open/low, chapus.
-      I think ideally I'd not specify one and they'd default.  I could
-      override with a specific one when I care.
+      . I think ideally I'd not specify one and they'd default.  I could
+        override with a specific one when I care.
+      . I already do this with +tha+fingers, should also have +tha+palm
+      . Also should have +chapu+arai +chapu+muru
   * mridangam: support flam
   / mridangam: confusing error with +tra:
     . x: im instrument mr: attributes not found: +
@@ -299,7 +302,7 @@ UNSORTED
     . "legong" and "selisir" are awkward names?
   - mridangam-d: sample again, I play better now and thoppi should be lower
     record: gum pitches, dry thoppi, palm, fingers, fingertips tha
-      mi, tra, kra
+      mi, tra, kra, dhere
   - mridangam: allow thoppi to change pitch, for pasangan?
   - bali: kendang needs a soft lh pak and soft rh
   - im instrument ml: .25s: sample .883 > .75, this may destroy your ears or

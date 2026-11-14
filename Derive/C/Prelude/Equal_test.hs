@@ -4,6 +4,7 @@
 
 module Derive.C.Prelude.Equal_test where
 import qualified Derive.DeriveTest as DeriveTest
+import qualified Derive.EnvKey as EnvKey
 import qualified Derive.Score as Score
 
 import           Global
@@ -15,28 +16,28 @@ test_equal :: Test
 test_equal = do
     -- Test the '=' call, but also test the special parsing Derive.Note deriver
     -- eval in general.
-    let run title evts = DeriveTest.extract eInstrument $
+    let run title key evts = DeriveTest.extract (eEnv key) $
             DeriveTest.deriveTracks "" [(title, evts)]
-    stringsLike (snd $ run ">" [(0, 1, "%c = i |")])
-        ["tried to assign to invalid symbol name"]
     -- log stack should be at the track level
-    let (evts, logs) = run "> | inst = 42" [(0, 1, "")]
+    let (evts, logs) = run "> | inst = 42" "inst" [(0, 1, "")]
     equal evts []
     stringsLike logs ["expected Str"]
 
     -- only the event with the error is omitted
-    let (evts, logs) = run ">" [(0, 1, "inst = 42 |"), (1, 1, "")]
+    let (evts, logs) = run ">" "inst" [(0, 1, "inst = 42 |"), (1, 1, "")]
     equal evts [(1, "")]
     stringsLike logs ["expected Str"]
 
-    equal (run ">i" [(0, 1, ""), (1, 1, "inst = i2 |"), (2, 1, "inst=i1 |")])
+    equal (run ">i" "inst"
+            [(0, 1, ""), (1, 1, "inst = i2 |"), (2, 1, "inst=i1 |")])
         ([(0, "i"), (1, "i2"), (2, "i1")], [])
-    equal (run ">" [(0, 1, "inst = nonexistent |")])
+    equal (run ">" "inst" [(0, 1, "inst = nonexistent |")])
         ([], ["instrument 'nonexistent': no alloc for nonexistent"])
-    equal (run "> | inst=i2" [(0, 1, "")]) ([(0, "i2")], [])
+    equal (run "> | inst=i2" "inst" [(0, 1, "")]) ([(0, "i2")], [])
+    equal (run ">" ",-dyn" [(0, 1, ",-dyn = .5 |")]) ([(0, ".5")], [])
 
     -- Unset a val.
-    equal (run ">i" [(0, 1, ""), (1, 1, "inst = _ |")])
+    equal (run ">i" "inst" [(0, 1, ""), (1, 1, "inst = _ |")])
         ([(0, "i"), (1, "")], [])
 
 test_equal_merge_env :: Test
@@ -152,6 +153,9 @@ test_default_merge = do
     equal (run "default-merge add c") ([[(0, 1)]], [])
     -- 'mul' is the default for most controls.
     equal (run "default-merge default c") ([[(0, 0.25)]], [])
+
+eEnv :: EnvKey.Key -> Score.Event -> (RealTime, Text)
+eEnv k e = (Score.eventStart e, fromMaybe "" $ DeriveTest.eEnviron k e)
 
 eInstrument :: Score.Event -> (RealTime, Text)
 eInstrument e = (Score.eventStart e, DeriveTest.eInstrument e)

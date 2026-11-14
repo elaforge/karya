@@ -36,7 +36,6 @@ import qualified Derive.ValType as ValType
 
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Signal as Signal
-import qualified Ui.Id as Id
 
 import           Global
 
@@ -220,10 +219,7 @@ parseEqual Set "#" rhs = case rhs of
         Derive.withPitch sig deriver
     _ -> Left $ "binding a pitch signal expected a pitch, pitch"
         <> " signal, or nn, but got " <> pretty (ValType.specificTypeOf rhs)
-parseEqual Set lhs rhs
-    | not (Id.validSymbol lhs) = Left $
-        "tried to assign to invalid symbol name: " <> ShowVal.showVal lhs
-    | otherwise = Right $ Derive.withVal lhs rhs
+parseEqual Set lhs rhs = Right $ Derive.withVal lhs rhs
 -- if rhs is a signal or number, then merge is ok
 parseEqual merge lhs rhs = case rhs of
     DeriveT.VSignal sig -> Right $ mergeSignal sig
