@@ -40,34 +40,34 @@ import           Global
 type Error = Text
 
 data Config = Config
-    -- | Show the ruler on multiples of this line as a reminder.  The ruler is
-    -- always shown if it changes.  It should be a multiple of 2 to avoid
-    -- getting the second half of a talam in case it's split in half.
-    { _rulerEach :: Int
-    , _terminalWidth :: Int
+    { _abstraction :: Format.Abstraction
+    -- | Omit half of each section.  The assumption is it's the kali half,
+    -- and identical to the first half except partially kali.
+    , _omitKaliHalf :: Bool
     -- | Normally 'format' tries to figure out a with for each stroke according
     -- to what will fit on the screen.  But it assumes notation is always at
     -- most one character per time unit.  This hardcodes the width for e.g.
     -- konnakol, where a sollu like `thom` can be 4 characters wide.
     , _overrideStrokeWidth :: Maybe Int
-    , _abstraction :: Format.Abstraction
+    -- | Show the ruler on multiples of this line as a reminder.  The ruler is
+    -- always shown if it changes.  It should be a multiple of 2 to avoid
+    -- getting the second half of a talam in case it's split in half.
+    , _rulerEach :: Int
     -- | Show complete tags for every section, otherwise abbreviate.
     , _showSectionTags :: Bool
-    -- | Omit half of each section.  The assumption is it's the kali half,
-    -- and identical to the first half except partially kali.
-    , _omitKaliHalf :: Bool
+    , _terminalWidth :: Int
     -- | If true, try to fit multiple avartanams on one line.
     , _unwrapAvartanams :: Bool
     } deriving (Eq, Show)
 
 defaultConfig :: Config
 defaultConfig = Config
-    { _rulerEach = 4
-    , _terminalWidth = 78
-    , _overrideStrokeWidth = Nothing
-    , _abstraction = Format.defaultAbstraction
-    , _showSectionTags = False
+    { _abstraction = Format.defaultAbstraction
     , _omitKaliHalf = False
+    , _overrideStrokeWidth = Nothing
+    , _rulerEach = 4
+    , _showSectionTags = False
+    , _terminalWidth = 78
     , _unwrapAvartanams = True
     }
 
@@ -103,8 +103,8 @@ renderAll abstraction score = concatMap write1 $ Format.scoreInstruments score
 
 -- * format
 
-printInstrument ::
-    (Solkattu.Notation stroke, Solkattu.Abbreviations stroke, Ord stroke)
+printInstrument
+    :: (Solkattu.Notation stroke, Solkattu.Abbreviations stroke, Ord stroke)
     => Korvai.Instrument stroke -> Config -> Korvai.Korvai
     -> IO ()
 printInstrument instrument config =
@@ -169,15 +169,10 @@ formatResults config tala results =
     where
     show1 _ (_section, (_, Left err)) =
         ((Nothing, 0), [Text.replicate leader " " <> "ERROR:\n" <> err])
-    show1 prevRuler (section, (tags, Right (notes, warnings))) =
+    show1 prevRuler (sectionNum, (tags, Right (notes, warnings))) =
         ( nextRuler
-        -- Use an empty section with commentS to describe what to play.
-        , if null notes
-            then (:[]) $ sectionNumber False section
-                <> maybe "empty" Text.unwords
-                    (Map.lookup Tags.comment (Tags.untags tags))
-            else sectionFmt section tags lines
-                ++ map (showWarning strokeWidth) warnings
+        , formatSection config sectionNum tags lines
+            ++ map (showWarning strokeWidth) warnings
         )
         where
         (strokeWidth, (nextRuler, lines)) = format
@@ -199,33 +194,44 @@ formatResults config tala results =
     -- toSpeed = maximum $ 0 : map S.maxSpeed (mapMaybe notesOf results)
     -- notesOf (_, Right (notes, _)) = Just notes
     -- notesOf _ = Nothing
-    sectionFmt section tags =
+
+formatSection :: Config -> Int -> Tags.Tags -> [(LineType, Styled.Styled)]
+    -> [Text]
+formatSection config sectionNum tags lines
+    -- Use an empty section with commentS to describe what to play.
+    | null lines = (:[]) $ sectionNumber False
+        <> maybe "empty" Text.unwords
+            (Map.lookup Tags.comment (Tags.untags tags))
+    | otherwise =
         (if Text.null rightColumn then id
             else Lists.mapLast (<> "   " <> rightColumn))
-        . snd . List.mapAccumL (addHeader tags section) False
+        . snd . List.mapAccumL (addHeader tags) False
         . map (second (Text.strip . Styled.toText))
-        where
-        rightColumn = Texts.join2 " " tagsText $
-            if _omitKaliHalf config && hasKali tags then "->k" else ""
-        tagsText
-            | _showSectionTags config = Format.showAllTags tags
-            | otherwise = Format.showTags tags
-    addHeader tags section showedNumber (AvartanamStart, line) =
+        $ lines
+    where
+    rightColumn = Texts.join2 " " tagsText $
+        if _omitKaliHalf config && hasKali then "->k" else ""
+    tagsText
+        | _showSectionTags config = Format.showAllTags tags
+        | otherwise = Format.showTags tags
+    addHeader tags showedNumber (AvartanamStart, line) =
         ( True
-        , (if not showedNumber then sectionNumber (isEnding tags) section
+        , (if not showedNumber then sectionNumber (isEnding tags)
             else Text.justifyRight leader ' ' "> ") <> line
         )
-    addHeader _ _ showedNumber (_, line) =
+    addHeader _ showedNumber (_, line) =
         (showedNumber, Text.replicate leader " " <> line)
-    sectionNumber isEnding section =
+    sectionNumber isEnding =
         Styled.toText $ Styled.bg (Styled.bright color) $
-        Text.justifyLeft leader ' ' (showt section <> ":")
+        Text.justifyLeft leader ' ' (showt sectionNum <> ":")
         where
         -- Highlight endings specially, seems to be a useful landmark.
         color = if isEnding then Styled.cyan else Styled.yellow
-    leader = 4
     isEnding = (== Just [Tags.ending]) . Map.lookup Tags.type_ . Tags.untags
+    hasKali = not (Tags.hasType Tags.ending tags)
 
+leader :: Int
+leader = 4
 
 -- * implementation
 
@@ -253,22 +259,10 @@ format config prevRuler tala notes =
     second (concatMap formatAvartanam) $
     Format.pairWithRuler (_rulerEach config) prevRuler tala strokeWidth $
     (if _unwrapAvartanams config then unwrapAvartanams width else id) $
-    if _omitKaliHalf config
-        then takeHalf avartanamLines
-        else avartanamLines
+    (if _omitKaliHalf config then takeHalf else id) $
+        avartanamLines
     where
     formatAvartanam = concatMap formatRulerLine
-    formatRulerLine (mbRuler, line) = concat
-        [ case mbRuler of
-            Nothing -> []
-            Just ruler -> [(Ruler, formatRuler ruler)]
-        , [(if isFirst then AvartanamStart else AvartanamContinue,
-            formatLine (map snd line))]
-        ]
-        where
-        isFirst = maybe True ((==0) . S.stateMatraPosition . fst)
-            (Lists.head line)
-
     avartanamLines :: [[Line]] -- [avartanam] [[line]] [[[sym]]]
     (avartanamLines, strokeWidth) = case _overrideStrokeWidth config of
         Just n -> (fmt n, n)
@@ -289,9 +283,26 @@ format config prevRuler tala notes =
             -- there can be rests in there.  Why though?  Maybe because
             -- normalizeSpeed never gets negative tempo, but stuff breaks
             -- when I allow that.
-    formatLine :: [Symbol] -> Styled.Styled
-    formatLine = mconcat . map formatSymbol
     width = _terminalWidth config
+
+formatRulerLine :: (Maybe Format.Ruler, [(S.State, Symbol)])
+    -> [(LineType, Styled.Styled)]
+formatRulerLine (mbRuler, line) = concat
+    [ case mbRuler of
+        Nothing -> []
+        Just ruler -> [(Ruler, formatRuler ruler)]
+    , [ ( if isFirst then AvartanamStart else AvartanamContinue
+        , formatLine (map snd line)
+        )
+      ]
+    ]
+    where
+    isFirst = maybe True ((==0) . S.stateMatraPosition . fst)
+        (Lists.head line)
+
+formatLine :: [Symbol] -> Styled.Styled
+formatLine = mconcat . map formatSymbol
+
 
 -- | If two avartanams will fit on one line, unwrap them.
 -- This is for fast chapu talams where each avartanam is short.
@@ -362,9 +373,15 @@ abbreviateSequences abbreviations notes
     strokeOf _ = Nothing
     maxSpeed = S.maxSpeed notes
 
+-- If a single avartanam, split it in half.  If multiple avartanams, take half
+-- of them.
 takeHalf :: [[a]] -> [[a]]
-takeHalf [lines] = [take (length lines `div` 2) lines]
-takeHalf avartanams = take (length avartanams `div` 2) avartanams
+takeHalf = \case
+    -- TODO Leave just one line alone.  It should probably split it in half,
+    -- but I don't actually have that situation.
+    [[line]] -> [[line]]
+    [lines] -> [take (length lines `div` 2) lines]
+    avartanams -> take (length avartanams `div` 2) avartanams
 
 lineWidth :: Line -> Int
 lineWidth = Num.sum . map (symWidth . snd)

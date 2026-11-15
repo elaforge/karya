@@ -221,6 +221,26 @@ test_format_eddupu = do
         \1:                  k k k k k k k k\n\
         \  > k k k k k k k k k k k k k k k k"
 
+test_omitKaliHalf :: Test
+test_omitKaliHalf = do
+    let run = stripAnsi . Text.unlines . fst
+            . Terminal.formatInstrument config Korvai.IMridangam Just
+            . korvai tala4
+        config = Terminal.defaultConfig
+            { Terminal._unwrapAvartanams = False
+            , Terminal._omitKaliHalf = True
+            }
+    let tas n = G.repeat n G.ta
+    let s = G.section
+    -- A two line avartanam keeps the first line.
+    equalFmt id (run [s $ tas 32])
+        "    X:4     O       X       O       |\n\
+        \0:  k k k k k k k k k k k k k k k k    ->k"
+    -- single line remains the same
+    equalFmt id (run [s $ tas 16])
+        "    X:4     O       X       O       |\n\
+        \0:  k k k k k k k k k k k k k k k k    ->k"
+
 test_spellRests :: Test
 test_spellRests = do
     let run width = fmap (eFormat . format width tala4c . fst)

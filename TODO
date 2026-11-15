@@ -6935,6 +6935,8 @@ REPL: repl:
     . https://gitlab.haskell.org/haskell/ghc-api-compat
 
 solkattu:
+  - using o_ for Thom Low conflicts with _ as rest
+    . Maybe I should remove the stroke, it's a purely playing decision.
   * playM is messed up by final strokes
     . Play.toNoteTrack -> ToScore.fromStrokes
     . I need the special case where either the final note doesn't consume
