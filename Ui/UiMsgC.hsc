@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 module Ui.UiMsgC (getUiMsgs) where
+import qualified Data.Set as Set
 import qualified Util.FFI as FFI
 import qualified Ui.Block as Block
 import qualified Ui.PtrMap as PtrMap
@@ -19,7 +20,7 @@ getUiMsgs = with nullPtr $ \msgspp -> do
     msgsp <- peek msgspp
     msgs <- peekArray (int count) msgsp
     cClearUiMsgs
-    return msgs
+    pure msgs
 
 foreign import ccall unsafe "get_ui_msgs"
     cGetUiMsgs :: Ptr (Ptr UiMsg.UiMsg) -> IO CInt
@@ -40,17 +41,17 @@ peekMsg msgp = do
     typeNum <- (#peek UiMsg, type) msgp :: IO CInt
     (context, maybeViewId) <- peekContext msgp
     UiMsg.UiMsg context <$> case typeNum of
-        (#const UiMsg::msg_event) -> UiMsg.MsgEvent <$> peekEvent msgp
+        (#const UiMsg::msg_event) -> uncurry UiMsg.MsgEvent <$> peekEvent msgp
         (#const UiMsg::msg_screen_size) -> do
             rect <- peek =<< (#peek UiMsg, screen.rect) msgp
             screen <- int <$> (#peek UiMsg, screen.screen) msgp :: IO Int
             screens <- int <$> (#peek UiMsg, screen.screens) msgp :: IO Int
-            return $ UiMsg.UpdateScreenSize screen screens rect
+            pure $ UiMsg.UpdateScreenSize screen screens rect
         _ -> do
             viewId <- maybe
                 (error $ "got a null view_id from a ui update: "
                     ++ show typeNum)
-                return maybeViewId
+                pure maybeViewId
             UiMsg.UiUpdate viewId <$> peekUiUpdate typeNum msgp
 
 peekContext :: Ptr UiMsg.UiMsg -> IO (UiMsg.Context, Maybe ViewId)
@@ -78,7 +79,7 @@ peekContext msgp = do
         )
     where
     lookupId p
-        | p == nullPtr = return Nothing
+        | p == nullPtr = pure Nothing
         | otherwise = PtrMap.lookupId p
 
 decodeTrack :: CChar -> Int -> Bool -> ScoreTime
@@ -90,7 +91,7 @@ decodeTrack trackType tracknum hasPos pos
         else Just (tracknum, UiMsg.Track pos)
     | otherwise = Just (tracknum, UiMsg.SkeletonDisplay)
 
-peekEvent :: Ptr UiMsg.UiMsg -> IO UiMsg.MsgEvent
+peekEvent :: Ptr UiMsg.UiMsg -> IO (Set.Set Key.Modifier, UiMsg.MsgEvent)
 peekEvent msgp = do
     event <- int <$> (#peek UiMsg, event.event) msgp :: IO Int
     button <- int <$> (#peek UiMsg, event.button) msgp :: IO Int
@@ -104,17 +105,17 @@ peekEvent msgp = do
     isRepeat <- toBool <$> ((#peek UiMsg, event.is_repeat) msgp :: IO CChar)
     let mouse state = UiMsg.Mouse $ UiMsg.MouseEvent
             { mouseState = state
-            , mouseModifiers = mods
             , mouseCoords = (x, y)
             , mouseClicks = clicks
             , mouseIsClick = isClick
             }
-        mods = Key.decodeModifiers modifierState
         key = Key.decodeKey keyCode
-        kbd state = UiMsg.Kbd state mods key $ if text == 0 then Nothing
+        kbd state = UiMsg.Kbd state key $
+            if text == 0 then Nothing
             else Just (toEnum (fromIntegral text))
         aux = UiMsg.AuxMsg
-    return $ case event of
+    let mods = Key.decodeModifiers modifierState
+    pure $ (mods,) $ case event of
         (#const FL_PUSH) -> mouse (UiMsg.MouseDown button)
         (#const FL_DRAG) -> mouse (UiMsg.MouseDrag button)
         (#const FL_RELEASE) -> mouse (UiMsg.MouseUp button)
@@ -138,25 +139,25 @@ peekUiUpdate :: CInt -> Ptr UiMsg.UiMsg -> IO UiMsg.UiUpdate
 peekUiUpdate typeNum msgp = case typeNum of
     (#const UiMsg::msg_input) -> do
         ctext <- (#peek UiMsg, input.text) msgp :: IO CString
-        text <- if ctext == nullPtr then return Nothing
+        text <- if ctext == nullPtr then pure Nothing
             else Just <$> FFI.peekCString ctext
-        return $ UiMsg.UpdateInput text
+        pure $ UiMsg.UpdateInput text
     (#const UiMsg::msg_track_scroll) -> do
         scroll <- int <$> (#peek UiMsg, track_scroll.scroll) msgp :: IO Int
-        return $ UiMsg.UpdateTrackScroll scroll
+        pure $ UiMsg.UpdateTrackScroll scroll
     (#const UiMsg::msg_time_scroll) -> do
         scroll <- (#peek UiMsg, time_scroll.scroll) msgp :: IO ScoreTime
-        return $ UiMsg.UpdateTimeScroll scroll
+        pure $ UiMsg.UpdateTimeScroll scroll
     (#const UiMsg::msg_resize) -> do
         rect <- peek =<< (#peek UiMsg, resize.rect) msgp
         padding <- (#peek UiMsg, resize.padding) msgp :: IO Block.Padding
-        return $ UiMsg.UpdateViewResize rect padding
+        pure $ UiMsg.UpdateViewResize rect padding
     (#const UiMsg::msg_track_width) -> do
         width <- int <$> (#peek UiMsg, track_width.width) msgp
         suggestedWidth <-
             int <$> (#peek UiMsg, track_width.suggested_width) msgp
-        return $ UiMsg.UpdateTrackWidth width suggestedWidth
-    (#const UiMsg::msg_close) -> return UiMsg.UpdateClose
+        pure $ UiMsg.UpdateTrackWidth width suggestedWidth
+    (#const UiMsg::msg_close) -> pure UiMsg.UpdateClose
     _ -> error $ "unknown UiMsg type: " ++ show typeNum
 
 int :: CInt -> Int
@@ -170,4 +171,4 @@ instance CStorable Block.Padding where
         left <- int <$> (#peek Padding, left) p
         top <- int <$> (#peek Padding, top) p
         bottom <- int <$> (#peek Padding, bottom) p
-        return $ Block.Padding { left = left, top = top, bottom = bottom }
+        pure $ Block.Padding { left = left, top = top, bottom = bottom }

@@ -25,6 +25,7 @@ import qualified Cmd.NoteTrackKeymap as NoteTrackKeymap
 import qualified Derive.C.All as C.All
 import qualified Derive.Scale.All as Scale.All
 import qualified Ui.Key as Key
+import qualified Ui.UiMsg as UiMsg
 
 import           Global
 
@@ -93,19 +94,18 @@ stripKeyspecs = map stripm . stripDrag . stripRepeatable
     isRepeatable (Cmd.KeySpec _ (Cmd.Key isRepeat _)) = isRepeat
     isRepeatable _ = False
     stripm (Cmd.KeySpec mods bindable) =
-        Cmd.KeySpec (Set.fromList (stripMods bindable (Set.toList mods)))
-            bindable
+        Cmd.KeySpec (stripMods bindable mods) bindable
 
 -- | Strip out redundant modifiers.  E.g. Click and Drag bindings by necessity
 -- imply that the mouse button is down, but I don't need to print that out.
-stripMods :: Cmd.Bindable -> [Cmd.Modifier] -> [Cmd.Modifier]
+stripMods :: Cmd.Bindable -> Set Key.Modifier -> Set Key.Modifier
 stripMods bindable mods = case bindable of
     Cmd.Click {} -> stripped
     Cmd.Drag {} -> stripped
     _ -> mods
     where
-    stripped = filter (not . isMouse) mods
-    isMouse (Cmd.MouseMod {}) = True
+    stripped = Set.filter (not . isMouse) mods
+    isMouse (Key.Mouse {}) = True
     isMouse _ = False
 
 -- * txt fmt
@@ -151,6 +151,5 @@ htmlBinding name keyspecs =
 
 htmlKeyspec :: Cmd.KeySpec -> Text
 htmlKeyspec (Cmd.KeySpec mods bindable) =
-    Texts.join2 " " (showMods mods)
+    Texts.join2 " " (UiMsg.showModifiers mods)
         ("<b>" <> Cmd.showBindable False bindable <> "</b>")
-    where showMods = Text.intercalate " + " . map Cmd.showMod . Set.toList

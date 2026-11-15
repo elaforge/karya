@@ -153,7 +153,6 @@ UNSORTED
       sync-2.2.6-5d66ea65:Control.Concurrent.Async.Internal
     . Now I get:
       ---  Cmd/Performance.hs:387 - hGetBuffer "/Users/elaforge/src/seq/main/data/sampler/mridangam-d/Nam/60-66-71-95-97-nam.flac": handle is closed
-
   - Sometimes repl just crashes with interrupt:
     repl: Uncaught exception
       haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:

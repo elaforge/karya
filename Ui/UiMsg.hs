@@ -5,7 +5,21 @@
 {- | Receive events from the C++ UI layer, package them up nicely, and forward
     them on to the event handling mechanism (the responder).
 -}
-module Ui.UiMsg where
+module Ui.UiMsg (
+    UiMsg(..)
+    , Context(..)
+    , FloatingInput(..)
+    , Track(..)
+    , Msg(..)
+    , UiUpdate(..)
+    , MsgEvent(..)
+    , MouseEvent(..)
+    , AuxMsg(..)
+    , MouseState(..)
+    , KbdState(..)
+    , showShort
+    , showModifiers
+) where
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
@@ -47,16 +61,19 @@ data FloatingInput = NoFloating | FloatingTrack | FloatingSkeleton
 -- to become a mouse Modifier, so I don't mind if the former is a little
 -- awkward for the benefit of the latter.
 data Track = Track TrackTime | SkeletonDisplay | Divider
-    deriving (Eq, Ord, Read, Show)
-    -- (Eq, Ord, Read) needed because this is in Cmd.Modifier
+    deriving (Eq, Ord, Show)
 
 -- | Corresponds to UiMsg::MsgType enum.
 --
 -- Each UiUpdate has a ViewId which is separate from the focus.  This is
 -- because they can happen to an unfocused view, e.g. on OS X UpdateViewResize
 -- and UpdateClose.
+--
+-- TODO move modifiers up to Context?
+-- Otherwise when I lose a key up or mouse up, it will take until the
+-- next MsgEvent to fix it.
 data Msg
-    = MsgEvent MsgEvent
+    = MsgEvent (Set Key.Modifier) MsgEvent
     | UiUpdate ViewId UiUpdate
     -- | Give screen dimensions: screen number, total screens, rect.  This
     -- is a UiUpdate but it doesn't have a ViewId.
@@ -85,17 +102,13 @@ data MsgEvent
     = Mouse MouseEvent
     -- | The Char is the text that this key wants to enter, if any.  The Key is
     -- just the keycap, without taking shift or other modifiers into account.
-    | Kbd KbdState (Set Key.Modifier) Key.Key (Maybe Char)
+    | Kbd KbdState Key.Key (Maybe Char)
     | AuxMsg AuxMsg
     | Unhandled Int
     deriving (Eq, Ord, Show)
-    -- TODO move modifiers up to MsgEvent?  Or put it in all events?
-    -- Otherwise when I lose a key up or mouse up, it will take until the
-    -- next MsgEvent to fix it.
 
 data MouseEvent = MouseEvent
     { mouseState :: MouseState
-    , mouseModifiers :: Set Key.Modifier
     , mouseCoords :: (Int, Int)
     -- | As per fltk, 0 is the first click, 1 is a double click, etc.
     , mouseClicks :: Int
@@ -121,11 +134,10 @@ instance Pretty KbdState where pretty = showt
 -- | Like 'pretty', but more compact.  Only show the most important bits.
 showShort :: UiMsg -> Text
 showShort = \case
-    UiMsg _ctx (MsgEvent mdata) -> case mdata of
+    UiMsg _ctx (MsgEvent mods evt) -> showModifiers mods <> " " <> case evt of
         Mouse (MouseEvent { mouseState }) -> showt mouseState
-        Kbd kstate mods key _maybeChar -> mconcat $ concat
-            [ map ((<>"+") . showt) (Set.toList mods)
-            , [pretty key]
+        Kbd kstate key _maybeChar -> mconcat $ concat
+            [ [pretty key]
             , case kstate of
                 KeyDown -> []
                 KeyUp -> ["(u)"]
@@ -140,21 +152,24 @@ showShort = \case
     word = fromMaybe "" . Lists.head . Text.words . showt
 
 instance Pretty UiMsg where
-    pretty uiMsg = case uiMsg of
-        UiMsg ctx (MsgEvent mdata) -> case mdata of
-            Mouse mouse -> Text.unwords [pretty mouse, pretty ctx]
-            Kbd kstate mods key maybeChar -> Text.unwords
-                [ "Kbd:", showt kstate, showt mods, showt key
+    pretty = Text.unwords . \case
+        UiMsg ctx (MsgEvent mods evt) -> (showModifiers mods :) $ case evt of
+            Mouse mouse -> [pretty mouse, pretty ctx]
+            Kbd kstate key maybeChar ->
+                [ "Kbd:", showt kstate, showt key
                 , maybe "" (\c -> "(" <> Text.singleton c <> ") ") maybeChar
                     <> pretty ctx
                 ]
-            AuxMsg msg -> Text.unwords ["Aux:", showt msg, pretty ctx]
-            Unhandled x -> "Unhandled: " <> showt x
-        UiMsg ctx msg -> Text.unwords [showt msg, pretty ctx]
+            AuxMsg msg -> ["Aux:", showt msg, pretty ctx]
+            Unhandled x -> ["Unhandled:", showt x]
+        UiMsg ctx msg -> [showt msg, pretty ctx]
+
+showModifiers :: Set Key.Modifier -> Text
+showModifiers = mconcat . map ((<>"+") . showt) . Set.toList
 
 instance Pretty MouseEvent where
-    pretty (MouseEvent mstate mods coords clicks isClick) = Text.unwords
-        [ "Mouse:", showt mstate, showt mods, showt coords
+    pretty (MouseEvent mstate coords clicks isClick) = Text.unwords
+        [ "Mouse:", showt mstate, showt coords
         , "click:", showt isClick, showt clicks
         ]
 

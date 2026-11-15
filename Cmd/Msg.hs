@@ -207,7 +207,7 @@ instance Pretty Performance where
 -- with the ViewPatterns feature.
 
 mouse :: Msg -> Maybe UiMsg.MouseEvent
-mouse (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent (UiMsg.Mouse mouse)))) = Just mouse
+mouse (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent _ (UiMsg.Mouse mouse)))) = Just mouse
 mouse _ = Nothing
 
 mouseDown :: Msg -> Bool
@@ -216,7 +216,7 @@ mouseDown msg = case mouse msg of
     _ -> False
 
 kbd :: Msg -> Maybe (UiMsg.KbdState, Set Key.Modifier, Key.Key, Maybe Char)
-kbd (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent (UiMsg.Kbd state mods key text)))) =
+kbd (Ui (UiMsg.UiMsg _ (UiMsg.MsgEvent mods (UiMsg.Kbd state key text)))) =
     Just (state, mods, key, text)
 kbd _ = Nothing
 

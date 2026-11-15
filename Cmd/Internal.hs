@@ -89,11 +89,7 @@ handleUnsynced msg = do
     unsyncedUiUpdates msg
 
 recordModifiers :: Msg.Msg -> Cmd.CmdId ()
-recordModifiers (Msg.Ui (UiMsg.UiMsg ctx (UiMsg.MsgEvent evt))) = do
-    mods <- Cmd.abortUnless $ case evt of
-        UiMsg.Kbd _ mods _ _ -> Just mods
-        UiMsg.Mouse mouse -> Just $ UiMsg.mouseModifiers mouse
-        _ -> Nothing
+recordModifiers (Msg.Ui (UiMsg.UiMsg ctx (UiMsg.MsgEvent mods evt))) = do
     Cmd.modify $ \st -> st { Cmd.stateModifiers = mods }
     -- Record track context when a mouse button goes down and it's the only
     -- one.  Otherwise, keep it, so a chord will retain the context from
@@ -131,7 +127,7 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
             runSelectionHooks [(viewId, mbSel)]
     case msg of
         -- Already set focus above, nothing to do.
-        UiMsg.MsgEvent (UiMsg.AuxMsg UiMsg.Focus) -> pure Cmd.Done
+        UiMsg.MsgEvent _ (UiMsg.AuxMsg UiMsg.Focus) -> pure Cmd.Done
         UiMsg.UiUpdate viewId UiMsg.UpdateClose -> do
             whenM ((== Just viewId) <$> Cmd.gets Cmd.stateFocusedView) $
                 Cmd.modify $ \st -> st { Cmd.stateFocusedView = Nothing }
