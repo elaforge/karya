@@ -241,6 +241,36 @@ test_omitKaliHalf = do
         "    X:4     O       X       O       |\n\
         \0:  k k k k k k k k k k k k k k k k    ->k"
 
+test_arrivalBeats :: Test
+test_arrivalBeats = do
+    let run = stripAnsi . Text.unlines . fst
+            . Terminal.formatInstrument config Korvai.IMridangam Just
+            . korvai tala4
+        config = Terminal.defaultConfig
+            { Terminal._unwrapAvartanams = False
+            , Terminal._arrivalBeats = True
+            }
+    let tas n = G.repeat n G.ta
+    let s = G.section
+    -- The first line is unchanged, the rest move to the end of the previous.
+    equalFmt id (run [s $ tas 48])
+        "    X:4     O       X       O       |\n\
+        \0:  k k k k k k k k k k k k k k k k k\n\
+        \  >   k k k k k k k k k k k k k k k k\n\
+        \  >   k k k k k k k k k k k k k k k"
+    -- A rest is moved
+    equalFmt id (run [s $ tas 16 <> G.__ <> tas 15])
+        "    X:4     O       X       O       |\n\
+        \0:  k k k k k k k k k k k k k k k k _\n\
+        \  >   k k k k k k k k k k k k k k k"
+    -- Each section starts fresh.
+    equalFmt id (run [s $ tas 32, s $ tas 32])
+        "    X:4     O       X       O       |\n\
+        \0:  k k k k k k k k k k k k k k k k k\n\
+        \  >   k k k k k k k k k k k k k k k\n\
+        \1:  k k k k k k k k k k k k k k k k k\n\
+        \  >   k k k k k k k k k k k k k k k"
+
 test_spellRests :: Test
 test_spellRests = do
     let run width = fmap (eFormat . format width tala4c . fst)

@@ -25,6 +25,7 @@ module Solkattu.Dsl.Generic (
     , hv, lt
     , akshara, sam, (§)
     -- * Config
+    , arrival
     , wider
     , strokeWidth
     , abstract, concrete
@@ -158,6 +159,9 @@ mapSollu :: (sollu -> sollu) -> SequenceT sollu -> SequenceT sollu
 mapSollu = fmap • fmap
 
 -- * Config
+
+arrival :: Terminal.Config -> Terminal.Config
+arrival config = config { Terminal._arrivalBeats = True }
 
 wider :: Terminal.Config -> Terminal.Config
 wider config =

@@ -41,6 +41,8 @@ type Error = Text
 
 data Config = Config
     { _abstraction :: Format.Abstraction
+    -- | If True, format so down beat falls at the end of the line.
+    , _arrivalBeats :: Bool
     -- | Omit half of each section.  The assumption is it's the kali half,
     -- and identical to the first half except partially kali.
     , _omitKaliHalf :: Bool
@@ -63,6 +65,7 @@ data Config = Config
 defaultConfig :: Config
 defaultConfig = Config
     { _abstraction = Format.defaultAbstraction
+    , _arrivalBeats = False
     , _omitKaliHalf = False
     , _overrideStrokeWidth = Nothing
     , _rulerEach = 4
@@ -206,7 +209,9 @@ formatSection config sectionNum tags lines
         (if Text.null rightColumn then id
             else Lists.mapLast (<> "   " <> rightColumn))
         . snd . List.mapAccumL (addHeader tags) False
-        . map (second (Text.strip . Styled.toText))
+        -- Only strip the end, leading space is alignment, e.g. from
+        -- 'arrivalBeats'.
+        . map (second (Text.stripEnd . Styled.toText))
         $ lines
     where
     rightColumn = Texts.join2 " " tagsText $
@@ -257,6 +262,7 @@ format :: forall stroke.
 format config prevRuler tala notes =
     (strokeWidth,) $
     second (concatMap formatAvartanam) $
+    second (if _arrivalBeats config then arrivalBeats else id) $
     Format.pairWithRuler (_rulerEach config) prevRuler tala strokeWidth $
     (if _unwrapAvartanams config then unwrapAvartanams width else id) $
     (if _omitKaliHalf config then takeHalf else id) $
@@ -302,6 +308,49 @@ formatRulerLine (mbRuler, line) = concat
 
 formatLine :: [Symbol] -> Styled.Styled
 formatLine = mconcat . map formatSymbol
+
+-- | Move the symbol at the start of each line to the end of the previous
+-- line, leaving a space in its place.  This is so a line ends on the beat it
+-- arrives at, rather than starting with it.  The first line has no previous
+-- line, so it keeps its start.
+--
+-- It doesn't work for _isOverlappingSymbol and doubleRest.  TODO A way to
+-- implement would be to save the original pre-truncated Symbol in makeSymbol,
+-- so it isn't changed by 'overlapSymbols' and 'spellRests'.
+--
+-- This works across avartanams, but each call to 'format' is a separate
+-- section, so the first line of each section is unchanged.  TODO for that I'd
+-- probably have to delay formatting up to the sections level, which sounds
+-- like a giant hassle.
+arrivalBeats :: [[(a, Line)]] -> [[(a, Line)]]
+arrivalBeats avartanams =
+    regroup (map length avartanams) $ go $ concat avartanams
+    where
+    go ((a1, line1) : (a2, line2) : lines)
+        | Just (arrival, rest) <- takeArrival line2 =
+            (a1, line1 ++ [arrival]) : go ((a2, rest) : lines)
+    go (line : lines) = line : go lines
+    go [] = []
+    regroup (n : ns) xs = pre : regroup ns post
+        where (pre, post) = splitAt n xs
+    regroup [] _ = []
+
+-- | Split off the first symbol if it can be moved, and replace it with space.
+-- A symbol which overlaps onto the following ones can't be moved without
+-- breaking it.
+takeArrival :: Line -> Maybe ((S.State, Symbol), Line)
+takeArrival = \case
+    first@(state, sym) : rest
+        | not (isBlank sym)
+        , not (any (_isOverlappingSymbol . snd) (take 1 rest)) ->
+            Just (first, (state, blank sym) : rest)
+    _ -> Nothing
+    where
+    isBlank = Text.all (`elem` [' ', Realize.doubleRest]) . _text
+    blank sym = sym
+        { _text = Text.replicate (symWidth sym) " "
+        , _emphasize = False
+        }
 
 
 -- | If two avartanams will fit on one line, unwrap them.
