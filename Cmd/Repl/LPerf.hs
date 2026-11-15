@@ -595,7 +595,7 @@ type Ratio = Ratio.Rational
 
 -- | A hook for 'Cmd.hooksSelection'.
 chordHook :: Cmd.M m => [(ViewId, Maybe Cmd.TrackSelection)] -> m ()
-chordHook = mapM_ (uncurry setChordStatus)
+chordHook = mapM_ (setChordStatus . snd)
 
 -- | Show chord ratios at current selection.
 chord :: Cmd.M m => m Text
@@ -621,8 +621,8 @@ showRatio = go 0
     pretty ratio =
         showt (Ratio.numerator ratio) <> "/" <> showt (Ratio.denominator ratio)
 
-setChordStatus :: Cmd.M m => ViewId -> Maybe Cmd.TrackSelection -> m ()
-setChordStatus viewId maybeSel = case maybeSel of
+setChordStatus :: Cmd.M m => Maybe Cmd.TrackSelection -> m ()
+setChordStatus = \case
     Nothing -> set Nothing
     Just (sel, blockId, maybeTrackId) ->
         set . Just . showChord

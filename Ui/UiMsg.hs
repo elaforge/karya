@@ -89,10 +89,9 @@ data MsgEvent
     | AuxMsg AuxMsg
     | Unhandled Int
     deriving (Eq, Ord, Show)
-    -- The presence of [Key.Modifier] in Kbd and Mouse is ugly because it's
-    -- only for cmdRecordKeys.  All the rest should use Cmd.stateKeysDown.
-    -- TODO maybe this should move to MsgEvent so FOCUS can update the
-    -- modifiers?  Doesn't matter as long as fltk doesn't support it.
+    -- TODO move modifiers up to MsgEvent?  Or put it in all events?
+    -- Otherwise when I lose a key up or mouse up, it will take until the
+    -- next MsgEvent to fix it.
 
 data MouseEvent = MouseEvent
     { mouseState :: MouseState

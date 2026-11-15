@@ -120,6 +120,14 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  linux:
+    . I'm now relying on event_state() via Key.Modifier, but seems like
+      on X11 I'll have to update it for the current key or mouse:
+    . Under X11 and Wayland, Fl::event_state() indicates the state of the
+      modifier keys and mouse buttons just prior to the event. Thus, during the
+      FL_KEYDOWN event generated when pressing the shift key, for example, the
+      FL_SHIFT bit of event_state() is 0 and becomes 1 only at the next event
+      which can be any other event, including e.g. FL_MOVE.
   * for cFlam, I used reapplyGenerator, but missed that it keeps the same
     args.  This is confusing.
   * saveStateAs from default doesn't write .ky?

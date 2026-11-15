@@ -290,7 +290,6 @@ syncStatus :: Ui.State -> Cmd.State -> Update.UiDamage -> Cmd.CmdId Cmd.Status
 syncStatus uiFrom cmdFrom damage = do
     uiTo <- Ui.get
     Cmd.modify $ updateSaved damage uiFrom uiTo
-
     cmdTo <- Cmd.get
     let updates = fst $ Diff.run $ Diff.diffViews uiFrom uiTo damage
         newViews = mapMaybe isCreateView updates
@@ -348,24 +347,22 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
 
 -- | 'runSelectionHooks' runs these.  The idea was that it can be extended
 -- for special tracks or ad-hoc.
-defaultSelectionHooks :: [[(ViewId, Maybe Cmd.TrackSelection)]
-    -> Cmd.CmdId ()]
+defaultSelectionHooks :: [[(a, Maybe Cmd.TrackSelection)] -> Cmd.CmdId ()]
 defaultSelectionHooks =
-    [ mapM_ (uncurry syncSelectionStatus)
-    , mapM_ (uncurry syncSelectionControl)
+    [ mapM_ (syncSelectionStatus . snd)
+    , mapM_ (syncSelectionControl . snd)
     ]
 
 -- | These run on each selection change and focus change, via 'syncStatus'.
 runSelectionHooks :: [(ViewId, Maybe Sel.Selection)] -> Cmd.CmdId ()
 runSelectionHooks [] = pure ()
 runSelectionHooks sels = do
-    selTracks <- forM sels $ \(viewId, maybeSel) -> case maybeSel of
+    selTracks <- forM sels $ \(viewId, mbSel) -> case mbSel of
         Nothing -> pure (viewId, Nothing)
         Just sel -> do
             blockId <- Ui.blockIdOf viewId
-            maybeTrackId <- Ui.eventTrackAt blockId
-                (Selection.selPointTrack sel)
-            pure (viewId, Just (sel, blockId, maybeTrackId))
+            mbTrackId <- Ui.eventTrackAt blockId (Selection.selPointTrack sel)
+            pure (viewId, Just (sel, blockId, mbTrackId))
     hooks <- Cmd.gets (Cmd.hooksSelection . Cmd.stateHooks)
     mapM_ ($ selTracks) hooks
 
@@ -499,8 +496,8 @@ syncZoomStatus _ = pure ()
 
 -- * selection
 
-syncSelectionStatus :: Cmd.M m => ViewId -> Maybe Cmd.TrackSelection -> m ()
-syncSelectionStatus viewId = \case
+syncSelectionStatus :: Cmd.M m => Maybe Cmd.TrackSelection -> m ()
+syncSelectionStatus = \case
     Nothing -> do
         Cmd.setStatus Config.statusSelection Nothing
         Cmd.setStatus Config.statusTrackId Nothing
@@ -552,12 +549,11 @@ trackSelectionStatus ns sel maybeTrackId =
 
 -- ** selection control value
 
-syncSelectionControl :: Cmd.M m => ViewId -> Maybe Cmd.TrackSelection -> m ()
-syncSelectionControl viewId (Just (sel, blockId, Just trackId)) = do
+syncSelectionControl :: Cmd.M m => Maybe Cmd.TrackSelection -> m ()
+syncSelectionControl (Just (sel, blockId, Just trackId)) = do
     status <- trackControl blockId trackId (Selection.selPoint sel)
     Cmd.setStatus Config.statusControl $ ("c"<>) <$> status
-syncSelectionControl viewId _ =
-    Cmd.setStatus Config.statusControl Nothing
+syncSelectionControl _ = Cmd.setStatus Config.statusControl Nothing
 
 -- | This uses 'Cmd.perfTrackSignals' rather than 'Cmd.perfTrackDynamic'
 -- because track dynamics have the callers controls on a control track
