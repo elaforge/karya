@@ -373,3 +373,12 @@ endings1 = korvaiV adi
     -- this is a 6
     , __D 4 . nadai 6 (tri "D__" (su "ktpk" . "okno"))
     ]
+
+dorai_endings1 :: Korvai
+dorai_endings1 = korvaiV adi
+    -- 1:11:43
+    [ __D 6 . "okookookD_k_U__k ookookD_k_U_kD_k_U_kD_k_U"
+    -- 2:13:55
+    , (__D 2 .) $ tri "D_k" (su (stride 3 "koDk")) . od
+    , (__D 2 .) $ tri "D_k" "ko_Dk_" . od
+    ]

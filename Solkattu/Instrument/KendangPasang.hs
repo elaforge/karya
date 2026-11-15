@@ -27,10 +27,35 @@ import qualified Solkattu.Solkattu as Solkattu
 import           Global
 
 
+{-
+    Tilley's notation:
+    D dag, d D - soft then loud dag
+    T tut, t T - double tut, less common
+    o e - kom peng, tong teng
+    K P - ka pak
+    U - pung
+    C - cung, rh harmonic
+
+    r l - rh and lh light strokes.  But these are tunggal!
+    Maybe they have to be entirely inferred for pasangan notation?
+
+    - modify Format for end-weight?
+    - Can infer a kom/peng on the corresponding D T.
+    - But I could also have a "other part" notation for exceptions, e.g.
+      looks like there are kom + peng
+
+    - Should I make even tunggal strokes all unique?
+    This way there is no confusion between dag/tut.  But the tunggal ones are
+    what physically happens, all the notation would change depending on which
+    you play tunggal on.  Also need many more strokes.
+    But, there's no support for "ka" as rh stroke.
+
+-}
+
 data Stroke
     = Plak
     | Ka | Pak
-    | Kam | Pang
+    | Kam | Pang -- or kom peng
     | Kum | Pung | PungL
     | De -- ^ soft de
     | Dag -- ^ strong de + tong

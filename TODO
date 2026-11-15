@@ -287,7 +287,7 @@ UNSORTED
         a syntax without the =, but otherwise it's just Scale.Make.
         I don't have to configure at the scale level.  Also I could retain the
         = syntax by special casing scale=xyz to `scale xyz`.
-    . doc/plan/unify-java-bali-scales
+    . doc/agent/unify-java-bali-scales
     . see parameterized scales:
     . JavaScales gets pathet (key), scale-inst etc args.
       . The idea was to fix the scale variant permutation problem.

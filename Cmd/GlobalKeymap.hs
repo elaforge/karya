@@ -374,8 +374,7 @@ blockConfigBindings :: Cmd.M m => [Keymap.Binding m]
 blockConfigBindings = concat
     [ plainChar 'M' "toggle mute" (BlockConfig.cmdToggleFlag Block.Mute)
     , plainChar 'S' "toggle solo" (BlockConfig.cmdToggleFlag Block.Solo)
-    , plainChar 'D' "toggle disable"
-        (BlockConfig.cmdToggleFlag Block.Disable)
+    , plainChar 'D' "toggle disable" (BlockConfig.cmdToggleFlag Block.Disable)
     , plainChar 'C' "toggle collapse"
         (BlockConfig.cmdToggleFlag Block.Collapse)
     , commandChar 'C' "collapse empty"

@@ -696,6 +696,15 @@ misra_tirmanams = rohan $ date 2026 1 10 $ korvaiV Tala.misraChapu
     [ reduceTo 4 2 ("t_k_kooko_k_o___") . tri "N___N___" (r3 p6)
     ]
 
+tisra_sarva :: Korvai
+tisra_sarva = rohan $ date 2026 11 6 $ korvaiV adi
+    -- TODO not sure, wasn't there a gap around nnn?
+    -- D D NND NNN xqokD NND NNN xo
+    [ nadai 3 $ "D_D_NNDnnN".ktok."okD_NNDnnN".ktok
+    ]
+    where
+    ktok = su "ktok"
+
 -- * util
 
 -- TODO this is a somewhat common pattern, move to Notation?

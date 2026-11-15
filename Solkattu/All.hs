@@ -231,6 +231,7 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Mridangam2026",355,"yt_kalyani_vinay2") $ Single Solkattu.Score.Mridangam2026.yt_kalyani_vinay2
     , setLocation ("Solkattu.Score.Mridangam2026",361,"improv1") $ Single Solkattu.Score.Mridangam2026.improv1
     , setLocation ("Solkattu.Score.Mridangam2026",367,"endings1") $ Single Solkattu.Score.Mridangam2026.endings1
+    , setLocation ("Solkattu.Score.Mridangam2026",377,"dorai_endings1") $ Single Solkattu.Score.Mridangam2026.dorai_endings1
     , setLocation ("Solkattu.Score.MridangamBali",11,"legong_mridangam") $ Single Solkattu.Score.MridangamBali.legong_mridangam
     , setLocation ("Solkattu.Score.MridangamKendang",11,"sinom_pengecet") $ Single Solkattu.Score.MridangamKendang.sinom_pengecet
     , setLocation ("Solkattu.Score.MridangamMohra",14,"rohan_mohra1") $ Single Solkattu.Score.MridangamMohra.rohan_mohra1
