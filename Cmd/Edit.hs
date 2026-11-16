@@ -190,12 +190,6 @@ modifyRecordVelocity f = Cmd.modifyEditState $ \st ->
 
 -- * event start and duration
 
--- | Insert an event at the current insert pos.
-insertEvent :: Cmd.M m => Text -> ScoreTime -> m ()
-insertEvent text dur = do
-    (blockId, _, trackId, pos) <- Selection.getInsert
-    Ui.insertBlockEvents blockId trackId [Event.event pos dur text]
-
 -- | Different from 'cmdInsertTime' and 'cmdDeleteTime' since it only
 -- moves some events.  Move back the next event, or move forward the previous
 -- event.  Move the next or previous event for a point selection, or the

@@ -656,25 +656,25 @@ ghcWarnings config = concat
     where
     ver = ghcVersion config
     warns =
-        [ "identities"
+        [ "default"
+        , "identities"
         , "incomplete-record-updates"
-        , "missing-fields"
+        , "incomplete-patterns"
+        , "invalid-haddock"
+        , "partial-fields"
+
+        -- I have a ton of these.
+        -- , "missing-signatures"
+
         -- Super noisy, I can't even write 'deriving (Show)' any more!
         -- , "missing-deriving-strategies"
-        -- Check compatibility with
-        -- https://ghc.haskell.org/trac/ghc/wiki/Proposal/MonadOfNoReturn
-        , "noncanonical-monad-instances"
         -- The 8.2.1 docs claim it's on by default, but it's not.
         , "redundant-constraints"
-        , "tabs"
         , "unused-matches"
         , "wrong-do-bind"
-        ] ++ concat
-        [ ["partial-fields" | ver >= (8, 4, 0)]
-        , ["invalid-haddock" | ver >= (9, 0, 0)]
         -- This has many false positives because it doesn't know what binary
         -- I'm building.
-        -- , ["unused-packages" | ver >= (8, 10, 0)]
+        -- , "unused-packages"
         ]
     noWarns = concat
         -- This is just about ($xyz) for TemplateHaskell, which I don't use,

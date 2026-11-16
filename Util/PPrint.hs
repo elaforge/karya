@@ -71,7 +71,10 @@ record = concatMap $ \(k, v) ->
     let s = Strings.strip v in Printf.printf "%s:%s\n" k
             (if '\n' `elem` s then '\n' : indentLines s else ' ' : s)
 
+indentLines :: String -> String
 indentLines = Strings.rstrip . unlines . map (indent++) . lines
+
+indent :: String
 indent = "  "
 
 list :: [String] -> String

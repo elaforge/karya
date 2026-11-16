@@ -35,8 +35,7 @@ foreign import ccall "mix_vectors"
 
 -- * foreign utils
 
-withFPtrs :: Foreign.Storable a => [V.Vector a]
-    -> (Ptr (Ptr a) -> Ptr C.CSize -> IO b) -> IO b
+withFPtrs :: [V.Vector a] -> (Ptr (Ptr a) -> Ptr C.CSize -> IO b) -> IO b
 withFPtrs vs action = go [] vs
     where
     go accum [] = Foreign.withArray vps $ \vpp ->
@@ -45,12 +44,10 @@ withFPtrs vs action = go [] vs
     go accum (v:vs) = withFPtr v $
         \vp len -> go ((vp, len) : accum) vs
 
-withFPtrM :: Foreign.Storable a => VM.MVector s a
-    -> (Ptr a -> C.CSize -> IO b) -> IO b
+withFPtrM :: VM.MVector s a -> (Ptr a -> C.CSize -> IO b) -> IO b
 withFPtrM = withFPtr_ VM.unsafeToForeignPtr0
 
-withFPtr :: Foreign.Storable a => V.Vector a
-    -> (Ptr a -> C.CSize -> IO b) -> IO b
+withFPtr :: V.Vector a -> (Ptr a -> C.CSize -> IO b) -> IO b
 withFPtr = withFPtr_ V.unsafeToForeignPtr0
 
 withFPtr_ :: (v -> (Foreign.ForeignPtr a, Int)) -> v

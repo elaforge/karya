@@ -56,7 +56,6 @@ import qualified Cmd.Create as Create
 import qualified Cmd.Edit as Edit
 import qualified Cmd.ModifyEvents as ModifyEvents
 import qualified Cmd.Selection as Selection
-import qualified Cmd.Simple as Simple
 
 import qualified Ui.Block as Block
 import qualified Ui.Event as Event
@@ -86,9 +85,6 @@ stateToClip state =
 
 clearClip :: Cmd.M m => m ()
 clearClip = Transform.destroyNamespace clipNamespace
-
-loadBlockToClip :: FilePath -> Cmd.CmdT IO ()
-loadBlockToClip fn = stateToClip =<< Simple.readBlock fn
 
 -- * copy
 
