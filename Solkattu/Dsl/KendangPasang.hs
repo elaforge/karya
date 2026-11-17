@@ -54,20 +54,27 @@ KendangPasang.Strokes {..} = KendangPasang.notes
 
 -- * interactive utilities
 
+config :: Terminal.Config -> Terminal.Config
+config = arrival • concrete
+
 realize, realizep :: Korvai.Korvai -> IO ()
-realize = realizeConfig id
-realizep = realizeConfig concrete
+realize = realizeConfig arrival
+realizep = realizeConfig config
 
 realizeConfig :: (Terminal.Config -> Terminal.Config) -> Korvai.Korvai -> IO ()
 realizeConfig = Dsl.Solkattu._printInstrument Just Korvai.IKendangPasang
 
-realizeMW :: Korvai.Korvai -> IO ()
-realizeMW = Dsl.Solkattu._printInstrument KendangPasang.toWadonM
-    Korvai.IKendangPasang concrete
+realizeM1 :: Korvai.Korvai -> IO ()
+realizeM1 = Dsl.Solkattu._printInstrument
+    KendangPasang.toMridangamTunggal Korvai.IKendangPasang config
 
-realizeML :: Korvai.Korvai -> IO ()
-realizeML = Dsl.Solkattu._printInstrument KendangPasang.toLanangM
-    Korvai.IKendangPasang concrete
+realizeMW :: Bool -> Korvai.Korvai -> IO ()
+realizeMW paired = Dsl.Solkattu._printInstrument
+    (KendangPasang.toWadonM paired) Korvai.IKendangPasang config
+
+realizeML :: Bool -> Korvai.Korvai -> IO ()
+realizeML paired = Dsl.Solkattu._printInstrument
+    (KendangPasang.toLanangM paired) Korvai.IKendangPasang config
 
 -- * strokes
 

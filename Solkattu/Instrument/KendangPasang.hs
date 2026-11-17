@@ -5,6 +5,7 @@
 module Solkattu.Instrument.KendangPasang (
     Stroke(..)
     , toWadon, toLanang
+    , toMridangamTunggal
     , toWadonM, toLanangM
     , Strokes(..)
     , legend
@@ -39,22 +40,14 @@ import           Global
     r l - rh and lh light strokes.  But these are tunggal!
     Maybe they have to be entirely inferred for pasangan notation?
 
-    - modify Format for end-weight?
-    - Can infer a kom/peng on the corresponding D T.
-    - But I could also have a "other part" notation for exceptions, e.g.
+    - I could have an "other part" notation for exceptions, e.g.
       looks like there are kom + peng
-
-    - Should I make even tunggal strokes all unique?
-    This way there is no confusion between dag/tut.  But the tunggal ones are
-    what physically happens, all the notation would change depending on which
-    you play tunggal on.  Also need many more strokes.
-    But, there's no support for "ka" as rh stroke.
 -}
 
 data Stroke
     = Plak
     | Ka | Pak
-    | Ta -- counting stroke
+    | Ta -- counting stroke, could be R or L, on one or both
     | Kom | Peng
     | Kum | Pung | PungL
     | De -- ^ soft de
@@ -64,39 +57,59 @@ data Stroke
     -- | Tak | Tek
     deriving (Show, Eq, Ord, Enum, Bounded)
 
-toTunggal :: Stroke -> (Maybe T.Stroke, Maybe T.Stroke)
-toTunggal = \case
+-- This is just a rough mechanical mapping.
+convertTunggal :: Stroke -> (Maybe T.Stroke, Maybe T.Stroke)
+convertTunggal = \case
     Plak -> (Nothing, Just T.Plak)
     Ka   -> (Just T.Pak, Nothing)
     Pak  -> (Nothing, Just T.Pak)
-    Ta   -> (Just T.Ta, Nothing) -- TODO could be either, or Ta or Ka
+    Ta   -> (Just T.Ta, Just T.Ta) -- ambiguous Ta or Ka
     Kom  -> (Just T.Pang, Nothing)
     Peng -> (Nothing, Just T.Pang)
     Kum  -> (Just T.Tut, Nothing)
     Pung -> (Nothing, Just T.Tut)
     PungL -> (Nothing, Just T.Pung)
-    De -> (Just T.De, Nothing)
-    Dag   -> (Just T.De, Just T.Pang)
-    Tut  -> (Nothing, Just T.De)
+    De   -> (Just T.De, Nothing)
+    Dag  -> (Just T.De, Just T.Pang)
+    Tut  -> (Just T.Pang, Just T.De)
 
 toWadon :: Realize.Stroke Stroke -> Realize.Stroke T.Stroke
-toWadon stroke = maybe filler set $ fst $ toTunggal $ Realize._stroke stroke
+toWadon stroke = maybe ka set $ fst $ convertTunggal $ Realize._stroke stroke
     where set s = stroke { Realize._stroke = s }
 
 toLanang :: Realize.Stroke Stroke -> Realize.Stroke T.Stroke
-toLanang stroke = maybe filler set $ snd $ toTunggal $ Realize._stroke stroke
+toLanang stroke = maybe ka set $ snd $ convertTunggal $ Realize._stroke stroke
     where set s = stroke { Realize._stroke = s }
 
-filler :: Realize.Stroke T.Stroke
-filler = Realize.Stroke Realize.Light T.Ka
+ka :: Realize.Stroke T.Stroke
+ka = Realize.stroke T.Ka
+
+-- | Mridangam emulating composite part.
+convertMridangamTunggal :: Stroke -> Mridangam.Stroke
+convertMridangamTunggal = \case
+    Plak -> pk
+    Ka   -> p
+    Pak  -> k
+    Ta   -> l
+    Kom  -> d
+    Peng -> n
+    Kum  -> o -- TODO unsure how to do this
+    Pung -> Mridangam.Both (Mridangam.Thom Mridangam.Up) (Mridangam.Nam)
+    PungL -> i
+    De   -> o
+    Dag  -> od
+    Tut  -> n
+    where
+    pk = Mridangam.Both (Mridangam.Tha Mridangam.Palm) Mridangam.Ki
+    Mridangam.Strokes {..} = Mridangam.strokes
 
 -- | Mridangam for two mridangams.
-toMridangam2 :: Stroke -> (Maybe Mridangam.Stroke, Maybe Mridangam.Stroke)
-toMridangam2 = \case
+convertMridangam2 :: Stroke -> (Maybe Mridangam.Stroke, Maybe Mridangam.Stroke)
+convertMridangam2 = \case
     Plak -> (Nothing, Just pk)
     Ka   -> (Just k, Nothing)
     Pak  -> (Nothing, Just k)
-    Ta   -> (Just k, Nothing) -- TODO
+    Ta   -> (Just l, Just l)
     Kom  -> (Just n, Nothing)
     Peng -> (Nothing, Just n)
     -- TODO kumpung doesn't really seem to map to din.  Instead it seems like
@@ -106,44 +119,56 @@ toMridangam2 = \case
     Kum  -> (Just d, Nothing)
     Pung -> (Nothing, Just d)
     PungL -> (Nothing, Just i)
-    Dag   -> (Just od, Just n)
-    De -> (Just o, Nothing)
-    Tut  -> (Nothing, Just o)
+    De   -> (Just o, Nothing)
+    Dag  -> (Just od, Just n)
+    Tut  -> (Just n, Just o)
     where
     pk = Mridangam.Both (Mridangam.Tha Mridangam.Palm) Mridangam.Ki
     Mridangam.Strokes {..} = Mridangam.strokes
 
 -- | Mridangam when paired with kendang.
-toMridangam1 :: Stroke -> (Maybe Mridangam.Stroke, Maybe Mridangam.Stroke)
-toMridangam1 = \case
+convertMridangam1 :: Stroke -> (Maybe Mridangam.Stroke, Maybe Mridangam.Stroke)
+convertMridangam1 = \case
     Plak -> (Just pk, Just pk)
     Ka   -> (Just p, Just p)
     Pak  -> (Just k, Just k)
-    Ta   -> (Just k, Nothing) -- TODO
+    Ta   -> (Just l, Just l)
     Kom  -> (Just d, Just d)
     Peng -> (Just n, Just n)
     Kum  -> (Just d, Nothing)
     Pung -> (Nothing, Just d)
     PungL -> (Nothing, Just i)
-    Dag   -> (Just od, Just n)
-    De -> (Just o, Nothing)
-    Tut  -> (Nothing, Just o)
+    De   -> (Just o, Nothing)
+    Dag  -> (Just od, Just n)
+    Tut  -> (Just n, Just o)
     where
     pk = Mridangam.Both (Mridangam.Tha Mridangam.Palm) Mridangam.Ki
     Mridangam.Strokes {..} = Mridangam.strokes
 
-toWadonM :: Realize.Stroke Stroke -> Maybe (Realize.Stroke Mridangam.Stroke)
-toWadonM stroke =
-    Just $ maybe fillerM set $ fst $ toMridangam1 $ Realize._stroke stroke
+toMridangamTunggal :: Realize.Stroke Stroke
+    -> Maybe (Realize.Stroke Mridangam.Stroke)
+toMridangamTunggal stroke =
+    Just $ Realize.stroke $ convertMridangamTunggal $
+        Realize._stroke stroke
+
+toWadonM :: Bool -> Realize.Stroke Stroke
+    -> Maybe (Realize.Stroke Mridangam.Stroke)
+toWadonM paired stroke =
+    Just $ maybe fillerM set $ fst $
+        (if paired then convertMridangam2 else convertMridangam1) $
+        Realize._stroke stroke
     where set s = stroke { Realize._stroke = s }
 
-toLanangM :: Realize.Stroke Stroke -> Maybe (Realize.Stroke Mridangam.Stroke)
-toLanangM stroke =
-    Just $ maybe fillerM set $ snd $ toMridangam1 $ Realize._stroke stroke
+toLanangM :: Bool -> Realize.Stroke Stroke
+    -> Maybe (Realize.Stroke Mridangam.Stroke)
+toLanangM paired stroke =
+    Just $ maybe fillerM set $ snd $
+        (if paired then convertMridangam2 else convertMridangam1) $
+        Realize._stroke stroke
     where set s = stroke { Realize._stroke = s }
 
 fillerM :: Realize.Stroke Mridangam.Stroke
-fillerM = Realize.Stroke Realize.Light (Mridangam.k Mridangam.strokes)
+fillerM = Realize.stroke (Mridangam.l Mridangam.strokes)
 
 -- * strokes
 

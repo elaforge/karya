@@ -198,17 +198,20 @@ instance Solkattu.Notation Valantalai where
 instance Solkattu.Abbreviations Stroke where
     abbreviations = abbreviations
 
--- I tried making abbreviations just [([stroke], [stroke])], but then
--- I need a new Eq constraint and it's annoying.  Back to a function.
+-- I tried making abbreviations just a static map like [([stroke], [stroke])],
+-- but then I need a new Eq constraint and it's annoying.  Back to a function.
 abbreviations :: [Stroke] -> Maybe ([Stroke], Int)
 abbreviations xs = msum $ map find abbrs
     where
     find (prefix, replacement)
         | prefix `List.isPrefixOf` xs = Just (replacement, length prefix)
         | otherwise = Nothing
-    -- Because it's too annoying to incorporate Either Text stroke into
-    -- the rendering pipeline, let's reuse stroke for abbreviations.
-    -- I'll reuse tra kra, even though it makes it ambiguous.
+    -- Ideally I'd return a special notation, but then I'd have to return
+    -- Text instead of Stroke, and that would force abbreviation to go after
+    -- Stroke -> Symbol, or some kind of `Either Text stroke` thing, both of
+    -- which seem annoying.  Fortunately I can reuse some single strokes that
+    -- should render as expected, even if they don't represent exactly the same
+    -- thing.
     abbrs =
         [ ([k, t], [r])
         , ([p, k], [pk])
@@ -216,7 +219,7 @@ abbreviations xs = msum $ map find abbrs
         ]
     Strokes {..} = strokes
     pk = Flam (Tha Palm) Ki
-    ok = Flam (Thom Low) Ki
+    ok = Flam (Thom Open) Ki
 
 instance Pretty Thoppi where pretty = Solkattu.notationText
 instance Pretty Valantalai where pretty = Solkattu.notationText
@@ -239,7 +242,7 @@ legend =
         [Thoppi lh : map (Both lh) rhs | lh <- lhs]
     rhs = [Ki ..]
     pk = Flam (Tha Palm) Ki
-    ok = Flam (Thom Low) Ki
+    ok = Flam (Thom Open) Ki
     lhs =
         [ Tha Palm
         , Tha Fingertips
@@ -415,7 +418,7 @@ notations = Map.fromList $ (extras++) $ Lists.mapMaybeFst isChar $
         , map Valantalai rhs
         -- Omit little strokes, they're probably inaudible on Both anyway.
         , [Both lh rh | lh <- lhs, rh <- rhs, rh `notElem` [Mi, Kin, Tan]]
-        , [Flam (Tha Palm) Ki, Flam (Thom Low) Ki]
+        , [Flam (Tha Palm) Ki, Flam (Thom Open) Ki]
         ]
     where
     -- Two ways to write these, yjl are valid haskell ids, ,^. are not.

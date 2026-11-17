@@ -61,8 +61,8 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.KendangPasang",49,"bapang_saba_angsels") $ Single Solkattu.Score.KendangPasang.bapang_saba_angsels
     , setLocation ("Solkattu.Score.KendangPasang",65,"bapang_saba_middle") $ Single Solkattu.Score.KendangPasang.bapang_saba_middle
     , setLocation ("Solkattu.Score.KendangPasang",85,"bapang_saba_accel") $ Single Solkattu.Score.KendangPasang.bapang_saba_accel
-    , setLocation ("Solkattu.Score.KendangPasang",93,"sinom_ladrang_pengecet") $ Single Solkattu.Score.KendangPasang.sinom_ladrang_pengecet
-    , setLocation ("Solkattu.Score.KendangPasang",108,"legong1") $ Single Solkattu.Score.KendangPasang.legong1
+    , setLocation ("Solkattu.Score.KendangPasang",93,"legong1") $ Single Solkattu.Score.KendangPasang.legong1
+    , setLocation ("Solkattu.Score.KendangPasang",114,"sinom_ladrang_pengecet") $ Single Solkattu.Score.KendangPasang.sinom_ladrang_pengecet
     , setLocation ("Solkattu.Score.KendangTunggal",15,"farans") $ Single Solkattu.Score.KendangTunggal.farans
     , setLocation ("Solkattu.Score.KendangTunggal",61,"exercise1") $ Single Solkattu.Score.KendangTunggal.exercise1
     , setLocation ("Solkattu.Score.KendangTunggal",70,"korvais") $ Single Solkattu.Score.KendangTunggal.korvais

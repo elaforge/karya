@@ -64,6 +64,7 @@ test_format_abbreviations = do
     let f = format 8 (Talas.Carnatic (Tala.beats 2))
     let on = notes [o, n]
         ktpk = notes [k, t, p, k]
+        ktok = notes [k, t, o, k]
         M.Strokes {..} = Realize.Note . Realize.stroke <$> M.strokes
     let r n = concat . replicate n
 
@@ -78,7 +79,7 @@ test_format_abbreviations = do
     -- Don't abbreviate if I don't need it.
     equalOn eFormat (f $ sd on <> ktpk) "o n ktpk"
     equalOn eFormat (f $ r 2 ktpk) "ktpkktpk"
-    equalOn eFormat (f $ ktpk <> r 2 (su ktpk)) "ktpkxqxq"
+    equalOn eFormat (f $ ktpk <> r 2 (su ktok)) "ktpkxQxQ"
     -- Abbreviating ktpk would put it on a half-column.
     equalOn eFormat
         (f $ su (notes [n, k, t, p, k, o]) <> notes [n, o, o, n, n])

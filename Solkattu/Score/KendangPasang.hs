@@ -88,21 +88,6 @@ bapang_saba_accel = korvaiV adi
     , sd $ r6 "dtli" . d.__4 . "pYd_"
     ]
 
--- * sinom ladrang
-
-sinom_ladrang_pengecet :: Korvai
-sinom_ladrang_pengecet = korvaiV adi
-    -- .P.TP.TP.T.TP+  .TP+.+. +.-+ + .P+ + .+ TP-+ .TP.-+.+.TP...T-+
-    --  .P.TT TP.TPTP+ P.TP+.+ T TT T ++ + +.T^.Ø ^ PØØØP + ØØ.P.øØ T
-    [ ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYPoioYYkp.YYod__"
-    --                                                 .P.-+ .+. +   T
-    --                                                  .P.T + + T   +
-    , ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYkpod_ioi_d___i_"
-    -- T + T + T +++ + +.P.+. + TT+.+.+ TP+.TP+.T-+ .P.P++ + .TT...P.+
-    -- + T + T + TTT T TP.+  +  ++.+.+.+ TP+.TP Ø T ØØØP  + .TP.TP  + +
-    , "i_d_i_d_i_ddd_d_dkpid.id_iioioioitloitloiYod_YYYPooio.tl.tlkpioi"
-    ]
-
 -- * legong
 
 legong1 :: Korvai
@@ -122,6 +107,21 @@ legong1 = korvaiV adi
     , "_kpY_d___Y_d_Y_dYY_id_ioiod__kpoi"
     .  "ioi_oioiod_kpkpiioi_oioioY_Y_Yoi"
     .  "kptltloi__oioiiod_d_i_i_odYYkpoi"
+    ]
+
+-- * sinom ladrang
+
+sinom_ladrang_pengecet :: Korvai
+sinom_ladrang_pengecet = korvaiV adi
+    -- .P.TP.TP.T.TP+  .TP+.+. +.-+ + .P+ + .+ TP-+ .TP.-+.+.TP...T-+
+    --  .P.TT TP.TPTP+ P.TP+.+ T TT T ++ + +.T^.Ø ^ PØØØP + ØØ.P.øØ T
+    [ ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYPoioYYkp.YYod__"
+    --                                                 .P.-+ .+. +   T
+    --                                                  .P.T + + T   +
+    , ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYkpod_ioi_d___i_"
+    -- T + T + T +++ + +.P.+. + TT+.+.+ TP+.TP+.T-+ .P.P++ + .TT...P.+
+    -- + T + T + TTT T TP.+  +  ++.+.+.+ TP+.TP Ø T ØØØP  + .TP.TP  + +
+    , "i_d_i_d_i_ddd_d_dkpid.id_iioioioitloitloiYod_YYYPooio.tl.tlkpioi"
     ]
 
 realizeA :: Korvai -> IO ()
