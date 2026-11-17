@@ -213,8 +213,8 @@ rightEqual (Right a) b = equal a b
 rightEqual (Left err) _ = failure $ "Left: " <> pshowt err
 
 -- | Show the values nicely, whether they are equal or not.
-prettyCompare :: Show a =>
-    Text -- ^ equal operator
+prettyCompare :: Show a
+    => Text -- ^ equal operator
     -> Text -- ^ inequal operator
     -> Bool -- ^ If True then equal is expected so inequal will be highlighted
     -- red.  Otherwise, inequal is expected and highlighted green.
@@ -222,7 +222,7 @@ prettyCompare :: Show a =>
     -> Text
 prettyCompare equal inequal expectEqual a b isEqual
     | isEqual && expectEqual = equal <> " " <> ellipse (showt a)
-    | otherwise = fmtLines inequal
+    | otherwise = fmtLines (if expectEqual then inequal else equal)
         (highlightLines color diffA $ Text.lines prettyA)
         (highlightLines color diffB $ Text.lines prettyB)
     where
