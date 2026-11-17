@@ -1587,7 +1587,7 @@ resolveInstrument :: InstrumentDb -> UiConfig.Allocation
 resolveInstrument db alloc = do
     let qualified = UiConfig.allocQualified alloc
     inst <- tryJust ("patch not in db: " <> pretty qualified) $
-        instLookup qualified db
+        instLookup db qualified
     backend <- case (Inst.instBackend inst, UiConfig.allocBackend alloc) of
         (Inst.Midi patch, UiConfig.Midi config) ->
             pure $ Midi patch (Patch.mergeDefaults patch config)
@@ -1652,18 +1652,17 @@ getAllocQualified = getQualified . UiConfig.allocQualified
 lookupQualified :: M m => InstT.Qualified -> m (Maybe Inst)
 lookupQualified qualified = do
     db <- gets (configInstrumentDb . stateConfig)
-    pure $ instLookup qualified db
+    pure $ instLookup db qualified
 
 getLookupInst :: State -> InstT.Qualified -> Maybe Inst
-getLookupInst state qualified =
-    instLookup qualified (configInstrumentDb (stateConfig state))
+getLookupInst state = instLookup (configInstrumentDb (stateConfig state))
 
 getLookupInstEnv :: State -> InstT.Qualified -> Maybe REnv.Environ
 getLookupInstEnv state =
     fmap (Common.commonEnviron . Inst.instCommon) . getLookupInst state
 
-instLookup :: InstT.Qualified -> InstrumentDb -> Maybe Inst
-instLookup qualified db
+instLookup :: InstrumentDb -> InstT.Qualified -> Maybe Inst
+instLookup db qualified
     | qualified == InstT.dummy =
         Just $ Inst.Inst (Inst.Dummy "") (Common.common emptyCode)
     | otherwise = Inst.lookup qualified db

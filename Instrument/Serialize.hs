@@ -19,7 +19,6 @@ import Cmd.Serialize ()
 import qualified Perform.Midi.Patch as Patch
 import qualified Instrument.Common as Common
 import qualified Instrument.InstT as InstT
-import qualified Instrument.Search as Search
 import Global
 
 
@@ -48,10 +47,6 @@ instance Serialize (Common.Common ()) where
     put (Common.Common a b c d e f) =
         put a >> put b >> put c >> put d >> put e >> put f
     get = Common.Common <$> get <*> get <*> get <*> get <*> get <*> get
-
-instance Serialize Search.Index where
-    put (Search.Index a b) = put a >> put b
-    get = get >>= \a -> get >>= \b -> pure (Search.Index a b)
 
 instance Serialize Patch.Patch where
     put (Patch.Patch a b c d e f) = put a >> put b >> put c

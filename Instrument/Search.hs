@@ -6,7 +6,15 @@
 
     The syntax is documented by 'Query'.
 -}
-module Instrument.Search where
+module Instrument.Search (
+    Query
+    , Clause
+    , search
+    , tagsOf
+    , parse
+    , Index(..)
+    , makeIndex
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -70,17 +78,6 @@ data Index = Index
     { idxByKey :: Map Tag.Key (Map Tag.Value [InstT.Qualified])
     , idxInstrumentTags :: Map InstT.Qualified [Tag.Tag]
     } deriving (Show)
-
-emptyIndex :: Index
-emptyIndex = Index Map.empty Map.empty
-
--- | Merge the indices, favoring instruments from the left one.
-mergeIndices :: Index -> Index -> Index
-mergeIndices (Index keys0 inv0) (Index keys1 inv1) =
-    Index (mergeKeys keys0 keys1) (Map.union inv0 inv1)
-    where
-    mergeKeys = Map.unionWith mergeVals
-    mergeVals = Map.unionWith (++)
 
 makeIndex :: Inst.Db code -> Index
 makeIndex db = Index

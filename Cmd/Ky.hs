@@ -107,8 +107,7 @@ checkKy :: Ui.State -> Cmd.State -> Ky.Ky Ky.Loaded
 checkKy uiState cmdState ky = do
     let (kyBuiltins, logs) = compileLibrary (compileDefinitions defs)
     let errs = UiConfig.verifyAllocations lookupBackend allocs
-    unless (null errs) $
-        Left $ "instrument: " <> Text.intercalate "\n" errs
+    unless (null errs) $ Left $ Text.intercalate "\n" errs
     tscore <- case tscores of
         [tscore] -> pure tscore
         -- This happens if tscore section is removed.

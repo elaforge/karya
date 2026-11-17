@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Format documentation for instruments.
-module Instrument.InstDoc (infoOf) where
+module Instrument.InstDoc (infoOf, showTags) where
 import qualified Data.Char as Char
 import qualified Data.Map as Map
 import qualified Data.Set as Set

@@ -35,6 +35,7 @@ import qualified Instrument.Common as Common
 import qualified Instrument.Inst as Inst
 import qualified Instrument.InstDoc as InstDoc
 import qualified Instrument.InstT as InstT
+import qualified Instrument.Search as Search
 
 import qualified Midi.Interface as Interface
 import qualified Midi.Midi as Midi
@@ -48,6 +49,41 @@ import qualified Ui.UiConfig as UiConfig
 
 import           Global
 
+
+-- * search instrument db
+
+search :: Text -> Cmd.CmdL Text
+search query = do
+    db <- getDb
+    pure $ searchDb db False query
+
+searchDetails :: Text -> Cmd.CmdL Text
+searchDetails query = do
+    db <- getDb
+    pure $ searchDb db True query
+
+getDb :: Cmd.M m => m Cmd.InstrumentDb
+getDb = Cmd.gets $ Cmd.configInstrumentDb . Cmd.stateConfig
+
+searchDb :: Cmd.InstrumentDb -> Bool -> Text -> Text
+searchDb db details query = Text.unlines $ map fmt (zip matches insts)
+    where
+    showPatch qualified (inst, synth, tags)
+        | details = InstDoc.infoOf qualified (Inst.synthDoc synth) inst tags
+        | otherwise = Text.unwords
+            [ pretty qualified
+            , Inst.backendName (Inst.instBackend inst)
+            , "[" <> InstDoc.showTags tags <> "]"
+            ]
+    index = Search.makeIndex db
+    matches = Search.search index (Search.parse query)
+    insts = map lookup matches
+    fmt (qualified, Nothing) = pretty qualified
+    fmt (qualified, Just info) = showPatch qualified info
+    lookup qualified = (,,)
+        <$> Cmd.instLookup db qualified
+        <*> Inst.lookupSynth (InstT.synth qualified) db
+        <*> pure (fromMaybe [] $ Search.tagsOf index qualified)
 
 -- * get
 
