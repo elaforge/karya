@@ -51,29 +51,25 @@ baseDir :: FilePath
 baseDir = "sc-gamelan"
 
 patches :: [Patch.Patch]
-patches =
-    [ gongPatch
-    , make Jegog Umbang
-    , make Jegog Isep
-    , make Calung Umbang
-    , make Calung Isep
+patches = concat
+    [ [gongPatch]
+    , [make False Ugal Umbang]
+    , pair Jegog
+    , pair Calung
+    -- , pair Penyacah
+    -- , pair Pemade
+    , pair Kantilan
     ]
     -- CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
     -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
     --     (scPatch "kempli")
     -- : reyongKs (rangedPatch Legong.reyongRange "reyong")
     -- : rangedPatch Legong.trompongRange "trompong"
-    -- : concat
-    -- [ pasang True (rangeOf Legong.jegog) "jegog"
-    -- , pasang True (rangeOf Legong.calung) "calung"
-    -- , pasang True (rangeOf Legong.penyacah) "penyacah"
-    -- , tunggal False Legong.ugalRange "ugal"
-    -- , pasang False (rangeOf Legong.pemade) "pemade"
-    -- , pasang False (rangeOf Legong.kantilan) "kantilan"
-    -- ]
     where
-    make inst tuning =
-        (Patch.patch $ "sc-" <> txt instS <> "-" <> Util.showtLower tuning)
+    pair inst = [make True inst Umbang, make True inst Isep]
+    make showTuning inst tuning =
+        (Patch.patch $ "sc-" <> txt instS
+            <> if showTuning then "-" <> Util.showtLower tuning else "")
         { Patch._dir = dir
         , Patch._convert = convert inst tuning
         , Patch._karyaPatch = ImInst.code #= code inst tuning $
@@ -85,7 +81,6 @@ patches =
         }
         where
         instS = Util.showLower inst
-        -- data/sampler/sc-gamelan/jegog
         dir = baseDir </> instS
         code inst tuning = Lib.Bali.zeroDurMute 0.65
             <> Util.thru dir (convert inst tuning)
@@ -98,12 +93,13 @@ instRange :: Instrument -> Scale.Range
 instRange inst = BaliScales.instrumentRange $ case inst of
     Jegog -> Legong.jegog
     Calung -> Legong.calung
+    Penyacah -> Legong.penyacah
     Ugal -> Legong.ugal
     Pemade -> Legong.pemade
     Kantilan -> Legong.kantilan
 
-data Instrument = Jegog | Calung | Pemade | Kantilan | Ugal
-    deriving (Eq, Ord, Show, Read)
+data Instrument = Jegog | Calung | Penyacah | Pemade | Kantilan | Ugal
+    deriving (Eq, Ord, Show, Read, Enum, Bounded)
 
 data Articulation = Open | Mute
     deriving (Eq, Ord, Show, Enum, Bounded)
@@ -117,7 +113,8 @@ convert inst tuning note = do
     let noteDyn = Note.initial0 Control.dynamic note
     noteNn <- Util.initialPitch note
     let var = Note.initial0 Control.variation note
-    (sampleNn, sampleDyn, fname) <- tryJust "no sample" $
+    (sampleNn, sampleDyn, fname) <-
+        tryJust ("no sample for " <> showt (inst, tuning, art)) $
         toFilename inst tuning art noteNn noteDyn var
     -- Since the samples use max vel, sampleDyn > noteDyn.
     let vol = 1 - (sampleDyn - noteDyn) * dynScaleFactor
@@ -150,7 +147,8 @@ allFilenames inst tuning =
     Set.fromList $ concatMap Map.elems $ concatMap Map.elems $
         concatMap Map.elems $ Map.elems arts
     where
-    arts = fromMaybe mempty $ Map.lookup tuning =<< Map.lookup inst sampleMap
+    arts = fromMaybe mempty $
+        Map.lookup tuning =<< Map.lookup inst sampleMap
 
 toFilename :: Instrument -> Tuning -> Articulation -> Pitch.NoteNumber
     -> Signal.Y -> Signal.Y -> Maybe (Pitch.NoteNumber, Util.Dyn, FilePath)
@@ -171,6 +169,9 @@ samplePitches = \case
     Calung -> \case
         Umbang -> make [61.91, 63.13, 64.70, 67.38, 68.94, 70.12, 71.96]
         Isep ->   make [62.33, 63.50, 65.06, 67.70, 69.21, 70.39, 72.17]
+    Penyacah -> \case
+        Umbang -> mempty
+        Isep -> mempty
     Pemade -> \case
         Umbang -> mempty
         Isep -> mempty
@@ -202,15 +203,25 @@ samplePitches = \case
             ]
     where
     make = Map.fromAscList . zip [1..]
+    -- The pitches in here correspond only to the naming scheme in the files, I
+    -- don't have to care what they are since I map them to absolute
+    -- NoteNumbers.  TODO If I assume it's an arbitrary increasing number I
+    -- shouldn't need to repeat them in here...
+
+missing :: [Instrument]
+missing = [Penyacah, Pemade]
 
 -- * generate sampleMap
 
-_makeSampleMap :: Instrument -> IO ()
-_makeSampleMap inst = do
-    smap <- getSampleMap inst
-    putStrLn "sampleMap :: SampleMap"
-    putStr "sampleMap = "
-    mapM_ Text.IO.putStrLn $ prettySampleMap smap
+-- Run to regenerate 'sampleMap' in this file.  It would be nice to put in
+-- a separate module, but it uses types in here.
+_writeSampleMap :: FilePath -> IO ()
+_writeSampleMap fname = do
+    smaps <- mapM getSampleMap $ filter (`notElem` missing) [minBound ..]
+    Text.IO.writeFile fname $ mconcat $
+        "sampleMap :: SampleMap\n"
+        : "sampleMap = "
+        : map (<>"\n") (prettySampleMap (mconcat smaps))
 
 prettySampleMap :: SampleMap -> [Text]
 prettySampleMap =

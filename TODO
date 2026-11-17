@@ -257,11 +257,14 @@ UNSORTED
     * But they have variations!
       . They have different velocities, so I guess I have to pick variation
         before velocity.
-    + calung
+    * calung
     - pemade
     - penyacah
-    + kantilan
-    + ugal
+    * kantilan
+    * ugal
+    except calibration:
+      - dynamics across pitches?
+      . Is there a more automatic way to do this?
   - unify BaliScales / JavaScales
     old Scale.Definition:
       . In the old way, `scale` is a magic env var which looks up by ScaleId
