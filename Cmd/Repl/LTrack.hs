@@ -37,21 +37,22 @@ list = do
     pure $ zip trackIds counts
 
 -- | Extract event text into  a flat string.  Useful for drum parts.
-dump :: Int -> TrackTime -> Cmd.CmdL Text
-dump width dur = do
+flatten :: Int -> TrackTime -> Cmd.CmdL Text
+flatten width dur = do
     trackEvents <- Selection.events
     pure $ Text.unlines $
-        map (flatten width dur . map extract . snd) trackEvents
+        map (flattenEvents width dur . map extract . snd) trackEvents
     where extract e = (Event.start e, Event.text e)
 
-flatten :: Int -> TrackTime -> [(TrackTime, Text)] -> Text
-flatten width dur = mconcat . collect (Lists.range_ 0 dur)
+flattenEvents :: Int -> TrackTime -> [(TrackTime, Text)] -> Text
+flattenEvents width dur = mconcat . collect (Lists.range_ 0 dur)
     where
     collect (t:ts) events@((start, text) : es)
         | ApproxEq.eq 0.001 t start =
             Text.justifyLeft width ' ' (Text.take width text) : collect ts es
         | t < start = Text.replicate width " " : collect ts events
-        | otherwise = collect (t:ts) events
+        | otherwise = collect (t:ts) es
+        -- If there was an event below dur, I'll skip it.
     collect _ [] = []
     collect [] _ = []
 
