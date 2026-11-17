@@ -58,10 +58,11 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Kanjira2025",40,"dinnaginna1") $ Single Solkattu.Score.Kanjira2025.dinnaginna1
     , setLocation ("Solkattu.Score.Kanjira2025",48,"dinnaginna2") $ Single Solkattu.Score.Kanjira2025.dinnaginna2
     , setLocation ("Solkattu.Score.Kanjira2025",63,"e_kanjira") $ Single Solkattu.Score.Kanjira2025.e_kanjira
-    , setLocation ("Solkattu.Score.KendangPasang",50,"bapang_saba_angsels") $ Single Solkattu.Score.KendangPasang.bapang_saba_angsels
-    , setLocation ("Solkattu.Score.KendangPasang",66,"bapang_saba_middle") $ Single Solkattu.Score.KendangPasang.bapang_saba_middle
-    , setLocation ("Solkattu.Score.KendangPasang",86,"bapang_saba_accel") $ Single Solkattu.Score.KendangPasang.bapang_saba_accel
-    , setLocation ("Solkattu.Score.KendangPasang",94,"legong1") $ Single Solkattu.Score.KendangPasang.legong1
+    , setLocation ("Solkattu.Score.KendangPasang",49,"bapang_saba_angsels") $ Single Solkattu.Score.KendangPasang.bapang_saba_angsels
+    , setLocation ("Solkattu.Score.KendangPasang",65,"bapang_saba_middle") $ Single Solkattu.Score.KendangPasang.bapang_saba_middle
+    , setLocation ("Solkattu.Score.KendangPasang",85,"bapang_saba_accel") $ Single Solkattu.Score.KendangPasang.bapang_saba_accel
+    , setLocation ("Solkattu.Score.KendangPasang",93,"sinom_ladrang_pengecet") $ Single Solkattu.Score.KendangPasang.sinom_ladrang_pengecet
+    , setLocation ("Solkattu.Score.KendangPasang",108,"legong1") $ Single Solkattu.Score.KendangPasang.legong1
     , setLocation ("Solkattu.Score.KendangTunggal",15,"farans") $ Single Solkattu.Score.KendangTunggal.farans
     , setLocation ("Solkattu.Score.KendangTunggal",61,"exercise1") $ Single Solkattu.Score.KendangTunggal.exercise1
     , setLocation ("Solkattu.Score.KendangTunggal",70,"korvais") $ Single Solkattu.Score.KendangTunggal.korvais
@@ -233,7 +234,8 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Mridangam2026",367,"endings1") $ Single Solkattu.Score.Mridangam2026.endings1
     , setLocation ("Solkattu.Score.Mridangam2026",377,"dorai_endings1") $ Single Solkattu.Score.Mridangam2026.dorai_endings1
     , setLocation ("Solkattu.Score.MridangamBali",11,"legong_mridangam") $ Single Solkattu.Score.MridangamBali.legong_mridangam
-    , setLocation ("Solkattu.Score.MridangamKendang",14,"sinom_pengecet") $ Single Solkattu.Score.MridangamKendang.sinom_pengecet
+    , setLocation ("Solkattu.Score.MridangamKendang",11,"sinom_pengawak") $ Single Solkattu.Score.MridangamKendang.sinom_pengawak
+    , setLocation ("Solkattu.Score.MridangamKendang",35,"sinom_pengecet") $ Single Solkattu.Score.MridangamKendang.sinom_pengecet
     , setLocation ("Solkattu.Score.MridangamMohra",14,"rohan_mohra1") $ Single Solkattu.Score.MridangamMohra.rohan_mohra1
     , setLocation ("Solkattu.Score.MridangamMohra",26,"karaikuda_mohra") $ Single Solkattu.Score.MridangamMohra.karaikuda_mohra
     , setLocation ("Solkattu.Score.MridangamRohan",20,"kanda_tani") $ Solkattu.Score.MridangamRohan.kanda_tani

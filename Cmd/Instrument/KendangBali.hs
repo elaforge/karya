@@ -57,8 +57,8 @@ stops :: Drums.Stops
     , ('1', Pak, pak <> soft,   leftClosed)
     , ('q', Pak, pak,           leftClosed)
     , ('w', Pang, pang,         leftOpen)
-    , ('3', TutL, left <> tut <> soft,  leftOpen)
-    , ('e', TutL, left <> tut,  leftOpen)
+    , ('3', Pung, left <> tut <> soft,  leftOpen)
+    , ('e', Pung, left <> tut,  leftOpen)
     , ('r', DeL, left <> de,    leftOpen)
     -- right
     , ('a', De, de <> soft,     rightOpen)
@@ -94,7 +94,7 @@ toCall (Note stroke attrs) = Expr.Symbol $ case stroke of
     -- left
     Pak -> if soft then "^" else "P"
     Pang -> "T"
-    TutL -> if soft then "ø" else "Ø"
+    Pung -> if soft then "ø" else "Ø"
     DeL -> "`O+`"
     -- right
     Ka -> if soft then "." else ".."
@@ -158,9 +158,9 @@ bothCalls =
 pasangCalls :: [(Char, Expr.Symbol, PasangStroke)]
 pasangCalls =
     [ ('b', "PL", lanang Plak)
-    , ('t', "Ø", lanang TutL)
-    , ('5', "ø", Lanang (Note TutL soft))
-    , ('y', "+Ø", Both (Note De mempty) (Note TutL mempty))
+    , ('t', "Ø", lanang Pung)
+    , ('5', "ø", Lanang (Note Pung soft))
+    , ('y', "+Ø", Both (Note De mempty) (Note Pung mempty))
     -- left
     , ('q', "k", wadon Pak) -- ka
     , ('w', "P", lanang Pak) -- pak
@@ -189,7 +189,7 @@ pasangCalls =
 balinesePasangCalls :: [(Char, Expr.Symbol, PasangStroke)]
 balinesePasangCalls =
     [ ('b', "PL",           wadon Plak)
-    , ('t', openPing,      lanang TutL)
+    , ('t', openPing,      lanang Pung)
     -- left
     , ('q', closedPlak,    wadon Pak) -- ka
     , ('w', closedPluk,    lanang Pak) -- pak
@@ -302,7 +302,7 @@ data Note = Note Stroke Attrs.Attributes
 
 data Stroke
     = Plak -- both
-    | Pak | Pang | TutL | DeL -- left
+    | Pak | Pang | Pung | DeL -- left
     | Ka | Tut | De | Dag | Tek -- right
     deriving (Eq, Ord, Show)
 

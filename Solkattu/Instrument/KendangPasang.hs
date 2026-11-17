@@ -49,13 +49,13 @@ import           Global
     what physically happens, all the notation would change depending on which
     you play tunggal on.  Also need many more strokes.
     But, there's no support for "ka" as rh stroke.
-
 -}
 
 data Stroke
     = Plak
     | Ka | Pak
-    | Kam | Pang -- or kom peng
+    | Ta -- counting stroke
+    | Kom | Peng
     | Kum | Pung | PungL
     | De -- ^ soft de
     | Dag -- ^ strong de + tong
@@ -69,11 +69,12 @@ toTunggal = \case
     Plak -> (Nothing, Just T.Plak)
     Ka   -> (Just T.Pak, Nothing)
     Pak  -> (Nothing, Just T.Pak)
-    Kam  -> (Just T.Pang, Nothing)
-    Pang -> (Nothing, Just T.Pang)
+    Ta   -> (Just T.Ta, Nothing) -- TODO could be either, or Ta or Ka
+    Kom  -> (Just T.Pang, Nothing)
+    Peng -> (Nothing, Just T.Pang)
     Kum  -> (Just T.Tut, Nothing)
     Pung -> (Nothing, Just T.Tut)
-    PungL -> (Nothing, Just T.TutL)
+    PungL -> (Nothing, Just T.Pung)
     De -> (Just T.De, Nothing)
     Dag   -> (Just T.De, Just T.Pang)
     Tut  -> (Nothing, Just T.De)
@@ -95,8 +96,9 @@ toMridangam2 = \case
     Plak -> (Nothing, Just pk)
     Ka   -> (Just k, Nothing)
     Pak  -> (Nothing, Just k)
-    Kam  -> (Just n, Nothing)
-    Pang -> (Nothing, Just n)
+    Ta   -> (Just k, Nothing) -- TODO
+    Kom  -> (Just n, Nothing)
+    Peng -> (Nothing, Just n)
     -- TODO kumpung doesn't really seem to map to din.  Instead it seems like
     -- kampang should sometimes be dn or nd
     -- Maybe there isn't a good kumpung on mridangam, but I don't exactly see
@@ -117,8 +119,9 @@ toMridangam1 = \case
     Plak -> (Just pk, Just pk)
     Ka   -> (Just p, Just p)
     Pak  -> (Just k, Just k)
-    Kam  -> (Just d, Just d)
-    Pang -> (Just n, Just n)
+    Ta   -> (Just k, Nothing) -- TODO
+    Kom  -> (Just d, Just d)
+    Peng -> (Just n, Just n)
     Kum  -> (Just d, Nothing)
     Pung -> (Nothing, Just d)
     PungL -> (Nothing, Just i)
@@ -151,8 +154,8 @@ instance Solkattu.Notation Stroke where
         -- Plak -> "PL"
         -- Ka -> "k"
         -- Pak -> "P"
-        -- Kam -> "t"
-        -- Pang -> "T"
+        -- Kom -> "t"
+        -- Peng -> "T"
         -- Kum -> "u"
         -- Pung -> "U"
         -- PungL -> "Y"
@@ -162,8 +165,9 @@ instance Solkattu.Notation Stroke where
         Plak -> "P"
         Ka -> "k"
         Pak -> "p"
-        Kam -> "t"
-        Pang -> "l"
+        Ta  -> "."
+        Kom -> "t"
+        Peng -> "l"
         Kum -> "u"
         Pung -> "y"
         -- I like Ø from ToExpr, but it's hard to type, and tut is no longer o
@@ -186,7 +190,7 @@ legend = map make rows
     where
     make strokes = (map showt strokes, [map Solkattu.notationText strokes])
     rows =
-        [ [Plak, Ka, Pak, Kam, Pang, Kum, Pung, PungL]
+        [ [Plak, Ka, Pak, Kom, Peng, Kum, Pung, PungL]
         , [De, Dag, Tut]
         ]
 
@@ -197,8 +201,9 @@ instance Expr.ToExpr Stroke where
         Plak -> "PL"
         Ka -> "k"
         Pak -> "P"
-        Kam -> "t"
-        Pang -> "T"
+        Ta -> "."
+        Kom -> "t"
+        Peng -> "T"
         Kum -> "u"
         Pung -> "U"
         PungL -> "Ø"
@@ -232,8 +237,8 @@ strokes = Strokes
     { pk = Plak
     , k = Ka
     , p = Pak
-    , t = Kam
-    , l = Pang
+    , t = Kom
+    , l = Peng
     , u = Kum
     , y = Pung
     , yy = PungL

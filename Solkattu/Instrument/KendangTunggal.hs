@@ -22,11 +22,14 @@ import           Global
 data Stroke
     = Plak -- both
     -- left
-    | Pak | Pang | TutL | DeL
+    | Ta -- soft pak, traditionally no name
+    | Pak | Pang | Pung | DeL
     -- right
-    | Ka | Tut
+    | Ka -- right hand soft stroke, traditionally no name
+    | Kap -- loud ka
+    | Tut
     | De -- ^ soft dag
-    | Dag -- ^ strong dag + tong on lanang
+    | Dag -- ^ strong dag
     deriving (Eq, Enum, Bounded, Ord, Show)
 
 -- * strokes
@@ -34,26 +37,30 @@ data Stroke
 instance Solkattu.Notation Stroke where
     notation = Solkattu.textNotation . \case
         Plak -> "P"
+        Ta -> "^"
         Pak -> "p"
         Pang -> "t"
-        TutL -> "y"
+        Pung -> "y"
         DeL -> "u"
         Ka -> "k"
+        Kap -> "K"
         Tut -> "i"
         De -> "o"
         Dag -> "d"
 
 instance Pretty Stroke where pretty = Solkattu.notationText
 
--- | TODO should I make these consistent with 'Strokes'?
+-- | TODO make these consistent with 'Strokes'
 instance Expr.ToExpr Stroke where
     toExpr = \case
         Plak -> "PL"
+        Ta -> "^"
         Pak -> "P"
         Pang -> "T"
-        TutL -> "Ø"
+        Pung -> "Ø"
         DeL -> "`O+`"
-        Ka -> ".."
+        Ka -> "."
+        Kap -> ".."
         Tut -> "o"
         De -> "-"
         Dag -> "+"
@@ -64,7 +71,7 @@ instance Expr.ToExpr (Realize.Stroke Stroke) where
         Realize.Normal -> Expr.toExpr stroke
         Realize.Light -> case stroke of
             Pak -> "^"
-            TutL -> "ø"
+            Pung -> "ø"
             Ka -> "."
             De -> "-"
             _ -> Expr.with Symbols.weak stroke
@@ -83,7 +90,7 @@ strokes = Strokes
     { pk = Plak
     , p = Pak
     , t = Pang
-    , y = TutL
+    , y = Pung
     , u = DeL
     , k = Ka
     , i = Tut
@@ -116,7 +123,7 @@ legend =
     ]
     where
     notation = Solkattu.notationText
-    lhs = [Pak, Pang, TutL, DeL]
+    lhs = [Pak, Pang, Pung, DeL]
     rhs = [Ka, Tut, De, Dag]
     describe = showt
 
