@@ -68,7 +68,7 @@ reload integrate mbKyCode = do
     -- TODO maybe there should be an expected vs unexpected distinction?
     ky <- either Cmd.throw_ pure errKy
     (uiState, cmdState, logs, mbTscore) <-
-        Cmd.requireRight id $ checkKy uiState cmdState ky
+        either Cmd.throw_ pure $ checkKy uiState cmdState ky
     mapM_ Log.write logs
     Cmd.put cmdState
     -- TODO This has allocs since they used to be saved with the main Ui.State,
@@ -108,7 +108,7 @@ checkKy uiState cmdState ky = do
     let (kyBuiltins, logs) = compileLibrary (compileDefinitions defs)
     let errs = UiConfig.verifyAllocations lookupBackend allocs
     unless (null errs) $
-        Left $ "instrument: " <> Text.intercalate "; " errs
+        Left $ "instrument: " <> Text.intercalate "\n" errs
     tscore <- case tscores of
         [tscore] -> pure tscore
         -- This happens if tscore section is removed.

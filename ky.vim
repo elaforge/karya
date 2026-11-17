@@ -29,18 +29,34 @@ function! s:ExecuteQuietly(cmd)
     " endif
 
     " This is the fancy way, parse it into a qflist.
-    let has_items = s:SetQuickfix(output)
-    if has_items
-        cwindow
+    " Use copen rather than cwindow, since cwindow only opens if there are
+    " lines with a source position, and some errors don't have one.
+    " Size it to fit the entries, up to copen's default of 10.
+    if s:SetQuickfix(output)
+        copen
+        execute 'resize' min([s:ScreenRows(), 10])
     else
         cclose
     endif
 endfunction
 
+" Number of screen rows the current window's lines take, counting wrapping.
+function! s:ScreenRows()
+    if !&wrap
+        return line('$')
+    endif
+    " textoff is the width of the number and sign columns.
+    let width = winwidth(0) - getwininfo(win_getid())[0].textoff
+    let rows = 0
+    for line in getline(1, '$')
+        let rows += max([1, (strdisplaywidth(line) + width - 1) / width])
+    endfor
+    return rows
+endfunction
+
 " Parse errors from Ky.reload and put them in a quickfix list.
 function! s:SetQuickfix(output)
-    let lines = map(split(a:output, "\n", 1),
-        \ 'substitute(v:val, "\r$", "", "")')
+    let lines = split(a:output, "\n", 1)
     " remove source context lines, we can just jump to the source
     call filter(lines, 'v:val !~# ''^\s*$''')
     call filter(lines, 'v:val !~# ''^[0-9 ]\+|''')
@@ -48,6 +64,7 @@ function! s:SetQuickfix(output)
     " Let Vim parse locations and associate them with existing buffers.
     " errorformat maps filename:line:column:message to quickfix fields;
     " cgetexpr applies it to an already captured list of output lines.
+    " Lines that don't match still go in the list, just with no address.
     let errorformat = &l:errorformat
     try
         setlocal errorformat=%f:%l:%c:%m

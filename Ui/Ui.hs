@@ -146,6 +146,7 @@ import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
 import qualified Util.Ranges as Ranges
 import qualified Util.Rect as Rect
+import qualified Util.Texts as Texts
 
 import qualified App.Config as Config
 import qualified Derive.Parse as Parse
@@ -426,7 +427,8 @@ data Error = Error GHC.Stack.CallStack Text | Abort deriving (Show)
 
 instance Pretty Error where
     pretty (Error stack msg) =
-        CallStack.showCaller (CallStack.caller stack) <> " " <> msg
+        Texts.join2 " " (CallStack.showCaller (CallStack.caller stack))
+            (Text.strip msg)
     pretty Abort = "(abort)"
 
 require :: (HasCallStack, M m) => Text -> Maybe a -> m a

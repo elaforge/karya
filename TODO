@@ -6969,22 +6969,21 @@ solkattu:
       D dag + pang
       O tut + pang
       K ka + pang
-    - Tweak display to put beats at the end?
-      - Also would have to modify verify to write the notation that way.
-  + mridangam sync with cmd instrument:
+    * Tweak display to put beats at the end?
+  * mridangam sync with cmd instrument:
     + k has .5 dyn in integrate.
       . Because I have to have unique char -> (attrs, dyn), since it uses it
         to map back to strokes.
-      . CUtil.drum_calls must be extended to also be able to write dyn.
+      . CUtil.drumCalls must be extended to also be able to write dyn.
       . Also it should only create a call for the one with dyn=1.
         This implies the call definition + key is not quite right.
       . Actually don't need it at all, create calls separately by enumerating!
       . But, does it support that?
-        , CUtil.drum_calls (zip strokes (map config strokes))
-        , DUtil.multiple_calls [(call, subcalls) | (call, subcalls, _) <- both]
-      . drum_calls :: [(Drums.Stroke, CallConfig)]
+        , CUtil.drumCalls (zip strokes (map config strokes))
+        , DUtil.multipleCalls [(call, subcalls) | (call, subcalls, _) <- both]
+      . drumCalls :: [(Drums.Stroke, CallConfig)]
           -> [(Expr.Symbol, Derive.Generator Derive.Note)]
-    * Also means CUtil.drum_calls doesn't notice collisions?
+    * Also means CUtil.drumCalls doesn't notice collisions?
       . Isn't there a generic way to do that?
       . It's a per-instrument definition, where are overlaps for those
         detected?
