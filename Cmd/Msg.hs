@@ -252,13 +252,6 @@ text :: Msg -> Maybe (Key.Key, Maybe Char)
 text (kbd -> Just (UiMsg.KeyDown, _, key, text)) = Just (key, text)
 text _ = Nothing
 
--- | A key action by keycap.  This is different from 'text' because it should
--- be just the keycap, not taking shift or alt or anything into account.
-keycap :: Msg -> Maybe (UiMsg.KbdState, Char)
-keycap msg = case key msg of
-    Just (state, Key.Char c) -> Just (state, c)
-    _ -> Nothing
-
 -- | This is like 'keycap', but it takes shift into account.  This is because
 -- it's convenient to bind to a single Char including shifted, and not have to
 -- pass around a ([Key.Modifier], Char) or (Bool, Char).
@@ -285,8 +278,3 @@ context _ = Nothing
 
 contextTrack :: Msg -> Maybe (TrackNum, UiMsg.Track)
 contextTrack = UiMsg.ctxTrack <=< context
-
-contextTrackPos :: Msg -> Maybe (TrackNum, ScoreTime)
-contextTrackPos msg = contextTrack msg >>= \(tracknum, t) -> case t of
-    UiMsg.Track pos -> Just (tracknum, pos)
-    _ -> Nothing

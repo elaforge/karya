@@ -25,7 +25,6 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as Lazy
 import qualified Data.Foldable as Foldable
-import qualified Data.Functor.Identity as Identity
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Sequence as Sequence
@@ -112,8 +111,6 @@ data StyledText = StyledText
     , styleStyle :: B.ByteString
     } deriving (Eq, Show)
 
-type ProcessM = State.StateT State Identity.Identity
-
 -- | Process an incoming log msg.  If the msg isn't filtered out, returned
 -- a colorized version.  Also possibly modify the app state for things like
 -- catch and timing.
@@ -139,22 +136,6 @@ catches patterns =
     [ catchRegexes patterns
     , catchStart
     ]
-
--- | Return Nothing if the given msg is the same as the last one.
-suppressLast :: Log.Msg -> ProcessM (Maybe a) -> ProcessM (Maybe a)
-suppressLast msg process = do
-    lastDisplayed <- State.gets stateLastDisplayed
-    case lastDisplayed of
-        Just (lastMsg, times) | matches lastMsg msg -> do
-            State.modify $ \st ->
-                st { stateLastDisplayed = Just (msg, times+1) }
-            pure Nothing
-        _ -> do
-            result <- process
-            whenJust result $ \_ -> State.modify $ \st ->
-                st { stateLastDisplayed = Just (msg, 0) }
-            pure result
-    where matches m1 m2 = Log.msgText m1 == Log.msgText m2
 
 -- | This searches the log msg text for a regex and puts it in the status bar
 -- with the given key string.

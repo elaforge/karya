@@ -394,8 +394,6 @@ bindingTags (binds, ctype, callDoc) =
 
 -- * scale doc
 
-type Scale = [CallBindings]
-
 scalesHtml :: Html.HtmlState -> [CallBindings] -> Html.Html
 scalesHtml hstate scales = htmlHeader hstate
         <> "<h2>Scales</h2>\n"

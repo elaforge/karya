@@ -7,7 +7,9 @@
 -- This is a subset of the features in "Cmd.Repl.LRuler", specifically the
 -- subset I want to bind to keys.  Perhaps I should move the logic from LRuler
 -- here and have LRuler use these definitions.
-module Cmd.RulerCmd (localAddSection) where
+module Cmd.RulerCmd (
+    localClip, localDouble, localAddSection, localExtend
+) where
 import qualified Util.Lists as Lists
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Ruler.RulerUtil as RulerUtil

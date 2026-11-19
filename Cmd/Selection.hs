@@ -57,7 +57,7 @@ module Cmd.Selection (
     , getViewSel
     , range
     , point
-    , start
+    , start, end
     -- ** selections in RealTime
     , realtime
     , getRootInsert
@@ -629,15 +629,6 @@ stepFrom tracknum pos steps step = do
     pure $ case next of
         Just next | 0 <= next && next <= end -> next
         _ -> pos
-
--- | Get the ruler that applies to the given track.  Search left for the
--- closest ruler that has all the given marklist names.  This includes ruler
--- tracks and the rulers of event tracks.
-relevantRuler :: Block.Block -> TrackNum -> Maybe RulerId
-relevantRuler block tracknum = Lists.at (Block.rulerIdsOf inOrder) 0
-    where
-    inOrder = map (Block.tracklikeId . snd) $ dropWhile ((/=tracknum) . fst) $
-        reverse $ zip [0..] (Block.blockTracks block)
 
 -- * get selection info
 

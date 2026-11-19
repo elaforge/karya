@@ -204,8 +204,8 @@ pasangCalls =
 
 -- | Unicode has some kendang notation, but it's harder to type and I'm not
 -- sure if I'll wind up using it.
-balinesePasangCalls :: [(Char, Expr.Symbol, PasangStroke)]
-balinesePasangCalls =
+_balinesePasangCalls :: [(Char, Expr.Symbol, PasangStroke)]
+_balinesePasangCalls =
     [ ('b', "PL",           wadon Plak)
     , ('t', openPing,      lanang Pung)
     -- left
