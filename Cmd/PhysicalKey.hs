@@ -43,7 +43,9 @@ import           Global
 physicalKey :: HasCallStack => Char -> Char
 physicalKey c = fromMaybe (errorStack $ showt c <> " not found") $
 #ifdef TESTING
-    KeyLayouts.fromQwerty KeyLayouts.dvorak c
+    -- TODO I should probably test with qwerty, but I'm not super motivated to
+    -- fix collisions in a key layout no one uses.
+    KeyLayouts.fromQwerty KeyLayouts.qdvorak c
 #else
     KeyLayouts.fromQwerty Local.KeyLayout.layout c
 #endif

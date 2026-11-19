@@ -13,16 +13,4 @@ import qualified Cmd.KeyLayouts as KeyLayouts
 
 -- | My slightly modified dvorak.
 layout :: KeyLayouts.Layout
-layout = KeyLayouts.layout "local dvorak"
-    (concat
-        [ "`1234567890-="
-        , "',.pyfgcrl[]\\"
-        , "aoeuidhtns/"
-        , ";qjkxbmwvz"
-        ])
-    (concat
-        [ "~!@#$%^&*()_+"
-        , "\"<>PYFGCRL{}|"
-        , "AOEUIDHTNS?"
-        , ":QJKXBMWVZ"
-        ])
+layout = KeyLayouts.qdvorak

@@ -10,7 +10,7 @@
 -- physical location.
 module Cmd.KeyLayouts (
     Layout, layout, toUnshifted, toShifted, fromQwerty, toQwerty
-    , qwerty, dvorak
+    , qwerty, dvorak, qdvorak
     , qwertyUnshifted, qwertyShifted
     , qwertyUnshiftedRows, qwertyShiftedRows
 ) where
@@ -96,5 +96,21 @@ dvorak = layout "dvorak"
         [ "~!@#$%^&*(){}"
         , "\"<>PYFGCRL?+|"
         , "AOEUIDHTNS_"
+        , ":QJKXBMWVZ"
+        ])
+
+-- | My slightly modified dvorak.
+qdvorak :: Layout
+qdvorak = layout "qdvorak"
+    (concat
+        [ "`1234567890-="
+        , "',.pyfgcrl[]\\"
+        , "aoeuidhtns/"
+        , ";qjkxbmwvz"
+        ])
+    (concat
+        [ "~!@#$%^&*()_+"
+        , "\"<>PYFGCRL{}|"
+        , "AOEUIDHTNS?"
         , ":QJKXBMWVZ"
         ])

@@ -187,6 +187,7 @@ playBindings = concat
     sel = [Shift]
     prev = []
     local = Key.Enter
+    -- Because I want it to be next to Enter, no matter the layout.
     root = Key.Char (PhysicalKey.physicalKey '\'')
 
 -- | I bind the mouse by device rather than function, since I can't detect
