@@ -3,7 +3,25 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Instrument definitions for kendang Bali, shared between instruments.
-module Cmd.Instrument.KendangBali where
+module Cmd.Instrument.KendangBali (
+    pasangCode
+    , tunggalStrokes
+    , softDyn
+    , tunggalTable
+    , stops
+    , toCall
+    -- * pasang
+    , Pasang(..)
+    , pasangEnv
+    , pasangCalls
+    -- * attrs
+    , plak
+    , de, tut, ka, dag, tek
+    , pak, pang
+    -- * general
+    , Note(..)
+    , notesOf
+) where
 import qualified Data.Set as Set
 
 import qualified Cmd.Cmd as Cmd

@@ -2,12 +2,33 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE NamedFieldPuns #-}
 {- | Updates are diffs against Ui.State and are used in a number of contexts.
     They are produced by "Ui.Diff".  The different uses all require slightly
     different data, and I capture the major differences in separate types.
 -}
-module Ui.Update where
+module Ui.Update (
+    DisplayUpdate
+    , UiUpdate
+    , UiDamage(..)
+    , viewDamage
+    , blockDamage
+    , trackDamage
+    , rulerDamage
+    , Update(..)
+    , View(..)
+    , Block(..)
+    , Track(..)
+    , State(..)
+    , updateId
+    , toDisplay
+    , toUi
+    , toDamage
+    -- * functions
+    , isViewUpdate
+    , isScoreDamage
+    , trackChanged
+    , sort
+) where
 import qualified Control.DeepSeq as DeepSeq
 import qualified Data.Map as Map
 import qualified Data.Set as Set

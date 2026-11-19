@@ -6,7 +6,41 @@
 -- "Derive.Instrument.DUtil" and they are usually imported together.
 --
 -- I need a better name than \"Util\" for everything.
-module Cmd.Instrument.CUtil where
+module Cmd.Instrument.CUtil (
+    -- * eval call
+    insertCall
+    , insertExprs
+    , strokesToCalls -- only used by tests
+    , Thru(..)
+    , insertExpr
+    -- * keyswitch
+    , keyswitches
+    -- * drums
+    , simpleDrum
+    -- ** code
+    , drumCode
+    , drumCodeCmd
+    , drumCode_
+    , drumCmd
+    -- ** patch
+    , drumPatch
+    , imDrumPatch
+    , PitchedStrokes
+    , KeyswitchRange
+    , makeKeymap
+    , makeKeymap2
+    , makeCcKeymap
+    , pitchedDrumPatch
+    , drumPitchedStrokes
+    , drumCalls
+    , pitchedStrokes
+    , CallConfig(..)
+    , callConfig
+    , drumCall
+    , applyTuningControl
+    -- * util
+    , resolveStrokes
+) where
 import qualified Data.Either as Either
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe

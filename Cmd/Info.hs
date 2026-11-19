@@ -7,7 +7,24 @@
     This builds on "Derive.ParseTitle" but the Derive module only has functions
     needed by derivation, and doesn't run in the State monad.
 -}
-module Cmd.Info where
+module Cmd.Info (
+    -- * track info
+    Track(..)
+    , TrackType(..)
+    , getTrackType
+    , lookupTrackType
+    , blockTracks
+    -- ** specialized lookups
+    , hasNoteChildren
+    -- * misc
+    , getInstrumentOf
+    , lookupInstrumentOf
+    -- * inst info
+    , showAddrs
+    -- * setInstrumentStatus
+    , setInstrumentStatus
+    , getTrackStatus
+) where
 import qualified Data.List as List
 import qualified Data.Set as Set
 import qualified Data.Text as Text

@@ -8,7 +8,12 @@
 -- special kind of evaluation, or I need to have evaluate emit metadata, and
 -- then wait for a full derive to complete.  In addition, expressions that are
 -- being edited might not parse, or their caller might fail, or something.
-module Cmd.NoteTrackParse where
+module Cmd.NoteTrackParse (
+    trackBlockCalls
+    , exprBlockCalls
+    , blockCallsOf
+    , toBlockId
+) where
 import qualified Data.Map as Map
 
 import qualified Util.Lists as Lists

@@ -4,7 +4,7 @@
 
 {-# LANGUAGE CPP #-}
 -- | Handle 'physicalKey' layout.
-module Cmd.PhysicalKey where
+module Cmd.PhysicalKey (physicalKey, pitchMap) where
 import qualified Data.Map as Map
 import           GHC.Stack (HasCallStack)
 

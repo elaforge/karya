@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Parse MED output to ModT.Mod.
-module Cmd.Load.Med where
+module Cmd.Load.Med (load) where
 import qualified Data.IntMap as IntMap
 import qualified Data.Map as Map
 import qualified Sound.MED.Generic as MED

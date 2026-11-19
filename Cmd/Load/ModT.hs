@@ -2,9 +2,24 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 -- | Types for modules.  Theoretically tracker-independent.
-module Cmd.Load.ModT where
+module Cmd.Load.ModT (
+    Module(..)
+    , Tempo(..)
+    , Instrument(..)
+    , Block(..)
+    , Track
+    , makeTrack
+    , Line(..)
+    , pitch
+    , Command(..)
+    , commands
+    , volume
+    , carryZeroes -- only used by tests
+    -- * transform
+    , mapInstruments
+    , transposeInstruments
+) where
 import qualified Data.Bits as Bits
 import           Data.Bits ((.&.))
 import qualified Data.IntMap as IntMap

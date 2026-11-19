@@ -23,7 +23,28 @@
     key with and without shift, then you should bind to the unshifted version
     and add Shift yourself.
 -}
-module Cmd.Keymap where
+module Cmd.Keymap (
+    -- * binding
+    Binding
+    , plainKey
+    , plainChar
+    , shiftChar
+    , commandChar
+    , secondaryChar
+    , bindKey
+    , bindKeyStatus
+    , bindRepeatable
+    , bindClick
+    , bindDrag
+    , bindRelease
+    , bindStatus
+    -- * Handler
+    , makeKeymap
+    -- ** SimpleMod
+    , SimpleMod(..)
+    , simpleModMap
+    , simpleToMod
+) where
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text

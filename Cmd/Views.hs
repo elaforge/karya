@@ -4,7 +4,21 @@
 
 -- | Lower level 'Block.View' utilities.  Specifically, this has support for
 -- "Cmd.ViewConfig" and "Cmd.Create", so they don't have to import each other.
-module Cmd.Views where
+module Cmd.Views (
+    maximizeAndZoom
+    -- * zoom
+    , zoomToRuler
+    , zoomFactor
+    , setZoom
+    , setTimeOffset
+    , modifyZoom
+    -- * size
+    , resizeToFit
+    , contentsRect
+    , setTrackRect
+    -- * util
+    , blockEnd
+) where
 import qualified Util.Num as Num
 import qualified Util.Rect as Rect
 import qualified App.Config as Config

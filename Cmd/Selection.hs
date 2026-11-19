@@ -13,7 +13,77 @@
     This behaviour is actually implemented in the low level "Ui.Events"
     functions.
 -}
-module Cmd.Selection where
+module Cmd.Selection (
+    -- * cmds
+    lookupView
+    , setView
+    , set
+    , setSelnum
+    , mmcGoto
+    , setCurrent
+    -- ** modify existing selection
+    , updateOrientation
+    , toPoint
+    , advance
+    , Move(..)
+    , defaultMove
+    , step
+    , stepWith
+    , shift
+    , jumpToTrack
+    , Direction(..)
+    , findNoteTrack
+    , cmdTrackAll
+    , cmdToggleExtendTracks
+    -- ** set selection from clicks
+    , cmdSelectTrack
+    , cmdMouseSelection
+    , cmdSnapSelection
+    -- * implementation
+    -- ** auto scroll
+    , setAndScroll
+    -- * util
+    , stepFrom
+    -- * get selection info
+    , selPoint
+    , selPointTrack
+    , getInsert
+    , getAnyInsert
+    , lookupAnyInsert
+    -- ** plain Selection
+    , Context(..)
+    , context
+    , get
+    , getViewSel
+    , range
+    , point
+    , start
+    -- ** selections in RealTime
+    , realtime
+    , getRootInsert
+    , localRealtime
+    -- ** select events
+    , SelectedEvents
+    , events
+    , ctxEvents
+    , trackEvents
+    , eventsAround
+    , eventsAtPoint
+    , ctxEventsAround
+    , oppositeNeighbor
+    -- ** select tracks
+    , Tracks
+    , tracks
+    , trackIds
+    , tracknums
+    , eventTrack
+    , track
+    , ctxTracks
+    -- * history
+    , recordHistory
+    , previousSelection
+    , nextSelection
+) where
 import           Prelude hiding (lookup)
 import qualified Data.List as List
 import qualified Data.Map as Map

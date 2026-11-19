@@ -6,7 +6,7 @@
     text and load back again.  Functions here convert them to and from text
     form, stashing converted simple blocks in the clipboard.
 -}
-module Cmd.Simple where
+module Cmd.Simple (module Cmd.Simple) where
 import qualified Data.Map as Map
 import qualified Data.Tree as Tree
 

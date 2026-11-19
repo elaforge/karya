@@ -6,7 +6,7 @@
 --
 -- "Cmd.Cmd" is forced to be huge, due to circular dependencies, so utilities
 -- that don't fall foul of that should generally go in here.
-module Cmd.CmdUtil where
+module Cmd.CmdUtil (readProcess) where
 import qualified Data.ByteString as ByteString
 import qualified Data.Text.Encoding as Encoding
 import qualified Data.Text.Encoding.Error as Encoding.Error

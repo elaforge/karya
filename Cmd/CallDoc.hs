@@ -3,7 +3,30 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Pull deriver call documentation out of a Performance and format it nicely.
-module Cmd.CallDoc where
+module Cmd.CallDoc (
+    -- * output
+    docText
+    , callBindingsText
+    , bindingsText
+    -- ** html output
+    , docHtml
+    -- * scale doc
+    , scalesHtml
+    , scaleDocs
+    -- * doc
+    , Document
+    , CallBindings
+    , SymbolName
+    , CallType(..)
+    -- ** implementation
+    , filterCalls
+    , builtins
+    , callMapDoc
+    -- ** track doc
+    , track
+    , callMapToEntries
+    , entries
+) where
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text

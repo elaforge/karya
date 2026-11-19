@@ -3,7 +3,10 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Utilities to use manual integration.
-module Cmd.Integrate.Manual where
+module Cmd.Integrate.Manual (
+    convertNoteTrack
+    , block
+)where
 import qualified Data.Map as Map
 
 import qualified App.Config as Config

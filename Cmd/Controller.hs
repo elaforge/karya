@@ -5,7 +5,11 @@
 -- | Cmds to interpret hardware controllers.  This basically means magic MIDI
 -- msgs from a keyboard or something which is intended to do something other
 -- than play a note.
-module Cmd.Controller where
+module Cmd.Controller (
+    TransportConfig(..)
+    , noteOn
+    , transport
+) where
 import qualified Midi.Midi as Midi
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Edit as Edit

@@ -7,7 +7,46 @@
     -> Perform, but this module is for those cases when Cmd wants to know
     about the results of later stages.
 -}
-module Cmd.Perf where
+module Cmd.Perf (
+    get
+    , getCurrent
+    , lookupRoot
+    , getRoot
+    -- * derive
+    , deriveExpr
+    , deriveAt
+    , deriveAtExc
+    , deriveNoBlock
+    , deriveAtThrow
+    , lookupNoteDeriver
+    , deriveEvent
+    , derive
+    -- * perform
+    , perform
+    -- * environ
+    , getScaleId
+    , getScale
+    , lookupScale
+    , lookupScaleEnv
+    , lookupInstrument
+    , lookupVal
+    , lookupEnviron
+    , getEnviron
+    , lookupRootDynamic
+    , lookupDynamic
+    -- * muted instruments
+    , mutedImInstruments
+    , inferInstrument
+    -- * default
+    , defaultScaleId
+    -- * play
+    , getRealtime
+    , lookupRealtime
+    , getInverseTempo
+    , blockPosToPlayPos
+    -- ** find score times
+    , subPos
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Set as Set

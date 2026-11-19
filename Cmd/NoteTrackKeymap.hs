@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Keymap cmds for a NoteTrack.  These apply regardless of the edit mode.
-module Cmd.NoteTrackKeymap where
+module Cmd.NoteTrackKeymap (keymap, errors) where
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Keymap as Keymap
 import qualified Cmd.ModifyEvents as ModifyEvents

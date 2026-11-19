@@ -4,7 +4,7 @@
 
 {-# LANGUAGE CPP, StandaloneDeriving #-}
 -- | Instances that are not safe but very useful for testing.
-module Cmd.TestInstances where
+module Cmd.TestInstances () where
 
 #ifndef TESTING
 #error "don't import testing modules from non-test code"

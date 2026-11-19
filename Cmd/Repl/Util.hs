@@ -2,7 +2,12 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-module Cmd.Repl.Util where
+module Cmd.Repl.Util (
+    Instrument
+    , instrument
+    , matchMap
+    , matchId
+) where
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 

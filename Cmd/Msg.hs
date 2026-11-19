@@ -3,7 +3,26 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE ViewPatterns #-}
-module Cmd.Msg where
+module Cmd.Msg (
+    Msg(..)
+    , showShort
+    , DeriveStatus(..)
+    , ImStarted(..)
+    , ImStatus(..)
+    , Performance(..)
+    , forcePerformance
+    -- * views
+    , mouse
+    , mouseDown
+    , key
+    , keyDown
+    , text
+    , char
+    , charDown
+    , midi
+    , context
+    , contextTrack
+) where
 import           Control.DeepSeq (deepseq)
 import qualified Data.Map as Map
 import qualified Data.Text as Text

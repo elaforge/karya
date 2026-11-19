@@ -3,7 +3,33 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Cmds related to view level state.
-module Cmd.ViewConfig where
+module Cmd.ViewConfig (
+    -- * zoom
+    cmdZoomAroundInsert
+    , zoomToRulerOrSelection
+    , zoomByRank
+    -- * scroll
+    , scrollPages
+    , scrollToEnd
+    , scrollToHome
+    -- * resize
+    , setSuggestedTrackWidths
+    -- * window management
+    , fitRects
+    , cornersOf
+    , horizontalTile
+    , horizontalTileRects
+    -- ** focus
+    , cycleFocus
+    , Direction(..)
+    , moveFocus
+    -- * create views
+    , viewsCovering
+    -- * save views
+    , saveViews
+    , restoreViews
+    , removeViews
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Tuple as Tuple

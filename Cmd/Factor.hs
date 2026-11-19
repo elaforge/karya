@@ -4,7 +4,20 @@
 
 -- | Cmds to do with \"refactoring\".  This basically means fancy
 -- copy-paste-like operations.
-module Cmd.Factor where
+--
+-- This is usually called directly from the repl.
+module Cmd.Factor (
+    splitTime
+    , splitTrack
+    , selection
+    , selectionRelative, relativeSelection
+    , selectionAlts
+    , selection_
+    , rebaseIds
+    , blockFromTemplate
+    , blockTemplateFromSelection
+    , orderBlock
+) where
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists

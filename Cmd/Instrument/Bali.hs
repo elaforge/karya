@@ -3,7 +3,16 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Calls for Balinese instruments.
-module Cmd.Instrument.Bali where
+module Cmd.Instrument.Bali (
+    pasangMsg
+    , pasangCode
+    , pasangThru -- only used by tests
+    , zeroDurMute
+    , gangsaNote
+    , zeroDurMuteWith
+    , reapplyMute
+    , wrapOctaves -- only used by tests
+) where
 import qualified Data.List as List
 
 import qualified Util.Doc as Doc

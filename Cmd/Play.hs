@@ -45,7 +45,24 @@
     repeatAt, the play speed multiplier, and the negative start adjustment
     also complicate things.
 -}
-module Cmd.Play where
+module Cmd.Play (
+    modifyPlayMultiplier
+    -- * stop
+    , cmdContextStop
+    , cmdStop
+    -- * play
+    , setPreviousPlay
+    , localBlock
+    , localSelection
+    , localTop
+    , rootBlock
+    , rootFromRootSelection
+    , rootSelection
+    , rootTop
+    , extractCacheStats
+    , getBlockId
+    , getTrackId
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe

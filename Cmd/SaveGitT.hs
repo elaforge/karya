@@ -6,7 +6,10 @@
 -- a dependency on the libgit2 bindings.  This doesn't matter so much now that
 -- it's an external package, but it still seems like isolating dependencies
 -- is a good thing.
-module Cmd.SaveGitT where
+module Cmd.SaveGitT (
+    SaveHistory(..)
+    , User(..)
+) where
 import qualified Util.GitT as GitT
 import qualified Util.Pretty as Pretty
 import qualified Ui.Ui as Ui

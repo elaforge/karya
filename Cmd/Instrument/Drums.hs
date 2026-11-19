@@ -5,7 +5,7 @@
 -- | Data for creating drum instruments.  It has few dependencies so it can
 -- be imported by both Local.Instrument definitions and Derive.Call instrument
 -- calls.
-module Cmd.Instrument.Drums where
+module Cmd.Instrument.Drums (module Cmd.Instrument.Drums) where
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists

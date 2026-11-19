@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE CPP #-}
 {- | Cmds to create and destroy blocks, views, tracks, and rulers.
 
     IDs are automatically created from the stateNamespace and the other IDs in
@@ -15,7 +16,42 @@
     other title.  And block IDs are used by the sub-derive mechanism, so those
     should be nameable.
 -}
-module Cmd.Create where
+module Cmd.Create (
+    -- * global modifications
+    renameProject
+    , renameRuler
+    , renameRulers
+    , renameBlock
+    , orphanTracks
+    , orphanRulers
+    -- * block
+    , blockFromTemplate
+    , namedBlockFromTemplate
+    , block
+    , namedBlock
+    , destroyBlock
+    -- * view
+    , unfittedView
+    , sizedView
+    , view
+    , viewOrFocus
+    -- * track
+    , spliceBelow
+    , spliceAbove
+    , spliceAboveAncestors
+    , insertBranch
+    , insertTrackRight
+    , trackAndWiden
+    , widen
+    , track
+    , trackEvents
+    , destroySelectedTracks
+    -- * ruler
+    , setBlockRuler
+#ifdef TESTING
+    , module Cmd.Create
+#endif
+) where
 import qualified Control.Monad.State.Strict as Monad.State
 import qualified Data.List as List
 import qualified Data.Map as Map

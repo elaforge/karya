@@ -3,7 +3,31 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Infrastructure for dealing with rulers in a higher level way.
-module Cmd.Ruler.RulerUtil where
+module Cmd.Ruler.RulerUtil (
+    -- * generate
+    meterUntil
+    -- * by Meter
+    , getMeter
+    , setMeter
+    , meterTake
+    , extract
+    , delete
+    -- * ModifyRuler
+    , ModifyRuler
+    , Scope(..)
+    , replace
+    -- ** local
+    , local
+    , localMeter
+    , localBlock
+    , localSection
+    -- ** modify
+    , modify
+    , modifyBlock
+    -- ** util
+    , getSection
+    , blockIdToRuler
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
