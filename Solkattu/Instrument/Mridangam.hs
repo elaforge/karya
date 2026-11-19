@@ -171,7 +171,10 @@ overline = "\x0305"
 instance Solkattu.Notation Thoppi where
     notation = Solkattu.textNotation . \case
         Thom Open -> "o"
-        Thom Low -> "o_"
+        -- This means they are ambiguous, but which one is a playing time
+        -- decision.  We could propagate it to samples, but no need for
+        -- notation.
+        Thom Low -> "o"
         Thom Up -> "o/"
         Tha Fingertips -> ":"
         Tha _ -> "p"
@@ -291,6 +294,9 @@ _printStrokes = mapM_ Text.IO.putStrLn $ Texts.columns 2 $ concat
 -- So I don't use the abbreviations for Both.
 instance Expr.ToExpr Stroke where
     toExpr stroke = case stroke of
+        -- Open and Low map to the same solkattu notation, so I have to
+        -- disambiguate.
+        Thoppi (Thom Low) -> "o_"
         Thoppi t -> Expr.toExpr t
         Valantalai v -> Expr.toExpr v
         -- Special abbreviations like D for od is added via 'extraCalls'
@@ -303,7 +309,7 @@ instance Expr.ToExpr Stroke where
         -- tracklang.  Oof.
         Flam (Tha Palm) Ki -> call $ Solkattu.notationText stroke
         Flam (Thom Open) Ki -> call $ Solkattu.notationText stroke
-        -- "fl" corresponds to "fl" call in india.mridangam.
+        -- Corresponds to "fl" call in india.mridangam.
         Flam t v -> Expr.generator $ Expr.call "fl"
             [ s $ Solkattu.notationText t
             , s $ Solkattu.notationText v

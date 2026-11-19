@@ -120,6 +120,10 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - sampler: I think Drum.naturalNn is broken?
+    . Shouldn't it be Maybe per articulation to say which ones change with
+      pitch?
+    . I just want to raise de on lanang, seems to pay no mind to #.
   linux:
     . I'm now relying on event_state() via Key.Modifier, but seems like
       on X11 I'll have to update it for the current key or mouse:
@@ -225,6 +229,12 @@ UNSORTED
         override with a specific one when I care.
       . I already do this with +tha+fingers, should also have +tha+palm
       . Also should have +chapu+arai +chapu+muru
+    . Can't merge o_ with o because it becomes ambiguous.
+      dup sym "o":
+        { name = "o", attrs = +thom, char = 'x' }
+        { name = "o", attrs = +low+thom, char = 'c' }
+      I guess if I want ambiguous strokes in solkattu notation, I still need
+      to retain an unambiguous symbol in tracklang.
   * mridangam: support flam
   / mridangam: confusing error with +tra:
     . x: im instrument mr: attributes not found: +
