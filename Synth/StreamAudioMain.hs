@@ -36,9 +36,9 @@ main = PortAudio.initialize $ do
     mbDev <- traverse getDevice $ Lists.last [d | Device d <- flags]
     quit <- Thread.flag
     _keyboard <- Async.async $ do
-        putStrLn "press return to quit"
+        putStr "streaming... "
+        IO.hFlush IO.stdout
         _ <- IO.getLine
-        putStrLn "asking streamer to stop"
         Thread.set quit
     StreamAudio.streamDir (Verbose `elem` flags) mbDev quit muted start dir
 

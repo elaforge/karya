@@ -125,7 +125,6 @@ deriveToDisk scorePath uiState = do
         Ui.eval uiState Ui.getRootId
     let (events, logs) = derive cmdState uiState blockId
     mapM_ Log.write $ filter ((>Log.Debug) . Log.msgPriority) logs
-    putStrLn $ "events: " <> show (length events)
     let imConfig = Cmd.configIm (Cmd.stateConfig cmdState)
         lookupInst = either (const Nothing) Just
             . Cmd.stateLookupInstrument uiState cmdState
