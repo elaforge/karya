@@ -7,6 +7,7 @@ module Solkattu.Score.MridangamRohan where
 import           Prelude hiding ((.), repeat)
 import           GHC.Stack (HasCallStack)
 
+import qualified Util.Lists as Lists
 import qualified Solkattu.S as S
 import qualified Solkattu.Score.Mohra as Mohra
 import qualified Solkattu.Tala as Tala
@@ -601,18 +602,86 @@ rupaka_tirmanams = rohan $ tirmanam $ date 2026 1 10 $ korvaiV Tala.rupakaFast
     , __D 5 . "k___" . tri2 "Dk" "DkDk" (r2 "D_k_D_k")
     ]
 
-adi_mohra :: Korvai
-adi_mohra = rohan $ date 2026 1 10 $ korvaiV adi
-    -- TODO I think these are mohra schemas, but how to complete them?
-    [ "N__k" . su ("N_pk".nakatiku) . "o_k__"
-        . "N__" . su ("N_pk".nakatiku."t_o_ktpk".nakatiku)
-    . "N__k" . su ("N_pk".nakatiku) . "o_k__"
-        . "N__" . su ("N_pk".nakatiku."pu_k")."okoko_"
-    , su $ "__Nd_ou_ __ktktpk npk_k_pk".nakatiku
-         . "__Nd_ou_ __ktktpk" . r2 "__Nd_ou_"
-    , "Nok_ kook _ktk no_k tokt o_ko Tknp k_ko"
-    . "okko ok_kptpk tkno" . r2 (su "pu_k"."oko___")
-    ]
+makeMohra :: Sequence -> Korvai
+makeMohra = rohan • date 2026 1 10 • mohra • korvaiS1 adi
+
+adi_mohra1 :: Korvai
+adi_mohra1 = makeMohra $ Mohra.make id Mohra.A1
+    ( a1
+    , su $ "t_o_ktpk".nakatiku
+    , a1
+    )
+    ( su "pu_k" . "oko___"
+    , su "pu_ko___"
+    , tri "o_" (su "pu_k" . "ok")
+    )
+    where
+    a1 = "N__k".tangkita . "o_k__N__".tangkita
+    tangkita = su $ "N_pk".nakatiku
+
+adi_mohra2 :: Korvai
+adi_mohra2 = makeMohra $ Mohra.make su Mohra.A1
+    ( a1
+    , "npk_k_pk" . nakatiku
+    , a1
+    )
+    ( r2 "__Nd_ou_"
+    , "__Nd_ou_"
+    , tri "u" "__Nd_ou_o_"
+    )
+    where
+    a1 = "__Nd _ou_ __kt ktpk"
+
+adi_mohra3a :: Korvai
+adi_mohra3a = makeMohra $ Mohra.makeA id Mohra.A3 Mohra.A3
+    ( mconcat (take 3 expansion)
+    , mempty
+    -- this way is +1 matra
+    , mconcat (drop 3 expansion)
+    )
+    ( r2 $ su "pu_k"."oko___"
+    , su "pu_k"."o___"
+    , tri "D_____k_" (su "pu_k"."okok")
+    )
+    where
+    expansion = Lists.mapInit (.__)
+        [ "Nok", "kook", "ktkno", "ktokto", "koTknpk"
+        , "kookkook", "kptpktkno"
+        ]
+    -- half A starts at ktokto (6)
+
+adi_mohra3b :: Korvai
+adi_mohra3b = makeMohra $ Mohra.makeA id Mohra.A1 Mohra.A3
+    ( mconcat (take 3 expansion)
+    , mempty
+    , mconcat (drop 3 expansion)
+    )
+    ( r2 $ su "pu_k"."oko___"
+    , su "pu_k"."o___"
+    , tri "D___" (su "pu_k"."ok")
+    )
+    where
+    expansion = Lists.mapInit (.__)
+        [ "Nok", "kook", "ktkno", "ktokto", "koTknpk"
+        , "kookkook", "kptpktkno"
+        ]
+
+adi_mohra3c :: Korvai
+adi_mohra3c = makeMohra $ Mohra.makeA id Mohra.A3 Mohra.A3
+    ( mconcat (take 3 expansion)
+    , mempty
+    , mconcat (drop 3 expansion)
+    )
+    ( r2 $ su "pu_k"."oko___"
+    , su "pu_k"."okD__"
+    , tri "D___" (r2 (su "pu_k"."ok"))
+    )
+    where
+    expansion = Lists.mapInit (.__)
+        [ "Nok", "kook", "ktkno", "ktokto", "koTknpk"
+        , "kookkook", "kptpktkno"
+        ]
+    -- half A starts at ktokto (6)
 
 adi_tisra :: Korvai
 adi_tisra = rohan $ date 2026 1 10 $ korvaiV adi $ map (nadai 6)
