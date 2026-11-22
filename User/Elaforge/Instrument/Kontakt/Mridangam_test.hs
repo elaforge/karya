@@ -51,14 +51,21 @@ test_mridangam = do
 test_mridangam_pitched_strokes :: Test
 test_mridangam_pitched_strokes = do
     let extract = first (eKey . snd) . perform
-    equal (extract $ derive "4d" [["k", "n"]]) ([42, 66], [])
+    equal (extract $ derive "# = (4d)" [["k", "n"]]) ([42, 66], [])
+    -- No pitch means it defaults.
+    equal (extract $ derive "" [["k", "n"]]) ([42, 66], [])
     -- 'n' moves, 'k' doesn't.
-    equal (extract $ derive "4e" [["k", "n"]]) ([42, 68], [])
+    equal (extract $ derive "# = (4e)" [["k", "t", "n"]]) ([42, 54, 68], [])
+    -- Only k moves.
+    equal (extract $ derive "k-pitch-offset = 1" [["k", "t", "n"]])
+        ([43, 54, 66], [])
+    -- Only unpitched strokes move.
+    equal (extract $ derive "pitch-offset = 1" [["k", "t", "n"]])
+        ([43, 55, 66], [])
 
 derive :: Text -> [[Text]] -> Derive.Result
-derive pitch =
-    KontaktTest.derive allocs ("# = (" <> pitch <> ")")
-        . map (((,) ">m") . notes)
+derive title =
+    KontaktTest.derive allocs title . map (((,) ">m") . notes)
     where notes ns = [(t, 0, n) | (t, n) <- zip (Lists.range_ 0 1) ns]
 
 perform :: Derive.Result

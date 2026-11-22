@@ -149,10 +149,18 @@ convertMidiPitch srate inst patch config controls event =
     isControlSwitch (Patch.ControlSwitch cc ccval) = Just (cc, ccval)
     isControlSwitch _ = Nothing
 
-    -- A PitchedKeymap is mapped through the Patch.Scale.
-    setKeymap (Patch.PitchedKeymap low high lowPitch) =
-        convertPitchedKeymap (Midi.fromKey low) (Midi.fromKey high)
-            lowPitch <$> getSignal
+    -- A PitchedKeymap is mapped through the Patch.Scale.  If the note has no
+    -- pitch, it gets the natural key, plus 'Controls.pitchOffset'.
+    setKeymap (Patch.PitchedKeymap pitched)
+        | PSignal.null (Score.eventPitch event) = pure $
+            clipPitchedKeymap pitched $ MSignal.constant $
+                Midi.fromKey (Patch.pitchedLow pitched
+                    + Patch.pitchedNaturalKey pitched)
+                + offset
+        | otherwise = convertPitchedKeymap pitched <$> getSignal
+        where
+        offset = maybe 0 ScoreT.valOf $
+            Score.controlAt (Score.eventStart event) Controls.pitchOffset event
     -- But UnpitchedKeymap is a constant.
     setKeymap (Patch.UnpitchedKeymap key) =
         pure $ MSignal.constant (Midi.fromKey key)
@@ -175,13 +183,20 @@ modeKeyswitches (DeriveT.Environ env) (Patch.ModeMap modes) =
         -- TODO warn about this?
         Map.lookup mini miniToControl
 
-convertPitchedKeymap :: Signal.Y -> Signal.Y -> Midi.Key
-    -> PitchSignal -> PitchSignal
-convertPitchedKeymap low high lowPitch sig = clipped
+-- | Transpose the pitch into the keymap range.
+convertPitchedKeymap :: Patch.Pitched -> PitchSignal -> PitchSignal
+convertPitchedKeymap pitched =
+    clipPitchedKeymap pitched . MSignal.scalarAdd (low - base)
     where
-    -- TODO warn about outOfRange
-    (clipped, outOfRange) = MSignal.clipBounds low high $
-        MSignal.scalarAdd (low - Midi.fromKey lowPitch) sig
+    low = Midi.fromKey (Patch.pitchedLow pitched)
+    base = Midi.fromKey (Patch.pitchedBaseNn pitched)
+
+clipPitchedKeymap :: Patch.Pitched -> PitchSignal -> PitchSignal
+clipPitchedKeymap pitched = fst . MSignal.clipBounds low high
+    -- TODO warn about out of range
+    where
+    low = Midi.fromKey (Patch.pitchedLow pitched)
+    high = Midi.fromKey (Patch.pitchedHigh pitched)
 
 -- | Get the flattened Signal.NoteNumber from an event.
 convertEventPitch :: Log.LogMonad m => RealTime -> Types.Patch

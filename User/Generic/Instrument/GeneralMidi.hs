@@ -35,7 +35,7 @@ patches = percussion : map (uncurry makePatch) (zip [0..] patchNames)
 percussion :: MidiInst.Patch
 percussion =
     MidiInst.doc #= "This must be allocated on channel 10, GM says so." $
-    CUtil.simpleDrum CUtil.MidiThru Nothing strokeKeys $
+    CUtil.simpleDrum CUtil.MidiThru strokeKeys $
     MidiInst.namedPatch pbRange "percussion" []
 
 makePatch :: Midi.Program -> Text -> MidiInst.Patch

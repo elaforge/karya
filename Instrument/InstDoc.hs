@@ -166,7 +166,8 @@ showAttributeMap (Common.AttributeMap table) =
     -- If this instrument uses a keymap, it's easier to read the attribute map
     -- if I put it in keymap order.
     lowKey (_, Just (Midi.Patch.UnpitchedKeymap k)) = Just k
-    lowKey (_, Just (Midi.Patch.PitchedKeymap k _ _)) = Just k
+    lowKey (_, Just (Midi.Patch.PitchedKeymap p)) =
+        Just $ Midi.Patch.pitchedLow p
     lowKey (_, Nothing) = Nothing
     fmt (attrs, (keyswitches, mbKeymap)) =
         [ pretty attrs

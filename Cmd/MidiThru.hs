@@ -289,8 +289,10 @@ convertPitch attrMap patchScale attrs nn =
     maybePitch = applyPatchScale nn
     applyPatchScale = maybe Just Patch.convertScale patchScale
     setKeymap (Patch.UnpitchedKeymap key) = Just $ Midi.fromKey key
-    setKeymap (Patch.PitchedKeymap low _ lowPitch) =
-        (+ Midi.fromKey (low - lowPitch)) <$> maybePitch
+    setKeymap (Patch.PitchedKeymap pitched) =
+        (+ Midi.fromKey (Patch.pitchedLow pitched
+            - Patch.pitchedBaseNn pitched))
+        <$> maybePitch
 
 inputToMidi :: Control.PbRange -> Cmd.WriteDeviceState
     -> [Addr] -> InputNote.InputNn

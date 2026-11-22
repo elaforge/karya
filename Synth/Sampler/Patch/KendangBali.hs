@@ -28,11 +28,10 @@ patches :: [Patch.Patch]
 patches = pasang : map make [Wadon, Lanang]
     where
     make tuning =
-        Drum.patch dir name strokeMap (convertMap tuning) (const config)
+        Drum.patch dir name strokeMap (convertMap tuning)
+            (const CUtil.callConfig)
         where name = patchName <> "-" <> txt (Util.showLower tuning)
-    config = CUtil.callConfig { CUtil._tuningControl = Just "kendang-tune" }
     dir = untxt patchName </> "legong"
-
     -- TODO thru doesn't work for this, because I have to evaluate the call,
     -- and only MidiThru does that.
     pasang = Patch.patchKarya "kendang-bali-pasang" $
@@ -99,6 +98,13 @@ convertMap :: Tuning -> Drum.ConvertMap Articulation
 convertMap tuning = Drum.ConvertMap
     { dynRange = (0.4, 1.15)
     , naturalNn = Nothing
+    , pitchAdjust = case tuning of
+        Lanang -> \case
+            Plak -> 0
+            Ka -> 0
+            Pak -> 0
+            _ -> 4 -- raise pitched strokes, my lanang is too low
+        Wadon -> const 0
     , muteTime = Just 0.05
     , getFilename = \art dyn var -> (getFilename tuning art dyn var, Nothing)
     , allFilenames = allFilenames

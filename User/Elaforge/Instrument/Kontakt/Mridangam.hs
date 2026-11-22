@@ -16,6 +16,7 @@ import qualified Midi.Key as Key
 import qualified Midi.Key2 as Key2
 import qualified Midi.Midi as Midi
 
+import qualified Perform.Midi.Patch as Patch
 import qualified Perform.NN as NN
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
 
@@ -35,15 +36,15 @@ patches =
         #= M.code CUtil.MidiThru naturalNn Nothing
 
 strokesD, strokesG :: CUtil.PitchedStrokes
-(strokesD, _unmappedStrokesD) = makeStrokes Key.gs3
-(strokesG, _unmappedStrokesG) = makeStrokes Key.d4
-    -- The given pitch is the natural pitch of the instrument.  The root note
-    -- is the bottom of the pitch range.
+(strokesD, _unmappedStrokesD) = makeStrokes Key.gs3 Key.d4
+(strokesG, _unmappedStrokesG) = makeStrokes Key.d4 Key.g4
+    -- The root note is the bottom of the pitch range, and the natural pitch
+    -- is the natural pitch of the instrument, which matches 'code'.
 
-makeStrokes :: Midi.Key
+makeStrokes :: Midi.Key -> Midi.Key
     -> (CUtil.PitchedStrokes, ([Drums.Stroke], [Attrs.Attributes]))
-makeStrokes rootNn = CUtil.drumPitchedStrokes M.allStrokes $
-    CUtil.makeCcKeymap Key2.c_1 12 rootNn
+makeStrokes rootNn naturalNn = CUtil.drumPitchedStrokes M.allStrokes $
+    CUtil.makeCcKeymap pitched
         [ [M.tha]
         , [M.thom, M.thom <> Attrs.low, M.thom <> Attrs.up, M.thom <> Attrs.dry]
         , [M.ki]
@@ -54,6 +55,13 @@ makeStrokes rootNn = CUtil.drumPitchedStrokes M.allStrokes $
         , [M.kin, M.dim]
         , [M.tan]
         ]
+    where
+    pitched = Patch.Pitched
+        { pitchedLow = Key2.c_1
+        , pitchedHigh = Key2.b_1
+        , pitchedBaseNn = rootNn
+        , pitchedNaturalKey = naturalNn - rootNn
+        }
 
 writeKsp :: IO ()
 writeKsp = mapM_ (uncurry Util.write)
@@ -84,4 +92,12 @@ pitchedStrokesOld :: CUtil.PitchedStrokes
     , (M.arai <> M.chapu, (Key.g8, Key.e9))
     , (M.muru <> M.chapu, (Key.g9, Key.g9))
     ]
-    where make (attrs, (low, high)) = (attrs, ([], low, high, Key.e4))
+    where
+    make (attrs, (low, high)) = (attrs, ([], pitched))
+        where
+        pitched = Patch.Pitched
+            { pitchedLow = low
+            , pitchedHigh = high
+            , pitchedBaseNn = Key.e4
+            , pitchedNaturalKey = Key.g4 - Key.e4
+            }

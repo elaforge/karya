@@ -39,10 +39,7 @@ rincik = Patch.addCode code $
     dir = "cengceng/rincik"
 
 rincikCallConfig :: CUtil.CallConfig
-rincikCallConfig = CUtil.callConfig
-    { CUtil._tuningControl = Just "cengceng-rincik-tune"
-    , CUtil._transform = Code.withVariation
-    }
+rincikCallConfig = CUtil.callConfig { CUtil._transform = Code.withVariation }
 
 data Dynamic3 = P | M | F
     deriving (Eq, Ord, Show, Read, Bounded, Enum)
@@ -125,6 +122,7 @@ rincikConvertMap :: Drum.ConvertMap Rincik
 rincikConvertMap = Drum.ConvertMap
     { dynRange = (0.5, 1)
     , naturalNn = Nothing
+    , pitchAdjust = const 0
     , muteTime = Just 0.05
     , getFilename = \art dyn -> first Just . rincikGetFilename art dyn
     , allFilenames = rincikAllFilenames
@@ -195,9 +193,7 @@ kopyaks = map make [K1, K2, K3]
     where
     make inst = Drum.patch
         (kopyakDir inst) ("cengceng-kopyak" <> txt (kopyakNum inst))
-        kopyakStrokeMap (kopyakConvertMap inst) (const config)
-    config = CUtil.callConfig
-        { CUtil._tuningControl = Just "cengceng-kopyak-tune" }
+        kopyakStrokeMap (kopyakConvertMap inst) (const CUtil.callConfig)
 
 data Inst = K1 | K2 | K3 deriving (Show)
 
@@ -229,6 +225,7 @@ kopyakConvertMap :: Inst -> Drum.ConvertMap Kopyak
 kopyakConvertMap inst = Drum.ConvertMap
     { dynRange = (0.5, 1)
     , naturalNn = Nothing
+    , pitchAdjust = const 0
     , muteTime = Just 0.05
     , getFilename = \art dyn -> first Just . kopyakGetFilename inst art dyn
     , allFilenames = kopyakAllFilenames inst

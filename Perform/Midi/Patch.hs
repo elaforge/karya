@@ -39,7 +39,7 @@ module Perform.Midi.Patch (
     , InitializePatch(..)
     , initializeMidi
     -- ** AttributeMap
-    , AttributeMap, Keymap(..), Keyswitch(..)
+    , AttributeMap, Keymap(..), Pitched(..), Keyswitch(..)
     , keyswitches, singleKeyswitches, ccKeyswitches, ccKeyswitchesPermute
     , keymap, unpitchedKeymap
     , keyswitchOn, keyswitchOff
@@ -339,8 +339,8 @@ scaleTuning attrMap scale = map tuning [0..127]
                 where absKey = baseNn + (key - low)
     inRange key (low, high, _) = low <= key && key <= high
     ranges =
-        [ (low, high, nn)
-        | (_, Just (PitchedKeymap low high nn))
+        [ (pitchedLow p, pitchedHigh p, pitchedBaseNn p)
+        | (_, Just (PitchedKeymap p))
             <- maybe [] Common.attributeVals attrMap
         ]
 
@@ -424,17 +424,35 @@ data Keymap
     -- This is appropriate for drumkit style patches, with a separate unpitched
     -- timbre on each key.
     = UnpitchedKeymap Midi.Key
-    -- | The timbre is mapped over the inclusive MIDI key range from low to
-    -- high, where the pitch of the low end of the range is given by the
-    -- NoteNumber.  So this transposes the event's pitch and clips it to the
-    -- given range.  low, high, nn
-    | PitchedKeymap Midi.Key Midi.Key Midi.Key
+    | PitchedKeymap Pitched
     deriving (Eq, Ord, Show)
 
+-- | The timbre is mapped over the inclusive MIDI key range from low to
+-- high, where the pitch of the low end of the range is given by the
+-- NoteNumber.  So this transposes the event's pitch and clips it to the
+-- given range.
+data Pitched = Pitched
+    { pitchedLow :: Midi.Key
+    , pitchedHigh :: Midi.Key
+    -- | The NoteNumber of 'pitchedLow'.  It's a key, but treated as an NN.
+    , pitchedBaseNn :: Midi.Key
+    -- | For notes with no pitch, e.g. unpitched drum strokes, play this key,
+    -- relative to 'pitchedLow', plus 'Derive.Controls.pitchOffset'.  It
+    -- should be the key that plays the sample at its recorded rate.  Since
+    -- it's relative, all ranges of a keymap can share it.
+    , pitchedNaturalKey :: Midi.Key
+    } deriving (Eq, Ord, Show)
+
 instance Pretty Keymap where
-    pretty (UnpitchedKeymap k) = pretty k
-    pretty (PitchedKeymap low high nn) = pretty low <> "--"
-        <> pretty high <> "(" <> pretty nn <> ")"
+    pretty = \case
+        UnpitchedKeymap a -> pretty a
+        PitchedKeymap a -> pretty a
+
+instance Pretty Pitched where
+    pretty (Pitched low high nn natural) = mconcat
+        [ pretty low, "--", pretty high
+        , "(", pretty nn, ", natural ", pretty natural, ")"
+        ]
 
 -- | A Keyswitch changes the timbre of a patch, but does so in a channel-global
 -- way.  So overlapping notes with different keyswitches will be split into
@@ -451,7 +469,7 @@ data Keyswitch
 
 instance DeepSeq.NFData Keymap where
     rnf (UnpitchedKeymap k) = k `seq` ()
-    rnf (PitchedKeymap k _ _) = k `seq` ()
+    rnf (PitchedKeymap p) = p `seq` ()
 
 instance DeepSeq.NFData Keyswitch where
     rnf k = k `seq` () -- already strict

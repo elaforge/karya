@@ -20,6 +20,7 @@ import qualified Instrument.InstT as InstT
 import qualified Midi.Key as Key
 import qualified Midi.Key2 as Key2
 import qualified Midi.Midi as Midi
+import qualified Perform.Midi.Patch as Patch
 
 import qualified Ui.UiConfig as UiConfig
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
@@ -39,8 +40,7 @@ patches =
     ]
     where
     tunggalCode = CUtil.drumCode CUtil.MidiThru
-        (map ((,config) . fst) tunggalStrokes)
-    config = CUtil.callConfig { CUtil._tuningControl = Just "kendang-tune" }
+        (map ((,CUtil.callConfig) . fst) tunggalStrokes)
     patch name = MidiInst.namedPatch (-24, 24) name []
 
 tunggalStrokes :: CUtil.PitchedStrokes
@@ -51,7 +51,7 @@ tunggalStrokes :: CUtil.PitchedStrokes
         ]
 
 tunggalKeymap :: Map Attrs.Attributes CUtil.KeyswitchRange
-tunggalKeymap = CUtil.makeKeymap (Just Key2.e_2) Key2.c_1 12 Key.fs3
+tunggalKeymap = CUtil.makeKeymap (Just Key2.e_2) pitched
     [ [K.de <> Attrs.staccato, K.plak]
     , [K.de <> Attrs.thumb, K.dag <> Attrs.staccato]
     , [K.de, K.dag]
@@ -62,6 +62,13 @@ tunggalKeymap = CUtil.makeKeymap (Just Key2.e_2) Key2.c_1 12 Key.fs3
     , [K.pak]
     , [K.de <> Attrs.left, K.tut <> Attrs.left]
     ]
+    where
+    pitched = Patch.Pitched
+        { pitchedLow = Key2.c_1
+        , pitchedHigh = Key2.b_1
+        , pitchedBaseNn = Key.fs3
+        , pitchedNaturalKey = Key.c4 - Key.fs3
+        }
 
 -- | Mapping for the old kendang patches.
 oldTunggalStrokes :: [(Drums.Stroke, Midi.Key)]

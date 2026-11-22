@@ -308,6 +308,7 @@ gongConvertMap :: Drum.ConvertMap Gong
 gongConvertMap = Drum.ConvertMap
     { dynRange = (0.9, 1.1)
     , naturalNn = Just gongNn
+    , pitchAdjust = const 0
     , muteTime = Nothing
     , getFilename = gongFilename
     , allFilenames = gongAllFilenames

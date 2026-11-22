@@ -67,12 +67,18 @@ instance Serialize Patch.InitializePatch where
 
 instance Serialize Patch.Keymap where
     put (Patch.UnpitchedKeymap a) = putTag 0 >> put a
-    put (Patch.PitchedKeymap a b c) = putTag 1 >> put a >> put b >> put c
+    put (Patch.PitchedKeymap (Patch.Pitched a b c d)) =
+        putTag 2 >> put a >> put b >> put c >> put d
     get = do
         tag <- getTag
         case tag of
             0 -> Patch.UnpitchedKeymap <$> get
-            1 -> Patch.PitchedKeymap <$> get <*> get <*> get
+            -- Before pitchedNaturalKey, default it to the bottom of the range.
+            1 -> do
+                (a, b, c) <- (,,) <$> get <*> get <*> get
+                pure $ Patch.PitchedKeymap $ Patch.Pitched a b c 0
+            2 -> fmap Patch.PitchedKeymap $
+                Patch.Pitched <$> get <*> get <*> get <*> get
             _ -> badTag "Patch.Keymap" tag
 
 instance Serialize Patch.Keyswitch where

@@ -22,6 +22,7 @@ import qualified Derive.Instrument.DUtil as DUtil
 
 import qualified Instrument.InstT as InstT
 import qualified Midi.Key as Key
+import qualified Perform.Midi.Patch as Patch
 import qualified Perform.RealTime as RealTime
 import qualified Ui.Meter.Meter as Meter
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
@@ -43,12 +44,11 @@ kajarPatch =
     code = MidiInst.cmd (CUtil.insertCall CUtil.MidiThru charToCall)
         <> MidiInst.noteGenerators generators
     generators = concat
-        [ CUtil.drumCalls (map (,config) strokes)
+        [ CUtil.drumCalls (map (,CUtil.callConfig) strokes)
         , [(sym, call) | (_, sym, call) <- kajarSpecial]
         , [("k", Gong.makeCycle "kajar" (Just (Left "o"))
             (Just (Left Meter.Q)))]
         ]
-    config = CUtil.callConfig { CUtil._tuningControl = Just "kajar-tune" }
     charToCall = concat
         [ [(c, _name) | Drums.Stroke { _char = Just c, _name } <- strokes]
         , [(char, sym) | (char, sym, _) <- kajarSpecial]
@@ -98,7 +98,7 @@ kajarStops :: [(Drums.Group, [Drums.Group])]
     stops = [(sClosed, [sOpen])]
 
 keymap :: Map Attrs.Attributes CUtil.KeyswitchRange
-keymap = CUtil.makeKeymap2 Nothing 24 6 12 Key.c4
+keymap = CUtil.makeKeymap Nothing pitched
     [ [Attrs.center <> Attrs.closed]
     , [Attrs.center <> Attrs.open]
     , [Attrs.rim <> Attrs.closed]
@@ -106,6 +106,13 @@ keymap = CUtil.makeKeymap2 Nothing 24 6 12 Key.c4
     , [Attrs.rim <> Attrs.staccato]
     , [Attrs.damp]
     ]
+    where
+    pitched = Patch.Pitched
+        { pitchedLow = 24
+        , pitchedHigh = 24 + 11
+        , pitchedBaseNn = Key.c4 - 6
+        , pitchedNaturalKey = 6
+        }
 
 writeKsp :: IO ()
 writeKsp = mapM_ (uncurry Util.write)

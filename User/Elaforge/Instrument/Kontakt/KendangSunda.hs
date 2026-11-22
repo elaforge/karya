@@ -22,6 +22,7 @@ import qualified Derive.ScoreT as ScoreT
 import qualified Derive.Sig as Sig
 
 import qualified Midi.Key as Key
+import qualified Perform.Midi.Patch as Patch
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
 
 import           Global
@@ -37,7 +38,7 @@ patches =
     strokes = map fst pitchedStrokes
     code = MidiInst.cmd (CUtil.drumCmd [] CUtil.MidiThru strokes)
         <> MidiInst.noteGenerators
-            (replaceDet $ CUtil.drumCalls (map (,callConfig) strokes))
+            (replaceDet $ CUtil.drumCalls (map (,CUtil.callConfig) strokes))
 
 replaceDet :: [(Expr.Symbol, Derive.Generator Derive.Note)]
     -> [(Expr.Symbol, Derive.Generator Derive.Note)]
@@ -55,11 +56,8 @@ replaceDet = (calls++) . filter ((`notElem` map fst calls) . fst)
 cDong :: Derive.Generator Derive.Note
 cDong = CUtil.drumCall config "o" dong
     where
-    config = callConfig
+    config = CUtil.callConfig
         { CUtil._transform = Derive.withConstantControl pitchControl 0 }
-
-callConfig :: CUtil.CallConfig
-callConfig = CUtil.callConfig { CUtil._tuningControl = Just tuningControl }
 
 data Pitch = Low | Middle | High deriving (Show)
 
@@ -73,7 +71,6 @@ cDet vaguePitch = Derive.generator Module.instrument name Tags.attr doc $
         Sig.defaultedEnv "pitch" Derive.Unprefixed pitchDefault
             "0 is the open pitch, and 1 is the highest pitch."
     ) $ \pitch args -> Call.addAttributes attrs $
-        CUtil.applyTuningControl args tuningControl $
         Derive.withConstantControl pitchControl pitch $
         Note.defaultNote Note.noDurationAttributes args
     where
@@ -95,9 +92,6 @@ cDet vaguePitch = Derive.generator Module.instrument name Tags.attr doc $
         Just Low -> Attrs.low
         Just Middle -> Attrs.middle
         Just High -> Attrs.high
-
-tuningControl :: ScoreT.Control
-tuningControl = "kendang-tune"
 
 pitchControl :: ScoreT.Control
 pitchControl = "pitch"
@@ -161,7 +155,7 @@ stops :: [(Drums.Group, [Drums.Group])]
     kulanterLeutikOpen = "kulanter-leutik-open"
 
 keymap :: Map Attrs.Attributes CUtil.KeyswitchRange
-keymap = CUtil.makeKeymap2 Nothing 8 6 12 Key.c4
+keymap = CUtil.makeKeymap Nothing pitched
     -- indung, left
     [ [dong, det, det <> Attrs.low, det <> Attrs.middle, det <> Attrs.high]
     , [ting]
@@ -178,6 +172,13 @@ keymap = CUtil.makeKeymap2 Nothing 8 6 12 Key.c4
     , [pak]
     , [peung]
     ]
+    where
+    pitched = Patch.Pitched
+        { pitchedLow = 8
+        , pitchedHigh = 8 + 11
+        , pitchedBaseNn = Key.c4 - 6
+        , pitchedNaturalKey = 6
+        }
 
 writeKsp :: IO ()
 writeKsp = mapM_ (uncurry Util.write)

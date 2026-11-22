@@ -103,7 +103,9 @@ drumMuteValues strokes =
     -- that overlapping groups all belong to the same stop gorup.
     keyswitchToStrokes = Maps.multimap
         [ (ksOf keyswitch, (Drums._group stroke, (low, high)))
-        | (stroke, (keyswitch, low, high, _)) <- strokes
+        | (stroke, (keyswitch, pitched)) <- strokes
+        , let low = Patch.pitchedLow pitched
+        , let high = Patch.pitchedHigh pitched
         ]
     ksOf (Patch.Keyswitch ks : _) = ks
     ksOf _ = 0

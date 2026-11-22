@@ -24,10 +24,9 @@ import           Global
 
 
 patches :: [Patch.Patch]
-patches = [Drum.patch dir patchName strokeMap convertMap (const config)]
-    where
-    config = CUtil.callConfig { CUtil._tuningControl = Just "kajar-tune" }
-    dir = untxt patchName
+patches =
+    [Drum.patch dir patchName strokeMap convertMap (const CUtil.callConfig)]
+    where dir = untxt patchName
 
 patchName :: Text
 patchName = "kajar"
@@ -68,6 +67,7 @@ convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.ConvertMap
     { dynRange = (0.5, 1)
     , naturalNn = Nothing
+    , pitchAdjust = const 0
     , muteTime = Just 0.05
     , getFilename = Drum.variableDynamic 0.15 articulationSamples
     , allFilenames = Drum.allFilenames 171 articulationSamples

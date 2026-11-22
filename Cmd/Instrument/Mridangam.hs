@@ -49,7 +49,7 @@ import           Global
 code :: CUtil.Thru -> Pitch.NoteNumber
     -> Maybe (Derive.TransformerF Derive.Note) -> ImInst.Code
 code thru naturalNn transform =
-    makeCode thru pitchedStrokes naturalNn transform allStrokes bindings
+    makeCode thru pitchedAttrs naturalNn transform allStrokes bindings
 
 -- | Calls and key bindings beyond the single strokes in 'Drums.Stroke'.
 -- Unlike a Drums.Stroke, these don't add attributes or stop groups.
@@ -71,8 +71,8 @@ bindingChar = \case
     InsertExpr c _ -> Just c
 
 -- | Strokes which have a pitch, which should change with the sruti.
-pitchedStrokes :: [Attrs.Attributes]
-pitchedStrokes =
+pitchedAttrs :: [Attrs.Attributes]
+pitchedAttrs =
     [ nam, din
     , kin, tan, min
     , chapu
@@ -316,7 +316,7 @@ fingertips = Attrs.attr "fingertips"
 makeCode :: CUtil.Thru -> [Attrs.Attributes] -> Pitch.NoteNumber
     -> Maybe (Derive.TransformerF Derive.Note) -> [Drums.Stroke]
     -> [Binding] -> ImInst.Code
-makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
+makeCode thru pitchedAttrs naturalNn transform strokes bindings = mconcat
     [ ImInst.noteGenerators generators
     , ImInst.valCalls vals
     , ImInst.cmd (CUtil.insertExprs thru charToExpr)
@@ -331,8 +331,7 @@ makeCode thru pitchedStrokes naturalNn transform strokes bindings = mconcat
           | MultipleCall _ flam call subcalls <- bindings
           ]
         ]
-    config = CUtil.pitchedStrokes pitchedStrokes naturalNn
-        . Drums._attributes
+    config = CUtil.pitchedStrokes pitchedAttrs naturalNn . Drums._attributes
     vals =
         [ ("natural", Make.constantVal Module.instrument "natural"
             doc (PSignal.nnPitch naturalNn))

@@ -14,6 +14,7 @@ import qualified Derive.C.India.Pakhawaj as Pakhawaj
 import           Derive.C.India.Pakhawaj (Stroke(..))
 
 import qualified Midi.Key2 as Key2
+import qualified Perform.Midi.Patch as Patch
 import qualified Perform.NN as NN
 import qualified User.Elaforge.Instrument.Kontakt.Util as Util
 
@@ -30,7 +31,7 @@ patches = [MidiInst.code #= code $ patch "pakhawaj" pitchedStrokes]
 
 pitchedStrokes :: CUtil.PitchedStrokes
 (pitchedStrokes, _pitchedStrokes) = CUtil.drumPitchedStrokes allStrokes $
-    CUtil.makeCcKeymap Key2.c_1 12 Key2.fs2
+    CUtil.makeCcKeymap pitched
         [ [attr Ka]
         , [attr Ge]
         , [attr Tet]
@@ -41,7 +42,15 @@ pitchedStrokes :: CUtil.PitchedStrokes
         , [attr Ta]
         , [attr Di]
         ]
-    where attr = Pakhawaj.strokeToAttribute
+    where
+    attr = Pakhawaj.strokeToAttribute
+    pitched = Patch.Pitched
+        { pitchedLow = Key2.c_1
+        , pitchedHigh = Key2.b_1
+        , pitchedBaseNn = Key2.fs2
+        -- Key2 has middle C at c3, so this is 60, matching NN.c4 in 'patches'.
+        , pitchedNaturalKey = Key2.c3 - Key2.fs2
+        }
 
 -- | Create calls for all simultaneous left and right hand combinations, and
 -- key bindings for a few common ones.

@@ -95,14 +95,15 @@ test_make_cc_keymap :: Test
 test_make_cc_keymap = do
     let f = CUtil.makeCcKeymap
         cw = Patch.ControlSwitch
-    equal (f 0 12 Key.c4
+        range low high = Patch.Pitched low high Key.c4 2
+    equal (f (range 0 11)
         [[Attrs.left, Attrs.right], [Attrs.open], [Attrs.low, Attrs.high]]) $
         Map.fromList
-            [ (Attrs.left, ([cw 102 0], Key.c_1, Key.b_1, Key.c4))
-            , (Attrs.right, ([cw 102 1], Key.c_1, Key.b_1, Key.c4))
-            , (Attrs.open, ([], Key.c0, Key.b0, Key.c4))
-            , (Attrs.low, ([cw 103 0], Key.c1, Key.b1, Key.c4))
-            , (Attrs.high, ([cw 103 1], Key.c1, Key.b1, Key.c4))
+            [ (Attrs.left, ([cw 102 0], range Key.c_1 Key.b_1))
+            , (Attrs.right, ([cw 102 1], range Key.c_1 Key.b_1))
+            , (Attrs.open, ([], range Key.c0 Key.b0))
+            , (Attrs.low, ([cw 103 0], range Key.c1 Key.b1))
+            , (Attrs.high, ([cw 103 1], range Key.c1 Key.b1))
             ]
 
 drumSynth :: MidiInst.Synth

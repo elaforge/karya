@@ -23,11 +23,11 @@ test_scale_tuning = do
     equal (take 4 $ f Nothing scale)
         [Nothing, Just (1, 2), Just (2, 3.5), Nothing]
     let attrMap = Common.attributeMap
-            [ (Attrs.mute, ([Patch.Keyswitch 0],
-                Just (Patch.PitchedKeymap 2 6 1)))
-            , (mempty, ([Patch.Keyswitch 1],
-                Just (Patch.PitchedKeymap 8 12 1)))
+            [ (Attrs.mute, ([Patch.Keyswitch 0], Just (pitched 2 6 1)))
+            , (mempty, ([Patch.Keyswitch 1], Just (pitched 8 12 1)))
             ]
+        pitched low high base =
+            Patch.PitchedKeymap $ Patch.Pitched low high base base
     equal (take 12 $ f (Just attrMap) scale)
         [ Nothing, Nothing
         , Just (1, 2), Just (2, 3.5), Nothing, Nothing

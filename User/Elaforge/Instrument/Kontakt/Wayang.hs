@@ -88,6 +88,14 @@ attributeMap :: Patch.AttributeMap
 attributeMap = Common.attributeMap
     [ (Attrs.mute <> Attrs.loose, ([Patch.Keyswitch Key2.a_2], keymap))
     , (Attrs.mute,                ([Patch.Keyswitch Key2.b_2], keymap))
-    , (mempty, ([], Just $ Patch.PitchedKeymap Key2.c3 Key2.c7 Key2.c3))
+    , (mempty, ([], Just $ pitched Key2.c3 Key2.c7 Key2.c3))
     ]
-    where keymap = Just $ Patch.PitchedKeymap Key2.c_1 Key2.b2 Key2.c3
+    where
+    keymap = Just $ pitched Key2.c_1 Key2.b2 Key2.c3
+    -- This is always pitched, so the natural key is unused.
+    pitched low high base = Patch.PitchedKeymap $ Patch.Pitched
+        { pitchedLow = low
+        , pitchedHigh = high
+        , pitchedBaseNn = base
+        , pitchedNaturalKey = 0
+        }

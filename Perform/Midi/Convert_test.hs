@@ -134,9 +134,8 @@ test_patch_scale = do
 
     -- PitchKeymap also goes through the Patch.Scale.
     let pitchedMap = Common.attributeMap
-            [ (Attrs.mute,
-                ([], Just (Patch.PitchedKeymap Key.c2 Key.c3 Key.c4)))
-            , (mempty, ([], Just (Patch.PitchedKeymap Key.c4 Key.c5 Key.c4)))
+            [ (Attrs.mute, ([], Just (pitchedKeymap Key.c2 Key.c3 Key.c4)))
+            , (mempty, ([], Just (pitchedKeymap Key.c4 Key.c5 Key.c4)))
             ]
         pitchedPatch = Patch.attributeMap #= pitchedMap $ patch
     equal (run (Just scale1) pitchedPatch "5c")
@@ -220,7 +219,12 @@ test_instrument_scale = do
 test_pitched_keymap :: Test
 test_pitched_keymap = do
     let patch = setKeymap [bd] $ UiTest.makePatch "1"
-        bd = ("bd", Patch.PitchedKeymap Key.c2 Key.c3 Key.c4)
+        bd = ("bd", Patch.PitchedKeymap $ Patch.Pitched
+            { pitchedLow = Key.c2
+            , pitchedHigh = Key.c3
+            , pitchedBaseNn = Key.c4
+            , pitchedNaturalKey = 2
+            })
         setKeymap kmap = Patch.attributeMap
             #= Patch.keymap (map (first Attrs.attr) kmap)
         mktracks ps =
@@ -237,6 +241,24 @@ test_pitched_keymap = do
         , [(2, NN.c3)]
         , [(3, NN.c3)]
         ]
+    -- With no pitch, use the natural key, plus pitch-offset, clipped to the
+    -- range.
+    let ((events, _), logs) = perform patch [("i1", "s/1")]
+            [ (">i1", [(0, 1, "+bd"), (1, 1, "+bd"), (2, 1, "+bd")])
+            , ("pitch-offset", [(1, 0, "1"), (2, 0, "20")])
+            ]
+    equal logs []
+    -- The pitch is a constant signal, like UnpitchedKeymap.
+    equal (map (map snd . nnSignal . Types.eventPitch) events)
+        [[NN.d2], [NN.ds2], [NN.c3]]
+
+pitchedKeymap :: Midi.Key -> Midi.Key -> Midi.Key -> Patch.Keymap
+pitchedKeymap low high base = Patch.PitchedKeymap $ Patch.Pitched
+    { pitchedLow = low
+    , pitchedHigh = high
+    , pitchedBaseNn = base
+    , pitchedNaturalKey = 0
+    }
 
 test_keyswitches :: Test
 test_keyswitches = do

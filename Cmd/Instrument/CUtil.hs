@@ -28,7 +28,6 @@ module Cmd.Instrument.CUtil (
     , PitchedStrokes
     , KeyswitchRange
     , makeKeymap
-    , makeKeymap2
     , makeCcKeymap
     , pitchedDrumPatch
     , drumPitchedStrokes
@@ -37,7 +36,6 @@ module Cmd.Instrument.CUtil (
     , CallConfig(..)
     , callConfig
     , drumCall
-    , applyTuningControl
     -- * util
     , resolveStrokes
 ) where
@@ -288,13 +286,12 @@ keyswitches inputs = handler $ \msg -> do
 -- | Create an unpitched drum instrument.  This is an instrument with an
 -- enumeration of symbols and no pitch or duration.  Each key maps to its
 -- own symbol.
-simpleDrum :: Thru -> Maybe ScoreT.Control -> [(Drums.Stroke, Midi.Key)]
-    -> MidiInst.Patch -> MidiInst.Patch
-simpleDrum thru tuningControl strokeKeys patch =
+simpleDrum :: Thru -> [(Drums.Stroke, Midi.Key)] -> MidiInst.Patch
+    -> MidiInst.Patch
+simpleDrum thru strokeKeys patch =
     MidiInst.code #= code $ drumPatch strokeKeys patch
     where
-    code = drumCode thru (map ((,config) . fst) strokeKeys)
-    config = callConfig { _tuningControl = tuningControl }
+    code = drumCode thru (map ((,callConfig) . fst) strokeKeys)
 
 -- ** code
 
@@ -344,57 +341,54 @@ imDrumPatch strokes =
 -- strategy of assigning pitch ranges to each drum stroke.
 type PitchedStrokes = [(Drums.Stroke, KeyswitchRange)]
 
--- | (keyswitch, low, high, rootPitch).  The root pitch is the pitch at the
--- bottom of the key range, and winds up in 'Patch.PitchedKeymap'.
-type KeyswitchRange = ([Patch.Keyswitch], Midi.Key, Midi.Key, Midi.Key)
+-- | The keyswitches to select the stroke, and the key range it's mapped to,
+-- which winds up in 'Patch.PitchedKeymap'.
+type KeyswitchRange = ([Patch.Keyswitch], Patch.Pitched)
 
 -- | Make a KeyswitchRange for each grouped Attributes set.  Attributes in the
 -- same group get the same range and are differentiated by keyswitch.
+--
+-- The Pitched is for the first group, subsequent groups have the same size
+-- ranges, laid out consecutively.
 makeKeymap :: Maybe Midi.Key -- ^ Keyswitches start here.  If not given,
     -- this patch doesn't use keyswitches.
-    -> Midi.Key -- ^ notes start here
-    -> Midi.Key -- ^ each sound is mapped over this range
-    -> Midi.Key -- ^ the pitch of the bottom note of each range
-    -> [[Attrs.Attributes]] -> Map Attrs.Attributes KeyswitchRange
-makeKeymap baseKeyswitch baseKey range rootPitch groups = Map.fromList $ do
-    (group, low) <- zip groups [baseKey, baseKey+range ..]
+    -> Patch.Pitched -> [[Attrs.Attributes]]
+    -> Map Attrs.Attributes KeyswitchRange
+makeKeymap baseKeyswitch pitched groups = Map.fromList $ do
+    (group, pitched) <- zip groups (regularRanges pitched)
     (attrs, ks) <- zip group $ maybe (repeat [])
         (\base -> map ((:[]) . Patch.Keyswitch) [base..]) baseKeyswitch
-    pure (attrs, (ks, low, low + (range-1), rootPitch))
-
--- | This is like 'makeKeymap', except with the arguments rearranged to more
--- closely match the sample utils I use.
-makeKeymap2 :: Maybe Midi.Key -> Midi.Key -> Midi.Key -> Midi.Key
-    -> Midi.Key -> [[Attrs.Attributes]]
-    -> Map Attrs.Attributes KeyswitchRange
-makeKeymap2 baseKeyswitch baseKey naturalKey range naturalNn =
-    makeKeymap baseKeyswitch baseKey range
-        (naturalNn - Midi.fromKey naturalKey)
+    pure (attrs, (ks, pitched))
 
 -- | This is like 'makeKeymap', except that attributes are differentiated by
 -- a 'Patch.ControlSwitch'.  CCs start at 102, and only groups of size >1
 -- get a CC.  Since each group is controlled by its own CC number, you can then
 -- select each variation independently.  This means any set of variations can
 -- be played simultaneously, which is not true for keyswitches.
-makeCcKeymap :: Midi.Key -- ^ notes start here
-    -> Midi.Key -- ^ each sound is mapped over this range
-    -> Midi.Key -- ^ the pitch of the bottom note of each range
-    -> [[Attrs.Attributes]] -> Map Attrs.Attributes KeyswitchRange
-makeCcKeymap baseKey range rootPitch =
-    Map.fromList . go baseCc . zip [baseKey, baseKey + range ..]
+makeCcKeymap :: Patch.Pitched -> [[Attrs.Attributes]]
+    -> Map Attrs.Attributes KeyswitchRange
+makeCcKeymap pitched = Map.fromList . go baseCc . zip (regularRanges pitched)
     where
     go _ [] = []
-    go cc ((low, group) : groups) = case group of
+    go cc ((pitched, group) : groups) = case group of
         [] -> go cc groups
-        [attrs] -> (attrs, ([], low, low + (range-1), rootPitch))
-            : go cc groups
+        [attrs] -> (attrs, ([], pitched)) : go cc groups
         _ ->
-            [ (attrs, ([Patch.ControlSwitch cc ccVal],
-                low, low + (range-1), rootPitch))
+            [ (attrs, ([Patch.ControlSwitch cc ccVal], pitched))
             | (attrs, ccVal) <- zip group [0 ..]
             ] ++ go (cc+1) groups
     -- There is an unallocated block [102 .. 119], which should be enough.
     baseCc = 102
+
+-- | Repeat the keymap range upwards.  The base NN and natural key stay the
+-- same, since the base NN is the pitch at the bottom of each range, and the
+-- natural key is relative to it.
+regularRanges :: Patch.Pitched -> [Patch.Pitched]
+regularRanges pitched =
+    [ pitched { Patch.pitchedLow = low, Patch.pitchedHigh = low + size - 1 }
+    | low <- [Patch.pitchedLow pitched, Patch.pitchedLow pitched + size ..]
+    ]
+    where size = Patch.pitchedHigh pitched - Patch.pitchedLow pitched + 1
 
 -- | Annotate a Patch with an 'Patch.AttributeMap' from the given
 -- PitchedStrokes.
@@ -412,8 +406,8 @@ pitchedAttributeMap strokes = Common.attributeMap $ Lists.unique
     -- It's ok to have Notes with the same (attr, keyswitch), for instance if
     -- there are loud and soft versions, but pitchedAttributeMap will see them
     -- as overlapping attrs, so filter out duplicates.
-    [ (Drums._attributes stroke, (ks, Just (Patch.PitchedKeymap low high root)))
-    | (stroke, (ks, low, high, root)) <- strokes
+    [ (Drums._attributes stroke, (ks, Just (Patch.PitchedKeymap pitched)))
+    | (stroke, (ks, pitched)) <- strokes
     ]
 
 -- | Make PitchedStrokes by pairing each 'Drums.Stroke' with its
@@ -447,21 +441,17 @@ drumCalls = map $ \(stroke, config) ->
 -- | For 'drumCalls'.  If Just, only strokes which are a superset of one of
 -- these move with the pitch, otherwise the stay at the given NoteNumber.  If
 -- Nothing, all strokes move with the pitch.
-pitchedStrokes :: [Attrs.Attributes] -> Pitch.NoteNumber
-    -> Attrs.Attributes -> CallConfig
+pitchedStrokes :: [Attrs.Attributes] -> Pitch.NoteNumber -> Attrs.Attributes
+    -> CallConfig
 pitchedStrokes pitched naturalNn attrs
-    | any (Attrs.contain attrs) pitched = callConfig
+    | any (Attrs.contain attrs) pitched =
+        callConfig { _naturalNn = Just naturalNn }
     | otherwise = callConfig
-        { _transform = Derive.withConstantPitch (PSignal.nnPitch naturalNn)
-        }
 
 data CallConfig = CallConfig
-    -- | If set, look at this control for relative pitch adjustment.  For
-    -- unpitched drums which nonetheless can use some tweaking.
-    { _tuningControl :: Maybe ScoreT.Control
-    -- | If set, take pitch from a $name-pitch arg, otherwise use the given
-    -- pitch.
-    , _naturalNn :: Maybe Pitch.NoteNumber
+    -- | If set, this is a pitched stroke.  Let the pitch through, or default
+    -- to this if there is no pitch.
+    { _naturalNn :: Maybe Pitch.NoteNumber
     -- | Multiply dyn signal by this.
     , _strokeDyn :: Signal.Y
     , _transform :: Derive.NoteDeriver -> Derive.NoteDeriver
@@ -469,8 +459,7 @@ data CallConfig = CallConfig
 
 callConfig :: CallConfig
 callConfig = CallConfig
-    { _tuningControl = Nothing
-    , _naturalNn = Nothing
+    { _naturalNn = Nothing
     , _strokeDyn = 1
     , _transform = id
     }
@@ -479,37 +468,33 @@ callConfig = CallConfig
 -- use at the bottom.
 drumCall :: CallConfig -> Expr.Symbol -> Attrs.Attributes
     -> Derive.Generator Derive.Note
-drumCall (CallConfig tuningControl mbNaturalNn strokeDyn transform)
-        (Expr.Symbol name) attrs =
+drumCall (CallConfig mbNaturalNn strokeDyn transform) (Expr.Symbol name) attrs =
     Derive.generator Module.instrument (Derive.CallName name) Tags.attr doc $
     Sig.call ((,)
         <$> Sig.defaulted "dyn" (1 :: Double) "Dyn multiplier."
-        <*> (if Maybe.isNothing mbNaturalNn then pure Nothing
-            else Sig.environ "pitch" Derive.Prefixed
-                (Nothing :: Maybe Sig.Dummy) "doc")
-    ) $ \(dyn, mbPitch) -> Sub.inverting $ \args ->
+        <*> Sig.defaultedEnv "pitch-offset" Sig.Both (0 :: Pitch.NoteNumber)
+            "NN pitch offset."
+    ) $ \(dyn, pitchOffset) -> Sub.inverting $ \args -> do
+        hasPitch <- fmap Maybe.isJust $ Derive.pitchAt =<< Args.realStart args
         Call.multiplyDynamic (strokeDyn * dyn) $ Call.addAttributes attrs $
-            withTuning args $ transform $ setPitch mbPitch $
+            setPitch hasPitch pitchOffset $
+            transform $ -- TODO can I remove _transform?
             Note.defaultNoteIntegrate name Note.noDurationAttributes args
     where
-    withTuning args = maybe id (applyTuningControl args) tuningControl
-    setPitch mbPitch = case mbNaturalNn of
-        Nothing -> id
-        Just naturalNn -> Derive.withConstantPitch
-            (fromMaybe (PSignal.nnPitch naturalNn) mbPitch)
-    doc = case tuningControl of
-        Nothing -> ""
-        Just control -> "This instrument is unpitched, but its tuning can be\
-            \ adjusted with " <> ShowVal.doc control <> ", in semitones\
-            \ from the natural pitch."
-
-applyTuningControl :: Derive.NoteArgs -> ScoreT.Control -> Derive.Deriver a
-    -> Derive.Deriver a
-applyTuningControl args control deriver = do
-    tuning <- fromMaybe 0 <$>
-        (Derive.untypedControlAt control =<< Args.realStart args)
-    let nn = NN.middleC + Pitch.nn tuning
-    Derive.withConstantPitch (PSignal.nnPitch nn) deriver
+    setPitch hasPitch offset = case mbNaturalNn of
+        -- If there is pitch in the environment, don't modify it.  I could add
+        -- offset to it, but it seems like offset is for unpitched tweaks and
+        -- you don't want it if you already have a pitch.
+        Just nn
+            | hasPitch -> id
+            | otherwise -> Derive.withConstantPitch (PSignal.nnPitch nn)
+        Nothing -> Derive.removePitch
+            . (if offset == 0 then id
+                else Derive.withConstantControl Controls.pitchOffset
+                    (Pitch.nnToDouble offset))
+    doc = case mbNaturalNn of
+        Nothing -> "Unpitched drum stroke."
+        Just nn -> "Pitched drum stroke, at " <> ShowVal.doc nn
 
 -- * util
 

@@ -212,5 +212,8 @@ mc4 = mc 4
 variation :: Control
 variation = fromShared Shared.Control.variation
 
+pitchOffset :: Control
+pitchOffset = fromShared Shared.Control.pitchOffset
+
 fromShared :: Shared.Control.Control -> Control
 fromShared (Shared.Control.Control a) = ScoreT.Control a

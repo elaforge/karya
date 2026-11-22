@@ -110,10 +110,12 @@ pitchedKeymapPatch scale =
         Patch.patch (-1, 1) "1"
     attrMap = Common.attributeMap
         [ (Attrs.mute, ([Patch.Keyswitch 0],
-            Just (Patch.PitchedKeymap Key.c1 Key.c2 Key.c4)))
+            Just (pitched Key.c1 Key.c2 Key.c4)))
         , (mempty, ([Patch.Keyswitch 1],
-            Just (Patch.PitchedKeymap Key.c3 Key.c4 Key.c4)))
+            Just (pitched Key.c3 Key.c4 Key.c4)))
         ]
+    pitched low high base =
+        Patch.PitchedKeymap $ Patch.Pitched low high base base
 
 -- | There is also CmdTest.setSynths, but it expects to work with raw states
 -- instead of Cmd.M.

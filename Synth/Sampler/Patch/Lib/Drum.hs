@@ -101,6 +101,7 @@ makePatch attributeMap hasNaturalNn = ImInst.makePatch $ Im.Patch.patch
         [ Control.supportDyn
         , Control.supportVariation
         , if hasNaturalNn then Control.supportPitch else mempty
+        , Control.supportPitchOffset
         ]
     , Im.Patch.patchAttributeMap = const () <$> attributeMap
     }
@@ -116,8 +117,10 @@ data ConvertMap art = ConvertMap
     -- TODO: if the samples are not normalized, I need a separate range for
     -- each sample, to smooth out the differences.
     { dynRange :: (Signal.Y, Signal.Y)
-    -- | If Just, use the note's pitch, assuming ratio=1 will be this pitch.
-    ,  naturalNn :: Maybe (art -> Pitch.NoteNumber)
+    -- | Just if this drum has pitched strokes, this is the sample's recorded
+    -- pitch.  It won't be asked for articulations without a pitch.
+    , naturalNn :: Maybe (art -> Pitch.NoteNumber)
+    , pitchAdjust :: art -> Pitch.NoteNumber
     -- | Time to mute at the end of a note.
     , muteTime :: Maybe RealTime.RealTime
     -- | articulation -> dynamic -> variation -> (FilePath, (lowDyn, highDyn)).
@@ -241,25 +244,30 @@ convert attributeMap cmap = \note -> do
     articulation <- Util.articulation attributeMap (Note.attributes note)
     let dyn = Note.initial0 Control.dynamic note
     let var = fromMaybe 0 $ Note.initial Control.variation note
-    let (mbFilename, mbDynRange) = getFilename articulation dyn var
+    let (mbFilename, mbDynRange) = cmap.getFilename articulation dyn var
     filename <- tryJust "no sample" mbFilename
     let noteDyn = case mbDynRange of
             Nothing -> Num.scale minDyn maxDyn dyn
             Just dynRange ->
                 Util.dynamicAutoScale (minDyn, maxDyn) dynRange dyn
-    ratio <- case naturalNn of
-        Nothing -> pure 1
-        Just artNn -> Sample.pitchToRatio (artNn articulation) <$>
-            Util.initialPitch note
+    let pitchOffset = Pitch.nn $ Note.initial0 Control.pitchOffset note
+    ratio <- case Note.initialPitch note of
+        Nothing -> pure $ Sample.relativePitchToRatio $
+            pitchOffset + cmap.pitchAdjust articulation
+        Just nn -> do
+            -- The score and sampler have to agree on whether this stroke
+            -- has a pitch!
+            artNn <- tryJust "no natural nn" cmap.naturalNn
+            pure $ Sample.pitchToRatio (artNn articulation) $
+                nn + cmap.pitchAdjust articulation
     pure $ (Sample.make filename)
-        { Sample.envelope = case muteTime of
+        { Sample.envelope = case cmap.muteTime of
             Nothing -> Signal.constant noteDyn
             Just time -> Util.sustainRelease noteDyn time note
         , Sample.ratios = Signal.constant ratio
         }
     where
-    ConvertMap (minDyn, maxDyn) naturalNn muteTime getFilename _allFilenames =
-        cmap
+    ConvertMap { dynRange = (minDyn, maxDyn) } = cmap
 
 -- * StrokeMap
 

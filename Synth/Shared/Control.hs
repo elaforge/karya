@@ -20,6 +20,13 @@ newtype Control = Control Text
 
 instance Pretty Control where pretty (Control c) = c
 
+-- | Bundle standard controls with documentation.
+-- TODO declare name and doc together?
+type Supported = Map Control Text
+
+support :: Control -> Text -> Supported
+support = Map.singleton
+
 -- | This should come from 'Derive.Controls.dynamic'.  Unlike score-level dyn,
 -- whose meaning is abstract, this should be more or less on a dB scale, where
 -- 0 corresponds to 'minimumDb'.
@@ -29,6 +36,10 @@ instance Pretty Control where pretty (Control c) = c
 -- to the whims of the synthesizer's interpretation.
 dynamic :: Control
 dynamic = "dyn" -- TODO unify with Controls.dynamic
+
+supportDyn :: Supported
+supportDyn = support dynamic $
+    "Dynamic signal.  dB scale, where 0 is " <> pretty minimumDb <> " dB."
 
 -- | This is similar to 'dynamic', but this always maps to physical volume,
 -- for the case where an instrument distinguishes between dynamic level and
@@ -60,14 +71,20 @@ pan = "pan"
 pitch :: Control
 pitch = "pitch"
 
+supportPitch :: Supported
+supportPitch = support pitch "Pitch signal."
+
 -- | Used by some synths to mark note start and end times.  This should be used
 -- internally, not exposed.
 gate :: Control
 gate = "gate"
 
--- | An integral variation, for "random" variant samples.
 variation :: Control
 variation = "variation"
+
+supportVariation :: Supported
+supportVariation = support
+    variation "Random integer, to choose between variant samples."
 
 -- | Amount of mutedness, for instruments that support variable amount of mute.
 mute :: Control
@@ -88,28 +105,16 @@ supportSampleTimeStretch :: Supported
 supportSampleTimeStretch = support
     sampleTimeStretch "Time stretch ratio."
 
--- | Inflict pitch shift on the sample.  Units are Pitch.NoteNumbers.
 samplePitchShift :: Control
 samplePitchShift = "sample-pitch-shift"
 
 supportSamplePitchShift :: Supported
 supportSamplePitchShift = support
-    samplePitchShift "Pitch shift, in nn."
+    samplePitchShift "Pitch shift, in NN. This does not change speed!"
 
--- * Supported
+pitchOffset :: Control
+pitchOffset = "pitch-offset"
 
-type Supported = Map Control Text
-
-support :: Control -> Text -> Supported
-support = Map.singleton
-
-supportPitch :: Supported
-supportPitch = support pitch "Pitch signal."
-
-supportDyn :: Supported
-supportDyn = support dynamic $
-    "Dynamic signal.  dB scale, where 0 is " <> pretty minimumDb <> " dB."
-
-supportVariation :: Supported
-supportVariation = support
-    variation "Random integer, to choose between variant samples."
+supportPitchOffset :: Supported
+supportPitchOffset = support pitchOffset
+    "Pitch shift, in NN. This might change speed."

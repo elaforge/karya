@@ -27,6 +27,7 @@ convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.ConvertMap
     { dynRange = (0.8, 1.15)
     , naturalNn = Just (const 79.92) -- 5g#
+    , pitchAdjust = const 0
     , muteTime = Just 0.15
     , getFilename = Drum.variableDynamic 0.15 articulationSamples
     , allFilenames = Drum.allFilenames 62 articulationSamples

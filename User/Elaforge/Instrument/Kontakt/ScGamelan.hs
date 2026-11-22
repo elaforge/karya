@@ -35,9 +35,8 @@ synthName = "kontakt"
 
 patches :: [MidiInst.Patch]
 patches = map addDoc $
-    CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
-    : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
-        (scPatch "kempli")
+    CUtil.simpleDrum CUtil.MidiThru gongStrokes (scPatch "gong")
+    : CUtil.simpleDrum CUtil.MidiThru kempliKajarNotes (scPatch "kempli")
     : reyongKs (rangedPatch Legong.reyongRange "reyong")
     : rangedPatch Legong.trompongRange "trompong"
     : concat

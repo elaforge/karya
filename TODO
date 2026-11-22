@@ -120,10 +120,59 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
-  - sampler: I think Drum.naturalNn is broken?
+  * sampler: I think Drum.naturalNn is broken?
     . Shouldn't it be Maybe per articulation to say which ones change with
       pitch?
     . I just want to raise de on lanang, seems to pay no mind to #.
+    . It's from CUtil.pitchedStrokes
+    . what does it mean to put 60 rather than Nothing?
+    . That's the amount off Util.initialPitch.
+    . It's 60 but where does it come from?  Not from pitch track.
+      From CUtil?
+    . because CUtil.callConfig { CUtil._tuningControl = Just "kendang-tune" }
+    . But it has no effect when naturalNn = Nothing, that's a bug.
+    . CUtil.drumCall already takes a pitch arg, but it's only for
+      articulations with a _naturalNn.
+    . So if there's no natural nn, take a pitch-offset arg, then I can tweak
+      individual strokes.
+    . naturalNn is the recorded sample pitch.
+      It creates a (natural) call for it,
+      Confusing how CUtil.pitchedStrokes does not use Config _naturalNn
+    . pitchedStrokes forces unpitched to natural nn, lets pitched strokes
+      retain the note pitch.
+    . How about:
+      . pitched attrs gets note pitch
+      . unpitched gets no pitch
+      . all drum strokes take a pitch offset
+      . This becomes a offset for pitched strokes, and goes into a tuning
+        control for unpitched ones.
+      . Pitched strokes get the pitch in scope (as drumCall currently does).
+        They use naturalNn if there's no pitch.  Unpitched strokes are run
+        under Derive.removePitch.  To get tweaks back, all drumCalls take
+        a <stroke>-tune, which is an NN offset.  Because they have no pitch we
+        put it in a separate pitch-offset control.  For the sampler, it just
+        pulls that out and adds it to the ratio, for MIDI it'll have to do the
+        same but add it to the configured "natural" key.
+    * pitch-offset control
+    * support in CUtil.drumCall
+    * support in sampler
+    * support in MIDI
+    * remove CallConfig._tuningControl
+    * I changed naturalNn to Maybe NN, but gongs have multiple natural NNs.
+      I could go back to art -> NN, but what about unpitched strokes?
+      Those will get no pitch and should follow the "no pitch" branch, and
+      use pitch-offset.
+    - I lost the ability to retune just one instrument, e.g.
+      cengceng-rincik-retune.  I could get it back by adding
+      a $inst-pitch-offset arg.
+    / remove (natural) call, just use no pitch... wait but I want to set
+      general sa to it?
+
+    ? Remaining in the wip: the 3 Kontakt/Mridangam_test failures come from
+      drumCall.  CUtil.pitchedStrokes still hands pitched strokes a callConfig
+      with no _naturalNn, so drumCall strips their pitch (e.g. din plays Key 66
+      where 60 is expected). That's the pitchedStrokes → _naturalNn step from
+      the plan, which I didn't touch.
   linux:
     . I'm now relying on event_state() via Key.Modifier, but seems like
       on X11 I'll have to update it for the current key or mouse:
