@@ -2023,15 +2023,27 @@ window management:
       Pink is not very satisfactory as a focus indicator.  It would be more
       normal to dim the whole window slightly.
     * Brighter colors seem to help.
-
   - what about logview?  It seems to want to be at the bottom
     . Could make it just a window inside seq, have it tile with the rest.
     . But then I need some amount of horizontal tiling.  I suppose I could
       make it span the whole bottom to make it simple.
     . Or just set a constant width, it's not that complicated to tile.
+  * when I resize a window I get a zillion UpdateViewResize
+    . I want only one for mouse up.
+    . UiMsg::msg_resize
+    . Eventually I'm not going to allow dragging?
+    . But it does it when dragging windows too... except ultimately maybe
+      I don't want that either?  Especially if I eliminate the title bar.
   steps:
     - auto tile, when windows change size or position, automatically retile
       . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
+      . To avoid feedback loop, ensure a tile that has no effect emits
+        nothing.
+      . This means tile must agree with OS or they will fight.
+      I think I don't need to do this on drags, what if I just do on:
+        . Create window (already, it goes to right?)
+        . Delete window
+        . Window width changes due to add track, collapse track, etc.
     - auto width for windows.  Like continual Views.resizeToFit
       . Happens every time something would change the width, like collapse or
         track width change.

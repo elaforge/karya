@@ -75,7 +75,7 @@ struct UiMsg {
     static const char *msg_type_name(MsgType type) {
         static const char *names[] =
             { "event", "input"
-            , "track_scroll", "time_scroll", "view_resize"
+            , "track_scroll", "time_scroll", "resize"
             , "track_width", "close"
             , "screen_size"
             };

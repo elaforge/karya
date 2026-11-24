@@ -15,11 +15,51 @@
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Input_.H>
 #include <FL/names.h>
+#include <FL/platform.H>
+
+#ifdef __APPLE__
+#include <CoreGraphics/CoreGraphics.h>
+#endif
 
 #include "f_util.h"
 
 
 namespace f_util {
+
+#ifdef __APPLE__
+bool
+mouse_button_down()
+{
+    // This is the session state, which includes the window server's drags,
+    // not just the events this app received.
+    static const CGMouseButton buttons[] =
+        { kCGMouseButtonLeft, kCGMouseButtonRight, kCGMouseButtonCenter };
+    for (CGMouseButton b : buttons) {
+        if (CGEventSourceButtonState(
+                kCGEventSourceStateCombinedSessionState, b))
+            return true;
+    }
+    return false;
+}
+#elif defined(FLTK_USE_X11)
+bool
+mouse_button_down()
+{
+    Window root, child;
+    int root_x, root_y, win_x, win_y;
+    unsigned int mask = 0;
+    XQueryPointer(fl_display, DefaultRootWindow(fl_display), &root, &child,
+        &root_x, &root_y, &win_x, &win_y, &mask);
+    return mask & (Button1Mask | Button2Mask | Button3Mask);
+}
+#else
+// Unknown platform, e.g. wayland, so just debounce.
+bool
+mouse_button_down()
+{
+    return false;
+}
+#endif
 
 const char *
 show_key(int key)

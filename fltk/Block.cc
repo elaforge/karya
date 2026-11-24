@@ -30,6 +30,10 @@ static const double mousewheel_time_scale = 30;
 
 static const double mousewheel_track_scale = 3;
 
+// Poll mouse button state at this interval during a resize.  This is
+// to emit only a single msg_resize during a resize drag.
+static const double resize_done_delay = 0.05;
+
 // If you create windows that are too small, the initial widget placement gets
 // messed up.  Rather than trying to figure all that out, just forbid windows
 // below a certain size.
@@ -813,6 +817,11 @@ BlockWindow::BlockWindow(
     block.take_focus();
 }
 
+BlockWindow::~BlockWindow()
+{
+    Fl::remove_timeout(resize_done, this);
+}
+
 
 void
 BlockWindow::resize(int x, int y, int w, int h)
@@ -841,11 +850,23 @@ BlockWindow::resize(int x, int y, int w, int h)
     // adjusts the position, then I would wind up sending the wrong msg_resize
     // second.
     if (reentrant == 1) {
-        // This sends tons of resize msgs, and I'd rather just send one on
-        // mouse up.
-        MsgCollector::get()->view(UiMsg::msg_resize, this);
+        // The OS sends a resize for every step of a window drag or resize,
+        // and doesn't tell me when it's done.  So wait until the mouse is
+        // released and things have stopped moving, and send one.
+        Fl::remove_timeout(resize_done, this);
+        Fl::add_timeout(resize_done_delay, resize_done, this);
     }
     reentrant--;
+}
+
+void
+BlockWindow::resize_done(void *vp)
+{
+    BlockWindow *self = static_cast<BlockWindow *>(vp);
+    if (f_util::mouse_button_down())
+        Fl::add_timeout(resize_done_delay, resize_done, self);
+    else
+        MsgCollector::get()->view(UiMsg::msg_resize, self);
 }
 
 Fl_Sys_Menu_Bar &

@@ -222,6 +222,7 @@ class BlockWindow : public Fl_Double_Window {
 public:
     BlockWindow(int x, int y, int w, int h,
         const char *label, const BlockConfig &config);
+    ~BlockWindow();
     void resize(int x, int y, int w, int h) override;
     Block block;
 
@@ -235,4 +236,7 @@ public:
     static void set_global_status(int order, const char *key, const char *val);
 protected:
     int handle(int evt) override;
+private:
+    // Send msg_resize once the mouse is released.
+    static void resize_done(void *vp);
 };

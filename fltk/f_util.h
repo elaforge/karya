@@ -92,6 +92,13 @@ Fl_Color color_cycle();
 void draw_rect(const IRect &rect, Color color);
 void draw_rectf(const IRect &rect, Color color);
 
+// os
+
+// True if any mouse button is held down, according to the OS.  This differs
+// from Fl::event_buttons() because the OS handles window moves and resizes, so
+// fltk never sees the button release.
+bool mouse_button_down();
+
 }
 
 std::ostream &operator<<(std::ostream &os, const Fl_RGB_Image &i);
