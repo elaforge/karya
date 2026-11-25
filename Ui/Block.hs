@@ -39,7 +39,7 @@ module Ui.Block (
     , view
     , Padding(..)
     , visibleTrack, visibleTime
-    , trackRect, setTrackRect
+    , trackRect, adjustTrackRect
     , viewVisibleTime, viewVisibleTrack
     , screenPixels
 ) where
@@ -635,7 +635,7 @@ visibleTrack :: View -> Types.Width
 visibleTrack = viewVisibleTrack
 
 -- | Get the rect of the track area within the view.  This is used with
--- 'setTrackRect' to set the size of the visible track area, minus the
+-- 'adjustTrackRect' to set the size of the visible track area, minus the
 -- extra GUI bits around it.
 trackRect :: View -> Rect.Rect
 trackRect (View { viewRect = rect, viewPadding = padding }) = Rect.Rect
@@ -647,8 +647,8 @@ trackRect (View { viewRect = rect, viewPadding = padding }) = Rect.Rect
 
 -- | The inverse of 'trackRect'  Use this to set the track area area to
 -- a certain size.
-setTrackRect :: View -> Rect.Rect -> Rect.Rect
-setTrackRect (View { viewPadding = padding }) rect = Rect.Rect
+adjustTrackRect :: View -> Rect.Rect -> Rect.Rect
+adjustTrackRect (View { viewPadding = padding }) rect = Rect.Rect
     { x = Rect.x rect - left padding
     , y = Rect.y rect - top padding
     , w = Rect.w rect + left padding

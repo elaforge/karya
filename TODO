@@ -2035,6 +2035,17 @@ window management:
     . But it does it when dragging windows too... except ultimately maybe
       I don't want that either?  Especially if I eliminate the title bar.
   steps:
+    * resize window when deleting track
+      . It already does it for add track
+      . Because Create.trackAndWiden
+      . Use Views.resizeToFit True instead
+    - make tiler agree with OS
+      . viewRect and set_size use FLTK's client-area coordinates, which don't
+        include the titlebar.
+      . horizontalTileRects puts windows at Rect.y screen, the top of
+        Fl::screen_work_area (just below the menu bar).
+      . BlockWindow::resize then clamps y to sy + titlebar
+        and h to sh - titlebar.
     - auto tile, when windows change size or position, automatically retile
       . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
       . To avoid feedback loop, ensure a tile that has no effect emits
@@ -2048,6 +2059,8 @@ window management:
       . Happens every time something would change the width, like collapse or
         track width change.
       . Maybe fltk should send an update for it?
+  - If I want auto sizes, I should route all track creation and deletion
+    through Create functions that do it automatically.
   End goal:
     . Tiled decorationless windows, can drag to rearrange or use keys.
     . Windows automatically sized to fit tracks.  No horizontal scroll.

@@ -14,6 +14,7 @@ module Cmd.Views (
     , modifyZoom
     -- * size
     , resizeToFit
+    , widthToFit
     , contentsRect
     , setTrackRect
     -- * util
@@ -76,14 +77,13 @@ modifyZoom viewId modify = do
 -- * size
 
 -- | Resize a window to fit its tracks.
-resizeToFit :: Cmd.M m => Bool -- ^ maximize the window vertically
-    -> ViewId -> m ()
-resizeToFit maximize viewId = do
+resizeToFit :: Cmd.M m => Bool -> ViewId -> m ()
+resizeToFit maximizeVertically viewId = do
     view <- Ui.getView viewId
     screen <- Cmd.getScreen $ Just (Rect.upperLeft (Block.viewRect view))
     rect <- contentsRect view
     Ui.setViewRect viewId $ Rect.intersection screen $ scootch screen $
-        if maximize then maxHeight screen rect else rect
+        if maximizeVertically then maxHeight screen rect else rect
     where
     -- Move the rect over so it fits on the screen.
     scootch screen r = Rect.place
@@ -94,6 +94,18 @@ resizeToFit maximize viewId = do
         (Rect.x r) (Rect.y screen)
         (Rect.w r) (Rect.h screen - Config.windowDecorationH)
 
+-- | Expand the view horizontally to to fit all tracks.  Simpler version of
+-- 'resizeToFit'.
+widthToFit :: Ui.M m => ViewId -> m ()
+widthToFit viewId = do
+    view <- Ui.getView viewId
+    block <- Ui.getBlock (Block.viewBlock view)
+    -- Rather than going through Block.adjustTrackRect
+    let w = Block.left (Block.viewPadding view)
+            + Num.sum (map Block.displayTrackWidth (Block.blockTracks block))
+    let rect = Block.viewRect view
+    Ui.setViewRect viewId $ Rect.resize w (Rect.h rect) rect
+
 -- | Get the View's Rect, resized to fit its contents at its current zoom.  Its
 -- position is unchanged.
 contentsRect :: Ui.M m => Block.View -> m Rect.Rect
@@ -103,12 +115,12 @@ contentsRect view = do
     let (x, y) = Rect.upperLeft (Block.trackRect view)
         w = Num.sum $ map Block.displayTrackWidth (Block.blockTracks block)
         h = Zoom.toPixels (Block.viewZoom view) blockEnd
-    pure $ Block.setTrackRect view $ Rect.xywh x y (max w 40) (max h 40)
+    pure $ Block.adjustTrackRect view $ Rect.xywh x y (max w 40) (max h 40)
 
 setTrackRect :: Ui.M m => ViewId -> Rect.Rect -> m ()
 setTrackRect viewId rect = do
     view <- Ui.getView viewId
-    Ui.setViewRect viewId $ Block.setTrackRect view rect
+    Ui.setViewRect viewId $ Block.adjustTrackRect view rect
 
 -- * util
 

@@ -33,6 +33,7 @@ import qualified Cmd.InputNote as InputNote
 import qualified Cmd.Msg as Msg
 import qualified Cmd.PitchTrack as PitchTrack
 import qualified Cmd.Selection as Selection
+import qualified Cmd.Views as Views
 
 import qualified Derive.Controls as Controls
 import qualified Derive.ParseTitle as ParseTitle
@@ -246,7 +247,7 @@ createPitchTrack :: Cmd.M m => BlockId -> ControlTrack -> m ()
 createPitchTrack blockId (ControlTrack note pitch) = do
     createTrack blockId pitch "*"
     when (pitch == note + 1) $ Ui.mergeTrack blockId note pitch
-    Create.widen =<< Cmd.getFocusedView
+    Views.widthToFit =<< Cmd.getFocusedView
     -- Link note track underneath newly created pitch track.
     whenM (Ui.hasExplicitSkeleton blockId) $
         Ui.spliceSkeletonBelow blockId pitch note
@@ -255,7 +256,7 @@ createDynTrack :: Cmd.M m => BlockId -> ControlTrack -> m ()
 createDynTrack blockId (ControlTrack note dyn) = do
     createTrack blockId dyn $
         ParseTitle.controlToTitle (ScoreT.untyped Controls.dynamic)
-    Create.widen =<< Cmd.getFocusedView
+    Views.widthToFit =<< Cmd.getFocusedView
     whenM (Ui.hasExplicitSkeleton blockId) $
         Ui.spliceSkeletonBelow blockId dyn note
 

@@ -420,8 +420,7 @@ syncKeycaps uiChan cmdTo = case Cmd.stateKeycapsUpdate cmdTo of
 -- be rolled back and sending them back to the UI would be silly.
 handleUnsynced :: Msg.Msg -> ErrorResponderM ()
 handleUnsynced msg = do
-    (result, cmdState) <- lift $ runCmd $ Left $
-        Internal.handleUnsynced msg
+    (result, cmdState) <- lift $ runCmd $ Left $ Internal.handleUnsynced msg
     case result of
         Left err -> Except.throwError $ Done (Left err)
         Right (status, uiState) -> do
