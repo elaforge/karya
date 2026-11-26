@@ -180,7 +180,7 @@ copy copyEvents name = do
 
 -- * destroy
 
-destroy :: Ui.M m => [BlockId] -> m ()
+destroy :: [BlockId] -> Cmd.CmdL ()
 destroy = mapM_ Create.destroyBlock
 
 destroyExcept :: [BlockId] -> Cmd.CmdL ()

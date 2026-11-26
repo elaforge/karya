@@ -354,7 +354,9 @@ viewConfigBindings = concat
     , secondaryChar 'l' "focus right" $ ViewConfig.moveFocus Views.East
     , secondaryChar 'H' "swap left" $ ViewConfig.swapNeighbor False
     , secondaryChar 'L' "swap right" $ ViewConfig.swapNeighbor True
-    , secondaryChar 'W' "close view" $ Views.close =<< Cmd.getFocusedView
+    , secondaryChar 'w' "close view" $ Views.close =<< Cmd.getFocusedView
+    , secondaryChar 'W' "destroy block" $
+        Create.destroyBlock =<< Cmd.getFocusedBlock
 
     , secondaryChar 'f' "scroll advance" $ ViewConfig.scrollPages 0.75
     , secondaryChar 'b' "scroll rewind" $ ViewConfig.scrollPages (-0.75)

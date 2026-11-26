@@ -106,7 +106,7 @@ test_more_checkpoints = Git.initialize $ checkSequence
     , void $ Create.blockFromTemplate False UiTest.defaultBlockId
     , void $ Create.emptyTrack UiTest.defaultBlockId 2
     , Create.destroyTrack UiTest.defaultBlockId 2
-    , Create.destroyBlock UiTest.defaultBlockId
+    , Create.destroyBlockUi UiTest.defaultBlockId
     ]
 
 checkSequence :: [Ui.StateId ()] -> IO ()

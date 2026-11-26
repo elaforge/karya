@@ -529,6 +529,8 @@ createView id view =
     insert (Id.ViewId id) view damageView stateViews $ \views st ->
         st { stateViews = views }
 
+-- | This is a low level UI-only operation, it won't update
+-- 'Cmd.stateFocusedView'.  Use 'Views.close' for that.
 destroyView :: M m => ViewId -> m ()
 destroyView viewId = do
     unsafeModify $ \st ->

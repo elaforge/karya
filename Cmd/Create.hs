@@ -30,7 +30,7 @@ module Cmd.Create (
     , namedBlockFromTemplate
     , block
     , namedBlock
-    , destroyBlock
+    , destroyBlock, destroyBlockUi
     -- * view
     , unfittedView
     , sizedView
@@ -227,10 +227,18 @@ namedBlock :: Ui.M m => Id.Id -> RulerId -> m BlockId
 namedBlock name rulerId = Ui.createBlock name ""
     [Block.track (Block.RId rulerId) Config.rulerWidth]
 
+destroyBlock :: Cmd.M m => BlockId -> m ()
+destroyBlock blockId = do
+    -- Ui.destroyBlock will remove the views, but doing this first will
+    -- find a home for focus.
+    viewIds <- Map.keys <$> Ui.viewsOf blockId
+    mapM_ Views.close viewIds
+    destroyBlockUi blockId
+
 -- | Delete a block and any views it appears in.  Also delete any tracks
 -- that only appeared in that block.
-destroyBlock :: Ui.M m => BlockId -> m ()
-destroyBlock blockId = do
+destroyBlockUi :: Ui.M m => BlockId -> m ()
+destroyBlockUi blockId = do
     block <- Ui.getBlock blockId
     let trackIds = Block.blockTrackIds block
         rulerIds = Block.blockRulerIds block
@@ -310,16 +318,6 @@ viewScreen viewId =
 
 blockView :: Cmd.M m => RulerId -> m ViewId
 blockView rulerId = block rulerId >>= view
-
--- | Destroy a view, along with the underlying block if there were no other
--- views.
-destroyView :: Ui.M m => ViewId -> m ()
-destroyView viewId = do
-    blockId <- Ui.blockIdOf viewId
-    Ui.destroyView viewId
-    orphans <- orphanBlocks
-    when (blockId `elem` orphans) $
-        Ui.destroyBlock blockId
 
 -- * track
 
