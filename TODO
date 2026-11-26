@@ -1983,7 +1983,15 @@ UNIFY:
 
 ----------------------------------------------------------------------
 
-window management:
+window management: autotile:
+  - ^W closes windows but should put focus on the next window to the right,
+    or left
+  - remove ability to drag skeleton height
+    . It seems unnecessary.
+  - How about a key to exchange with neighbor window.
+  - drag window even when there's no titlebar?
+    . Either drag in the track box region, or skel area and remove the track
+      selection, which I never use.
   * Status in every window is redundant.  What if I put it in the top menubar?
     . Cmd.setGlobalStatus -> logview
     . Cmd.setStatus -> window?
@@ -2107,7 +2115,7 @@ window management:
       Also I almost never want horizontal scrolling.
     . set_flag(Fl_Window::NOBORDER);
     Works but need ways to:
-      - close window
+      / close window - already, it's cmd-W
       - move windows, either drag or key to swap with neighbors
   . all the window management is fussy.  I'd like more like automatic tiling,
     e.g. window expands automatically and retiles.
@@ -2120,8 +2128,7 @@ window management:
     . Could still do it internally, if I embed a terminal emulator.
   * automatic window placement
     . I can just do full vertical
-  - How about a key to exchange with neighbor window.
-  - automatic window width, no horizontal scroll or blank space
+  * automatic window width, no horizontal scroll or blank space
   - automatic track widths
     . Solve setSuggestedTrackWidths, and make it work with wrapped
     . Or have a key to bump track width?

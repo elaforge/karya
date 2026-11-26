@@ -219,15 +219,19 @@ mouseBindings = concat
         (Selection.cmdSelectTrack btn)
     , bindClick [] btn Cmd.OnSkeleton 2 "add block title"
         BlockConfig.cmdAddBlockTitle
-    , bindClick [PrimaryCommand] btn Cmd.OnSkeleton 1
-        "toggle skeleton edge" BlockConfig.cmdToggleEdge
     , bindClick [Shift] btn Cmd.OnSkeleton 1 "move tracks"
         BlockConfig.cmdMoveTracks
-    , bindClick [SecondaryCommand] btn Cmd.OnSkeleton 1 "toggle mute"
+    , bindClick [PrimaryCommand] btn Cmd.OnSkeleton 1 "toggle mute"
         BlockConfig.cmdMuteOrUnsolo
-    , bindClick [SecondaryCommand] btn Cmd.OnSkeleton 2 "toggle solo"
+    , bindClick [PrimaryCommand] btn Cmd.OnSkeleton 2 "toggle solo"
         BlockConfig.cmdSetSolo
+    , bindClick [PrimaryCommand] Config.mouseRight Cmd.OnSkeleton 1
+        "toggle disable" (BlockConfig.cmdToggleDisabled)
 
+    , bindClick [SecondaryCommand] btn Cmd.OnSkeleton 1
+        "toggle skeleton edge" BlockConfig.cmdToggleEdge
+
+    -- TODO the divider is small and it's too hard to hit it.
     , bindClick [Shift] btn Cmd.OnDivider 1 "expand collapsed"
         BlockConfig.cmdExpandTrack
     ]
@@ -354,8 +358,7 @@ viewConfigBindings = concat
         ViewConfig.moveFocus ViewConfig.North
     , secondaryChar 'L' "block focus right" $
         ViewConfig.moveFocus ViewConfig.East
-    , secondaryChar 'W' "close view" $
-        Ui.destroyView =<< Cmd.getFocusedView
+    , secondaryChar 'W' "close view" $ Ui.destroyView =<< Cmd.getFocusedView
 
     , secondaryChar 'f' "scroll advance" $ ViewConfig.scrollPages 0.75
     , secondaryChar 'b' "scroll rewind" $ ViewConfig.scrollPages (-0.75)

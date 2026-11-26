@@ -18,6 +18,7 @@ module Cmd.BlockConfig (
     , toggleCollapseEmpty
     , cmdSetSolo
     , cmdMuteOrUnsolo
+    , cmdToggleDisabled
     , cmdExpandTrack
     , cmdMoveTracks
     , moveTracks
@@ -227,8 +228,7 @@ cmdToggleFlag :: Cmd.M m => Block.TrackFlag -> m ()
 cmdToggleFlag flag = do
     (blockId, tracknums, _, _) <- Selection.tracks
     flags <- mapM (Ui.trackFlags blockId) tracknums
-    let set = any (Set.member flag) flags
-    forM_ tracknums $ \tracknum -> if set
+    forM_ tracknums $ \tracknum -> if any (Set.member flag) flags
         then Ui.removeTrackFlag blockId tracknum flag
         else Ui.addTrackFlag blockId tracknum flag
 
@@ -272,6 +272,12 @@ cmdMuteOrUnsolo msg = do
     if Block.Solo `Set.member` flags
         then Ui.removeTrackFlag blockId tracknum Block.Solo
         else Ui.toggleTrackFlag blockId tracknum Block.Mute
+
+cmdToggleDisabled :: Cmd.M m => Msg.Msg -> m ()
+cmdToggleDisabled msg = do
+    tracknum <- Cmd.abortUnless $ clickedTrack msg
+    blockId <- Cmd.getFocusedBlock
+    Ui.toggleTrackFlag blockId tracknum Block.Disable
 
 cmdExpandTrack :: Cmd.M m => Msg.Msg -> m ()
 cmdExpandTrack msg = do
