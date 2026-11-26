@@ -522,6 +522,8 @@ main(int argc, char **argv)
 
     config.skeleton_editable = true;
     BlockWindow *w = new BlockWindow(1100, 40, 300, 500, "view1", config);
+    // Put border back on to test dragging.
+    // w->border(true);
     w->show();
     windows.push_back(w);
     BlockWindow &view = *w;

@@ -8,13 +8,15 @@
       _________ block (Group)
      /              |
 title               |
-      ________ body (Tile) ___________________________________
-     /           |           \                                \
-skel_box  skel_display  ruler_group _____________        track_group
-                       /       \         \       \         |        \
-                    track_box sb_box   time_sb  ruler track_sb  track_scroll
-                                                                  /
-                    _________________________________________ track_tile
+      ________ body (Tile) _____________________________
+     /                 |                                \
+body_resize_group   left_col (Group)                 right_col (Group)
+   (hidden)         /       \                         /            \
+              skel_box   ruler_group             skel_display_   track_group
+                         /    |     \     \       scroll          /        \
+                  track_box sb_box time_sb ruler    |      track_sb track_scroll
+                                              skel_display              |
+                    ____________________________________________ track_tile
                    /               /
           track_title        EventTrack | RulerTrack | DividerTrack, ...
     (via EventTrack         track_body    overlay_ruler
@@ -189,19 +191,21 @@ private:
     Fl_Tile body;
         // Dummy group to limit body tile drag to the ruler track.
         Fl_Group body_resize_group;
-        Fl_Box skel_box;
-        SimpleScroll skel_display_scroll;
-            SkeletonDisplay skel_display;
-        Fl_Group ruler_group;
-            Fl_Box track_box;
-            Fl_Box sb_box;
-            SeqScrollbar time_sb;
-            // This can be replaced.
-            Track *ruler_track;
-        Fl_Group track_group;
-            SeqScrollbar track_sb;
-            SimpleScroll track_scroll;
-                TrackTile track_tile;
+        Fl_Group left_col;
+            Fl_Box skel_box;
+            Fl_Group ruler_group;
+                Fl_Box track_box;
+                Fl_Box sb_box;
+                SeqScrollbar time_sb;
+                // This can be replaced.
+                Track *ruler_track;
+        Fl_Group right_col;
+            SimpleScroll skel_display_scroll;
+                SkeletonDisplay skel_display;
+            Fl_Group track_group;
+                SeqScrollbar track_sb;
+                SimpleScroll track_scroll;
+                    TrackTile track_tile;
 
     void set_zoom_attr(const Zoom &zoom);
     void set_ruler_width(int width);

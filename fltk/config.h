@@ -54,7 +54,7 @@ namespace Block {
         // Config::font_size::input.
         block_title_height = 17,
         track_title_height = 17,
-        skel_height = 16,
+        skel_height = 18,
         sb_size = 6,
         // Pixels added to block.get_padding().y.  Otherwise it winds up being
         // a few pixels too small for 'ViewConfig.zoom_to_ruler' to get the

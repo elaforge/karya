@@ -57,18 +57,20 @@ Block::Block(int x, int y, int w, int h,
     title(0, 0, 1, 1, true, WrappedInput::match_width),
     body(0, 0, 1, 1),
         body_resize_group(0, 0, 1, 1, "resize group"),
-        skel_box(0, 0, 1, 1),
-        skel_display_scroll(0, 0, 1, 1),
-            skel_display(0, 0, 1, 1),
-        ruler_group(0, 0, 1, 1),
-            track_box(0, 0, 1, 1),
-            sb_box(0, 0, 1, 1),
-            time_sb(0, 0, 1, 1),
-            ruler_track(nullptr), // filled in later by insert_track
-        track_group(0, 0, 1, 1),
-            track_sb(0, 0, 1, 1),
-            track_scroll(0, 0, 1, 1),
-                track_tile(0, 0, 1, 1, Config::block_bg,
+        left_col(0, 0, 1, 1),
+            skel_box(0, 0, 1, 1),
+            ruler_group(0, 0, 1, 1),
+                track_box(0, 0, 1, 1),
+                sb_box(0, 0, 1, 1),
+                time_sb(0, 0, 1, 1),
+                ruler_track(nullptr), // filled in later by insert_track
+        right_col(0, 0, 1, 1),
+            skel_display_scroll(0, 0, 1, 1),
+                skel_display(0, 0, 1, 1),
+            track_group(0, 0, 1, 1),
+                track_sb(0, 0, 1, 1),
+                track_scroll(0, 0, 1, 1),
+                    track_tile(0, 0, 1, 1, Config::block_bg,
                         Config::Block::track_title_height)
 {
     // The sizes of 1 are so that groups realize that their children are inside
@@ -76,10 +78,12 @@ Block::Block(int x, int y, int w, int h,
     current(0); // done adding widgets
     // fltk's automatic group stuff gets most of the hierarchy above, but not
     // all of it.
-    body.add(skel_box);
-    body.add(skel_display_scroll);
-    body.add(ruler_group);
-    body.add(track_group);
+    body.add(left_col);
+    left_col.add(skel_box);
+    left_col.add(ruler_group);
+    body.add(right_col);
+    right_col.add(skel_display_scroll);
+    right_col.add(track_group);
     body_resize_group.hide();
 
     // Insert a placeholder for the ruler.  The size will be set again by
@@ -99,6 +103,9 @@ Block::Block(int x, int y, int w, int h,
 
     resizable(body);
     body.resizable(body_resize_group);
+    // The skeleton row keeps its height, the rest of each column stretches.
+    left_col.resizable(ruler_group);
+    right_col.resizable(track_group);
     track_group.resizable(track_scroll);
 
     title.callback(Block::title_cb_dispatch, static_cast<void *>(this));
@@ -199,24 +206,30 @@ Block::set_widget_sizes()
         body.x() + Config::Block::sb_size, body.y(),
         body.w() - Config::Block::sb_size, body.h());
 
-    int ruler_group_w = Config::Block::sb_size + ruler_track->w();
-    skel_box.resize(
-        body.x(), body.y(),
-        ruler_group_w, Config::Block::skel_height);
-    skel_display_scroll.resize(
-        skel_box.x() + skel_box.w(), skel_box.y(),
-        body.w() - ruler_group_w, Config::Block::skel_height);
-    IRect p = f_util::rect(skel_display_scroll);
-    skel_display.resize(p.x, p.y, p.w, p.h);
-
     // Re-use the existing ruler_track width so it is maintained across calls
     // to set_widget_sizes.  It has to be at least 1, or else the 'body' Fl_Tile
     // won't resize properly.
+    int ruler_group_w = Config::Block::sb_size + ruler_track->w();
+    left_col.resize(body.x(), body.y(), ruler_group_w, body.h());
+    right_col.resize(
+        left_col.x() + left_col.w(), body.y(), body.w() - ruler_group_w,
+        body.h());
+
+    skel_box.resize(
+        left_col.x(), left_col.y(), left_col.w(), Config::Block::skel_height);
+    skel_display_scroll.resize(
+        right_col.x(), right_col.y(), right_col.w(),
+        Config::Block::skel_height);
+    IRect p = f_util::rect(skel_display_scroll);
+    skel_display.resize(p.x, p.y, p.w, p.h);
+
     ruler_group.resize(
-        wx, body.y() + Config::Block::skel_height,
-        ruler_group_w, body.h() - Config::Block::skel_height);
+        left_col.x(), left_col.y() + Config::Block::skel_height,
+        left_col.w(), left_col.h() - Config::Block::skel_height);
+    track_group.resize(
+        right_col.x(), right_col.y() + Config::Block::skel_height,
+        right_col.w(), right_col.h() - Config::Block::skel_height);
     p = f_util::rect(ruler_group);
-    track_group.resize(p.r(), p.y, body.w() - p.w, p.h);
 
     // The track_box looks taller than just the track titles because it's
     // always the same color as the skel_box.
@@ -243,6 +256,8 @@ Block::set_widget_sizes()
     // This is overhead required by fltk when you resize anything manually.
     init_sizes();
     body.init_sizes();
+    left_col.init_sizes();
+    right_col.init_sizes();
     ruler_group.init_sizes();
     track_group.init_sizes();
     track_scroll.init_sizes();

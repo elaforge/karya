@@ -1986,7 +1986,7 @@ UNIFY:
 window management: autotile:
   * ^W closes windows but should put focus on the next window to the right,
     or left
-  - remove ability to drag skeleton height
+  * remove ability to drag skeleton height
     . It seems unnecessary.
     . If I make ruler constant width, I could just make Fl_Tile body into
       Fl_Group.
