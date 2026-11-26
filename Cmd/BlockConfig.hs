@@ -62,7 +62,7 @@ import           Types
 cmdToggleEdge :: Cmd.M m => Msg.Msg -> m ()
 cmdToggleEdge msg = do
     (blockId, selTracknum, _, _) <- Selection.getInsert
-    clickedTracknum <- Cmd.abortUnless $ clickedTrack msg
+    clickedTracknum <- Cmd.abortUnless $ msgClickedTrack msg
     -- The click order goes in the arrow direction, parent to child.
     let edge = (selTracknum, clickedTracknum)
     success <- Ui.toggleSkeletonEdge False blockId edge
@@ -76,10 +76,16 @@ cmdToggleEdge msg = do
     --     then Selection.cmdShiftSelection Config.insertSelnum shift False
     --     else Log.warn $ "refused to add cycle-creating edge: " ++ show edge
 
-clickedTrack :: Msg.Msg -> Maybe TrackNum
-clickedTrack msg = case (Msg.mouseDown msg, Msg.contextTrack msg) of
+msgClickedTrack :: Msg.Msg -> Maybe TrackNum
+msgClickedTrack msg = case (Msg.mouseDown msg, Msg.contextTrack msg) of
     (True, Just (tracknum, _)) -> Just tracknum
     _ -> Nothing
+
+clickedTrack :: Cmd.M m => (BlockId -> TrackNum -> m a) -> Msg.Msg -> m a
+clickedTrack cmd msg = do
+    tracknum <- Cmd.abortUnless $ msgClickedTrack msg
+    blockId <- Cmd.getFocusedBlock
+    cmd blockId tracknum
 
 -- * merge
 
@@ -257,33 +263,24 @@ toggleCollapseEmpty blockId = do
 -- so when this cmd fires I have to do undo the results of the single click.
 -- Perhaps mute and solo should be exclusive in general.
 cmdSetSolo :: Cmd.M m => Msg.Msg -> m ()
-cmdSetSolo msg = do
-    tracknum <- Cmd.abortUnless $ clickedTrack msg
-    blockId <- Cmd.getFocusedBlock
+cmdSetSolo = clickedTrack $ \blockId tracknum -> do
     Ui.removeTrackFlag blockId tracknum Block.Mute
     Ui.toggleTrackFlag blockId tracknum Block.Solo
 
 -- | Unset solo if it's set, otherwise toggle the mute flag.
 cmdMuteOrUnsolo :: Cmd.M m => Msg.Msg -> m ()
-cmdMuteOrUnsolo msg = do
-    blockId <- Cmd.getFocusedBlock
-    tracknum <- Cmd.abortUnless $ clickedTrack msg
+cmdMuteOrUnsolo = clickedTrack $ \blockId tracknum -> do
     flags <- Ui.trackFlags blockId tracknum
     if Block.Solo `Set.member` flags
         then Ui.removeTrackFlag blockId tracknum Block.Solo
         else Ui.toggleTrackFlag blockId tracknum Block.Mute
 
 cmdToggleDisabled :: Cmd.M m => Msg.Msg -> m ()
-cmdToggleDisabled msg = do
-    tracknum <- Cmd.abortUnless $ clickedTrack msg
-    blockId <- Cmd.getFocusedBlock
+cmdToggleDisabled = clickedTrack $ \blockId tracknum ->
     Ui.toggleTrackFlag blockId tracknum Block.Disable
 
 cmdExpandTrack :: Cmd.M m => Msg.Msg -> m ()
-cmdExpandTrack msg = do
-    blockId <- Cmd.getFocusedBlock
-    tracknum <- Cmd.abortUnless $ clickedTrack msg
-    expandTrack blockId tracknum
+cmdExpandTrack = clickedTrack expandTrack
 
 -- | Expand collapsed track.  If it's Merged, try to expand the one to the
 -- left.  If a track with a merged is collapsed, this let's me click on either
@@ -299,7 +296,7 @@ expandTrack blockId tracknum = do
 cmdMoveTracks :: Cmd.M m => Msg.Msg -> m ()
 cmdMoveTracks msg = do
     (blockId, tracknums, _, _) <- Selection.tracks
-    clicked <- Cmd.abortUnless $ clickedTrack msg
+    clicked <- Cmd.abortUnless $ msgClickedTrack msg
     dest <- moveTracks blockId tracknums clicked
     -- Shift selection so it's still covering the tracks that moved.
     whenJust (Lists.minimumOn abs $ map (dest-) tracknums) $
