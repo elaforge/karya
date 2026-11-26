@@ -84,7 +84,10 @@ data UiDamage = UiDamage
     -- | This specifically means there was change on the given tracks.
     , _tracks :: Map TrackId (Ranges.Ranges TrackTime)
     , _rulers :: Set RulerId
-    , _bringToFront :: Set ViewId
+    -- | You can only bring one thing to front at a time.  I used to support
+    -- multiple, but you can only have one focus at a time, and Cmd.focus pairs
+    -- focus with bring to front, so let's be consistent.
+    , _bringToFront :: Maybe ViewId
     -- | If the TrackNum is set, set keyboard focus on that track's title.
     -- Otherwise, focus on the block title.
     , _titleFocus :: Maybe (ViewId, Maybe TrackNum)
@@ -105,10 +108,10 @@ instance Semigroup UiDamage where
     (<>)    (UiDamage v1 b1 t1 r1 bring1 title1 stat1 sd1)
             (UiDamage v2 b2 t2 r2 bring2 title2 stat2 sd2) =
         UiDamage (v1<>v2) (b1<>b2) (Maps.mappend t1 t2) (r1<>r2)
-            (bring1<>bring2) (title1<|>title2) (stat1<>stat2) (sd1||sd2)
+            (bring1 <|> bring2) (title1<|>title2) (stat1<>stat2) (sd1||sd2)
 
 instance Monoid UiDamage where
-    mempty = UiDamage mempty mempty mempty mempty mempty Nothing mempty False
+    mempty = UiDamage mempty mempty mempty mempty Nothing Nothing mempty False
 
 instance Pretty UiDamage where format = Pretty.formatG_
 
@@ -308,7 +311,7 @@ toUi damage = concat
       , Just mbRange <- [Ranges.extract1 range]
       ]
     , map Ruler (Set.toList _rulers)
-    , map (flip View BringToFront) (Set.toList _bringToFront)
+    , map (flip View BringToFront) (maybe [] (:[]) _bringToFront)
     , maybe [] (\(vid, tracknum) -> [View vid (TitleFocus tracknum)])
         _titleFocus
     , [GlobalStatus _globalStatus | _globalStatus /= mempty ]

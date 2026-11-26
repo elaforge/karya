@@ -116,8 +116,9 @@ refreshSelections state updates = concatMap selections viewIds
 -- but cancelling means less work for them and their warnings are more likely
 -- to indicate a real problem.
 cancelUpdates :: [Update.UiUpdate] -> [Update.UiUpdate]
-cancelUpdates updates = map fst $ filter (not . destroyed) $
-    zip updates (drop 1 (List.tails updates))
+cancelUpdates updates =
+    map fst $ filter (not . destroyed) $
+        zip updates (drop 1 (List.tails updates))
     where
     destroyed (update, future) = case update of
         Update.GlobalStatus {} -> False

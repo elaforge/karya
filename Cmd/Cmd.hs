@@ -1433,7 +1433,7 @@ focus :: M m => ViewId -> m ()
 focus viewId = do
     whenM ((== Nothing) <$> Ui.lookupView viewId) $
         Ui.throw $ "Cmd.focus on non-existent view: " <> pretty viewId
-    Ui.damage $ mempty { Update._bringToFront = Set.singleton viewId }
+    Ui.damage $ mempty { Update._bringToFront = Just viewId }
     modify $ \st -> st { stateFocusedView = Just viewId }
 
 getCurrentStep :: M m => m TimeStep.TimeStep

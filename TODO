@@ -1988,6 +1988,8 @@ window management: autotile:
     or left
   - remove ability to drag skeleton height
     . It seems unnecessary.
+    . If I make ruler constant width, I could just make Fl_Tile body into
+      Fl_Group.
   * How about a key to exchange with neighbor window.
   - drag window even when there's no titlebar?
     . Either drag in the track box region, or skel area and remove the track
@@ -2010,9 +2012,9 @@ window management: autotile:
     . Yes, Update._bringToFront and _titleFocus.
       Follow the pattern would be have a _globalStatus Update.
       Possible refactor is to accumulate Updates directly in UiDamage.
-  - Unclear what to do on linux.  Perhaps they all go to logview, which should
-    now tile with the rest.
-    . Or dedicated window that imitates the menubar.
+  - Unclear what to do for global status on linux.  Perhaps they all go to
+    logview, which should now tile with the rest.
+    . Or dedicated window at the top that imitates the menubar.
   * then remove the status bar
     . I'd lose statusColor: Config.statusRoot for root
       DeriveDestinations -> Config.statusIntegrateDestination
