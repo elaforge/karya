@@ -204,7 +204,7 @@ integrateTrack :: Cmd.M m => Korvai.Korvai -> SectionIndex -> Text
 integrateTrack korvai index instrument = do
     key <- Cmd.require "can't get key" $ korvaiKey korvai index instrument
     viewId <- Cmd.getFocusedView
-    trackId <- Create.trackAndResize False viewId 9999
+    trackId <- Create.trackFocus False viewId 9999
     -- This is surely wrong, but I don't know the intended instrument here, and
     -- it can be fixed by hand, and it only happens the first time.
     Ui.setTrackTitle trackId (">" <> instrument)

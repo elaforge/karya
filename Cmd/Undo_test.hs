@@ -121,15 +121,15 @@ test_undo_merge = Git.initialize $ do
         vid = UiTest.defaultViewId
     res1 <- ResponderTest.respondCmd states $ do
         Ui.setNamespace (Id.namespace "oogabooga")
-        Ui.setViewRect vid $ Rect.xywh 40 40 100 100
+        Ui.setViewRect vid $ Rect.xywh 40 40 66 100
         insertEvent 0 "z"
     res2 <- ResponderTest.respondCmd (ResponderTest.resultStates res1)
         Undo.undo
     -- some things aren't affected by undo
     equal (UiTest.eval (eUi res1) (Block.viewRect <$> Ui.getView vid))
-        (Rect.xywh 40 40 100 100)
+        (Rect.xywh 40 40 66 100)
     equal (UiTest.eval (eUi res2) (Block.viewRect <$> Ui.getView vid))
-        (Rect.xywh 40 40 100 100)
+        (Rect.xywh 40 40 66 100)
 
 trackUpdate :: TrackNum -> ScoreTime -> ScoreTime -> Update.DisplayUpdate
 trackUpdate tracknum from to =
@@ -322,6 +322,7 @@ eUpdates = filter (not . isViewUpdate) . ResponderTest.resultUpdates
 
 -- | Filter out \"side effect\" updates that I don't want to test.
 isViewUpdate :: Update.DisplayUpdate -> Bool
-isViewUpdate update = case update of
+isViewUpdate = \case
     Update.Block _ (Update.BlockConfig _) -> True
+    Update.View {} -> True
     _ -> False

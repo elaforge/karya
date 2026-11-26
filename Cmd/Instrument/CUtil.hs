@@ -77,7 +77,6 @@ import qualified Derive.Sig as Sig
 import qualified Instrument.Common as Common
 import qualified Midi.Midi as Midi
 import qualified Perform.Midi.Patch as Patch
-import qualified Perform.NN as NN
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Signal as Signal
 

@@ -41,7 +41,7 @@ module Cmd.Create (
     , spliceAboveAncestors
     , insertBranch
     , insertTrackRight
-    , trackAndResize
+    , trackFocus
     , track
     , trackEvents
     , destroySelectedTracks
@@ -397,7 +397,6 @@ insertBranch :: Cmd.M m => m ()
 insertBranch = do
     (blockId, tracknum, _, _) <- Selection.getInsert
     insertBranchFrom blockId tracknum
-    Views.widthToFit =<< Cmd.getFocusedView
 
 -- | Insert tracks using the given one and its children as a template.  The
 -- effect is to copy the branch below the selection.
@@ -457,16 +456,14 @@ appendTrack = focusedTrack 99999
 focusedTrack :: Cmd.M m => TrackNum -> m TrackId
 focusedTrack tracknum = do
     viewId <- Cmd.getFocusedView
-    trackAndResize True viewId tracknum
+    trackFocus True viewId tracknum
 
--- | Add a new track, and widen the view to make sure it's visible.  Give
--- keyboard focus to the title.  If there's a point selection, move it to
--- the new track too.
-trackAndResize :: Ui.M m => Bool -> ViewId -> TrackNum -> m TrackId
-trackAndResize focus viewId tracknum = do
+-- | Add a new track.  Give keyboard focus to the title.  If there's a point
+-- selection, move it to the new track too.
+trackFocus :: Ui.M m => Bool -> ViewId -> TrackNum -> m TrackId
+trackFocus focus viewId tracknum = do
     blockId <- Ui.blockIdOf viewId
     trackId <- track blockId tracknum "" Events.empty
-    Views.widthToFit viewId
     tracknum <- clipTracknum blockId tracknum
     when focus $ do
         Ui.damage $ mempty
@@ -529,7 +526,6 @@ destroySelectedTracks = do
     (blockId, tracknums, _, _) <- Selection.tracks
     -- Deleting each track will decrease the tracknum of the ones after it.
     mapM_ (destroyTrack blockId) (zipWith (-) tracknums [0..])
-    Views.widthToFit =<< Cmd.getFocusedView
 
 -- | Remove a track from a block.  If that was the only block it appeared in,
 -- delete the underlying track.  Rulers are never deleted automatically.

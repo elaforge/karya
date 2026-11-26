@@ -15,7 +15,6 @@ module Cmd.Views (
     , modifyZoom
     -- * size
     , resizeToFit
-    , widthToFit
     , contentsRect
     , setTrackRect
     -- * util
@@ -77,6 +76,7 @@ modifyZoom viewId modify = do
 -- * size
 
 -- | Resize a window to fit its tracks.
+-- TODO this is just maximizeVertically now.
 resizeToFit :: Cmd.M m => Bool -> ViewId -> m ()
 resizeToFit maximizeVertically viewId = do
     view <- Ui.getView viewId
@@ -91,18 +91,6 @@ resizeToFit maximizeVertically viewId = do
         (Num.clamp (Rect.y screen) (Rect.b screen - Rect.h r) (Rect.y r))
         r
     maxHeight screen r = Rect.xywh r.x screen.y r.w screen.h
-
--- | Expand the view horizontally to to fit all tracks.  Simpler version of
--- 'resizeToFit'.
-widthToFit :: Ui.M m => ViewId -> m ()
-widthToFit viewId = do
-    view <- Ui.getView viewId
-    block <- Ui.getBlock (Block.viewBlock view)
-    -- Rather than going through Block.adjustTrackRect
-    let w = Block.left (Block.viewPadding view)
-            + Num.sum (map Block.displayTrackWidth (Block.blockTracks block))
-    let rect = Block.viewRect view
-    Ui.setViewRect viewId $ Rect.resize w (Rect.h rect) rect
 
 -- | Get the View's Rect, resized to fit its contents at its current zoom.  Its
 -- position is unchanged.

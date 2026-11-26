@@ -622,9 +622,11 @@ modifyView viewId f = do
 
 updateView :: M m => ViewId -> Block.View -> m ()
 updateView viewId view = do
+    mbBefore <- gets (Map.lookup viewId . stateViews)
     unsafeModify $ \st -> st
         { stateViews = Map.adjust (const view) viewId (stateViews st) }
-    damageView viewId
+    -- Make setViewRect cheap if the rect didn't change.
+    when (mbBefore /= Just view) $ damageView viewId
 
 -- * block
 
@@ -692,6 +694,8 @@ blockIdOf viewId = Block.viewBlock <$> getView viewId
 viewsOf :: M m => BlockId -> m (Map ViewId Block.View)
 viewsOf blockId = do
     views <- gets stateViews
+    -- This is a reverse lookup so it's not efficient, but we never have very
+    -- many views.
     pure $ Map.filter ((==blockId) . Block.viewBlock) views
 
 getBlockTitle :: M m => BlockId -> m Text

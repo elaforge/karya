@@ -800,6 +800,7 @@ BlockWindow::BlockWindow(
 {
     this->callback((Fl_Callback *) block_view_window_cb);
     this->resizable(this);
+    // this->set_flag(Fl_Window::NOBORDER);
     // Fl_Double_Window::resize makes explicit resize()s set size_range to the
     // given size, and then the system won't let me make it any bigger.
     // Explicitly setting it to some big number that fits in a short seems

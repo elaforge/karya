@@ -27,9 +27,9 @@ import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Tree as Tree
 
+import qualified Util.Lists as Lists
 import qualified Util.Log as Log
 import qualified Util.Rect as Rect
-import qualified Util.Lists as Lists
 import qualified Util.Trees as Trees
 
 import qualified Cmd.Cmd as Cmd
@@ -184,8 +184,8 @@ clipTo blockId end = do
 collapseChildren :: Ui.M m => BlockId -> TrackId -> m ()
 collapseChildren blockId trackId = do
     children <- TrackTree.getChildrenOf blockId trackId
-    forM_ children $ \track -> Ui.addTrackFlag
-        blockId (Ui.trackTracknum track) Block.Collapse
+    forM_ children $ \track ->
+        Ui.addTrackFlag blockId (Ui.trackTracknum track) Block.Collapse
 
 -- | Expand all collapsed children of this track.  Tracks that were merged
 -- when they were collapsed will be left merged.
@@ -194,10 +194,8 @@ expandChildren blockId trackId = do
     children <- TrackTree.getChildrenOf blockId trackId
     merged <- mconcatMap Block.trackMerged . Block.blockTracks
         <$> Ui.getBlock blockId
-    forM_ children $ \track ->
-        when (Set.member (Ui.trackId track) merged) $
-            Ui.removeTrackFlag
-                blockId (Ui.trackTracknum track) Block.Collapse
+    forM_ children $ \track -> when (Set.member (Ui.trackId track) merged) $
+        Ui.removeTrackFlag blockId (Ui.trackTracknum track) Block.Collapse
 
 -- * merge blocks
 

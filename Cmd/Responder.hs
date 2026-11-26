@@ -443,7 +443,7 @@ runSyncStatus = do
     rstate <- Monad.State.get
     result <- runContinue False "sync_status" $ Left $ do
         SyncKeycaps.update
-        Internal.syncStatus (rstateUiFrom rstate) (rstateCmdFrom rstate)
+        Internal.syncComputed (rstateUiFrom rstate) (rstateCmdFrom rstate)
             (rstateUiDamage rstate)
     whenJust result $ \(_, uiState, cmdState) -> Monad.State.modify $ \st ->
         st { rstateUiTo = uiState, rstateCmdTo = cmdState }

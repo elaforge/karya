@@ -2047,7 +2047,15 @@ window management:
       . It already does it for add track
       . Because Create.trackAndWiden
       . Use Views.resizeToFit True instead
-    - resize when collapse or expand tracks
+    * resize when collapse or expand tracks
+      . I can do a manual resize whenever something changes width, but to
+        be universal it seems like I should do it at a lower level.
+      . Say a diff to update window width for changes in display track width.
+      . I think I'll want this anyway for tiling?
+    - if resize is consistent, I can remove the horizontal scroll
+      . But do I really want this?  I'll have to do more collapsing to fit
+        things.
+    - hard to click on collapsed tracks to expand them
     * make tiler agree with OS
       . It doesn't account for titlebar: view->decorated_h() - view->h()
       . That's wrong, because tiler doesn't do vertical at all.
@@ -2064,14 +2072,13 @@ window management:
         But if I want to tile vertically, I'd have to give it space to avoid
         overlap.
       . But I think I'll be removing it first.
-    - resize when dragging track dividers?
+    * resize when dragging track dividers?
       . But just like dragging windows, ultimately I think I don't want to
         have to do this manually?
     - retile when dragging windows?
       . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
-      . To avoid feedback loop, ensure a tile that has no effect emits
-        nothing.
       . This means tile must agree with OS or they will fight.
+    - retile in Internal.syncViewWidths?
   - If I want auto sizes, I should route all track creation and deletion
     through Create functions that do it automatically.
   End goal:
@@ -2098,6 +2105,10 @@ window management:
       auto-size to work with wrapped words.
     . I think the blank space on the right is useless.
       Also I almost never want horizontal scrolling.
+    . set_flag(Fl_Window::NOBORDER);
+    Works but need ways to:
+      - close window
+      - move windows, either drag or key to swap with neighbors
   . all the window management is fussy.  I'd like more like automatic tiling,
     e.g. window expands automatically and retiles.
     . Also if I can automatically adjust track width.  That's more tricky

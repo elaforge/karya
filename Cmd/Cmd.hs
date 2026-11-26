@@ -654,8 +654,8 @@ data Saved = Saved
 -- not significantly changed, or because it was just loaded.
 data SavedState
     -- | Just loaded from a file.  This is almost like SavedChanges, except
-    -- that it's required so 'Cmd.Internal.syncStatus' can tell the difference
-    -- between the state changing because it was just loaded (set to
+    -- that it's required so 'Cmd.Internal.syncComputed' can tell the
+    -- difference between the state changing because it was just loaded (set to
     -- SavedChanges) and changing due to an edit (set to UnsavedChanges).
     = JustLoaded
     | UnsavedChanges

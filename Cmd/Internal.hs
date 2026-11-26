@@ -10,7 +10,7 @@ module Cmd.Internal (
     handleUnsynced
     , updateUiState
     , setStyle
-    , syncStatus
+    , syncComputed
     , defaultSelectionHooks
     , syncZoomStatus
     , canCheckpoint
@@ -25,6 +25,7 @@ import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
 import qualified Util.Lists as Lists
+import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
 import qualified Util.Rect as Rect
 import qualified Util.Texts as Texts
@@ -158,8 +159,8 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
 unsyncedUiUpdates _ = pure Cmd.Continue
 
 setScreen :: Int -> Int -> Rect.Rect -> [Rect.Rect] -> [Rect.Rect]
-setScreen screen screens rect = take screens
-    . Lists.updateAt Rect.empty screen (const adjusted)
+setScreen screen screens rect =
+    take screens . Lists.updateAt Rect.empty screen (const adjusted)
     where
     -- Subtract out windowDecorationH because it's unusable space.
     adjusted = Rect.xywh
@@ -288,9 +289,10 @@ trackBg track
 
 -- * sync
 
--- | This is called after every non-failing cmd.
-syncStatus :: Ui.State -> Cmd.State -> Update.UiDamage -> Cmd.CmdId Cmd.Status
-syncStatus uiFrom cmdFrom damage = do
+-- | Sync computed state, derived from other state changes.  This is called
+-- after every non-failing cmd.
+syncComputed :: Ui.State -> Cmd.State -> Update.UiDamage -> Cmd.CmdId Cmd.Status
+syncComputed uiFrom cmdFrom damage = do
     uiTo <- Ui.get
     Cmd.modify $ updateSaved damage uiFrom uiTo
     cmdTo <- Cmd.get
@@ -308,6 +310,7 @@ syncStatus uiFrom cmdFrom damage = do
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     runSelectionHooks (mapMaybe selectionUpdate updates)
     -- forM_ (newViews ++ mapMaybe zoomUpdate updates) syncZoomStatus
+    syncViewWidths damage
     pure Cmd.Continue
     where
     isCreateView (Update.View viewId Update.CreateView) = Just viewId
@@ -346,6 +349,32 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
     where
     prev = Cmd.histLastCommit $ Cmd.stateHistoryConfig cmdState
 
+-- ** view widths
+
+-- | Make all views fit their tracks.
+syncViewWidths :: Update.UiDamage -> Cmd.CmdId ()
+syncViewWidths damage = do
+    views <- Ui.gets Ui.stateViews
+    -- TODO since I run this continually, I have to account for doesn't fit on
+    -- screen.  Eventually this should invoke a retile and vertical maximize.
+    mapM_ update $ damagedViewsIds views damage
+    where
+    update viewId = do
+        view <- Ui.getView viewId
+        block <- Ui.getBlock (Block.viewBlock view)
+        let ws = map Block.displayTrackWidth $ Block.blockTracks block
+        let width = Block.left (Block.viewPadding view) + Num.sum ws
+        let rect = Block.viewRect view
+        Ui.setViewRect viewId $ Rect.resize width rect.h rect
+
+damagedViewsIds :: Map ViewId Block.View -> Update.UiDamage -> Set ViewId
+damagedViewsIds views damage =
+    damage._views <> Set.fromList
+        [ viewId
+        | (viewId, view) <- Map.toList views
+        , Set.member (Block.viewBlock view) damage._blocks
+        ]
+
 -- ** hooks
 
 -- | 'runSelectionHooks' runs these.  The idea was that it can be extended
@@ -356,7 +385,7 @@ defaultSelectionHooks =
     , mapM_ (syncSelectionControl . snd)
     ]
 
--- | These run on each selection change and focus change, via 'syncStatus'.
+-- | These run on each selection change and focus change, via 'syncComputed'.
 runSelectionHooks :: [(ViewId, Maybe Sel.Selection)] -> Cmd.CmdId ()
 runSelectionHooks [] = pure ()
 runSelectionHooks sels = do
