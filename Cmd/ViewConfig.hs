@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Cmds related to view level state.
 module Cmd.ViewConfig (
     -- * zoom
@@ -15,6 +16,7 @@ module Cmd.ViewConfig (
     -- * resize
     , setSuggestedTrackWidths
     -- * window management
+    , swapNeighbor
     , fitRects
     , cornersOf
     -- ** focus
@@ -174,6 +176,20 @@ setSuggestedTrackWidths viewId = do
 
 -- * window management
 
+swapNeighbor :: Cmd.M m => Bool -> m ()
+swapNeighbor east = do
+    viewId1 <- Cmd.getFocusedView
+    viewId2 <- Cmd.abortUnless
+        =<< viewDirection viewId1 (if east then East else West)
+    swapViews viewId1 viewId2
+
+swapViews :: Ui.M m => ViewId -> ViewId -> m ()
+swapViews viewId1 viewId2 = do
+    rect1 <- Block.viewRect <$> Ui.getView viewId1
+    rect2 <- Block.viewRect <$> Ui.getView viewId2
+    Ui.setViewRect viewId1 $ Rect.place rect2.x rect2.y rect1
+    Ui.setViewRect viewId2 $ Rect.place rect1.x rect1.y rect2
+
 -- If a window significantly overlaps its left neighbor, and is a certain
 -- distance below it, then shorten the neighbor and line up to the neigbor's
 -- left edge.
@@ -258,17 +274,22 @@ data Direction = North | South | East | West deriving (Show)
 
 moveFocus :: Cmd.M m => Direction -> m ()
 moveFocus dir = do
+    viewId <- Cmd.getFocusedView
+    whenJustM (viewDirection viewId dir) Cmd.focus
+
+-- | Find the next view in this direction, if any.
+viewDirection :: Ui.M m => ViewId -> Direction -> m (Maybe ViewId)
+viewDirection viewId dir = do
     rects <- Ui.gets $
         map (second Block.viewRect) . Map.toList . Ui.stateViews
-    focused <- Block.viewRect <$> (Ui.getView =<< Cmd.getFocusedView)
-    let getRects cmp f = Lists.sortOn snd $ filter ((`cmp` f focused) . snd) $
-            map (second f) rects
-    let next = case dir of
-            East -> Lists.head $ getRects (>) Rect.x
-            West -> Lists.last $ getRects (<) Rect.x
-            South -> Lists.head $ getRects (>) Rect.y
-            North -> Lists.last $ getRects (<) Rect.y
-    whenJust next $ Cmd.focus . fst
+    focused <- Block.viewRect <$> Ui.getView viewId
+    let getRects cmp f = fmap fst $ Lists.sortOn snd $
+            filter ((`cmp` f focused) . snd) $ map (second f) rects
+    pure $ case dir of
+        East -> Lists.head $ getRects (>) Rect.x
+        West -> Lists.last $ getRects (<) Rect.x
+        South -> Lists.head $ getRects (>) Rect.y
+        North -> Lists.last $ getRects (<) Rect.y
 
 -- * create views
 

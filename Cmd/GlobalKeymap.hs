@@ -350,14 +350,12 @@ viewConfigBindings = concat
     , secondaryChar '`' "cycle focus forward" (ViewConfig.cycleFocus True)
     , bindKey [SecondaryCommand, Shift] (Key.Char '`') "cycle focus backward"
         (ViewConfig.cycleFocus False)
-    , secondaryChar 'H' "block focus left" $
+    , secondaryChar 'h' "focus left" $
         ViewConfig.moveFocus ViewConfig.West
-    , secondaryChar 'J' "block focus down" $
-        ViewConfig.moveFocus ViewConfig.South
-    , secondaryChar 'K' "block focus up" $
-        ViewConfig.moveFocus ViewConfig.North
-    , secondaryChar 'L' "block focus right" $
+    , secondaryChar 'l' "focus right" $
         ViewConfig.moveFocus ViewConfig.East
+    , secondaryChar 'H' "swap left" $ ViewConfig.swapNeighbor False
+    , secondaryChar 'L' "swap right" $ ViewConfig.swapNeighbor True
     , secondaryChar 'W' "close view" $ Ui.destroyView =<< Cmd.getFocusedView
 
     , secondaryChar 'f' "scroll advance" $ ViewConfig.scrollPages 0.75

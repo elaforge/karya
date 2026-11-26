@@ -1988,7 +1988,7 @@ window management: autotile:
     or left
   - remove ability to drag skeleton height
     . It seems unnecessary.
-  - How about a key to exchange with neighbor window.
+  * How about a key to exchange with neighbor window.
   - drag window even when there's no titlebar?
     . Either drag in the track box region, or skel area and remove the track
       selection, which I never use.
