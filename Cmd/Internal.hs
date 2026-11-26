@@ -232,9 +232,7 @@ uiUpdateState ctx viewId = \case
             updateInput (Block.viewBlock view) text
             pure Cmd.Done
     -- UiMsg.UpdateTimeScroll {} -> syncZoomStatus viewId
-    UiMsg.UpdateClose -> do
-        Ui.destroyView viewId
-        pure Cmd.Done
+    UiMsg.UpdateClose -> Views.close viewId >> pure Cmd.Done
     _ -> pure Cmd.Done
     where
     updateInput blockId text = case maybeTracknum of

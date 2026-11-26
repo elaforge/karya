@@ -21,7 +21,6 @@ module Cmd.ViewConfig (
     , cornersOf
     -- ** focus
     , cycleFocus
-    , Direction(..)
     , moveFocus
     -- * create views
     , viewsCovering
@@ -180,7 +179,7 @@ swapNeighbor :: Cmd.M m => Bool -> m ()
 swapNeighbor east = do
     viewId1 <- Cmd.getFocusedView
     viewId2 <- Cmd.abortUnless
-        =<< viewDirection viewId1 (if east then East else West)
+        =<< Views.direction viewId1 (if east then Views.East else Views.West)
     swapViews viewId1 viewId2
 
 swapViews :: Ui.M m => ViewId -> ViewId -> m ()
@@ -269,27 +268,10 @@ cycleFocus forward = do
         next : _ -> Cmd.focus next
         [] -> whenJust (Lists.head viewIds) Cmd.focus
 
--- | Right and Left would clash with Either.
-data Direction = North | South | East | West deriving (Show)
-
-moveFocus :: Cmd.M m => Direction -> m ()
+moveFocus :: Cmd.M m => Views.Direction -> m ()
 moveFocus dir = do
     viewId <- Cmd.getFocusedView
-    whenJustM (viewDirection viewId dir) Cmd.focus
-
--- | Find the next view in this direction, if any.
-viewDirection :: Ui.M m => ViewId -> Direction -> m (Maybe ViewId)
-viewDirection viewId dir = do
-    rects <- Ui.gets $
-        map (second Block.viewRect) . Map.toList . Ui.stateViews
-    focused <- Block.viewRect <$> Ui.getView viewId
-    let getRects cmp f = fmap fst $ Lists.sortOn snd $
-            filter ((`cmp` f focused) . snd) $ map (second f) rects
-    pure $ case dir of
-        East -> Lists.head $ getRects (>) Rect.x
-        West -> Lists.last $ getRects (<) Rect.x
-        South -> Lists.head $ getRects (>) Rect.y
-        North -> Lists.last $ getRects (<) Rect.y
+    whenJustM (Views.direction viewId dir) Cmd.focus
 
 -- * create views
 

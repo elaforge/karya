@@ -6,8 +6,12 @@
 -- | Lower level 'Block.View' utilities.  Specifically, this has support for
 -- "Cmd.ViewConfig" and "Cmd.Create", so they don't have to import each other.
 module Cmd.Views (
+    -- * open / close
+    close
+    , Direction(..)
+    , direction
     -- * zoom
-    zoomToRuler
+    , zoomToRuler
     , zoomFactor
     , setZoom
     , setTimeOffset
@@ -19,8 +23,12 @@ module Cmd.Views (
     -- * util
     , blockEnd
 ) where
+import qualified Data.Map as Map
+
+import qualified Util.Lists as Lists
 import qualified Util.Num as Num
 import qualified Util.Rect as Rect
+
 import qualified Cmd.Cmd as Cmd
 import qualified Ui.Block as Block
 import qualified Ui.ScoreTime as ScoreTime
@@ -30,6 +38,41 @@ import qualified Ui.Zoom as Zoom
 import           Global
 import           Types
 
+
+-- * open / close
+
+close :: Cmd.M m => ViewId -> m ()
+close viewId = do
+    mbFocus <- Cmd.lookupFocusedView
+    -- Try to find a new place to focus.  Look to the east first, because
+    -- tiling will make that window replace the removed one.
+    whenJust mbFocus $ \focus -> when (viewId == focus) $ do
+        mbNewFocus <- (<|>)
+            <$> direction focus East
+            <*> direction focus West
+        whenJust mbNewFocus Cmd.focus
+    Ui.destroyView viewId
+
+-- | Direction on the screen.  Right and Left would clash with Either.
+--
+-- TODO now that I do automatic horizontal tiling, North and South are
+-- obsolete.  I'll keep them for the moment, perhaps someday I'll try
+-- vertical tiling.
+data Direction = North | South | East | West deriving (Show)
+
+-- | Find the next view in this direction, if any.
+direction :: Ui.M m => ViewId -> Direction -> m (Maybe ViewId)
+direction viewId dir = do
+    rects <- Ui.gets $
+        map (second Block.viewRect) . Map.toList . Ui.stateViews
+    focused <- Block.viewRect <$> Ui.getView viewId
+    let getRects cmp f = fmap fst $ Lists.sortOn snd $
+            filter ((`cmp` f focused) . snd) $ map (second f) rects
+    pure $ case dir of
+        East -> Lists.head $ getRects (>) Rect.x
+        West -> Lists.last $ getRects (<) Rect.x
+        South -> Lists.head $ getRects (>) Rect.y
+        North -> Lists.last $ getRects (<) Rect.y
 
 -- * zoom
 

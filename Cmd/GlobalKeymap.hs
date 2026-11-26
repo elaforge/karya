@@ -56,9 +56,8 @@ import qualified Cmd.Edit as Edit
 import qualified Cmd.Factor as Factor
 import qualified Cmd.Keymap as Keymap
 import           Cmd.Keymap
-    (SimpleMod(..), bindClick, bindDrag, bindKey, bindKeyStatus,
-     bindRepeatable, commandChar, plainChar, plainKey, secondaryChar,
-     shiftChar)
+    (SimpleMod(..), bindClick, bindDrag, bindKey, bindKeyStatus, bindRepeatable,
+     commandChar, plainChar, plainKey, secondaryChar, shiftChar)
 import qualified Cmd.PhysicalKey as PhysicalKey
 import qualified Cmd.PitchTrack as PitchTrack
 import qualified Cmd.Play as Play
@@ -70,6 +69,7 @@ import qualified Cmd.TimeStep as TimeStep
 import qualified Cmd.Track as Track
 import qualified Cmd.Undo as Undo
 import qualified Cmd.ViewConfig as ViewConfig
+import qualified Cmd.Views as Views
 
 import qualified Derive.Scale as Scale
 import qualified Ui.Block as Block
@@ -350,13 +350,11 @@ viewConfigBindings = concat
     , secondaryChar '`' "cycle focus forward" (ViewConfig.cycleFocus True)
     , bindKey [SecondaryCommand, Shift] (Key.Char '`') "cycle focus backward"
         (ViewConfig.cycleFocus False)
-    , secondaryChar 'h' "focus left" $
-        ViewConfig.moveFocus ViewConfig.West
-    , secondaryChar 'l' "focus right" $
-        ViewConfig.moveFocus ViewConfig.East
+    , secondaryChar 'h' "focus left" $ ViewConfig.moveFocus Views.West
+    , secondaryChar 'l' "focus right" $ ViewConfig.moveFocus Views.East
     , secondaryChar 'H' "swap left" $ ViewConfig.swapNeighbor False
     , secondaryChar 'L' "swap right" $ ViewConfig.swapNeighbor True
-    , secondaryChar 'W' "close view" $ Ui.destroyView =<< Cmd.getFocusedView
+    , secondaryChar 'W' "close view" $ Views.close =<< Cmd.getFocusedView
 
     , secondaryChar 'f' "scroll advance" $ ViewConfig.scrollPages 0.75
     , secondaryChar 'b' "scroll rewind" $ ViewConfig.scrollPages (-0.75)

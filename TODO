@@ -1984,7 +1984,7 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
-  - ^W closes windows but should put focus on the next window to the right,
+  * ^W closes windows but should put focus on the next window to the right,
     or left
   - remove ability to drag skeleton height
     . It seems unnecessary.
