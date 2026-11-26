@@ -503,21 +503,20 @@ prepareSustain :: Bool -> ScoreTime -> (Maybe Bool, Bool)
     -> Types.Orientation -> (ScoreTime, ScoreTime)
     -> (Maybe ((Bool, Bool), (ScoreTime, ScoreTime)),
         Maybe ((Bool, Bool), (ScoreTime, ScoreTime)))
-prepareSustain hasPrepare noteDur (maybeInitial, final) orient
-        (start, end) =
+prepareSustain hasPrepare noteDur (maybeInitial, final) orient (start, end) =
     (sustain, prepare)
     where
     sustain
-        | hasSustain =
-            Just ((initial, if hasPrepare then False else final),
-                (start, sustainEnd))
+        | hasSustain = Just
+            ( (initial, if hasPrepare then False else final)
+            , (start, sustainEnd)
+            )
         | otherwise = Nothing
         where
         initial = fromMaybe (orient == Types.Positive) maybeInitial
         sustainEnd = end - if hasPrepare then prepareDur else 0
     prepare
-        | hasPrepare =
-            Just ((True, final), (end - prepareDur, end))
+        | hasPrepare = Just ((True, final), (end - prepareDur, end))
         | otherwise = Nothing
     dur = end - start
     -- False if all the time is taken up by the prepare.
@@ -525,8 +524,7 @@ prepareSustain hasPrepare noteDur (maybeInitial, final) orient
     -- is so I can use a 'nt>' for just prepare but line it up on the beat.
     -- I don't actually need this if I expect a plain 'nt>' to be negative.
     hasSustain = not hasPrepare
-        || (dur > prepareDur1
-            || dur > prepareDur && maybeInitial == Just True)
+        || (dur > prepareDur1 || dur > prepareDur && maybeInitial == Just True)
     prepareDur = noteDur * 3
     prepareDur1 = noteDur * 4
 
@@ -537,8 +535,7 @@ inferPrepare :: Derive.PassedArgs a -> Maybe Bool
 inferPrepare _ (Just False) = pure Nothing
 inferPrepare args (Just True) = Args.lookupNextPitch args
 inferPrepare args Nothing
-    | Args.nextStart args /= Just (Event.max (Args.event args)) =
-        pure Nothing
+    | Args.nextStart args /= Just (Event.max (Args.event args)) = pure Nothing
     | otherwise = Args.lookupNextPitch args
 
 gangsaNorot :: NorotStyle -> Pasang ScoreT.Instrument

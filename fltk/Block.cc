@@ -833,16 +833,24 @@ BlockWindow::resize(int x, int y, int w, int h)
     //
     // Except that the mechanism fltk works doesn't work for fvwm, so I hope
     // you don't use fvwm and window decorations.
-    static int titlebar = this->decorated_h() - this->h();
+    const static int titlebar = this->decorated_h() - this->h();
+
     // TODO: work around reentrant resize bug in fltk, fixed at fltk 7e484c6.
     static int reentrant;
     reentrant++;
     int sx, sy, sw, sh;
     Fl::screen_work_area(sx, sy, sw, sh, x, y);
 
-    y = std::max(y, sy + titlebar);
-    // Don't make the window taller than will fit on the screen.
-    h = std::min(h, sh - titlebar);
+    // fltk resize doesn't incorporate the titlebar height.  So I can't
+    // position above that, and can't resize larger than the screen.
+    if (y < sy + titlebar) {
+        DEBUG("y < sy + titlebar: " << y << " < " << sy << " + " << titlebar);
+        y = sy + titlebar;
+    }
+    if (h > sh - titlebar) {
+        DEBUG("h > sh - titlebar: " << h << " > " << sh << " - " << titlebar);
+        h = sh - titlebar;
+    }
 
     Fl_Double_Window::resize(x, y, w, h);
     // When Fl_Double_Window::resize is called externally (so not from the OS),

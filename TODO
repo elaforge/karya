@@ -120,6 +120,14 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - when rerendering im, sometimes I get logs like:
+    . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
+    . First, eleminate the double line number thing.
+    . Then, what causes this?
+  - when doing aliased reyong parts like
+    `>r1 = v=1 | pan = -.4` and `alias: r1 = r`, inst transformer `>r` doesn't
+    apply, so how can I do a realize-reyong?
+    . I wound up doing it in GLOBAL, is that the proper way?
   * sampler: I think Drum.naturalNn is broken?
     . Shouldn't it be Maybe per articulation to say which ones change with
       pitch?
@@ -2039,26 +2047,31 @@ window management:
       . It already does it for add track
       . Because Create.trackAndWiden
       . Use Views.resizeToFit True instead
-    - make tiler agree with OS
-      . viewRect and set_size use FLTK's client-area coordinates, which don't
-        include the titlebar.
-      . horizontalTileRects puts windows at Rect.y screen, the top of
-        Fl::screen_work_area (just below the menu bar).
-      . BlockWindow::resize then clamps y to sy + titlebar
-        and h to sh - titlebar.
-    - auto tile, when windows change size or position, automatically retile
+    - resize when collapse or expand tracks
+    * make tiler agree with OS
+      . It doesn't account for titlebar: view->decorated_h() - view->h()
+      . That's wrong, because tiler doesn't do vertical at all.
+      . screen (0, 33, w, 1084)
+        rect   (0, 33, w, 1052)
+        maxH   1062
+      . Config.windowDecorationH was wrong, 22 instead of 32.  This probably
+        changes across OS releases.
+      . I could include it in msg_resize to remove the hardcoding, but I'd
+        like to remove it entirely.
+      . Currently hardcoded to the top of the screen, by just subtracting it
+        from the screen top.
+      . Actually that's not wrong because the limit only applies to the top.
+        But if I want to tile vertically, I'd have to give it space to avoid
+        overlap.
+      . But I think I'll be removing it first.
+    - resize when dragging track dividers?
+      . But just like dragging windows, ultimately I think I don't want to
+        have to do this manually?
+    - retile when dragging windows?
       . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
       . To avoid feedback loop, ensure a tile that has no effect emits
         nothing.
       . This means tile must agree with OS or they will fight.
-      I think I don't need to do this on drags, what if I just do on:
-        . Create window (already, it goes to right?)
-        . Delete window
-        . Window width changes due to add track, collapse track, etc.
-    - auto width for windows.  Like continual Views.resizeToFit
-      . Happens every time something would change the width, like collapse or
-        track width change.
-      . Maybe fltk should send an update for it?
   - If I want auto sizes, I should route all track creation and deletion
     through Create functions that do it automatically.
   End goal:

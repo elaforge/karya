@@ -408,7 +408,7 @@ viewLeftPadding = #const Config::Block::sb_size
 windowDecorationH :: Int
 windowDecorationH = case platform of
     Linux -> 0
-    Mac -> 22
+    Mac -> 32
 
 -- * fonts
 

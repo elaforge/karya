@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Lower level 'Block.View' utilities.  Specifically, this has support for
 -- "Cmd.ViewConfig" and "Cmd.Create", so they don't have to import each other.
 module Cmd.Views (
@@ -22,7 +23,6 @@ module Cmd.Views (
 ) where
 import qualified Util.Num as Num
 import qualified Util.Rect as Rect
-import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Ui.Block as Block
 import qualified Ui.ScoreTime as ScoreTime
@@ -90,9 +90,7 @@ resizeToFit maximizeVertically viewId = do
         (Num.clamp (Rect.x screen) (Rect.r screen - Rect.w r) (Rect.x r))
         (Num.clamp (Rect.y screen) (Rect.b screen - Rect.h r) (Rect.y r))
         r
-    maxHeight screen r = Rect.xywh
-        (Rect.x r) (Rect.y screen)
-        (Rect.w r) (Rect.h screen - Config.windowDecorationH)
+    maxHeight screen r = Rect.xywh r.x screen.y r.w screen.h
 
 -- | Expand the view horizontally to to fit all tracks.  Simpler version of
 -- 'resizeToFit'.

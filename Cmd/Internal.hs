@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE CPP #-}
 -- | Internal Cmds, that keep bits of Cmd.State up to date that everyone else
 -- relies on.
@@ -138,9 +139,6 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
                     setScreen screen screens rect (Cmd.stateScreens st)
                 }
             pure Cmd.Done
-            where
-            setScreen screen screens rect = take screens
-                . Lists.updateAt Rect.empty screen (const rect)
         UiMsg.UiUpdate _ (UiMsg.UpdateInput {}) -> do
             -- The floating input sends its UpdateInput when it closes, so this
             -- implicitly means turn off stateFloatingInput.  TODO It's a bit
@@ -158,6 +156,15 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
         -- 'recordKeys'.
         _ -> pure Cmd.Continue
 unsyncedUiUpdates _ = pure Cmd.Continue
+
+setScreen :: Int -> Int -> Rect.Rect -> [Rect.Rect] -> [Rect.Rect]
+setScreen screen screens rect = take screens
+    . Lists.updateAt Rect.empty screen (const adjusted)
+    where
+    -- Subtract out windowDecorationH because it's unusable space.
+    adjusted = Rect.xywh
+        rect.x (rect.y + Config.windowDecorationH)
+        rect.w (rect.h - Config.windowDecorationH)
 
 -- | Subset of unsyncedUiUpdates that operates on Ui.State.
 --

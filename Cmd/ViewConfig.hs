@@ -258,8 +258,7 @@ horizontalTile :: Cmd.M m => m ()
 horizontalTile = mapM_ (uncurry tileScreen) =<< windowsByScreen
     where
     tileScreen screen viewRects =
-        zipWithM_ Ui.setViewRect viewIds $
-            horizontalTileRects screen rects
+        zipWithM_ Ui.setViewRect viewIds $ horizontalTileRects screen rects
         where (viewIds, rects) = unzip (Lists.sortOn (Rect.x . snd) viewRects)
 
 windowsByScreen :: Cmd.M m => m [(Rect.Rect, [(ViewId, Rect.Rect)])]
