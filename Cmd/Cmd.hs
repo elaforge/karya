@@ -593,6 +593,10 @@ data State = State
     -- one, if a default is needed, though normally views should show up next
     -- to other views.
     , stateScreens :: [Rect.Rect]
+    -- | The rect of each view after the last 'Cmd.Internal.syncViews'.  Views
+    -- that differ from this have been moved, resized, created, or destroyed,
+    -- and their screens need to be retiled.
+    , stateTiled :: Map ViewId Rect.Rect
     -- | Just indicates that the keycaps window is open.  The window is global,
     -- stored in "Ui.PtrMap", so I don't need to store it here.
     , stateKeycaps :: Maybe KeycapsState
@@ -740,6 +744,7 @@ initialState config = State
     , stateMouseContext = Nothing
     , stateFocusedView = Nothing
     , stateScreens = []
+    , stateTiled = mempty
     , stateKeycaps = Nothing
     , stateKeycapsUpdate = Nothing
     , stateGlobalStatus = Map.empty
@@ -1359,12 +1364,17 @@ modifyPlayState f = modify $ \st -> st { statePlay = f (statePlay st) }
 getScreen :: M m => Maybe (Int, Int) -> m Rect.Rect
 getScreen mbPoint = do
     screens <- gets stateScreens
+    pure $ case (mbPoint, screens) of
+        (Nothing, screen : _) -> screen
+        _ -> screenOf screens $ fromMaybe (0, 0) mbPoint
+
+screenOf :: [Rect.Rect] -> (Int, Int) -> Rect.Rect
+screenOf screens point =
+    fromMaybe dummy $ Lists.minimumOn (Rect.distance point) screens
+    where dummy = Rect.xywh 0 0 800 600
     -- There are no screens yet during setup, so pick something somewhat
     -- reasonable so windows don't all try to crunch themselves down to
     -- nothing.
-    pure $ fromMaybe (Rect.xywh 0 0 800 600) $ case mbPoint of
-        Nothing -> Lists.head screens
-        Just point -> Lists.minimumOn (Rect.distance point) screens
 
 lookupPerformance :: M m => BlockId -> m (Maybe Performance)
 lookupPerformance blockId =

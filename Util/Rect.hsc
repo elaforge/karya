@@ -9,6 +9,7 @@ module Util.Rect (
     -- * access
     , x, y, w, h, r, b
     , upperLeft, lowerLeft, upperRight, lowerRight
+    , center
 
     -- * constructor
     , xywh, empty
@@ -47,6 +48,8 @@ lowerLeft rect = (x rect, b rect)
 upperRight rect = (r rect, y rect)
 lowerRight rect = (r rect, b rect)
 
+center :: Rect -> Point
+center rect = (x rect + w rect `div` 2, y rect + h rect `div` 2)
 
 -- * constructor
 

@@ -2075,11 +2075,11 @@ window management:
     * resize when dragging track dividers?
       . But just like dragging windows, ultimately I think I don't want to
         have to do this manually?
-    - retile when dragging windows?
+    * retile when dragging windows?
       . Fire off ViewConfig.horizontalTile on UiMsg.UpdateViewResize
       . This means tile must agree with OS or they will fight.
-    - retile in Internal.syncViewWidths?
-  - If I want auto sizes, I should route all track creation and deletion
+    * retile in Internal.syncViewWidths?
+  / If I want auto sizes, I should route all track creation and deletion
     through Create functions that do it automatically.
   End goal:
     . Tiled decorationless windows, can drag to rearrange or use keys.
@@ -2118,14 +2118,13 @@ window management:
       I could write it myself internally, but I'll also want a terminal,
       and possibly logview and instrument browser.
     . Could still do it internally, if I embed a terminal emulator.
-  - automatic window placement
+  * automatic window placement
     . I can just do full vertical
   - How about a key to exchange with neighbor window.
   - automatic window width, no horizontal scroll or blank space
   - automatic track widths
     . Solve setSuggestedTrackWidths, and make it work with wrapped
     . Or have a key to bump track width?
-
   - ViewConfig.setSuggestedTrackWidths is too conservative
     . Ultimately, I'd like it to be all automatic, and propagate to window
       width, and propagate to tiling.

@@ -8,9 +8,7 @@ import qualified Data.Text as Text
 import qualified System.Directory as Directory
 
 import qualified Util.Git as Git
-import qualified Util.Rect as Rect
 import qualified Util.Test.Testing as Testing
-
 import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.CmdTest as CmdTest
@@ -27,10 +25,11 @@ import qualified Ui.Sel as Sel
 import qualified Ui.Ui as Ui
 import qualified Ui.UiTest as UiTest
 import qualified Ui.Update as Update
+import qualified Ui.Zoom as Zoom
 
-import Global
-import Types
-import Util.Test
+import           Global
+import           Types
+import           Util.Test
 
 
 test_undo :: Test
@@ -121,15 +120,15 @@ test_undo_merge = Git.initialize $ do
         vid = UiTest.defaultViewId
     res1 <- ResponderTest.respondCmd states $ do
         Ui.setNamespace (Id.namespace "oogabooga")
-        Ui.setViewRect vid $ Rect.xywh 40 40 66 100
+        Ui.modifyZoom vid $ const $ Zoom.Zoom 0 42
         insertEvent 0 "z"
     res2 <- ResponderTest.respondCmd (ResponderTest.resultStates res1)
         Undo.undo
     -- some things aren't affected by undo
-    equal (UiTest.eval (eUi res1) (Block.viewRect <$> Ui.getView vid))
-        (Rect.xywh 40 40 66 100)
-    equal (UiTest.eval (eUi res2) (Block.viewRect <$> Ui.getView vid))
-        (Rect.xywh 40 40 66 100)
+    equal (UiTest.eval (eUi res1) (Block.viewZoom <$> Ui.getView vid))
+        (Zoom.Zoom 0 42)
+    equal (UiTest.eval (eUi res2) (Block.viewZoom <$> Ui.getView vid))
+        (Zoom.Zoom 0 42)
 
 trackUpdate :: TrackNum -> ScoreTime -> ScoreTime -> Update.DisplayUpdate
 trackUpdate tracknum from to =

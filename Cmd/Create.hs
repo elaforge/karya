@@ -627,5 +627,6 @@ findHoles rects screen = case Ranges.extract ranges of
     where
     ranges = Ranges.invert (extent screen) $ Ranges.ranges $
         map (extent . Rect.intersection screen) $
+        -- TODO should use same thing as Cmd.screenOf
         filter (Rect.overlaps screen) rects
     extent r = (r.x, Rect.r r)

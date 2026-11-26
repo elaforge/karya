@@ -17,8 +17,6 @@ module Cmd.ViewConfig (
     -- * window management
     , fitRects
     , cornersOf
-    , horizontalTile
-    , horizontalTileRects
     -- ** focus
     , cycleFocus
     , Direction(..)
@@ -30,14 +28,11 @@ module Cmd.ViewConfig (
     , restoreViews
     , removeViews
 ) where
-import qualified Data.List as List
 import qualified Data.Map as Map
-import qualified Data.Tuple as Tuple
 
 import qualified Util.Control as Control
 import qualified Util.Lens as Lens
 import qualified Util.Lists as Lists
-import qualified Util.Num as Num
 import qualified Util.Rect as Rect
 
 import qualified App.Config as Config
@@ -247,43 +242,6 @@ cornersOf _ rects =
 wouldOverlap :: [Rect.Rect] -> Rect.Rect -> (Int, Int) -> Bool
 wouldOverlap rects rect (x, y) =
     any (Rect.overlaps (Rect.place x y rect)) rects
-
--- | Arrange views horizontally on each screen.  They'll overlap if there isn't
--- room for all of them.
-horizontalTile :: Cmd.M m => m ()
-horizontalTile = mapM_ (uncurry tileScreen) =<< windowsByScreen
-    where
-    tileScreen screen viewRects =
-        zipWithM_ Ui.setViewRect viewIds $ horizontalTileRects screen rects
-        where (viewIds, rects) = unzip (Lists.sortOn (Rect.x . snd) viewRects)
-
-windowsByScreen :: Cmd.M m => m [(Rect.Rect, [(ViewId, Rect.Rect)])]
-windowsByScreen = do
-    viewRects <- Ui.gets $
-        map (second Block.viewRect) . Map.toList . Ui.stateViews
-    screens <- Cmd.gets Cmd.stateScreens
-    let (screenViews, orphaned) = groupWith
-            (\s -> Rect.overlaps s . snd) screens viewRects
-    mapM_ (Ui.destroyView . fst) orphaned
-    pure screenViews
-
-horizontalTileRects :: Rect.Rect -> [Rect.Rect] -> [Rect.Rect]
-horizontalTileRects screen rects = zipWith place rects xs
-    where
-    place rect x = Rect.place x (Rect.y screen) rect
-    xs = scanl (+) (Rect.x screen) (map (subtract overlap . Rect.w) rects)
-    overlap = case rects of
-        _ : _ : _ -> max 0 $
-            (Num.sum (map Rect.w rects) - Rect.w screen)
-                `div` (length rects - 1)
-        -- 0 or 1 rects are not going to have any overlap.
-        _ -> 0
-
-groupWith :: (key -> val -> Bool) -> [key] -> [val] -> ([(key, [val])], [val])
-groupWith cmp keys vals = Tuple.swap $ List.mapAccumL go vals keys
-    where
-    go vals key = (out, (key, inside))
-        where (inside, out) = List.partition (cmp key) vals
 
 -- ** focus
 

@@ -16,9 +16,10 @@ module Cmd.Internal (
     , canCheckpoint
 #ifdef TESTING
     , recordModifiers
+    , syncViews
+    , horizontalTileRects
 #endif
 ) where
-import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
@@ -26,6 +27,8 @@ import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
 import qualified Util.Lists as Lists
+import qualified Util.Maps as Maps
+import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
 import qualified Util.Rect as Rect
 import qualified Util.Texts as Texts
@@ -313,7 +316,8 @@ syncComputed uiFrom cmdFrom damage = do
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     runSelectionHooks (mapMaybe selectionUpdate updates)
     -- forM_ (newViews ++ mapMaybe zoomUpdate updates) syncZoomStatus
-    syncViewSizes damage
+    views <- Ui.gets Ui.stateViews
+    syncViews $ damagedViewsIds views damage
     pure Cmd.Continue
     where
     isCreateView (Update.View viewId Update.CreateView) = Just viewId
@@ -352,31 +356,88 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
     where
     prev = Cmd.histLastCommit $ Cmd.stateHistoryConfig cmdState
 
--- ** view widths
+-- ** view sizes
 
--- | Make all views fit their tracks.
-syncViewSizes :: Update.UiDamage -> Cmd.CmdId ()
-syncViewSizes damage = do
-    views <- Ui.gets Ui.stateViews
+-- | Make damaged views fit their tracks and the screen height, and retile
+-- screens where a view changed.
+--
+-- This runs on every cmd, so it only retiles screens whose views differ from
+-- 'Cmd.stateTiled', rather than on every damage, which includes things like
+-- selection changes.
+syncViews :: Set ViewId -> Cmd.CmdId ()
+syncViews damaged | Set.null damaged = pure ()
+syncViews damaged = do
     screens <- Cmd.gets Cmd.stateScreens
-    -- TODO since I run this continually, I have to account for doesn't fit on
-    -- screen.  Eventually this should invoke a retile and vertical maximize.
-    mapM_ (update screens) $ damagedViewsIds views damage
+    tiled <- Cmd.gets Cmd.stateTiled
+    -- Destroyed views are damaged but gone, so only fit live ones.
+    live <- Ui.gets $ flip Map.restrictKeys damaged . Ui.stateViews
+    mapM_ (uncurry (fitSize screens)) (Map.toList live)
+    views <- Ui.gets Ui.stateViews
+    -- The old position covers closes and moves between screens, the new
+    -- position covers creates and moves within or into a screen.
+    let affected = Set.fromList $ map (screenOf screens) $ concat
+            [ Maybe.catMaybes [old, new]
+            | viewId <- Set.toList damaged
+            , let old = Map.lookup viewId tiled
+            , let new = Block.viewRect <$> Map.lookup viewId views
+            , old /= new
+            ]
+    unless (Set.null affected) $ do
+        let byScreen = windowsByScreen screens
+                (map (second Block.viewRect) (Map.toList views))
+        forM_ affected $ \screen ->
+            retile screen (Map.findWithDefault [] screen byScreen)
+    -- Record every view, since retile moves undamaged ones too.  This also
+    -- drops destroyed views.
+    tiled <- Ui.gets $ fmap Block.viewRect . Ui.stateViews
+    Cmd.modify $ \st -> st { Cmd.stateTiled = tiled }
+
+-- | Set the view to its tracks' width, and the full height of its screen.
+fitSize :: [Rect.Rect] -> ViewId -> Block.View -> Cmd.CmdId ()
+fitSize screens viewId view = do
+    block <- Ui.getBlock view.viewBlock
+    let rect = view.viewRect
+        screen = screenOf screens rect
+    Ui.setViewRect viewId $ Rect.xywh rect.x screen.y
+        (Views.width view.viewPadding.left block) screen.h
+
+windowsByScreen :: [Rect.Rect] -> [(a, Rect.Rect)] -> Map Rect.Rect [a]
+windowsByScreen screens views =
+    Maps.multimap [(screenOf screens r, viewId) | (viewId, r) <- views]
+
+screenOf :: [Rect.Rect] -> Rect.Rect -> Rect.Rect
+screenOf screens = Cmd.screenOf screens . Rect.center
+
+retile :: Cmd.M m => Rect.Rect -> [ViewId] -> m ()
+retile screen viewIds = do
+    views <- mapM Ui.getView viewIds
+    mapM_ (uncurry Ui.setViewRect) $ tileScreen screen $
+        zip viewIds (map Block.viewRect views)
+
+-- | Arrange views horizontally on each screen.  They'll overlap if there isn't
+-- room for all of them.
+tileScreen :: Rect.Rect -> [(a, Rect.Rect)] -> [(a, Rect.Rect)]
+tileScreen screen viewRects =
+    zip viewIds (horizontalTileRects screen rects)
+    where (viewIds, rects) = unzip (Lists.sortOn (Rect.x . snd) viewRects)
+
+horizontalTileRects :: Rect.Rect -> [Rect.Rect] -> [Rect.Rect]
+horizontalTileRects screen rects = zipWith place rects xs
     where
-    update screens viewId = do
-        view <- Ui.getView viewId
-        block <- Ui.getBlock view.viewBlock
-        let rect = view.viewRect
-        let width = Views.width view.viewPadding.left block
-        whenJust (screenOf screens rect.x) $ \screen ->
-            Ui.setViewRect viewId $ Rect.xywh rect.x screen.y width screen.h
-    screenOf screens x = List.find (\r -> r.x <= x && x < Rect.r r) screens
+    place rect x = Rect.place x screen.y rect
+    xs = scanl (+) screen.x (map (subtract overlap . Rect.w) rects)
+    overlap = case rects of
+        _ : _ : _ ->
+            max 0 $ (Num.sum (map Rect.w rects) - Rect.w screen)
+                `div` (length rects - 1)
+        -- 0 or 1 rects are not going to have any overlap.
+        _ -> 0
 
 damagedViewsIds :: Map ViewId Block.View -> Update.UiDamage -> Set ViewId
-damagedViewsIds views damage =
-    damage._views <> Set.fromList
+damagedViewsIds views damage = damage._views
+    <> if Set.null damage._blocks then mempty else Set.fromAscList
         [ viewId
-        | (viewId, view) <- Map.toList views
+        | (viewId, view) <- Map.toAscList views
         , Set.member (Block.viewBlock view) damage._blocks
         ]
 

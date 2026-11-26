@@ -12,23 +12,6 @@ import qualified Ui.UiTest as UiTest
 import qualified Cmd.ViewConfig as ViewConfig
 
 
-test_horizontal_tile_rects :: Test
-test_horizontal_tile_rects = do
-    let f screen rs = map extract $
-            ViewConfig.horizontalTileRects (mkrect screen) (map mkrect rs)
-        mkrect (x, y, w, h) = Rect.xywh x y w h
-        extract r = (Rect.x r, Rect.y r, Rect.w r, Rect.h r)
-    equal (f (8, 8, 8, 8) []) []
-    equal (f (8, 8, 8, 8) [(1, 1, 2, 1)]) [(8, 8, 2, 1)]
-    equal (f (8, 8, 8, 8) [(1, 1, 16, 16)]) [(8, 8, 16, 16)]
-
-    -- No overlap, different widths.
-    equal (f (8, 8, 8, 8) [(1, 1, 2, 1), (0, 0, 1, 1)])
-        [(8, 8, 2, 1), (10, 8, 1, 1)]
-    -- Overlapping.
-    equal (f (0, 0, 8, 8) [(0, 0, 6, 1), (1, 0, 6, 1)])
-        [(0, 0, 6, 1), (2, 0, 6, 1)]
-
 test_fit_rects :: Test
 test_fit_rects = do
     let f = List.sort . map (\(ident, r) -> (Id.identName ident, unrect r))

@@ -340,7 +340,6 @@ viewConfigBindings = concat
 
     , plainChar '\\' "zoom to ruler or selection"
         ViewConfig.zoomToRulerOrSelection
-    , commandChar 'L' "horizontal tile" ViewConfig.horizontalTile
 
     -- Unfortunately cmd-` is taken by an edit state bind, and they all live
     -- there so it would create an inconsistency to move just one.
