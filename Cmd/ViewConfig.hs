@@ -165,9 +165,6 @@ scrollToHome = flip Views.setTimeOffset 0 =<< Cmd.getFocusedView
 
 -- * resize
 
-resizeAll :: Cmd.M m => m ()
-resizeAll = mapM_ (Views.resizeToFit False) =<< Ui.allViewIds
-
 setSuggestedTrackWidths :: Cmd.M m => ViewId -> m ()
 setSuggestedTrackWidths viewId = do
     blockId <- Ui.blockIdOf viewId
@@ -179,7 +176,6 @@ setSuggestedTrackWidths viewId = do
             pure (tracknum, suggested)
     unless (null changes) $ do
         mapM_ (uncurry (Ui.setTrackWidth blockId)) changes
-        Views.resizeToFit False viewId
 
 -- * window management
 

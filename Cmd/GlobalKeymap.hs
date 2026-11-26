@@ -70,7 +70,6 @@ import qualified Cmd.TimeStep as TimeStep
 import qualified Cmd.Track as Track
 import qualified Cmd.Undo as Undo
 import qualified Cmd.ViewConfig as ViewConfig
-import qualified Cmd.Views as Views
 
 import qualified Derive.Scale as Scale
 import qualified Ui.Block as Block
@@ -341,11 +340,7 @@ viewConfigBindings = concat
 
     , plainChar '\\' "zoom to ruler or selection"
         ViewConfig.zoomToRulerOrSelection
-    , commandChar 'R' "resize to fit"
-        (Views.resizeToFit False =<< Cmd.getFocusedView)
     , commandChar 'L' "horizontal tile" ViewConfig.horizontalTile
-    , commandChar '\\' "maximize and zoom"
-        (Views.maximizeAndZoom =<< Cmd.getFocusedView)
 
     -- Unfortunately cmd-` is taken by an edit state bind, and they all live
     -- there so it would create an inconsistency to move just one.

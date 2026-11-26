@@ -122,6 +122,8 @@ module Ui.Ui (
 
     -- * ID
     , readId, namespace
+    -- * damage
+    , damageView
 ) where
 import qualified Control.DeepSeq as DeepSeq
 import qualified Control.Monad.Except as Except

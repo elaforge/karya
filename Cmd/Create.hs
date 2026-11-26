@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE OverloadedRecordDot #-}
 {- | Cmds to create and destroy blocks, views, tracks, and rulers.
 
     IDs are automatically created from the stateNamespace and the other IDs in
@@ -241,13 +242,40 @@ destroyBlock blockId = do
 
 -- * view
 
--- | Create a view with the default dimensions.
+-- | Create a view without knowing about screens.  It'll guess, assuming
+-- we have one screen with unknown width.
+--
+-- The purpose is to create views in a Ui context, which doesn't know about
+-- screens yet.
 unfittedView :: Ui.M m => BlockId -> m ViewId
-unfittedView blockId = do
-    (x, y) <- Ui.gets $ findRect Nothing Config.viewSize
-        . map Block.viewRect . Map.elems . Ui.stateViews
-    let (w, h) = Config.viewSize
-    sizedView blockId (Rect.xywh x y w h)
+unfittedView = viewOnScreen Nothing
+
+-- | This is like 'unfittedView', but tries to fit the view size to its
+-- contents.
+--
+-- It's in Cmd.M since it needs the screen dimensions.
+--
+-- Views created during setup are likely to not have the correct height.
+-- That's because I haven't received the screen resolution from fltk yet so
+-- I make a guess in 'Cmd.getScreen'.  It should be corrected in
+-- 'Internal.syncViewSizes'.
+view :: Cmd.M m => BlockId -> m ViewId
+view blockId = do
+    -- Create on the screen with the focused view.
+    screen <- maybe (Cmd.getScreen Nothing) viewScreen
+        =<< Cmd.lookupFocusedView
+    viewId <- viewOnScreen (Just screen) blockId
+    Views.zoomToRuler viewId
+    pure viewId
+
+viewOnScreen :: Ui.M m => Maybe Rect.Rect -> BlockId -> m ViewId
+viewOnScreen mbScreen blockId = do
+    block <- Ui.getBlock blockId
+    let width = Views.width Config.viewLeftPadding block
+    otherViews <- Ui.gets $ map Block.viewRect . Map.elems . Ui.stateViews
+    let (x, y) = findRect mbScreen width otherViews
+    let rect = Rect.xywh x y width (maybe (snd Config.viewSize) (.h) mbScreen)
+    sizedView blockId rect
 
 sizedView :: Ui.M m => BlockId -> Rect.Rect -> m ViewId
 sizedView blockId rect = do
@@ -265,27 +293,6 @@ sizedView blockId rect = do
             Just $ Sel.point tracknum 0 Sel.Positive
             -- TODO I should use the current orientation, but that would make
             -- this and all its callers dependent on Cmd, or need another arg.
-    pure viewId
-
--- | This is like 'unfittedView', but tries to fit the view size to its
--- contents.
---
--- It's in Cmd.M since it needs the screen dimensions.
---
--- Views created during setup are likely to not have the correct height.
--- That's because I haven't received the screen resolution from fltk yet so
--- I make a guess in 'Cmd.getScreen'.
-view :: Cmd.M m => BlockId -> m ViewId
-view blockId = do
-    viewId <- unfittedView blockId
-    Views.maximizeAndZoom viewId
-    screen <- maybe (Cmd.getScreen Nothing) viewScreen
-        =<< Cmd.lookupFocusedView
-    rect <- Block.viewRect <$> Ui.getView viewId
-    others <- Ui.gets $ filter (\r -> r /= rect && Rect.overlaps r screen)
-        . map Block.viewRect . Map.elems . Ui.stateViews
-    let (x, y) = findRect (Just screen) (Rect.w rect, Rect.h rect) others
-    Ui.setViewRect viewId (Rect.place x y rect)
     pure viewId
 
 -- | Create a view, or focus on it if it already exists.
@@ -594,25 +601,31 @@ setBlockRuler rulerId blockId =
 
 -- * general util
 
--- | Find a place to fit the given rect.  This is like a tiny window manager.
-findRect :: Maybe Rect.Rect -> (Int, Int) -> [Rect.Rect] -> (Int, Int)
-findRect maybeScreen (w, _h) rects =
+-- | Find a place to fit a window with the given width.  If screen is given,
+-- find the gap on this screen.  Otherwise, assume default screen at (0, 0).
+--
+-- This is like a tiny window manager that only does horizontal tiling.
+-- TODO should take (x1, x2) ranges since y is ignored.
+findRect :: Maybe Rect.Rect -> Int -> [Rect.Rect] -> (Int, Int)
+findRect mbScreen width rects =
     maybe (0, 0) Rect.upperLeft $ Lists.minimumOn delta holes
     where
     -- First pick holes that fit, by increasing size, then pick the ones
     -- that don't fit, by decreasing size.
     delta rect = (if diff == 0 then -1 else negate (signum diff), abs diff)
-        where diff = Rect.w rect - w
-    holes = case maybeScreen of
+        where diff = rect.w - width
+    holes = case mbScreen of
         Nothing -> [Rect.xywh right 0 1 1]
+            where right = maximum $ 0 : map Rect.r rects
         Just screen -> findHoles rects screen
-    right = maximum $ 0 : map Rect.r rects
 
 findHoles :: [Rect.Rect] -> Rect.Rect -> [Rect.Rect]
 findHoles rects screen = case Ranges.extract ranges of
-    Nothing -> [screen]
-    Just rs -> [Rect.xywh x1 (Rect.y screen) (x2-x1) (Rect.h screen)
-        | (x1, x2) <- rs]
+    Just rs@(_:_) -> [Rect.xywh x1 screen.y (x2-x1) screen.h | (x1, x2) <- rs]
+    -- Found no spot, settle for upper left corner.
+    _ -> [screen]
     where
-    extent r = (Rect.x r, Rect.r r)
-    ranges = Ranges.invert (extent screen) $ Ranges.ranges $ map extent rects
+    ranges = Ranges.invert (extent screen) $ Ranges.ranges $
+        map (extent . Rect.intersection screen) $
+        filter (Rect.overlaps screen) rects
+    extent r = (r.x, Rect.r r)

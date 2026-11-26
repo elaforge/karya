@@ -6,15 +6,14 @@
 -- | Lower level 'Block.View' utilities.  Specifically, this has support for
 -- "Cmd.ViewConfig" and "Cmd.Create", so they don't have to import each other.
 module Cmd.Views (
-    maximizeAndZoom
     -- * zoom
-    , zoomToRuler
+    zoomToRuler
     , zoomFactor
     , setZoom
     , setTimeOffset
     , modifyZoom
     -- * size
-    , resizeToFit
+    , width
     , contentsRect
     , setTrackRect
     -- * util
@@ -31,11 +30,6 @@ import qualified Ui.Zoom as Zoom
 import           Global
 import           Types
 
-
-maximizeAndZoom :: Cmd.M m => ViewId -> m ()
-maximizeAndZoom viewId = do
-    resizeToFit True viewId
-    zoomToRuler viewId
 
 -- * zoom
 
@@ -75,22 +69,10 @@ modifyZoom viewId modify = do
 
 -- * size
 
--- | Resize a window to fit its tracks.
--- TODO this is just maximizeVertically now.
-resizeToFit :: Cmd.M m => Bool -> ViewId -> m ()
-resizeToFit maximizeVertically viewId = do
-    view <- Ui.getView viewId
-    screen <- Cmd.getScreen $ Just (Rect.upperLeft (Block.viewRect view))
-    rect <- contentsRect view
-    Ui.setViewRect viewId $ Rect.intersection screen $ scootch screen $
-        if maximizeVertically then maxHeight screen rect else rect
+width :: Int -> Block.Block -> Int
+width padding block = padding + tracks
     where
-    -- Move the rect over so it fits on the screen.
-    scootch screen r = Rect.place
-        (Num.clamp (Rect.x screen) (Rect.r screen - Rect.w r) (Rect.x r))
-        (Num.clamp (Rect.y screen) (Rect.b screen - Rect.h r) (Rect.y r))
-        r
-    maxHeight screen r = Rect.xywh r.x screen.y r.w screen.h
+    tracks = Num.sum $ map Block.displayTrackWidth $ Block.blockTracks block
 
 -- | Get the View's Rect, resized to fit its contents at its current zoom.  Its
 -- position is unchanged.

@@ -131,9 +131,9 @@ runSkel m ntracks skel (startTrack, endTrack) =
         pure $ Text.head $
             if Text.null (Text.strip title) then "x" else title
 
-test_find_rect :: Test
-test_find_rect = do
-    let f w = Create.findRect (Just (Rect.xywh 0 0 10 10)) (w, 0) . map rect
+test_findRect :: Test
+test_findRect = do
+    let f w = Create.findRect (Just (Rect.xywh 0 0 10 10)) w . map rect
         rect (x1, x2) = Rect.xywh x1 0 (x2-x1) 10
     equal (f 2 []) (0, 0)
     equal (f 2 [(0, 2)]) (2, 0)
@@ -143,3 +143,5 @@ test_find_rect = do
     equal (f 2 [(0, 2), (3, 6)]) (6, 0)
     -- But if it's stopped up, we'll take 2--3.
     equal (f 2 [(0, 2), (3, 10)]) (2, 0)
+    -- partially offscreen window
+    equal (f 4 [(-2, 2)]) (2, 0)

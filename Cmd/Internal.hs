@@ -18,6 +18,7 @@ module Cmd.Internal (
     , recordModifiers
 #endif
 ) where
+import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
@@ -25,7 +26,6 @@ import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
 import qualified Util.Lists as Lists
-import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
 import qualified Util.Rect as Rect
 import qualified Util.Texts as Texts
@@ -38,6 +38,7 @@ import qualified Cmd.NoteTrackParse as NoteTrackParse
 import qualified Cmd.Perf as Perf
 import qualified Cmd.Selection as Selection
 import qualified Cmd.TimeStep as TimeStep
+import qualified Cmd.Views as Views
 
 import qualified Derive.Attrs as Attrs
 import qualified Derive.Parse as Parse
@@ -139,6 +140,8 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
                 { Cmd.stateScreens =
                     setScreen screen screens rect (Cmd.stateScreens st)
                 }
+            -- Screens changed, trigger 'syncViewSizes'.
+            mapM_ Ui.damageView . Map.keys =<< Ui.gets Ui.stateViews
             pure Cmd.Done
         UiMsg.UiUpdate _ (UiMsg.UpdateInput {}) -> do
             -- The floating input sends its UpdateInput when it closes, so this
@@ -310,7 +313,7 @@ syncComputed uiFrom cmdFrom damage = do
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     runSelectionHooks (mapMaybe selectionUpdate updates)
     -- forM_ (newViews ++ mapMaybe zoomUpdate updates) syncZoomStatus
-    syncViewWidths damage
+    syncViewSizes damage
     pure Cmd.Continue
     where
     isCreateView (Update.View viewId Update.CreateView) = Just viewId
@@ -352,20 +355,22 @@ canCheckpoint cmdState = case (Cmd.stateSaveFile cmdState, prev) of
 -- ** view widths
 
 -- | Make all views fit their tracks.
-syncViewWidths :: Update.UiDamage -> Cmd.CmdId ()
-syncViewWidths damage = do
+syncViewSizes :: Update.UiDamage -> Cmd.CmdId ()
+syncViewSizes damage = do
     views <- Ui.gets Ui.stateViews
+    screens <- Cmd.gets Cmd.stateScreens
     -- TODO since I run this continually, I have to account for doesn't fit on
     -- screen.  Eventually this should invoke a retile and vertical maximize.
-    mapM_ update $ damagedViewsIds views damage
+    mapM_ (update screens) $ damagedViewsIds views damage
     where
-    update viewId = do
+    update screens viewId = do
         view <- Ui.getView viewId
-        block <- Ui.getBlock (Block.viewBlock view)
-        let ws = map Block.displayTrackWidth $ Block.blockTracks block
-        let width = Block.left (Block.viewPadding view) + Num.sum ws
-        let rect = Block.viewRect view
-        Ui.setViewRect viewId $ Rect.resize width rect.h rect
+        block <- Ui.getBlock view.viewBlock
+        let rect = view.viewRect
+        let width = Views.width view.viewPadding.left block
+        whenJust (screenOf screens rect.x) $ \screen ->
+            Ui.setViewRect viewId $ Rect.xywh rect.x screen.y width screen.h
+    screenOf screens x = List.find (\r -> r.x <= x && x < Rect.r r) screens
 
 damagedViewsIds :: Map ViewId Block.View -> Update.UiDamage -> Set ViewId
 damagedViewsIds views damage =
