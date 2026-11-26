@@ -405,10 +405,14 @@ viewLeftPadding = #const Config::Block::sb_size
 -- Fl_Window::decorated_h() - Fl_Window::h().  However I can't assume that
 -- linux will have 0.  Oh and this doesn't work on linux with fvwm anyway,
 -- because fltk can't figure out the decoration size.
+--
+-- Now that I do set_flag(Fl_Window::NOBORDER) in Block.cc, this is always
+-- 0.  I'll leave the constant around for a bit in case I change my mind.
 windowDecorationH :: Int
-windowDecorationH = case platform of
-    Linux -> 0
-    Mac -> 32
+windowDecorationH = 0
+    -- case platform of
+    --     Linux -> 0
+    --     Mac -> 32
 
 -- * fonts
 

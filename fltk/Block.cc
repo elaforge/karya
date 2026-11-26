@@ -800,7 +800,7 @@ BlockWindow::BlockWindow(
 {
     this->callback((Fl_Callback *) block_view_window_cb);
     this->resizable(this);
-    // this->set_flag(Fl_Window::NOBORDER);
+    this->set_flag(Fl_Window::NOBORDER);
     // Fl_Double_Window::resize makes explicit resize()s set size_range to the
     // given size, and then the system won't let me make it any bigger.
     // Explicitly setting it to some big number that fits in a short seems
@@ -812,7 +812,6 @@ BlockWindow::BlockWindow(
     // Turn off some annoying defaults.
     Fl::dnd_text_ops(false); // don't do drag and drop text
     // Fl::visible_focus(false); // doesn't seem to do anything
-    // this->border(false);
     // I don't know that this matters, but let's give fltk something to put
     // focus on, so it doesn't pick something random.
     block.take_focus();
