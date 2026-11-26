@@ -1423,16 +1423,18 @@ lookupFocusedBlock = do
         Just viewId -> fmap (Just . Block.viewBlock) (Ui.getView viewId)
         Nothing -> pure Nothing
 
--- | Request focus.  'stateFocusedView' will be updated once fltk reports the
--- focus change.
-focus :: Ui.M m => ViewId -> m ()
+-- | Set focus, and bring the window to front.
+--
+-- Though unlikely, the OS could refuse the focus which means stateFocusedView
+-- will be wrong until the next UiMsg comes in with the correct focus.  But
+-- this way, subsequent cmds will work as expected, rather than keep working on
+-- a stale or non-existent view.
+focus :: M m => ViewId -> m ()
 focus viewId = do
-    view <- Ui.lookupView viewId
-    case view of
-        Nothing ->
-            Ui.throw $ "Cmd.focus on non-existent view: " <> showt viewId
-        _ -> pure ()
+    whenM ((== Nothing) <$> Ui.lookupView viewId) $
+        Ui.throw $ "Cmd.focus on non-existent view: " <> pretty viewId
     Ui.damage $ mempty { Update._bringToFront = Set.singleton viewId }
+    modify $ \st -> st { stateFocusedView = Just viewId }
 
 getCurrentStep :: M m => m TimeStep.TimeStep
 getCurrentStep = gets (stateTimeStep . stateEdit)

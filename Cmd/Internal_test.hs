@@ -6,19 +6,49 @@ module Cmd.Internal_test where
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 
+import qualified Util.Log as Log
 import qualified Util.Rect as Rect
 import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.CmdTest as CmdTest
 import qualified Cmd.Internal as Internal
+import qualified Cmd.Msg as Msg
 import qualified Ui.Block as Block
 import qualified Ui.Sel as Sel
 import qualified Ui.Ui as Ui
+import qualified Ui.UiMsg as UiMsg
 import qualified Ui.UiTest as UiTest
 
 import           Global
 import           Util.Test
 
+
+test_focus_selection_hooks :: Test
+test_focus_selection_hooks = do
+    let ([v1, v2], ustate) = UiTest.run Ui.empty $
+            UiTest.mkviews [("b1", [(">", [])]), ("b2", [(">", [])])]
+        -- Log which views the hooks were called on.
+        hook sels = Log.notice $ showt (map fst sels)
+        cstate = CmdTest.defaultCmdState
+            { Cmd.stateFocusedView = Just v1
+            , Cmd.stateHooks = mempty { Cmd.hooksSelection = [hook] }
+            }
+        logs = map Log.msgText . CmdTest.resultLogs
+        -- Like the responder: run the cmd, then syncComputed against the
+        -- state from before the cmd.
+        withSync cmd = logs $ CmdTest.run ustate cstate $ do
+            cmd
+            Internal.syncComputed ustate cstate mempty
+    -- Focus from a cmd.
+    equal (withSync (Cmd.focus v2)) [showt [v2]]
+    -- No focus change, no hook.
+    equal (withSync (pure ())) []
+    -- Focus from the UI.  This is unsynced, so syncComputed can't see it.
+    let focusMsg = Msg.Ui $ UiMsg.UiMsg
+            (CmdTest.emptyContext { UiMsg.ctxFocus = Just v2 })
+            (UiMsg.MsgEvent mempty (UiMsg.AuxMsg UiMsg.Focus))
+    equal (logs (CmdTest.run ustate cstate (Internal.handleUnsynced focusMsg)))
+        [showt [v2]]
 
 test_syncViews :: Test
 test_syncViews = do

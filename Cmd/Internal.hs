@@ -126,6 +126,10 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
     -- Focus is always set in Context, not just UiMsg.Focus.  I think I was
     -- trying to work around the bug where the UI's focus didn't agree with the
     -- haskell state.
+    --
+    -- This is unsynced, so it updates cmdFrom too, which means 'syncComputed'
+    -- can't see the change.  So run the selection hooks here.  If the focus
+    -- came from 'Cmd.focus', it's already set, so this is skipped.
     whenJust (UiMsg.ctxFocus ctx) $ \viewId ->
         unlessM ((== Just viewId) <$> Cmd.gets Cmd.stateFocusedView) $ do
             Cmd.modify $ \st -> st { Cmd.stateFocusedView = Just viewId }
@@ -134,10 +138,6 @@ unsyncedUiUpdates (Msg.Ui (UiMsg.UiMsg ctx msg)) = do
     case msg of
         -- Already set focus above, nothing to do.
         UiMsg.MsgEvent _ (UiMsg.AuxMsg UiMsg.Focus) -> pure Cmd.Done
-        UiMsg.UiUpdate viewId UiMsg.UpdateClose -> do
-            whenM ((== Just viewId) <$> Cmd.gets Cmd.stateFocusedView) $
-                Cmd.modify $ \st -> st { Cmd.stateFocusedView = Nothing }
-            pure Cmd.Continue
         UiMsg.UpdateScreenSize screen screens rect -> do
             Cmd.modify $ \st -> st
                 { Cmd.stateScreens =
@@ -312,7 +312,17 @@ syncComputed uiFrom cmdFrom damage = do
     syncPlayState $ Cmd.statePlay cmdTo
     syncSaveFile (Cmd.scorePath cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
-    runSelectionHooks (mapMaybe selectionUpdate updates)
+    -- Selection changes, plus the selection of a view focused by 'Cmd.focus'.
+    -- Focus changes from the UI are handled in 'unsyncedUiUpdates'.
+    focusSel <- case cmdTo.stateFocusedView of
+        Just viewId | cmdFrom.stateFocusedView /= Just viewId ->
+            -- The view could have been destroyed later in the same cmd.
+            ifM (Maybe.isJust <$> Ui.lookupView viewId)
+                ((:[]) . (viewId,) <$>
+                    Ui.getSelection viewId Config.insertSelnum)
+                (pure [])
+        _ -> pure []
+    runSelectionHooks $ mapMaybe selectionUpdate updates ++ focusSel
     -- forM_ (newViews ++ mapMaybe zoomUpdate updates) syncZoomStatus
     views <- Ui.gets Ui.stateViews
     syncViews $ damagedViewsIds views damage
