@@ -3,15 +3,13 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 module Derive.C.Prelude.Integrate (
-    library, unwarp
+    library
 ) where
 import qualified Data.Map as Map
-import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
 
 import qualified Util.Lists as Lists
 import qualified Derive.Call as Call
-import qualified Derive.Call.BlockUtil as BlockUtil
 import qualified Derive.Call.Module as Module
 import qualified Derive.Controls as Controls
 import qualified Derive.Derive as Derive
@@ -27,9 +25,6 @@ import qualified Derive.Stream as Stream
 import qualified Derive.Warp as Warp
 
 import qualified Perform.RealTime as RealTime
-import qualified Ui.TrackTree as TrackTree
-import qualified Ui.Ui as Ui
-import qualified Ui.UiConfig as UiConfig
 
 import           Global
 import           Types
@@ -66,33 +61,11 @@ blockIntegrate keepControls events = do
         whenJust mbTrackId $ \trackId ->
             Derive.throw $ "block integrate seems to be in a track title: "
                 <> pretty trackId
-        events <- Derive.evalUi $ unwarp blockId events
         let keep = keepControls <> Controls.integrateKeep
         let integrated = Derive.Integrated (Left blockId) $
                 fmap (stripControls keep) events
         Internal.mergeCollect $ mempty
             { Derive.collectIntegrated = [integrated] }
-
--- | If the block uses a default tempo, it will get applied once during
--- integration, and again when it's played.  I should avoid applying the
--- default tempo at all for integration, but that's too much bother.  Instead,
--- unwarp the events if the default tempo was applied.
---
--- TODO Getting rid of the default tempo entirely is also an option.
-unwarp :: Ui.M m => BlockId -> Stream.Stream Score.Event
-    -> m (Stream.Stream Score.Event)
-unwarp blockId events = ifM (usesDefaultTempo blockId)
-    (do tempo <- Ui.getDefault UiConfig.defaultTempo
-        pure $ move (RealTime.seconds tempo) events)
-    (pure events)
-    where
-    move tempo = fmap $ Score.move (*tempo) . Score.duration (*tempo)
-
-usesDefaultTempo :: Ui.M m => BlockId -> m Bool
-usesDefaultTempo blockId =
-    Maybe.isJust . BlockUtil.hasTopTempoTrack <$>
-        TrackTree.eventsTreeOf blockId
-
 
 -- * track integrate
 
@@ -115,7 +88,7 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
             Just (blockId, Nothing) -> Derive.throw $
                 "track integrate seems to be in a block title: "
                 <> pretty blockId
-            Just (blockId, Just trackId) -> do
+            Just (_, Just trackId) -> do
                 -- The derive is intentionally outside of the
                 -- 'onlyDestinationsDamaged' check.  This is because I need
                 -- the collect from it, specifically 'collectTrackDynamic'.
@@ -134,8 +107,7 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 -- track integrates if only the destinations had received
                 -- damage.  But the track cache now serves this purpose, since
                 -- it intentionally doesn't retain 'Derive.collectIntegrated'.
-                trackIntegrate blockId trackId $
-                    fmap (stripControls keep) events
+                trackIntegrate trackId $ fmap (stripControls keep) events
             Nothing -> pure ()
         pure Stream.empty
 
@@ -175,13 +147,12 @@ stripControls keep event = event
     wanted (key, (DeriveT.VSignal _)) = Set.member (ScoreT.Control key) keep
     wanted _ = True
 
-trackIntegrate :: BlockId -> TrackId -> Stream.Stream Score.Event
+trackIntegrate :: TrackId -> Stream.Stream Score.Event
     -> Derive.Deriver ()
-trackIntegrate blockId trackId events = do
-    events <- Derive.evalUi $ unwarp blockId events
-    let integrated = Derive.Integrated (Right trackId) events
+trackIntegrate trackId events =
     Internal.mergeCollect $ mempty
         { Derive.collectIntegrated = [integrated] }
+    where integrated = Derive.Integrated (Right trackId) events
 
 toplevel :: Stack.Stack -> Maybe (BlockId, Maybe TrackId)
 toplevel stack = case Stack.blockTracksOf stack of

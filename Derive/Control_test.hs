@@ -22,7 +22,6 @@ import qualified Ui.Events as Events
 import qualified Ui.Track as Track
 import qualified Ui.TrackTree as TrackTree
 import qualified Ui.Ui as Ui
-import qualified Ui.UiConfig as UiConfig
 import qualified Ui.UiTest as UiTest
 
 import           Global
@@ -266,16 +265,6 @@ test_signal_fragments = do
             , ("dyn", [(0, 0, "0"), (8, 0, "i 1")])
             ])
         [([(0, 0), (8, 1)], 0, 1)]
-
-test_stash_signal_default_tempo :: Test
-test_stash_signal_default_tempo = do
-    -- Signal is stretched by the default tempo.
-    let r = eTsigs $ DeriveTest.deriveTracksSetup
-            (DeriveTest.withTsigTracknums [1] <> setTempo) ""
-            [("*", [(0, 0, "4c"), (10, 0, "4d"), (20, 0, "4c")])]
-        setTempo = DeriveTest.withUi $
-            Ui.config#UiConfig.default_#UiConfig.tempo #= 2
-    equal r [([(0, 60), (5, 60), (5, 62), (10, 62), (10, 60)], 0, 0.5)]
 
 eTsigSigs :: Derive.Result -> [[(RealTime, Signal.Y)]]
 eTsigSigs = map (\(sig, _, _) -> sig) . eTsigs

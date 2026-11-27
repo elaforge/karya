@@ -42,7 +42,6 @@ import qualified Derive.Stream as Stream
 
 import qualified Midi.Midi as Midi
 import qualified Perform.Im.Convert as Im.Convert
-import qualified Perform.Signal as Signal
 import qualified Synth.Shared.Note as Shared.Note
 import qualified Ui.Id as Id
 import qualified Ui.Transform as Transform
@@ -83,15 +82,6 @@ stats = Transform.showStats <$> Ui.get
 
 getConfig :: Cmd.CmdL UiConfig.Config
 getConfig = Ui.config <#> Ui.get
-
-getDefault :: Cmd.CmdL UiConfig.Default
-getDefault = Ui.config#UiConfig.default_ <#> Ui.get
-
-getDefaultTempo :: Cmd.CmdL Signal.Y
-getDefaultTempo = Ui.config#UiConfig.default_#UiConfig.tempo <#> Ui.get
-
-setDefaultTempo :: Signal.Y -> Cmd.CmdL ()
-setDefaultTempo t = Ui.modifyConfig $ UiConfig.default_#UiConfig.tempo #= t
 
 reloadKy :: Cmd.CmdT IO ()
 reloadKy = Ky.reload True Nothing

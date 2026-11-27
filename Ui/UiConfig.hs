@@ -3,14 +3,11 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DeriveFunctor #-}
-{-# OPTIONS_HADDOCK not-home #-}
--- | State.Config and State.Default, in their own module to avoid circular
--- imports with "State.Update".  Everyone else should pretend they're defined
--- in "Ui.State".
+-- | Config subset of Ui.Ui.
 module Ui.UiConfig (
     Config(..)
     , emptyConfig
-    , namespace_, meta, root, allocations, lilypond, default_, savedViews
+    , namespace, meta, root, allocations, lilypond, savedViews
     , ky
     , allocationsMap
     , verifyAllocations
@@ -34,11 +31,8 @@ module Ui.UiConfig (
     , MidiPerformance, LilypondPerformance, ImPerformance
     , Performance(..)
     , makePerformance
-    , Default(..)
-    , tempo
     , SavedViews
 ) where
-import qualified Control.DeepSeq as DeepSeq
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -61,8 +55,6 @@ import qualified Instrument.InstT as InstT
 import qualified Midi.Midi as Midi
 import qualified Perform.Lilypond.Types as Lilypond
 import qualified Perform.Midi.Patch as Patch
-import qualified Perform.Signal as Signal
-
 import qualified Synth.Shared.Note as Shared.Note
 import qualified Ui.Block as Block
 import qualified Ui.Id as Id
@@ -84,13 +76,15 @@ data Config = Config
     -- a program with a more absolute notion of time, like a DAW.
     , configRoot :: Maybe BlockId
 
+    -- TODO parsed from ky file, should be moved to Cmd probably?
     , configAllocations :: Allocations
     , configLilypond :: Lilypond.Config
-    , configDefault :: Default
     , configSavedViews :: SavedViews
     -- | Locally defined code in the ky language, as parsed by
     -- 'Derive.Parse.parseKy'.  If the ky defines a note transformer called
     -- @GLOBAL@, it will be implicitly wrapped around every derivation.
+    -- TODO these two fields are only to parse legacy scores, otherwise they
+    -- are merged and moved into an external .ky file.
     , configKy :: Text
     , configTscore :: Text
     } deriving (Eq, Show)
@@ -102,20 +96,17 @@ emptyConfig = Config
     , configRoot = Nothing
     , configAllocations = mempty
     , configLilypond = Lilypond.defaultConfig
-    , configDefault = emptyDefault
     , configSavedViews = mempty
     , configKy = ""
     , configTscore = ""
     }
 
--- Ui.State already has a function called 'namespace'.
-namespace_ = Lens.lens configNamespace (\r a -> r { configNamespace = a })
+namespace = Lens.lens configNamespace (\r a -> r { configNamespace = a })
 meta = Lens.lens configMeta (\r a -> r { configMeta = a })
 root = Lens.lens configRoot (\r a -> r { configRoot = a })
 allocations = Lens.lens configAllocations
     (\r a -> r { configAllocations = a })
 lilypond = Lens.lens configLilypond (\r a -> r { configLilypond = a })
-default_ = Lens.lens configDefault (\r a -> r { configDefault = a })
 savedViews = Lens.lens configSavedViews
     (\r a -> r { configSavedViews = a })
 ky = Lens.lens configKy (\r a -> r { configKy = a })
@@ -415,24 +406,8 @@ makePerformance events = do
             ]
         }
 
--- | Initial values for derivation.
---
--- This used to have other fields, but they were replaced by the more general
--- 'ky' and the implicit GLOBAL call.  I haven't removed tempo yet because it's
--- the only way to change the speed for tempo-less blocks, and doesn't affect
--- (or rather, is undone automatically) for integrated blocks.
-newtype Default = Default
-    -- | A toplevel block without a tempo track will get this tempo.
-    { defaultTempo :: Signal.Y
-    } deriving (Eq, Read, Show)
-
-emptyDefault :: Default
-emptyDefault = Default { defaultTempo = 1 }
-
-tempo = Lens.lens defaultTempo (\r a -> r { defaultTempo = a })
-
 instance Pretty Config where
-    format (Config namespace meta root allocations lily dflt savedViews ky
+    format (Config namespace meta root allocations lily savedViews ky
             tscore) =
         Pretty.record "Config"
             [ ("namespace", Pretty.format namespace)
@@ -440,7 +415,6 @@ instance Pretty Config where
             , ("root", Pretty.format root)
             , ("allocations", Pretty.format allocations)
             , ("lilypond", Pretty.format lily)
-            , ("default", Pretty.format dflt)
             , ("saved_views", Pretty.format savedViews)
             , ("ky", Pretty.format ky)
             , ("tscore", Pretty.format tscore)
@@ -462,13 +436,6 @@ formatPerformance name formatEvents (Performance events creation commit) =
         , ("creation", Pretty.text $ pretty creation)
         , ("commit", Pretty.text commit)
         ]
-
-instance Pretty Default where
-    format (Default tempo) = Pretty.record "Default"
-        [ ("tempo", Pretty.format tempo) ]
-
-instance DeepSeq.NFData Default where
-    rnf (Default tempo) = tempo `seq` ()
 
 -- | This is a place to save sets of views so you can switch between them.
 -- The ViewId is the one with focus.

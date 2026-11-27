@@ -156,9 +156,6 @@ statusPlayStep = (100, "play-step")
 statusPlayMult :: (SortKey, Text)
 statusPlayMult = (50, "play-mult")
 
-statusTempo :: (SortKey, Text)
-statusTempo = (60, "tempo")
-
 statusRecordedActions :: (SortKey, Text)
 statusRecordedActions = (150, "acts")
 

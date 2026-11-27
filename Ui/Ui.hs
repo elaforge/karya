@@ -38,7 +38,7 @@ module Ui.Ui (
 
     -- * config
     , getNamespace, setNamespace
-    , getDefault, modifyDefault, getRootId, lookupRootId
+    , getRootId, lookupRootId
     , setRootId, setRootIdMaybe
     , modifyConfig, getConfig, withConfig
     , modifyMeta
@@ -446,13 +446,6 @@ getNamespace = getConfig UiConfig.configNamespace
 
 setNamespace :: M m => Id.Namespace -> m ()
 setNamespace ns = modifyConfig $ \st -> st { UiConfig.configNamespace = ns }
-
-getDefault :: M m => (UiConfig.Default -> a) -> m a
-getDefault f = f <$> getConfig UiConfig.configDefault
-
-modifyDefault :: M m => (UiConfig.Default -> UiConfig.Default) -> m ()
-modifyDefault f = modifyConfig $ \st ->
-    st { UiConfig.configDefault = f (UiConfig.configDefault st) }
 
 getRootId :: M m => m BlockId
 getRootId = require "no root root_id" =<< lookupRootId

@@ -11,6 +11,7 @@ import qualified App.Config as Config
 import qualified Derive.Derive as Derive
 import qualified Ui.Block as Block
 import qualified Ui.Diff as Diff
+import qualified Ui.Id as Id
 import qualified Ui.Skeleton as Skeleton
 import qualified Ui.Track as Track
 import qualified Ui.Ui as Ui
@@ -102,7 +103,7 @@ test_derive_diff = do
     let tlike = Block.TId (UiTest.mkTid 4) Ui.noRuler
     equal (f (Ui.insertTrack bid 3 (Block.track tlike 10)))
         (mkdamage [] [] [bid])
-    let modifyConfig = Ui.modifyDefault $ UiConfig.tempo #= 0.5
+    let modifyConfig = Ui.modifyConfig $ UiConfig.namespace #= Id.namespace "t"
     equal (f modifyConfig) (mkdamage [] [] [bid])
     -- A config change damages blocks that were removed as well.
     equal (f (modifyConfig >> Ui.destroyBlock bid))

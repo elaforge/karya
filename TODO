@@ -887,13 +887,19 @@ UNSORTED
         directly.  In theory it means I could use seq as a UI to korvai
         editing.  In practice, I don't use it and maybe better to just print
         the file and line and I can edit myself.
-  - put other UiConfig.Conifg stuff in ky?
-    . namespace, root, lilypond, default_tempo, etc.
+  put other UiConfig.Config stuff in ky?
+    - namespace
+    - rootId
+    - lilypond
+    * defaultTempo
+      How about I just remove this?  I'd have to find scores that rely on it.
+      Or just let them be wrong, I can fix it.
   - text with git save backend:
     . What about using a text format and git?  I could get rid of the libgit2
       bindings and use a checked out repo, using the CLI commands directly.
   - repl history per score is sometimes what I want, but often not, I want
     a global history.
+    . This is because I'm often doing similar things to different scores.
   - why do a get a short note when a track of the same instrument is muted?
     . LPerf.sel_midi_events has dur .25, but midi has:
       [ loop1 1.75s: chan:1 NoteOn e6(88) 64

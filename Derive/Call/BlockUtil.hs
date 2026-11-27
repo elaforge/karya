@@ -57,7 +57,6 @@ import qualified Ui.Event as Event
 import qualified Ui.Events as Events
 import qualified Ui.TrackTree as TrackTree
 import qualified Ui.Ui as Ui
-import qualified Ui.UiConfig as UiConfig
 
 import           Global
 import           Types
@@ -156,14 +155,9 @@ deriveTree blockRange tree
         -- Every block must have a tempo track as the topmost track.  This is
         -- because Tempo.withTempo sets up some stuff that every block needs,
         -- and because I need a TrackWarp for the tracks below.
-        tempo <- getTempo
+        tempo <- fromMaybe 1 <$> Derive.lookupVal EnvKey.tempo
         Tempo.withTempo True (Just blockRange) Nothing (Signal.constant tempo)
             (deriveTracks tree)
-    where
-    getTempo = Derive.lookupVal EnvKey.tempo >>= \case
-        Nothing -> Derive.getUiConfig $
-            UiConfig.defaultTempo . UiConfig.configDefault
-        Just tempo -> pure tempo
 
 -- | Derive an EventsTree.
 deriveTracks :: TrackTree.EventsTree -> Derive.NoteDeriver

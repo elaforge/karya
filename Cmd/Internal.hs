@@ -311,7 +311,6 @@ syncComputed uiFrom cmdFrom damage = do
         syncEditState (getSaveStatus cmdTo) editState
     syncPlayState $ Cmd.statePlay cmdTo
     syncSaveFile (Cmd.scorePathShort cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
-    syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     -- Selection changes, plus the selection of a view focused by 'Cmd.focus'.
     -- Focus changes from the UI are handled in 'unsyncedUiUpdates'.
     focusSel <- case cmdTo.stateFocusedView of
@@ -584,11 +583,6 @@ syncSaveFile mbScorePath writable =
         Nothing -> Nothing
         Just scorePath -> Just $ txt scorePath
             <> if writable == Just Cmd.ReadOnly then " (ro)" else ""
-
-syncDefaults :: Cmd.M m => UiConfig.Default -> m ()
-syncDefaults (UiConfig.Default tempo) =
-    Cmd.setStatus Config.statusTempo $
-        if tempo == 1 then Nothing else Just (pretty tempo)
 
 -- Zoom is actually not very useful, so this is disabled for now.  I'll leave
 -- it here and the callers in place instead of deleting them so if I change my

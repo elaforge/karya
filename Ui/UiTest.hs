@@ -306,7 +306,7 @@ mkblockRulerId rulerId blockId title tracks = do
     pure (blockId, tids)
 
 empty :: Ui.State
-empty = Ui.config#UiConfig.namespace_ #= test_ns $ Ui.empty
+empty = Ui.config#UiConfig.namespace #= test_ns $ Ui.empty
 
 mkblockRuler :: Ui.M m => Ruler.Ruler -> BlockId -> Text -> [TrackSpec]
     -> m (BlockId, [TrackId])

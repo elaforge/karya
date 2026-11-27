@@ -66,14 +66,10 @@ derive deriver = do
     (constant, aliases) <-
         PlayUtil.getConstant (addLyGlobal uiState) mempty mempty
     pure $ Derive.extractResult $
-        Derive.derive (setTempo constant)
+        Derive.derive constant
             (setMode config (PlayUtil.initialDynamic aliases))
             (Derive.withScopes lilypondScope deriver)
     where
-    setTempo state = state
-        { Derive.stateUi = Ui.config#UiConfig.default_#UiConfig.tempo #= 1 $
-            Derive.stateUi state
-        }
     setMode config state = state { Derive.stateMode = Derive.Lilypond config }
     addLyGlobal = Ui.config#UiConfig.allocationsMap
         %= Map.insert Lilypond.Constants.lyGlobal allocation

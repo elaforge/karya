@@ -87,11 +87,10 @@ instance Serialize Ui.State where
             _ -> badVersion "Ui.State" v
 
 instance Serialize UiConfig.Config where
-    put (UiConfig.Config ns meta root _insts lilypond defaults
-            savedViews _ky _tscore)
-        =  putVersion 16
+    put (UiConfig.Config ns meta root _insts lilypond savedViews _ky _tscore)
+        =  putVersion 17
             >> put ns >> put meta >> put root >> put lilypond
-            >> put defaults >> put savedViews
+            >> put savedViews
     get = getVersion >>= \v -> case v of
         11 -> do
             ns :: Id.Namespace <- get
@@ -100,14 +99,13 @@ instance Serialize UiConfig.Config where
             transform :: Text <- get
             insts :: UiConfig.Allocations <- get
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _default :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             kyFile :: Maybe FilePath <- get
             let ky = upgradeTransform transform
                     (maybe "" (\fn -> "import '" <> txt fn <> "'\n") kyFile)
             ky <- either (fail . untxt) pure $ upgradeKy insts ky
-            pure $ UiConfig.Config ns meta root insts lilypond defaults
-                savedViews ky ""
+            pure $ UiConfig.Config ns meta root insts lilypond savedViews ky ""
         12 -> do
             ns :: Id.Namespace <- get
             meta :: UiConfig.Meta <- get
@@ -115,37 +113,35 @@ instance Serialize UiConfig.Config where
             transform :: Text <- get
             insts :: UiConfig.Allocations <- get
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _defaults :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             ky :: Text <- get
             ky <- either (fail . untxt) pure $ upgradeKy insts ky
             pure $ UiConfig.Config ns meta root insts lilypond
-                defaults savedViews (upgradeTransform transform ky)
-                ""
+                savedViews (upgradeTransform transform ky) ""
         13 -> do
             ns :: Id.Namespace <- get
             meta :: UiConfig.Meta <- get
             root :: Maybe BlockId <- get
             insts :: UiConfig.Allocations <- get
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _defaults :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             ky :: Text <- get
             ky <- either (fail . untxt) pure $ upgradeKy insts ky
-            pure $ UiConfig.Config ns meta root insts lilypond defaults
-                savedViews ky ""
+            pure $ UiConfig.Config ns meta root insts lilypond savedViews ky ""
         14 -> do
             ns :: Id.Namespace <- get
             meta :: UiConfig.Meta <- get
             root :: Maybe BlockId <- get
             insts :: UiConfig.Allocations <- get
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _defaults :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             ky :: Text <- get
             tscore :: Text <- get
             ky <- either (fail . untxt) pure $ upgradeKy insts ky
-            pure $ UiConfig.Config ns meta root insts lilypond defaults
+            pure $ UiConfig.Config ns meta root insts lilypond
                 savedViews ky tscore
         15 -> do
             -- No more UiConfig.Allocations, stored in ky now.
@@ -154,11 +150,11 @@ instance Serialize UiConfig.Config where
             root :: Maybe BlockId <- get
             let insts = mempty
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _defaults :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             ky :: Text <- get
             tscore :: Text <- get
-            pure $ UiConfig.Config ns meta root insts lilypond defaults
+            pure $ UiConfig.Config ns meta root insts lilypond
                 savedViews ky tscore
         16 -> do
             -- No more ky and tscore, but keep fields to load old scores.
@@ -167,11 +163,22 @@ instance Serialize UiConfig.Config where
             root :: Maybe BlockId <- get
             let insts = mempty
             lilypond :: Lilypond.Config <- get
-            defaults :: UiConfig.Default <- get
+            _defaults :: Default <- get
             savedViews :: UiConfig.SavedViews <- get
             let ky = ""
             let tscore = ""
-            pure $ UiConfig.Config ns meta root insts lilypond defaults
+            pure $ UiConfig.Config ns meta root insts lilypond
+                savedViews ky tscore
+        17 -> do
+            ns :: Id.Namespace <- get
+            meta :: UiConfig.Meta <- get
+            root :: Maybe BlockId <- get
+            let insts = mempty
+            lilypond :: Lilypond.Config <- get
+            savedViews :: UiConfig.SavedViews <- get
+            let ky = ""
+            let tscore = ""
+            pure $ UiConfig.Config ns meta root insts lilypond
                 savedViews ky tscore
         _ -> badVersion "UiConfig.Config" v
         where
@@ -179,6 +186,9 @@ instance Serialize UiConfig.Config where
             | Text.null (Text.strip globalTransform) = ky
             | otherwise = ky <> "\n\nnote transformer:\nGLOBAL = "
                 <> globalTransform
+
+-- | Obsolete, removed from UiConfig.
+newtype Default = Default Signal.Y
 
 upgradeKy :: UiConfig.Allocations -> Text -> Either Text Text
 upgradeKy insts ky = do
@@ -276,13 +286,13 @@ instance Serialize a => Serialize (UiConfig.Performance a) where
             pure $ UiConfig.Performance perf creation patch
         v -> badVersion "UiConfig.Performance" v
 
-instance Serialize UiConfig.Default where
-    put (UiConfig.Default a) = putVersion 4 >> put a
+instance Serialize Default where
+    put (Default a) = putVersion 4 >> put a
     get = getVersion >>= \case
         4 -> do
             tempo :: Signal.Y <- get
-            pure $ UiConfig.Default tempo
-        v -> badVersion "UiConfig.Default" v
+            pure $ Default tempo
+        v -> badVersion "Default" v
 
 -- ** Block
 
