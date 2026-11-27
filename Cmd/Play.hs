@@ -418,7 +418,7 @@ fromRealtime blockId repeatAt start_ = do
         then pure Nothing
         else imAddr
     muted <- Perf.mutedImInstruments blockId
-    scorePath <- Cmd.gets Cmd.scorePath
+    scorePath <- Cmd.gets Cmd.imScorePath
     let imMsgs = maybe []
             (imPlayMsgs scorePath blockId muted (start * multiplier))
             mbPlayCacheAddr

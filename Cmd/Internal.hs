@@ -310,7 +310,7 @@ syncComputed uiFrom cmdFrom damage = do
             || neq Cmd.stateSaveFile) $
         syncEditState (getSaveStatus cmdTo) editState
     syncPlayState $ Cmd.statePlay cmdTo
-    syncSaveFile (Cmd.scorePath cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
+    syncSaveFile (Cmd.scorePathShort cmdTo) (fst <$> Cmd.stateSaveFile cmdTo)
     syncDefaults $ Ui.config#UiConfig.default_ #$ uiTo
     -- Selection changes, plus the selection of a view focused by 'Cmd.focus'.
     -- Focus changes from the UI are handled in 'unsyncedUiUpdates'.
@@ -578,12 +578,12 @@ syncPlayState st = do
             then Nothing
             else Just $ ShowVal.showVal (Cmd.statePlayMultiplier st)
 
-syncSaveFile :: Cmd.M m => FilePath -> Maybe Cmd.Writable -> m ()
-syncSaveFile scorePath writable =
-    Cmd.setStatus Config.statusSaveFile $ case writable of
+syncSaveFile :: Cmd.M m => Maybe FilePath -> Maybe Cmd.Writable -> m ()
+syncSaveFile mbScorePath writable =
+    Cmd.setStatus Config.statusSaveFile $ case mbScorePath of
         Nothing -> Nothing
-        Just Cmd.ReadWrite -> Just $ txt scorePath
-        Just Cmd.ReadOnly -> Just $ txt scorePath <> " (ro)"
+        Just scorePath -> Just $ txt scorePath
+            <> if writable == Just Cmd.ReadOnly then " (ro)" else ""
 
 syncDefaults :: Cmd.M m => UiConfig.Default -> m ()
 syncDefaults (UiConfig.Default tempo) =

@@ -45,6 +45,10 @@ platform = case System.Info.os of
 dataDir :: Path.Relative
 dataDir = "data"
 
+-- | If saving to a directory, this is the default name of the score file.
+defaultState :: FilePath
+defaultState = "save.state"
+
 -- ** data, shared between repos
 
 -- | Saved scores are expected to be relative to this directory.  I use
@@ -144,7 +148,7 @@ statusNoteText = (5, "note")
 -- ** global
 
 statusSaveFile :: (SortKey, Text)
-statusSaveFile = (100, "save")
+statusSaveFile = (-1, "_save")
 
 statusPlayStep :: (SortKey, Text)
 statusPlayStep = (100, "play-step")

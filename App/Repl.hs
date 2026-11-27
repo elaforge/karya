@@ -121,12 +121,15 @@ watchForQuit replThread = do
 repl :: Network.Addr -> Haskeline.Settings IO -> IO ()
 repl addr settings = Exception.mask $ \restore ->
     Control.loop1 settings $ \loop oldSettings -> do
-        maybeSaveFname <- ReplProtocol.querySaveFile addr
-        let (connectionError, settings) = case maybeSaveFname of
+        mbSaveFname <- ReplProtocol.querySaveFile addr
+        let (connectionError, settings) = case mbSaveFname of
                 Nothing -> (True, oldSettings)
-                Just fname -> (,) False $ oldSettings
+                Just mbFname -> (,) False $ oldSettings
+                    -- TODO I don't like untitled.repl, but I'm also not sure I
+                    -- actually like per-score .repl.  What about a single
+                    -- global history?
                     { Haskeline.historyFile =
-                        Just $ fromMaybe "" fname <> historySuffix
+                        Just $ fromMaybe "untitled" mbFname <> historySuffix
                     }
         -- I would rather replace the prompt in-place, but an interrupt will
         -- always output a newline.  I can't tell where this happens in the
@@ -226,12 +229,14 @@ data Status = Continue
 
 -- | Colorize the prompt to make it stand out.
 prompt :: Bool -> Maybe FilePath -> String
-prompt connectionError maybeSave =
+prompt connectionError mbHistory =
     mconcat [save,  colorBg,  stx,  "入",  plainBg,  stx,  " "]
     where
     colorBg = if connectionError then redBg else cyanBg
-    save = maybe "" (fst . Lists.dropSuffix ".repl" . FilePath.takeFileName)
-        maybeSave
+    save = FilePath.takeFileName
+        . fst . Lists.dropSuffix ("/" <> Config.defaultState)
+        . fst . Lists.dropSuffix ".repl"
+        $ fromMaybe "" mbHistory
     -- The trailing \STX tells haskeline this is a control sequence, from
     -- http://trac.haskell.org/haskeline/wiki/ControlSequencesInPrompt
     stx = "\STX"

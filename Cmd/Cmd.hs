@@ -686,15 +686,27 @@ saveFileKyPath (SaveState fn) = kyPath $ Path.toPath fn
 saveFileKyPath (SaveRepo repo) = repoKyPath $ Path.toPath repo
 
 -- | Unique name for this score, for the global im cache.
-scorePath :: State -> FilePath
-scorePath state = case stateSaveFile state of
+imScorePath :: State -> FilePath
+imScorePath = fromMaybe "#untitled" . scorePath
     -- #untitled so it's clear where it came from and unlikely to conflict with
     -- a real filename.
-    Nothing -> "#untitled"
-    Just (_, SaveState fn) -> strip fn
-    Just (_, SaveRepo repo) -> strip repo
+
+scorePath :: State -> Maybe FilePath
+scorePath state = case stateSaveFile state of
+    Nothing -> Nothing
+    Just (_, SaveState fn) -> Just $ strip fn
+    Just (_, SaveRepo repo) -> Just $ strip repo
+    where strip = Path.dropPrefix (configSaveDir (stateConfig state))
+
+-- | Like 'scorePath', but shorter, for display.  Leave a trailing / if it's a
+-- directory with implicit defaultState.  This is still an unambiguous path.
+scorePathShort :: State -> Maybe FilePath
+scorePathShort = fmap strip . scorePath
     where
-    strip = Path.dropPrefix (configSaveDir (stateConfig state))
+    strip fname
+        | name == Config.defaultState = path
+        | otherwise = fname
+        where (path, name) = FilePath.splitFileName fname
 
 type Error = Text
 
@@ -1395,7 +1407,7 @@ invalidatePerformances = modifyPlayState $ \state -> state
 
 clearImCache :: BlockId -> CmdT IO ()
 clearImCache blockId = do
-    path <- gets scorePath
+    path <- gets imScorePath
     liftIO $ do
         config <- Shared.Config.getConfig
         let imDir = Shared.Config.imDir config

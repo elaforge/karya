@@ -92,8 +92,8 @@ respond session msg = do
         _ -> Cmd.abort
     (mbResponse, status) <- case query of
         ReplProtocol.QSaveFile -> do
-            saveFile <- fmap (nameOf . snd) <$> Cmd.gets Cmd.stateSaveFile
-            pure (Just $ ReplProtocol.RSaveFile saveFile, Cmd.Done)
+            mbSaveFile <- fmap (nameOf . snd) <$> Cmd.gets Cmd.stateSaveFile
+            pure (Just $ ReplProtocol.RSaveFile mbSaveFile, Cmd.Done)
         ReplProtocol.QCommand expr -> command session (Text.strip expr)
         ReplProtocol.QCompletion prefix -> do
             words <- liftIO $ ReplImpl.complete session prefix

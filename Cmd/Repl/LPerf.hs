@@ -259,7 +259,7 @@ selSamplerEvents :: Source -> Cmd.CmdT IO Text
 selSamplerEvents source = do
     (blockId, trackIds, start, end) <- getSelRanges source
     imDir <- Cmd.gets $ Shared.Config.imDir . Cmd.configIm . Cmd.stateConfig
-    scorePath <- Cmd.gets Cmd.scorePath
+    scorePath <- Cmd.gets Cmd.imScorePath
     let notesFile = Shared.Config.notesFilename imDir scorePath blockId
             Shared.Config.sampler
     let args =

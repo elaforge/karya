@@ -229,7 +229,7 @@ generatePerformance uiState wait sendStatus blockId = do
                 . Cmd.stateLookupInstrument uiState cmdState
         evaluatePerformance
             (if imAllocated allocs then Just imConfig else Nothing)
-            lookupInst wait sendStatus (Cmd.scorePath cmdState)
+            lookupInst wait sendStatus (Cmd.imScorePath cmdState)
             (Cmd.statePlayMultiplier (Cmd.statePlay cmdState)) blockId perf
     Monad.State.modify $ modifyPlayState $ \st -> st
         { Cmd.statePerformanceThreads = Map.insert blockId

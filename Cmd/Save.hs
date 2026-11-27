@@ -179,7 +179,7 @@ inferSaveType path = fmap prepend $ condM
     prepend (Left err) = Left $ txt path <> ": " <> err
     prepend (Right val) = Right val
     gitFn = path </> defaultGit
-    stateFn = path </> defaultState
+    stateFn = path </> Config.defaultState
     isDir = Directory.doesDirectoryExist
     isFile = Directory.doesFileExist
 
@@ -257,8 +257,8 @@ writeStateDir path state =
     ifM (Directory.doesFileExist path) (writeState path state >> pure path) $ do
     unlessM (Directory.doesDirectoryExist path) $
         Directory.createDirectory path
-    writeState (path </> defaultState) state
-    pure $ path </> defaultState
+    writeState (path </> Config.defaultState) state
+    pure $ path </> Config.defaultState
 
 writeState :: FilePath -> Ui.State -> IO ()
 writeState fname state = do
@@ -370,9 +370,6 @@ makeStatePath (Cmd.SaveRepo repo) = statePathForRepo (Path.toPath repo)
 -- state, or when switching from SaveRepo to SaveState.
 statePathForRepo :: SaveGit.Repo -> FilePath
 statePathForRepo repo = FilePath.replaceExtension repo ".state"
-
-defaultState :: FilePath
-defaultState = "save.state"
 
 -- * git serialize
 

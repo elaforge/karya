@@ -1984,6 +1984,9 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
+  / in Fl_Sys_Scrollbar, could I replace the "seq" menu with the name of the
+    score?
+    . No, not without some hacky cocoa stuff that might not work.
   * ^W closes windows but should put focus on the next window to the right,
     or left
   * remove ability to drag skeleton height
