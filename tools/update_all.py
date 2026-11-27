@@ -90,7 +90,7 @@ def run(cmd, fail_ok=False, noisy=True):
 def is_score(fn):
     try:
         with gzip.GzipFile(fn) as fp:
-            # From Cmd.Serialize.score_magic
+            # From Cmd.Serialize.scoreMagic
             # TODO I should have a haskell program for this.
             return fp.read(4) == b'scor'
     except IOError:
