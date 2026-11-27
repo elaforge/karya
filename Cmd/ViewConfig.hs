@@ -179,7 +179,8 @@ swapNeighbor :: Cmd.M m => Bool -> m ()
 swapNeighbor east = do
     viewId1 <- Cmd.getFocusedView
     viewId2 <- Cmd.abortUnless
-        =<< Views.direction viewId1 (if east then Views.East else Views.West)
+        =<< Views.direction viewId1 False
+            (if east then Views.East else Views.West)
     swapViews viewId1 viewId2
 
 swapViews :: Ui.M m => ViewId -> ViewId -> m ()
@@ -271,7 +272,7 @@ cycleFocus forward = do
 moveFocus :: Cmd.M m => Views.Direction -> m ()
 moveFocus dir = do
     viewId <- Cmd.getFocusedView
-    whenJustM (Views.direction viewId dir) Cmd.focus
+    whenJustM (Views.direction viewId True dir) Cmd.focus
 
 -- * create views
 

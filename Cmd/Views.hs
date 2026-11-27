@@ -48,8 +48,8 @@ close viewId = do
     -- tiling will make that window replace the removed one.
     whenJust mbFocus $ \focus -> when (viewId == focus) $ do
         mbNewFocus <- (<|>)
-            <$> direction focus East
-            <*> direction focus West
+            <$> direction focus False East
+            <*> direction focus False West
         whenJust mbNewFocus Cmd.focus
     Ui.destroyView viewId
 
@@ -60,19 +60,29 @@ close viewId = do
 -- vertical tiling.
 data Direction = North | South | East | West deriving (Show)
 
--- | Find the next view in this direction, if any.
-direction :: Ui.M m => ViewId -> Direction -> m (Maybe ViewId)
-direction viewId dir = do
-    rects <- Ui.gets $
-        map (second Block.viewRect) . Map.toList . Ui.stateViews
+-- | Find the next view in this direction, if any.  If wrap is true and there
+-- is none, wrap around to the farthest one in the opposite direction.
+direction :: Ui.M m => ViewId -> Bool -> Direction -> m (Maybe ViewId)
+direction viewId wrap dir = do
+    others <- Ui.gets $ map (second Block.viewRect)
+        . Map.toList . Map.delete viewId . Ui.stateViews
     focused <- Block.viewRect <$> Ui.getView viewId
-    let getRects cmp f = fmap fst $ Lists.sortOn snd $
-            filter ((`cmp` f focused) . snd) $ map (second f) rects
-    pure $ case dir of
-        East -> Lists.head $ getRects (>) Rect.x
-        West -> Lists.last $ getRects (<) Rect.x
-        South -> Lists.head $ getRects (>) Rect.y
-        North -> Lists.last $ getRects (<) Rect.y
+    let (coord, forward) = case dir of
+            East -> (Rect.x, True)
+            West -> (Rect.x, False)
+            South -> (Rect.y, True)
+            North -> (Rect.y, False)
+        -- Sorted in the direction of travel.
+        sorted = (if forward then id else reverse) $
+            Lists.sortOn (coord . snd) others
+        beyond r
+            | forward = coord r > coord focused
+            | otherwise = coord r < coord focused
+        next = Lists.head $ filter (beyond . snd) sorted
+        -- Wrapping goes to the first one in the direction of travel, which is
+        -- the farthest in the opposite direction.
+        wrapped = if wrap then Lists.head sorted else Nothing
+    pure $ fst <$> (next <|> wrapped)
 
 -- * zoom
 
