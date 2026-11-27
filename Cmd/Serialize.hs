@@ -877,7 +877,7 @@ instance Serialize Patch.Settings where
                 pitchBendRange controlDefaults
         v -> badVersion "Patch.Settings" v
         where
-        upgrade = Set.fromList . map (\(OldFlag a) -> a) . Set.toList
+        upgrade = Set.fromList . mapMaybe (\(OldFlag a) -> a) . Set.toList
 
 instance Serialize Patch.Flag where
     put a = (putVersion 0 >>) $ putEnum $ case a of
@@ -892,19 +892,22 @@ instance Serialize Patch.Flag where
             2 -> pure Patch.ResumePlay
             3 -> pure Patch.UseFinalNoteOff
             n -> fail $ "unknown enum val for Patch.Flag " <> show n
-        v -> badVersion "Patch.Initialization" v
+        v -> badVersion "Patch.Flag" v
 
-newtype OldFlag = OldFlag Patch.Flag
+newtype OldFlag = OldFlag (Maybe Patch.Flag)
     deriving (Show, Eq, Ord)
 
 instance Serialize OldFlag where
     put _ = error "unimplemented"
     get = get >>= \(tag :: Int) -> OldFlag <$> case tag of
-        1 -> pure Patch.Pressure
-        2 -> pure Patch.HoldKeyswitch
-        3 -> pure Patch.ResumePlay
-        4 -> pure Patch.UseFinalNoteOff
-        _ -> badTag "Flag" (fromIntegral tag)
+        -- I think this was Triggered, which moved to Inst.Common.  This drops
+        -- it when it should go into Common, but this is better than crashing.
+        0 -> pure Nothing
+        1 -> pure $ Just Patch.Pressure
+        2 -> pure $ Just Patch.HoldKeyswitch
+        3 -> pure $ Just Patch.ResumePlay
+        4 -> pure $ Just Patch.UseFinalNoteOff
+        _ -> badTag "OldFlag" (fromIntegral tag)
 
 -- ** Instrument.Common
 
