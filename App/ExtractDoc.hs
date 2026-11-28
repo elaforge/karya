@@ -150,6 +150,7 @@ htmlBinding name keyspecs =
     where mods = Text.intercalate ", " (map htmlKeyspec keyspecs)
 
 htmlKeyspec :: Cmd.KeySpec -> Text
-htmlKeyspec (Cmd.KeySpec mods bindable) =
-    Texts.join2 " " (UiMsg.showModifiers mods)
-        ("<b>" <> Cmd.showBindable False bindable <> "</b>")
+htmlKeyspec (Cmd.KeySpec mods bindable) = mconcat
+    [ UiMsg.showModifiers mods
+    , "<b>", Cmd.showBindable False bindable, "</b>"
+    ]
