@@ -20,7 +20,6 @@ module Cmd.ViewConfig (
     , fitRects
     , cornersOf
     -- ** focus
-    , cycleFocus
     , moveFocus
     -- * create views
     , viewsCovering
@@ -264,14 +263,6 @@ wouldOverlap rects rect (x, y) =
     any (Rect.overlaps (Rect.place x y rect)) rects
 
 -- ** focus
-
-cycleFocus :: Cmd.M m => Bool -> m ()
-cycleFocus forward = do
-    focused <- Cmd.getFocusedView
-    viewIds <- (if forward then id else reverse) <$> Ui.allViewIds
-    case drop 1 $ dropWhile (/=focused) viewIds of
-        next : _ -> Cmd.focus next
-        [] -> whenJust (Lists.head viewIds) Cmd.focus
 
 moveFocus :: Cmd.M m => Views.Direction -> m ()
 moveFocus dir = do

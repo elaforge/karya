@@ -338,7 +338,6 @@ viewConfigBindings = concat
         (Selection.previousSelection True)
     , secondaryChar ']' "next selection" (Selection.nextSelection True)
 
-    -- TODO experimental
     , commandChar '\\' "set track width" ViewConfig.setSelectedTrackWidths
     , commandChar '|' "set block widths"
         (ViewConfig.setBlockTrackWidths =<< Cmd.getFocusedBlock)
@@ -346,11 +345,6 @@ viewConfigBindings = concat
     , plainChar '\\' "zoom to ruler or selection"
         ViewConfig.zoomToRulerOrSelection
 
-    -- Unfortunately cmd-` is taken by an edit state bind, and they all live
-    -- there so it would create an inconsistency to move just one.
-    , secondaryChar '`' "cycle focus forward" (ViewConfig.cycleFocus True)
-    , bindKey [SecondaryCommand, Shift] (Key.Char '`') "cycle focus backward"
-        (ViewConfig.cycleFocus False)
     , secondaryChar 'h' "focus left" $ ViewConfig.moveFocus Views.West
     , secondaryChar 'l' "focus right" $ ViewConfig.moveFocus Views.East
     , secondaryChar 'H' "swap left" $ ViewConfig.swapNeighbor False
@@ -452,8 +446,7 @@ eventBindings = concat
     , commandChar 'g' "set start" Edit.cmdSetStart
     , commandChar 'G' "invert orientation" Edit.cmdInvertOrientation
 
-    , bindRepeatable [] (Key.Char '.') "run last action"
-        (Edit.runActionAt '.')
+    , bindRepeatable [] (Key.Char '.') "run last action" (Edit.runActionAt '.')
     , shiftChar '1' "run action 1" (Edit.runActionAt '1')
     , shiftChar '2' "run action 2" (Edit.runActionAt '2')
     , shiftChar '3' "run action 3" (Edit.runActionAt '3')
