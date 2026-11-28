@@ -22,6 +22,7 @@
 #include "PeakCache.h"
 #include "RulerOverlay.h"
 #include "SelectionOverlay.h"
+#include "SymbolTable.h"
 #include "TimeVector.h"
 #include "Track.h"
 #include "Zoom.h"
@@ -150,13 +151,23 @@ public:
     // Whether text is aligned to the left or right side of the track.  Left
     // aligned text has higher drawing priority.
     enum Align { Left, Right };
+    // A line of text laid out for drawing.
+    struct TextLine {
+        SymbolTable::Span span;
+        IRect box;
+    };
+    // An event's text, measured once, and laid out for the track's width.
+    // The layout is the plan for drawing, see 'layout_lines'.
     struct TextBox {
-        TextBox(std::vector<std::pair<std::string, IRect>> lines, Align align)
-            : lines(lines), align(align)
-        {}
-        TextBox() : lines(), align(Left) {}
-        std::vector<std::pair<std::string, IRect>> lines;
-        Align align;
+        // The spans in 'words' and 'lines' are into this.
+        std::string text;
+        std::vector<SymbolTable::Word> words;
+        std::vector<TextLine> lines;
+        Align align = Left;
+
+        std::string line_text(const TextLine &line) const {
+            return text.substr(line.span.start, line.span.size());
+        }
     };
 protected:
     void draw() override;

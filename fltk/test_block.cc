@@ -25,7 +25,7 @@ enum Events {
     Waveform,
     SuggestedWidths,
 };
-static const Events events_style = SuggestedWidths;
+static const Events events_style = Normal;
 // Turn this off just draw a single track.
 static const bool many_tracks = false;
 static const bool show_keycaps = false;
@@ -172,14 +172,14 @@ void t1_set()
     case Waveform:
         break;
     case SuggestedWidths:
-        // e.push_back(EventInfo(0,
-        //     Event(ScoreTime(16), ScoreTime(0), "T", style)));
-        // e.push_back(EventInfo(1,
-        //     Event(ScoreTime(16), ScoreTime(0), "4", style)));
+        e.push_back(EventInfo(0,
+            Event(ScoreTime(16), ScoreTime(0), "T", style)));
+        e.push_back(EventInfo(1,
+            Event(ScoreTime(16), ScoreTime(0), "4", style)));
         e.push_back(EventInfo(0,
             Event(ScoreTime(32), ScoreTime(0), "abc abcdefgh", style)));
         e.push_back(EventInfo(1,
-            Event(ScoreTime(32), ScoreTime(0), "z", style)));
+            Event(ScoreTime(32), ScoreTime(0), "zaz", style)));
         break;
     }
 }

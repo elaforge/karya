@@ -2210,7 +2210,7 @@ window management: autotile:
       . If I didn't have the c++ / haskell split, this would be much simpler,
         since I am doing drawing in haskell, then I have the text boxes right
         there.
-  - fltk: not wrapping by char is quite annoying
+  * fltk: not wrapping by char is quite annoying
     . This makes suggested widths unstable, symptom is dragging tracks
       gets out of control since resizing the window triggers a rewrap etc.
     . But I only want to use this to squeeze out unnecessary space?

@@ -138,6 +138,13 @@ SymbolTable::draw(const string &text, IPoint pos, Style style) const
     return draw_or_measure(text, 0, text.length(), pos, style, false);
 }
 
+DPoint
+SymbolTable::draw(const string &text, Span span, IPoint pos, Style style)
+    const
+{
+    return draw_or_measure(text, span.start, span.end, pos, style, false);
+}
+
 
 DPoint
 SymbolTable::measure(const string &text, size_t start, size_t end, Style style)
@@ -338,100 +345,121 @@ next_symbol(const string &text, size_t start)
     }
 }
 
-SymbolTable::Wrapped
-SymbolTable::wrap(const string &text, const Style &style, int wrap_width) const
+std::vector<SymbolTable::Word>
+SymbolTable::measure_words(const string &text, const Style &style) const
 {
-    Wrapped wrapped;
-    std::vector<std::pair<string, DPoint>> &lines = wrapped.lines;
-    string line;
-    line.reserve(text.length());
+    // Measure spaces separately from words, so a word can drop them when it
+    // starts a line.  This ignores kerning between a space and a word.
+    static const string space_text(" ");
+    const double space = this->measure(space_text, 0, 1, style).x;
 
+    std::vector<Word> words;
+    size_t start = 0;
+    while (start < text.length()) {
+        Word word;
+        word.span.start = start;
+        word.span.end = next_split(text, start);
+        word.word_start = start;
+        while (word.word_start < word.span.end && text[word.word_start] == ' ')
+            word.word_start++;
+        word.space = space * (word.word_start - start);
+        word.box = this->measure(text, word.word_start, word.span.end, style);
+        words.push_back(word);
+        start = word.span.end;
+    }
+    return words;
+}
+
+
+std::vector<SymbolTable::WrappedLine>
+SymbolTable::pack(const string &text, const std::vector<Word> &words,
+    const Style &style, int wrap_width) const
+{
+    std::vector<WrappedLine> lines;
     // Otherwise glyphs will overlap the edge a bit anyway.
     wrap_width--;
 
-    // A word is measured whole before deciding where it goes, so count it for
-    // unwrapped_width and longest_word then, and only once: a word that doesn't
-    // fit on a line is measured again on the next line, and the remainder of
-    // a glyph-split word is measured again too.  Both of those end at
-    // a position already counted.  The whitespace skipped after a line break
-    // is part of the following word, so it's counted too.
-    size_t counted_to = 0;
-
-    size_t start = 0;
-    DPoint line_box(0, 0);
-    // DEBUG("text: " << text << " (" << text.length() << ")");
-    while (start < text.length()) {
-        size_t end = next_split(text, start);
-        DPoint word_box = this->measure(text, start, end, style);
-        if (end > counted_to) {
-            wrapped.unwrapped_width += word_box.x;
-            wrapped.longest_word = std::max(wrapped.longest_word, word_box.x);
-            wrapped.words.push_back(word_box);
-            counted_to = end;
-        }
-        if (line_box.x + word_box.x <= wrap_width) {
-            // DEBUG(start << "--" << end << ": " << word_box << " <= "
-            //     << wrap_width);
-            line.append(text, start, end - start);
-            line_box.x += word_box.x;
-            line_box.y = std::max(line_box.y, word_box.y);
-            start = end;
-        } else {
-            // I exceeded the width, so I have to break before this word.
-            // DEBUG(start << "--" << end << ": " << word_box << " > "
-            //     << wrap_width << ", line: " << line);
-            if (line.empty()) {
-                if (do_wrap_glyphs) {
-                    // A single word doesn't fit, so split by glyph.
-                    int end;
-                    line_box = wrap_glyphs(
-                        text, start, style, wrap_width, &end);
-                    // DEBUG("wrap_glyphs: " << start << "--" << end << " box: "
-                    //     << line_box);
-                    line.append(text, start, end - start);
-                    start = end;
-                } else {
-                    // Otherwise put the whole word on, it will be clipped.
-                    line.append(text, start, end - start);
-                    line_box.x += word_box.x;
-                    line_box.y = std::max(line_box.y, word_box.y);
-                    start = end;
-                }
+    WrappedLine line;
+    bool line_empty = true;
+    // Set after the first line break, after which lines drop leading spaces.
+    bool broke = false;
+    const auto append = [&](size_t start, size_t end, DPoint box) {
+        if (line_empty)
+            line.span.start = start;
+        line.span.end = end;
+        line.box.x += box.x;
+        line.box.y = std::max(line.box.y, box.y);
+        line_empty = false;
+    };
+    const auto line_break = [&]() {
+        lines.push_back(line);
+        line = WrappedLine();
+        line_empty = true;
+        broke = true;
+    };
+    for (const Word &word : words) {
+        // The part of the word left to place.  It loses its leading spaces at
+        // the start of a line, and shrinks if it's split into glyphs.
+        size_t start = word.span.start;
+        DPoint box(word.space + word.box.x, word.box.y);
+        for (;;) {
+            if (line_empty && broke && start < word.word_start) {
+                start = word.word_start;
+                box.x = word.box.x;
             }
-            // DEBUG("text '" << line << "' sum " << line_box << " recalc "
-            //     << measure(line, 0, line.length(), style));
-            lines.push_back({line, line_box});
-            line_box = DPoint(0, 0);
-            line.clear();
-            // I just broke a line, so I can skip all the whitespace.
-            while (text[start] == ' ')
-                start++;
+            // Nothing but spaces at the start of a line.
+            if (start == word.span.end)
+                break;
+            if (line.box.x + box.x <= wrap_width) {
+                append(start, word.span.end, box);
+                break;
+            }
+            if (!line_empty) {
+                // Break before this word and try again on the next line.
+                line_break();
+                continue;
+            }
+            // The word doesn't fit on a line by itself.
+            if (!do_wrap_glyphs) {
+                // Put the whole word on, it will be clipped.
+                append(start, word.span.end, box);
+                line_break();
+                break;
+            }
+            size_t end;
+            const DPoint glyphs = wrap_glyphs(
+                text, start, word.span.end, style, wrap_width, &end);
+            append(start, end, glyphs);
+            line_break();
+            if (end == word.span.end)
+                break;
+            // Measure the rest of the word, and put it on the next line.
+            start = end;
+            box = this->measure(text, start, word.span.end, style);
         }
     }
-    if (!line.empty()) {
-        // DEBUG("FINAL text '" << line << "' sum " << line_box << " recalc "
-        //     << measure(line, 0, line.length(), style));
-        lines.push_back({line, line_box});
-    }
-
-    // for (int i = 0; i < lines.size(); i++) {
-    //     DEBUG("LINE " << i << ": " << lines[i]);
-    // }
-    return wrapped;
+    if (!line_empty)
+        lines.push_back(line);
+    return lines;
 }
 
 
 DPoint
-SymbolTable::wrap_glyphs(const string &text, int start, const Style &style,
-    int wrap_width, int *wrap_at) const
+SymbolTable::wrap_glyphs(const string &text, size_t start, size_t limit,
+    const Style &style, int wrap_width, size_t *wrap_at) const
 {
     // Always include at least one symbol, otherwise I could loop forever.
-    size_t end = next_symbol(text, start);
+    size_t end = std::min(next_symbol(text, start), limit);
     DPoint prev_box = this->measure(text, start, end, style);
     DPoint box = prev_box;
-    for (size_t prev_end = end; end < text.length();
+    for (size_t prev_end = end; end < limit;
             prev_end = end, prev_box = box) {
         end = next_symbol(text, end);
+        if (end > limit) {
+            end = prev_end;
+            box = prev_box;
+            break;
+        }
         box = this->measure(text, start, end, style);
         // DEBUG(IPoint(start, end)
         //     << "'" << text.substr(start, end - start) << "'"

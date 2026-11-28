@@ -63,7 +63,7 @@ namespace padding {
         // Padding for text on left and right side of the track.
         left = 2,
         right = 2,
-        // compute_suggested_width gives this much extra space to everything.
+        // compute_suggested_width gives this much extra space
         suggested = 2,
         // compute_suggested_width preserves this much space between left
         // and right text.
@@ -428,81 +428,75 @@ is_empty(const char *str)
     return all_white;
 }
 
-static SymbolTable::Wrapped
-wrap_text(const Event &event, int width)
+// Style to measure an event's text.  Color doesn't affect measurement.
+static SymbolTable::Style
+measure_style(const Event &event)
 {
     const EventStyle *event_style = StyleTable::get()->get(event.style_id);
-    const SymbolTable::Style style(
+    return SymbolTable::Style(
         event_style->font, event_style->size, event_style->text_color.fl());
-
-    if (is_empty(event.text))
-        return SymbolTable::Wrapped();
-    else
-        return SymbolTable::get()->wrap(event.text, style, width);
 }
 
-// Vertical layout of event text.  This is shared by compute_text_box, which
-// lays out text to draw, and layout_text, which lays it out for the suggested
-// width, so they agree.
-
-// Space taken by a line of the given height, including the gap below it.
-static int
-line_advance(double height)
-{
-    return ceil(height) + 1;
-}
-
-// Top of text whose lines add up to 'height', according to line_advance.
-// Text goes below the trigger, or above it for a negative event, with a couple
-// pixels to avoid overlapping it.
-static int
-text_top(int trigger, bool negative, int height)
-{
-    return negative ? trigger - 2 - height : trigger + 1;
-}
-
+// Measure the event's text.  This doesn't depend on the track width.
 static EventTrack::TextBox
-compute_text_box(
-    const Event &event, const SymbolTable::Wrapped &wrapped,
-    int x, int y, int width, EventTrack::Align align,
-    int track_min, int track_max)
+measure_text_box(const Event &event, EventTrack::Align align)
 {
-    vector<pair<string, IRect>> lines;
-    lines.reserve(wrapped.lines.size());
-    int height = 0;
-    for (const pair<string, DPoint> &line : wrapped.lines)
-        height += line_advance(line.second.y);
-    y = text_top(y, event.is_negative(), height);
+    EventTrack::TextBox box;
+    box.align = align;
+    if (!is_empty(event.text)) {
+        box.text = event.text;
+        box.words = SymbolTable::get()->measure_words(
+            box.text, measure_style(event));
+    }
+    return box;
+}
+
+// Lay out the text at the given width.  This is the plan that drawing
+// follows, and is also used to find the suggested width, by laying out at
+// other widths.
+static vector<EventTrack::TextLine>
+layout_lines(
+    const EventTrack::TextBox &box, const Event &event, int trigger,
+    int x, int width, int track_min, int track_max)
+{
+    const vector<SymbolTable::WrappedLine> wrapped = SymbolTable::get()->pack(
+        box.text, box.words, measure_style(event), width);
+    vector<EventTrack::TextLine> lines;
+    lines.reserve(wrapped.size());
+    // Text goes below the trigger, or above it for a negative event.  Each
+    // line has 1 pixel of padding below.
+    int y;
+    if (event.is_negative()) {
+        y = trigger;
+        for (const SymbolTable::WrappedLine &line : wrapped)
+            y -= ceil(line.box.y) + 1;
+        y -= 2; // Up a couple pixels to avoid overlapping the trigger.
+    } else {
+        y = trigger + 1;
+    }
     x += padding::left;
-    for (const pair<string, DPoint> &line : wrapped.lines) {
-        int tx = align == EventTrack::Right
-            ? x + width - ceil(line.second.x)
+    for (const SymbolTable::WrappedLine &line : wrapped) {
+        int tx = box.align == EventTrack::Right
+            ? x + width - ceil(line.box.x)
             : x;
-        IRect box(tx, y, ceil(line.second.x), ceil(line.second.y));
-        lines.push_back(std::make_pair(line.first, box));
-        y += line_advance(line.second.y);
+        lines.push_back(EventTrack::TextLine {
+            line.span, IRect(tx, y, ceil(line.box.x), ceil(line.box.y))
+        });
+        y += ceil(line.box.y) + 1;
     }
     // Avoid putting text past the unscrollable start and end of the track.
     if (!lines.empty()) {
-        if (event.is_negative()) {
-            int offset = track_min - lines.begin()->second.y;
-            if (offset > 0) {
-                // DEBUG("+line " << *lines.begin() << " offset: " << offset);
-                for (auto &line : lines) {
-                    line.second.translate(IPoint(0, offset));
-                }
-            }
-        } else {
-            int offset = lines.rbegin()->second.b() - track_max;
-            if (offset > 0) {
-                // DEBUG("-line " << *lines.rbegin() << " offset: " << offset);
-                for (auto &line : lines) {
-                    line.second.translate(IPoint(0, -offset));
-                }
-            }
+        int offset = 0;
+        if (event.is_negative())
+            offset = std::max(0, track_min - lines.front().box.y);
+        else
+            offset = -std::max(0, lines.back().box.b() - track_max);
+        if (offset != 0) {
+            for (auto &line : lines)
+                line.box.translate(IPoint(0, offset));
         }
     }
-    return EventTrack::TextBox(lines, align);
+    return lines;
 }
 
 
@@ -520,7 +514,7 @@ operator<<(std::ostream &os, const EventTrack::TextBox &box)
     os << "TextBox " << (box.align == EventTrack::Left ? "Left" : "Right")
         << '\n';
     for (auto const &line : box.lines) {
-        os << "    '" << line.first << "' " << line.second << '\n';
+        os << "    '" << box.line_text(line) << "' " << line.box << '\n';
     }
     return os;
 }
@@ -588,17 +582,6 @@ EventTrack::Body::update_size()
 
 // compute_suggested_width //
 
-// What compute_suggested_width needs about each event.  It lays the words out
-// again at its own width, so it doesn't depend on the track's current width.
-struct SuggestText {
-    std::vector<DPoint> words;
-    // The narrowest this text may be, either unwrapped or the longest word.
-    double min_width;
-    int trigger;
-    bool negative;
-    EventTrack::Align align;
-};
-
 struct Line {
     IRect rect;
     EventTrack::Align align;
@@ -616,41 +599,6 @@ operator<<(std::ostream &os, const Line &a)
     return os << "Line(" << a.rect << ", " << a.align << ")";
 }
 
-// Wrap the words at the given width and append a Line for each line, placed
-// like compute_text_box.  Unlike SymbolTable::wrap, this keeps a leading space
-// at the start of a line, so it errs on the side of more and wider lines.
-//
-// This is a simplified reimplementation of SymbolTable::wrap and
-// compute_text_box.  It's needed because the suggested width needs a layout
-// at a width other than the track's, and SymbolTable::wrap measures and breaks
-// lines in one loop, so calling it again would measure everything again.
-// This reuses the word measurements from the wrap draw() already did.
-static void
-layout_text(const SuggestText &text, double width, vector<Line> &out)
-{
-    const size_t first = out.size();
-    int y = 0;
-    double line_w = 0, line_h = 0;
-    const auto emit = [&]() {
-        out.push_back(
-            Line(IRect(0, y, ceil(line_w), ceil(line_h)), text.align));
-        y += line_advance(line_h);
-        line_w = line_h = 0;
-    };
-    for (const DPoint &word : text.words) {
-        if (line_w > 0 && line_w + word.x > width)
-            emit();
-        line_w += word.x;
-        line_h = std::max(line_h, word.y);
-    }
-    if (line_w > 0)
-        emit();
-    // Now y is the total height.
-    const int top = text_top(text.trigger, text.negative, y);
-    for (size_t i = first; i < out.size(); i++)
-        out[i].rect.y += top;
-}
-
 // Width needed for the lines, which must be sorted by y.  Each line needs its
 // own width, or if left and right lines overlap vertically, both side by side.
 static int
@@ -659,7 +607,6 @@ lines_width(const vector<Line> &lines)
     int width = 0;
     const Line *left = nullptr, *right = nullptr;
     for (const Line &line : lines) {
-        DEBUG("line: " << line);
         int w = 0;
         if (line.align == EventTrack::Left) {
             left = &line;
@@ -674,27 +621,52 @@ lines_width(const vector<Line> &lines)
             else
                 w = right->rect.w;
         }
-        DEBUG("w " << w);
         width = std::max(width, w);
     }
     return width;
 }
 
-// Figure out the width needed for all of the text to fit.
+// The narrowest width this text may have, according to suggest::unwrapped.
+static double
+min_text_width(const EventTrack::TextBox &box)
+{
+    double width = 0;
+    for (size_t i = 0; i < box.words.size(); i++) {
+        const SymbolTable::Word &word = box.words[i];
+        if (suggest::unwrapped) {
+            width += word.space + word.box.x;
+        } else {
+            // Only the first line keeps its leading spaces.
+            width = std::max(width,
+                i == 0 ? word.space + word.box.x : word.box.x);
+        }
+    }
+    return width;
+}
+
+// Figure out the track width needed for all of the text to fit.
 //
 // This depends only on the events and not on the current width.  That's
 // important because a change here emits msg_track_width, which can resize the
 // window and redraw, so if it depended on the width it could feed back on
 // itself.  So start with the narrowest width any text may have, lay all the
-// text out at that width, and widen it if left and right lines collide.
+// text out at that width with the same layout_lines that draw() uses, and
+// widen it if left and right lines collide.  The result is a track width
+// which will lay out exactly as planned here.
 static int
-compute_suggested_width(const vector<SuggestText> &texts)
+compute_suggested_width(
+    const vector<EventTrack::TextBox> &boxes, const Event *events,
+    const vector<int> &triggers, int track_min, int track_max)
 {
-    // Lines are measured in whole pixels, so start there too, or the first
-    // iteration just rounds up.
-    int width = 0;
-    for (const SuggestText &text : texts)
-        width = std::max(width, int(ceil(text.min_width)));
+    // This is the width layout_lines gets, not the track width.
+    // SymbolTable::pack takes 1 off, so add it back, or the longest word
+    // won't fit.
+    double min_width = 0;
+    for (const EventTrack::TextBox &box : boxes)
+        min_width = std::max(min_width, min_text_width(box));
+    int width = std::max(
+        int(ceil(min_width)) + 1 + padding::suggested,
+        suggest::minimum - padding::left - padding::right);
 
     vector<Line> lines;
     // Widening can rewrap the text into different collisions, so repeat until
@@ -702,19 +674,21 @@ compute_suggested_width(const vector<SuggestText> &texts)
     // widths, so it will settle.
     for (;;) {
         lines.clear();
-        for (const SuggestText &text : texts)
-            layout_text(text, width, lines);
+        for (size_t i = 0; i < boxes.size(); i++) {
+            for (const EventTrack::TextLine &line : layout_lines(
+                    boxes[i], events[i], triggers[i], 0, width,
+                    track_min, track_max)) {
+                lines.push_back(Line(line.box, boxes[i].align));
+            }
+        }
         std::sort(lines.begin(), lines.end(), Line::lt);
         const int needed = lines_width(lines);
-        DEBUG("width " << width << " needed " << needed);
         if (needed <= width)
             break;
         width = needed;
     }
-    const int w = width + padding::left + padding::right + padding::suggested;
-    return std::max(suggest::minimum, w);
+    return width + padding::left + padding::right;
 }
-
 
 // draw //
 
@@ -740,10 +714,9 @@ EventTrack::Body::draw()
     int count = this->config.find_events(&t_start, &t_end, &events, &ranks);
     util::timing(2, "EventTrack::find_events");
 
-    vector<TextBox> boxes(count);
+    vector<TextBox> boxes;
+    boxes.reserve(count);
     vector<int> triggers(count);
-    vector<SuggestText> suggest_texts;
-    suggest_texts.reserve(count);
 
     const int wrap_width = w() - padding::left - padding::right;
 
@@ -751,23 +724,14 @@ EventTrack::Body::draw()
     const int end = track_end(*this);
     for (int i = 0; i < count; i++) {
         triggers[i] = start + this->zoom.to_pixels(events[i].start);
-        SymbolTable::Wrapped wrapped(wrap_text(events[i], wrap_width));
-        Align align = ranks[i] > 0 ? Right : Left;
-        boxes[i] = compute_text_box(
-            events[i], wrapped, x(), triggers[i], wrap_width, align,
-            start, end);
-        if (!wrapped.words.empty()) {
-            suggest_texts.push_back(SuggestText {
-                std::move(wrapped.words),
-                suggest::unwrapped
-                    ? wrapped.unwrapped_width : wrapped.longest_word,
-                triggers[i], events[i].is_negative(), align
-            });
-        }
+        boxes.push_back(
+            measure_text_box(events[i], ranks[i] > 0 ? Right : Left));
+        boxes[i].lines = layout_lines(
+            boxes[i], events[i], triggers[i], x(), wrap_width, start, end);
     }
     {
-        // TODO: could draw_upper_layer be simplified by using 'lines'?
-        const int w = compute_suggested_width(suggest_texts);
+        const int w = compute_suggested_width(
+            boxes, events, triggers, start, end);
         if (w != this->suggested_width) {
             this->suggested_width = w;
             MsgCollector::get()->track(UiMsg::msg_track_width, &parent);
@@ -1153,10 +1117,11 @@ drawable_pixels(
     if (event.is_negative()) {
         for (auto event_line = boxes[index].lines.crbegin();
             event_line != boxes[index].lines.crend();
-            pixels += event_line->second.h, ++event_line)
+            pixels += event_line->box.h, ++event_line)
         {
-            IRect event_box = event_line->second;
-            TEXT("event: " << event_box << " '" << event_line->first << "'");
+            IRect event_box = event_line->box;
+            TEXT("event: " << event_box << " '"
+                << boxes[index].line_text(*event_line) << "'");
             // Preserve some distance between Right and Left text.
             if (boxes[index].align == EventTrack::Right) {
                 event_box.x -= 2;
@@ -1176,10 +1141,10 @@ drawable_pixels(
                     prev_line != boxes[prev].lines.crend();
                     ++prev_line)
                 {
-                    IRect prev_box = prev_line->second;
+                    IRect prev_box = prev_line->box;
                     // Add some padding to avoid touching the previous event's
                     // trigger.  Negative event text is bumped up a bit in
-                    // compute_text_box and this counteracts that.
+                    // layout_lines and this counteracts that.
                     bool at_prev_trigger =
                         prev_line == boxes[prev].lines.crbegin()
                         && events[prev].is_negative();
@@ -1193,11 +1158,12 @@ drawable_pixels(
                         prev_box.h += 2;
 
                     TEXT("prev " << prev << ", box: " << prev_box
-                        << " '" << prev_line->first << "'");
+                        << " '" << boxes[prev].line_text(*prev_line) << "'");
                     if (prev_box.intersects(event_box)) {
                         // If it's not the first line, a partial line is ok.
                         TEXT("intersect: prev " << prev_box << " with cur "
-                            << event_box << " (" << event_line->first
+                            << event_box << " ("
+                            << boxes[index].line_text(*event_line)
                             << "), pixels += " << event_box.b()-prev_box.b());
                         if (pixels > 0) {
                             pixels += event_box.b() - prev_box.b();
@@ -1214,10 +1180,10 @@ drawable_pixels(
     } else {
         for (auto event_line = boxes[index].lines.begin();
             event_line != boxes[index].lines.end();
-            pixels += event_line->second.h, ++event_line)
+            pixels += event_line->box.h, ++event_line)
         {
-            TEXT("event_line " << *event_line << " pixels: " << pixels);
-            IRect event_box = event_line->second;
+            TEXT("event_line " << event_line->box << " pixels: " << pixels);
+            IRect event_box = event_line->box;
             // Preserve some distance between Right and Left text.
             if (boxes[index].align == EventTrack::Right) {
                 event_box.x -= 2;
@@ -1236,13 +1202,14 @@ drawable_pixels(
                     next_line != boxes[next].lines.end();
                     ++next_line)
                 {
-                    IRect next_box = next_line->second;
+                    IRect next_box = next_line->box;
                     TEXT("next " << next << ", box: " << next_box
-                        << " '" << next_line->first << "'");
+                        << " '" << boxes[next].line_text(*next_line) << "'");
                     if (next_box.intersects(event_box)) {
                         // If it's not the first line, a partial line is ok.
                         TEXT("intersect: " << next_box << " with "
-                            << event_box << " (" << event_line->first
+                            << event_box << " ("
+                            << boxes[index].line_text(*event_line)
                             << ")");
                         if (pixels > 0) {
                             TEXT("add partial "
@@ -1267,12 +1234,21 @@ drawable_pixels(
 
 static void
 draw_text_line(
-    const string &line, const IRect &box, const SymbolTable::Style &style)
+    const EventTrack::TextBox &text_box, const EventTrack::TextLine &line,
+    const SymbolTable::Style &style)
 {
     // Drawing text that touches the bottom of a box means drawing one
     // above the bottom.  I don't totally understand this.
-    IPoint draw_at(box.x, box.b() - 1);
-    SymbolTable::get()->draw(line, draw_at, style);
+    IPoint draw_at(line.box.x, line.box.b() - 1);
+    SymbolTable::get()->draw(text_box.text, line.span, draw_at, style);
+}
+
+// True if the line ends with a space, which is otherwise invisible.
+static bool
+trailing_space(
+    const EventTrack::TextBox &text_box, const EventTrack::TextLine &line)
+{
+    return line.span.size() > 0 && text_box.text[line.span.end - 1] == ' ';
 }
 
 
@@ -1308,7 +1284,7 @@ EventTrack::Body::draw_upper_layer(
         coding.
     */
     const Event &event = events[index];
-    // TODO duplicated with wrap_text
+    // TODO duplicated with measure_style
     const EventStyle *event_style = StyleTable::get()->get(event.style_id);
     const SymbolTable::Style style(event_style->font, event_style->size,
         (align == Right
@@ -1343,7 +1319,7 @@ EventTrack::Body::draw_upper_layer(
 
     // // Draw all boxes to debug:
     // for (auto &line : boxes[index].lines)
-    //     f_util::draw_rect(line.second, Color(0, 0, 0xff));
+    //     f_util::draw_rect(line.box, Color(0, 0, 0xff));
 
     // for (int i = 0; i < boxes[index].lines.size(); i++) {
     //     TEXT("text box: " << i << ": " << boxes[index].lines[i]);
@@ -1353,9 +1329,9 @@ EventTrack::Body::draw_upper_layer(
         // line.
         // Draw boxes for the omitted text to debug:
         // for (auto &line : boxes[index].lines)
-        //     f_util::draw_rect(line.second, Color(0, 0, 0xff));
+        //     f_util::draw_rect(line.box, Color(0, 0, 0xff));
     } else if (event.is_negative()) {
-        const int bottom = boxes[index].lines.crbegin()->second.b();
+        const int bottom = boxes[index].lines.crbegin()->box.b();
         // I'm not worried about drawing below the last box, because that's
         // where the trigger is, so give some extra space for descenders.
         // Ultimately this is because SymbolTable doesn't include descenders
@@ -1369,41 +1345,41 @@ EventTrack::Body::draw_upper_layer(
         int remaining = drawable;
         for (int i = boxes[index].lines.size() - 1;
             remaining >= 0 && i >= 0;
-            remaining -= boxes[index].lines[i].second.h, --i)
+            remaining -= boxes[index].lines[i].box.h, --i)
         {
-            const std::string &line = boxes[index].lines[i].first;
-            const IRect &box = boxes[index].lines[i].second;
+            const TextLine &line = boxes[index].lines[i];
+            const IRect &box = line.box;
             // Even if remaining==0, I still have stuff left to draw, so I need
             // to draw the abbreviation bar at least.
-            TEXT("NEGATIVE: " << box << ": " << line << " left "
-                << remaining << " - " << box.h);
-            draw_text_line(line, box, style);
+            TEXT("NEGATIVE: " << box << ": " << boxes[index].line_text(line)
+                << " left " << remaining << " - " << box.h);
+            draw_text_line(boxes[index], line, style);
             // f_util::draw_rect(box, Color(0, 0xff, 0xff));
             if (remaining < box.h) {
                 f_util::draw_rectf(
                     IRect(x(), bottom - drawable, w(), 2),
                     Config::abbreviation_color);
             }
-            if (i == 0 && line.back() == ' ') {
+            if (i == 0 && trailing_space(boxes[index], line)) {
                 f_util::draw_rectf(
                     IRect(box.r() - 3, box.y + 1, 2, box.h),
                     Config::trailing_space_color);
             }
         }
     } else { // event is positive
-        const int top = boxes[index].lines[0].second.y;
+        const int top = boxes[index].lines[0].box.y;
         f_util::ClipArea clip(IRect(x(), top, w(), drawable));
         int remaining = drawable;
         for (int i = 0;
             remaining >= 0 && i < util::ssize(boxes[index].lines);
-            remaining -= boxes[index].lines[i].second.h, ++i)
+            remaining -= boxes[index].lines[i].box.h, ++i)
         {
-            const std::string &line = boxes[index].lines[i].first;
-            const IRect &box = boxes[index].lines[i].second;
+            const TextLine &line = boxes[index].lines[i];
+            const IRect &box = line.box;
 
-            TEXT("POSITIVE: " << box << ": " << line << " left "
-                << remaining << " - " << box.h);
-            draw_text_line(line, box, style);
+            TEXT("POSITIVE: " << box << ": " << boxes[index].line_text(line)
+                << " left " << remaining << " - " << box.h);
+            draw_text_line(boxes[index], line, style);
             // Text is clipped vertically by the next event.
             if (remaining < box.h) {
                 f_util::draw_rectf(
@@ -1416,7 +1392,8 @@ EventTrack::Body::draw_upper_layer(
                     IRect(x() + w() - 2, box.y, 2, box.h),
                     Config::abbreviation_color);
             }
-            if (i+1 == util::ssize(boxes[index].lines) && line.back() == ' ') {
+            if (i+1 == util::ssize(boxes[index].lines)
+                    && trailing_space(boxes[index], line)) {
                 f_util::draw_rectf(
                     IRect(box.r() - 3, box.y + 1, 2, box.h),
                     Config::trailing_space_color);

@@ -116,20 +116,43 @@ public:
     // Create a name -> Symbol association.  An existing one will be replaced.
     void insert(const std::string &name, const Symbol &sym);
 
-    struct Wrapped {
-        // Wrapped lines, as [(Line, BoundingBox)].
-        std::vector<std::pair<std::string, DPoint>> lines;
-        // Width of the text if it were all on one line.
-        double unwrapped_width = 0;
-        // Width of the widest word, which is the narrowest width that doesn't
-        // need to split a word into glyphs.  This includes the word's leading
-        // space, so it can overestimate by a space.
-        double longest_word = 0;
-        // The box of each word, in order, including leading spaces.  This is
-        // enough to estimate the wrapped layout at another width.
-        std::vector<DPoint> words;
+    // A range of bytes [start, end) in a string.  It doesn't refer to the
+    // string, so whoever has a Span has to keep it with its string.
+    struct Span {
+        size_t start = 0, end = 0;
+        size_t size() const { return end - start; }
     };
-    Wrapped wrap(const std::string &text, const Style &style, int wrap_width)
+
+    // A word, measured by 'measure_words'.
+    struct Word {
+        // The word including its leading spaces.
+        Span span;
+        // Where the word starts after the leading spaces.
+        size_t word_start = 0;
+        // Width of the leading spaces.
+        double space = 0;
+        // Box of the word without leading spaces.
+        DPoint box;
+    };
+
+    // A line, as produced by 'pack'.
+    struct WrappedLine {
+        Span span;
+        DPoint box;
+    };
+
+    // Split text into words and measure them.  This doesn't depend on any
+    // width, so the words can be packed at different widths without being
+    // measured again.
+    std::vector<Word> measure_words(const std::string &text, const Style &style)
+        const;
+    // Pack the words from 'measure_words' into lines no wider than
+    // wrap_width.  Leading spaces are dropped at the start of a line after
+    // a break.  A word that doesn't fit on a line by itself is split into
+    // glyphs, if do_wrap_glyphs is set, which is the only case that measures
+    // anything.
+    std::vector<WrappedLine> pack(const std::string &text,
+        const std::vector<Word> &words, const Style &style, int wrap_width)
         const;
 
     // Draw the text, rendering `` symbols in their proper font.  Symbols that
@@ -139,6 +162,9 @@ public:
     // been drawn if measure is true.  The bounding box includes ascenders but
     // doesn't include descenders, because those can generally overlap.
     DPoint draw(const std::string &text, IPoint pos, Style style) const;
+    // Draw just the span of the text.
+    DPoint draw(const std::string &text, Span span, IPoint pos, Style style)
+        const;
     // Like 'draw' but just measure, don't actually draw.
     DPoint measure(const std::string &text, size_t start, size_t end,
         Style style) const;
@@ -160,8 +186,10 @@ private:
     int measure_backticks(const char *text, Size size) const;
     double measure_glyph(const char *p, int size) const;
 
-    DPoint wrap_glyphs(const std::string &text, int start, const Style &style,
-        int wrap_width, int *wrap_at) const;
+    // Find how many glyphs of text[start, limit) fit in wrap_width.  Return
+    // their box, and put the end in wrap_at.
+    DPoint wrap_glyphs(const std::string &text, size_t start, size_t limit,
+        const Style &style, int wrap_width, size_t *wrap_at) const;
 
     typedef std::unordered_map<std::string, Symbol> SymbolMap;
     SymbolMap symbol_map;
