@@ -255,8 +255,6 @@ UNSORTED
       the call and AttributeMap.
     ? Wait I already have Attrs.soft built-in to CUtil.resolveStroke!?
     . So, Drums.Stroke must either be unique
-  - I ran into a problem where auto skeleton doesn't like to put
-    two note tracks under one dyn track.
   * mridangam: I need a way to say e.g. ',' or '^' strokes have their own dyn.
     . Should be possible like ,-dyn = xyz?
     . Would be, except: equal: tried to assign to invalid symbol name: ',-dyn'
@@ -442,187 +440,11 @@ UNSORTED
   / transient error on startup:
     errorIO: App/Main.hs:90; getStack: Util/CallStack.hs:88:
       initializing midi: CoreMIDI (-304): smNoDir
-  - simplify rulers: meters:
-    . doc/ruler.md
-    . Eliminate RulerIds.  Instead, have a high level Meter specification that
-      generates marks as needed.  I could even reconsider moving it to c++ so
-      marks need never be materialized.
-    . Since they adapt to block length, I can use the same one in many blocks.
-    . Different rulers per track (eg for tuplets) seems only slightly
-      necessary.
-    . However, I will definitely have concatenations of them, e.g. for
-      a parent block if I delete some time.  I would want to be able to
-      concetenate and merge if possible sub-block rulers.
-    . Now I'm using Meter.AbstractMeter.  I guess this is reasonable?
-      What if I moved this to c++?
-      Then Config shows how to render down to marks.
-      m44: D
-        [ D
-          [ D
-            [ D [D [T, T], D [T, T]]
-            , D [D [T, T], D [T, T]]
-            ]
-          , D
-            [ D [D [T, T], D [T, T]]
-            , D [D [T, T], D [T, T]]
-            ]
-          ]
-        , D
-          [ D
-            [ D [D [T, T], D [T, T]]
-            , D [D [T, T], D [T, T]]
-            ]
-          , D
-            [ D [D [T, T], D [T, T]]
-            , D [D [T, T], D [T, T]]
-            ]
-          ]
-        ]
-    . What if I do the same language thing for meters?  Have a little DSL
-      that describes meter.  I guess it would be the subdivide stuff.
-    . m44  = regular_subdivision [2, 2, 2, 2, 2]
-      gong = regular_subdivision [2, 2, 2, 2, 2, 2]
-    . Maybe all this stuff is overwrought, and I should just have subdivision
-      list.  Config is all hardcoded.
-    Things to express:
-      . 4/4, 3/4, etc.  measure.beat.1/4 beat?
-        So we label the initial subdivision, then every 2 subdivisions.
-        4/4: 1.1        1.2         1.3         1.4         2.1
-
-      Compound: 3/3/2
-      Gongs: Basically just 4/4 or 8/4?
-
-      data Rank = Section | W | H | Q | E | S | T32 | T64 | T128 | T256
-      Talam:
-        0   .   1   .   2   .   3   .  X   .   O   .   X   .   O    .   |
-        chatusra:   kanda:
-        0           0
-         .2          .2
-         .3          .3
-         .4          .4
-        1            .5
-         .2         1
-         .3
-         .4
-        w = avartanam   *
-        h = anga        * (special characters)
-        q = akshara     * (flattened with h)
-        e = matra?      * .n
-        s = matra/2     /
-        t32 matra/4     * .n.n
-        t64 matra/8     /
-
-        Different because h and q both expressed at one level of ruler.
-        h->q is a variable subdivision, e.g. 4 laghu, 2 drutam
-        q->e is a 1/4 (or 1/nadai) subdivision
-        After that should be 2 subdivision.
-      measures:
-        . For 3/4, if I want to make h be q*2, then h is not a subdivision!
-          It has to be just q*2.  Or I could do the current thing and just
-          make it 1.
-        . Timestep goes by rank, so q*2 in 3/4 can't work.  It would have to
-          be two steps, which it can do, but would then need to be meter
-          aware.  Possible but let's leave it for now.
-                    w   h   q   e   s   t32 t64
-        3/4            (1)  3   2   2 ...
-        4/4             2   2   2   2 ...
-        5/4 (3+2)       3+2 2   2   2 ...
-        8/4             4   2   2   2 ...
-
-        . So I need additive subdivision, e.g. list means divide by length, by
-          each of its elements.
-        . 4/4: 2 2      [D [D [T, T], D [T, T]]]
-          5/4: 3+2      [D [T, T, T], D [T, T]]
-          6/4: 2 3      q. q.
-          6/4: 3 2      q q q
-          7/4: 3+3+2
-          8/4:
-        . The tricky thing is that /4 says the beat is quarters.
-          So it doesn't say about half.  In staff notation, half is always
-          q*2, but I use it as a uniform structural division, so I can have it
-          be variable durations.
-        . Is this good actually?  Is it not more musically useful to simply
-          have it be q*2?
-        . This would detach timestep from ruler entirely, I could have it
-          purely be TrackTime units.  This would simplify it a lot!
-        . In this case, I don't have to care about timestep at all, just make
-          sure ruler uses 1t for measure / avartanam / jegogan.
-        . Now T is the measure count, which is also useful.
-        1
-         .2
-         .3
-         .4
-        w = measure
-        h = half
-        q = quarter
-      Gong:
-        . Like 4/4 or 8/4 except count starts at 0?  Or 8, but if omit it, then
-          it doesn't matter.
-        1(.8) .1 .2 .3 .4 .5 .6 .7
-        2(.8) .1 .2 ...
-    Summary:
-      . 1 measure is always 1t.  TimeSteps go to purely TrackTime.
-      . Config:
-        measure_start :: Int -- first measure
-        beat_start :: Int -- 1 normally, but 0 for gongs
-      . Meter is the D [T] tree, which is flattened and sent to C++ along
-        with Config.  This is used to render marks on the fly.
-      . data Ruler = Ruler
-        { track :: TrackNum
-        , tracks :: TrackNum
-        , config :: Config
-        , meters : [(Meter, TrackTime)]
-        , end :: TrackTime
-        }
-      . data Meter = T | D [Meter], where it's implicitly binary subdivision
-        below the last T.  So 4/4 can simply be T.
-      . If I do arbitrary TrackTime then I'll get unaligned from TimeStep.
-        But I would want to cut of block at an arbitrary time?  Or just at
-        a TimeStep?
-      . If I say arbitrary TrackTime I can still pick ratios.
-      . How does this let me eliminate RulerIds?
-        Each block has [Ruler], it's small enough to just embed there.
-        Then I serialize and send to C++ whenever it changes, and rendering
-        happens in C++.
-      . Extend ruler is just adjust the `end` field, possibly trimming meters.
-      . I'm not sure about making TimeStep absolute though, because e.g. it
-        won't be able to skip by avartanam in misra chapu.  I could make
-        avartanam = 1t, but then I have 1/7 inexact everywhere, and it doesn't
-        work if I want to append one talam to another.
-      . If I say Q is akshara and S is matra, then what is E in kanda?
-      . What if I get W duration from the meter then divide?
-      . No, because kanda nadai.  In the presence of irregular division,
-        I'll always have a non binary division.
-      . Staff notation would write quintuplets, it would be quarters, and
-        eights would be q*2.  So it does make some sense to special case
-        W and Q and S, and make H = 2*Q, and E = 2*S.
-      . Staff notation does 5/4 by just varying the measure length.  We could
-        say it was 1.25 long.  But it can't do nadai.  Or rather it can, but
-        does it via implicit 16th is actually q/5, and 8th needs some
-        bracketing to be non-ambiguous.
-      . What if I say matra is 1/16 by definition.  Then akshara is 5/16.
-        Adi talam is 2.5t.  I might still want to have W = avartanam, but then
-        Hs won't line up on anything.  It'll be awkward if I have to go up to
-        W or down to Q to get "in phase".
-      . So I think I come back to
-  - bug: ruler is broken
-    . open save/complete/wayang/cerucuk-punyah.state
-    . delete most of score block, and then trim ruler with :
-    . ruler gets messed up
-    . in fact it's any clip block, I guess this has to do with old-style
-      and new-style Ruler?
-    . Can I mass update those?
-    . Yes, and can use LRuler.upgrade_gong
-    . Except it infers too many gongs.  Each note should be 'e', but becomes
-      'q'.
-    . I have 'e' = 1/2.  But gongs puts 'e' = 1/4.
-      Shouldn't it be e = 1/8?
-    . Default m44 has e = 1/8.
-  + also there is old-style collapsed pitch tracks with black, can I
+  * also there is old-style collapsed pitch tracks with black, can I
     update all states to remove those?
     . Not clear why this happened.  Is the Merged flag now interpreted as
       Collapsed?  Can I just replace Collapsed with Merged?
-  - space starting a new play instead of stopping is annoying
+  / space starting a new play instead of stopping is annoying
     Because I can't stop a sample from playing without starting a new play.
   - break: adjust bpm based on position in beat map
     . It doesn't work in practice, because I'm playing more than one landmork.
@@ -762,12 +584,6 @@ UNSORTED
         defaults write -g ApplePressAndHoldEnabled -bool false
       . There must be some way for the app to signal that it wants this.
   - What if I highlighted >1 in the waveform display?
-  - fltk: The dyn=6 problem is showing that track titles are pretty bad.
-    . Especially on the right side.
-    . How about they make a text field that covers the whole block, like the
-      block title?
-    . It still means you can't see when contracted, but I don't see a way
-      around that.  Unless I do some kind of mouseover highlight?
   - im thru for samples is missing transpose and attr
   live play:
     . What would it take for karya to be able to do live performance?
@@ -801,7 +617,7 @@ UNSORTED
       . Of course tempo tracks are in there too, but they would get stretched
         too.
 
-  - bug: LPerf.sel_sampler_events uses the local track even when using
+  - bug: LPerf.selSamplerEvents uses the local track even when using
     LPerf.Root
     . Also it should default to Root, and have a _local option?
   - sampler slenthem distorted sample:
@@ -832,7 +648,7 @@ UNSORTED
       (62.50, 63.00) -> 62.75
       (74.57, 74.80) (62.57, 62.8)
     . So I'd have to adjust it up.
-  - LPerf.sel_midi gets muted tracks, but more importantly, non selected
+  - LPerf.selMidi gets muted tracks, but more importantly, non selected
     tracks!
     . Can't reproduce the latter.
   - I still want a way to impose a track template across existing blocks, e.g.
@@ -986,7 +802,7 @@ UNSORTED
           I still don't like it at all.
     - Experiment to see if megaparsec is just as fast as attoparsec now.
       . Or flatparse, should be faster.
-  + implicit skeleton doesn't work for dyn over two tracks
+  - implicit skeleton doesn't work for dyn over two tracks
     . Instead, it assigns it to the note track to the left.
     . How can I disambiguate?
     . The only place is in the title, e.g. 'dyn >' or '^dyn'?
@@ -1061,7 +877,7 @@ UNSORTED
       instead just being a generic control.  If I pursued this to its
       conclusion, then we would just have one kind of generic control track,
       and use names for all the controls.
-  - Make Derive.parse_expr invertible
+  - Make Derive.parseExpr invertible
     . I do partial parsing to modify expressions.  Actually I think it's ok
       to parse all the way to Expr Val, since the Vals parsed in here are all
       reversible, but I need to preserve the whitespace.  Or maybe I don't
@@ -1099,7 +915,7 @@ UNSORTED
         get any.
       . Do I still want Symbol/Str distinction though?  Was it due to
         toplevel?
-  - Remove duplication between PitchTrack.modify_note and PitchTrack.parse
+  - Remove duplication between PitchTrack.modifyNote and PitchTrack.parse
     . Do "Make Derive.parse_expr invertible" first.
   - rename Pitch.Note to Pitch.Symbolic?
     . Then the problem is that 'sym' or 'symbolic' variable names are generic
@@ -1289,40 +1105,6 @@ UNSORTED
         on it.  I'd want to collapse everything at a certain level, like zm.
       . It uses haskell-lexer instead of haskell-src, so I can remove that
         dep, which seems old.
-  track down 8.4.1 performance regression:
-    . performance regression notes: http://ghc.haskell.org/trac/ghc/ticket/14964
-    - try with 8.0.2
-    - try without RTS flags
-    . Also it seems to really only be OS X, it's only sligtly worse on linux,
-      or even slightly better for cerucuk-punyah.
-    . It correlates with the productivity decrease, so maybe GC related.
-    - maybe I could help with compile time regressions by exporting shake's
-      report.html and noticing when files change time.
-    compile time mehitabel:
-      . 8.0.2:
-        RunTests      549.10s user 118.45s system 343% cpu 3:14.53 total
-        RunTests      548.71s user 117.10s system 347% cpu 3:11.78 total
-        debug/seq     284.47s user 55.95s system 345% cpu 1:38.58 total
-        debug/seq     283.33s user 55.27s system 343% cpu 1:38.53 total
-        opt/seq       732.63s user 70.86s system 338% cpu 3:57.30 total
-        opt/seq       735.21s user 71.48s system 327% cpu 4:06.31 total
-
-      . 8.4.2:
-        RunTests      450.92s user 109.63s system 343% cpu 2:43.13 total
-        RunTests      445.48s user 107.99s system 341% cpu 2:42.19 total
-        debug/seq     220.92s user 50.21s system 337% cpu 1:20.32 total
-        debug/seq     218.39s user 49.20s system 345% cpu 1:17.47 total
-        opt/seq       785.12s user 65.42s system 327% cpu 4:19.84 total
-        opt/seq       765.52s user 64.01s system 321% cpu 4:18.29 total
-    compile time tammananny:
-      . 8.0.2:
-        . RunTests    781.31s user 58.21s system 363% cpu 3:50.70 total
-        . debug/seq   429.44s user 31.34s system 362% cpu 2:07.03 total
-        . opt/seq     1277.20s user 45.85s system 358% cpu 6:08.68 total
-      . 8.4.1:
-        . RunTests    613.11s user 49.84s system 357% cpu 3:05.52 total
-        . debug/seq   329.67s user 23.86s system 352% cpu 1:40.38 total
-        . opt/seq     1339.73s user 39.87s system 341% cpu 6:43.50 total
   - extend gliss so I can gliss on harmonics
     . Why does eval_quoted give opposite pitches?
     note = Eval.eval_one_call True $ Expr.call0 Symbols.null_note
@@ -1353,7 +1135,7 @@ UNSORTED
   - pnovla @pno1 32.25t mordent broken, probably too much note overlap
   - string_idiom should ignore notes that already have a string.
   - Let synth defs log warnings
-    . So e.g. MidiInst.compile_library can report shadows.
+    . So e.g. MidiInst.compileLibrary can report shadows.
     . I should be able to incorporate Faust.PatchDb.warnings too.
   - Generic Show and Pretty instances for ScopesT and Scope.
   - Maybe 'set' should be the default merger, not mul.  It seems less
@@ -1463,13 +1245,11 @@ UNSORTED
   - Figure out how to control vsl legato transition volume mismatches.
     . slur call has a legato-dyn arg to try to address this.
     . Look into http://www.beat-kaufmann.com/vitutorials/index.php
-  - (Sig.typed_control "tr-neighbor" 1 Score.Diatonic) when given 1 returns
+  - (Sig.typedControl "tr-neighbor" 1 Score.Diatonic) when given 1 returns
     an untyped ControlRef.  Can I make it default to Diatonic?
   - ^o should ignore orientation on child control tracks.
     . Otherwise, it would confusingly not delete +0 controls on a negative
       note.
-  - LRuler's sections*per_section is awkward when I'm really thinking in
-    measures.
   - I had a bug due to using 'Derive.real dur' instead of
     'Call.real_duration start dur'.
     . Separate types for {Score,Real}Time and {Score,Real}Duration would fix
@@ -1481,17 +1261,6 @@ UNSORTED
     selection but the other way.
     . I can get this by playing from the point, but why not do it
       automatically?
-  - I'd like to use Ui.allocation lens for modification, but I need to be able
-    to put it in the monad.  Research once and for all how to do that with
-    either fclabels or van-laarhoven lenses.
-    . Looks like fclabels can do it, but I need separate monadic lenses, since
-      monadic and non-monadic lenses can't be composed.
-    . I should be able to write a function to promote a pure one though.
-    . Actually I can't figure out how to get lenses to do this.  Lenses can't
-      include the Ui.modify, since they have to be composable, which in turn
-      they have to be used with Ui.modify, which is the thing I'm trying to
-      not use all the time.
-    . So maybe just get rid of Ui.allocations.
   - generalize zheng 'gliss'
     . It would use scale instead of open strings.
     . If I wanted to be fancy for harps I could do gliss on whole note or
@@ -1527,10 +1296,8 @@ UNSORTED
     - Perhaps related, I removed include_end since negative should work for
       that, but Sekar used it.  Can I use Sekar with negative events to get
       end bias back?
-
   - QuickCheck for Midi.Encode_test just for practice
     . Ui.Events_test.test_from_list_qc is an example.
-  - Will TimeVectorStorable.Sample Double have both fields unpacked?
   - Add 'angklung' and 'beleganjur' scales.
   - BaliScales should have a default ombak, depending on laras.
     - Also there should be a way to randomize per instrument, so it's not too
@@ -1548,7 +1315,6 @@ UNSORTED
       equal, but is it really necessary?
   - do a renaming pass on all the prev/next pitch function names in Derive.Args.
     . Should Prelude.Pitch.approach use the lookup pitch style?
-
   - it looks like special kajar calls like 'oo' mess up track signal.
     . I can fix 'oo' by making DUtil.doubled_call inverting, but that doesn't
       work for 'o..'.
@@ -1612,7 +1378,7 @@ UNSORTED
     attribute groups:
       . bass clarinet has nv without vib
     - rename +sec# to +s#?
-  - Perf.lookup_instrument on a pitch track could look at its note track.
+  - Perf.lookupInstrument on a pitch track could look at its note track.
   - I forgot to add Sub.inverting to mridangam.p1 and mridangam.pn calls.  Can
     I have a warning for when a non-inverting call has a note track below it?
   - empty track doesn't get an Environ, which causes Cmd.Track to not be able
@@ -1621,7 +1387,7 @@ UNSORTED
       problems:
       . It's too hard to see that the skeleton is wrong.
       . Note track children should have dynamics too.
-  - Do I need Perform.perform_control_msgs.trim or not?  Figure it out and
+  - Do I need Perform.performControlMsgs.trim or not?  Figure it out and
     write a test if I do need it.
   - fix control scope in parent events that cover up an orphan, as
     demonstrated in Sub_test.test_overlapping_parent_control_scope
@@ -1640,7 +1406,7 @@ UNSORTED
         down if necessary.
   - thru on *legong notes is wrong the first time
     can see this editing rehearsal/kendang-legong
-  - %sus-abs=-.x is not quite right for detached, because it should scale
+  - sus-abs=-.x is not quite right for detached, because it should scale
     a bit for shorter notes.  E.g. it's absolute but scales down to 0 below
     a certain threshold.
   - I have a feeling like FM8 doesn't obey ResetAllControls
@@ -5169,45 +4935,6 @@ negative duration / arrival beats:
     work, but if it's buggy or turns into continual for for every cmd then it
     becomes a big deal.
 
-external:
-  ghc compilation time:
-    - Cmd/GlobalKeymap.hs 400 lines: with -O: 72.89s, without: 1.26s
-      . Something pathological, reduce it and ask on mailing list.
-      mac:
-        8.8.3:
-          GlobalKeymap: 60-70s
-        9.0.1:
-          GlobalKeymap: 57s
-        9.2.1:
-          seq: 15:03:53 to 15:09:31 - 5m38s
-          GlobalKeymap: 16.10, 15
-      linux:
-        8.10.3:
-          GlobalKeymap: 70s.
-        8.10.7:
-          seq: 13m47s
-          GlobalKeymap: 128.13s
-        9.2.1:
-          seq: 10m17s, 13m37s, 10m24s
-          GlobalKeymap: 35.97, 30.29, 36.14
-  hpc:
-    - there should be a way to turn off .tix generation
-      . also HPCTIXFILE /dev/null shouldn't crash
-    - hpc tool is slow and noisy
-      . hpc markup shouldn't spam Writing
-      . and it should create index.html
-    - ghc runtime shouldn't hard crash if it doesn't recognize the tix file
-  parsing "1r" instead of "1s" gives a "unexpected eof" error msg, it should
-    say 'r' was an unknown suffix
-    Can't get attoparsec to consistently report an error.  Kind of hard when
-    it always backtracks.
-    - Need to add <||> to attoparsec.
-  + send a patch to improve Random.Shuffle?
-    . I did a very long time ago, but author unresponsive.
-  + bug with cpphs: https://gitlab.haskell.org/ghc/ghc/issues/17185
-    . I can put spaces in -pgmP.
-    . Commented on the issue, but the workaround seems ok.
-
 local: plugins:
   . http://simonmar.github.io/posts/2017-10-17-hotswapping-haskell.html
     . packages: ghc-hotswap, ghc-hotswap-demo, ghc-hotswap-so
@@ -5847,7 +5574,6 @@ performance:
           becomes quick, because fewer things to draw..
         . In that case, maybe I can switch once the cache goes over a certain
           multiple of the visible area?
-
       . Alternately, qt supposedly does this stuff "automatically" though no
         one is clear on how.
       . I'm then back on the incremental problem, where text visibility is
@@ -6460,6 +6186,184 @@ horizontal score:
   . Also I probably want to rotate hjkl and arrow cursor movement keys.
   . Also horizontalTile becomes vertical tile.
 
+ruler:
+  - simplify rulers: meters:
+    . doc/ruler.md
+    . Eliminate RulerIds.  Instead, have a high level Meter specification that
+      generates marks as needed.  I could even reconsider moving it to c++ so
+      marks need never be materialized.
+    . Since they adapt to block length, I can use the same one in many blocks.
+    . Different rulers per track (eg for tuplets) seems only slightly
+      necessary.
+    . However, I will definitely have concatenations of them, e.g. for
+      a parent block if I delete some time.  I would want to be able to
+      concetenate and merge if possible sub-block rulers.
+    . Now I'm using Meter.AbstractMeter.  I guess this is reasonable?
+      What if I moved this to c++?
+      Then Config shows how to render down to marks.
+      m44: D
+        [ D
+          [ D
+            [ D [D [T, T], D [T, T]]
+            , D [D [T, T], D [T, T]]
+            ]
+          , D
+            [ D [D [T, T], D [T, T]]
+            , D [D [T, T], D [T, T]]
+            ]
+          ]
+        , D
+          [ D
+            [ D [D [T, T], D [T, T]]
+            , D [D [T, T], D [T, T]]
+            ]
+          , D
+            [ D [D [T, T], D [T, T]]
+            , D [D [T, T], D [T, T]]
+            ]
+          ]
+        ]
+    . What if I do the same language thing for meters?  Have a little DSL
+      that describes meter.  I guess it would be the subdivide stuff.
+    . m44  = regular_subdivision [2, 2, 2, 2, 2]
+      gong = regular_subdivision [2, 2, 2, 2, 2, 2]
+    . Maybe all this stuff is overwrought, and I should just have subdivision
+      list.  Config is all hardcoded.
+    Things to express:
+      . 4/4, 3/4, etc.  measure.beat.1/4 beat?
+        So we label the initial subdivision, then every 2 subdivisions.
+        4/4: 1.1        1.2         1.3         1.4         2.1
+
+      Compound: 3/3/2
+      Gongs: Basically just 4/4 or 8/4?
+
+      data Rank = Section | W | H | Q | E | S | T32 | T64 | T128 | T256
+      Talam:
+        0   .   1   .   2   .   3   .  X   .   O   .   X   .   O    .   |
+        chatusra:   kanda:
+        0           0
+         .2          .2
+         .3          .3
+         .4          .4
+        1            .5
+         .2         1
+         .3
+         .4
+        w = avartanam   *
+        h = anga        * (special characters)
+        q = akshara     * (flattened with h)
+        e = matra?      * .n
+        s = matra/2     /
+        t32 matra/4     * .n.n
+        t64 matra/8     /
+
+        Different because h and q both expressed at one level of ruler.
+        h->q is a variable subdivision, e.g. 4 laghu, 2 drutam
+        q->e is a 1/4 (or 1/nadai) subdivision
+        After that should be 2 subdivision.
+      measures:
+        . For 3/4, if I want to make h be q*2, then h is not a subdivision!
+          It has to be just q*2.  Or I could do the current thing and just
+          make it 1.
+        . Timestep goes by rank, so q*2 in 3/4 can't work.  It would have to
+          be two steps, which it can do, but would then need to be meter
+          aware.  Possible but let's leave it for now.
+                    w   h   q   e   s   t32 t64
+        3/4            (1)  3   2   2 ...
+        4/4             2   2   2   2 ...
+        5/4 (3+2)       3+2 2   2   2 ...
+        8/4             4   2   2   2 ...
+
+        . So I need additive subdivision, e.g. list means divide by length, by
+          each of its elements.
+        . 4/4: 2 2      [D [D [T, T], D [T, T]]]
+          5/4: 3+2      [D [T, T, T], D [T, T]]
+          6/4: 2 3      q. q.
+          6/4: 3 2      q q q
+          7/4: 3+3+2
+          8/4:
+        . The tricky thing is that /4 says the beat is quarters.
+          So it doesn't say about half.  In staff notation, half is always
+          q*2, but I use it as a uniform structural division, so I can have it
+          be variable durations.
+        . Is this good actually?  Is it not more musically useful to simply
+          have it be q*2?
+        . This would detach timestep from ruler entirely, I could have it
+          purely be TrackTime units.  This would simplify it a lot!
+        . In this case, I don't have to care about timestep at all, just make
+          sure ruler uses 1t for measure / avartanam / jegogan.
+        . Now T is the measure count, which is also useful.
+        1
+         .2
+         .3
+         .4
+        w = measure
+        h = half
+        q = quarter
+      Gong:
+        . Like 4/4 or 8/4 except count starts at 0?  Or 8, but if omit it, then
+          it doesn't matter.
+        1(.8) .1 .2 .3 .4 .5 .6 .7
+        2(.8) .1 .2 ...
+    Summary:
+      . 1 measure is always 1t.  TimeSteps go to purely TrackTime.
+      . Config:
+        measure_start :: Int -- first measure
+        beat_start :: Int -- 1 normally, but 0 for gongs
+      . Meter is the D [T] tree, which is flattened and sent to C++ along
+        with Config.  This is used to render marks on the fly.
+      . data Ruler = Ruler
+        { track :: TrackNum
+        , tracks :: TrackNum
+        , config :: Config
+        , meters : [(Meter, TrackTime)]
+        , end :: TrackTime
+        }
+      . data Meter = T | D [Meter], where it's implicitly binary subdivision
+        below the last T.  So 4/4 can simply be T.
+      . If I do arbitrary TrackTime then I'll get unaligned from TimeStep.
+        But I would want to cut of block at an arbitrary time?  Or just at
+        a TimeStep?
+      . If I say arbitrary TrackTime I can still pick ratios.
+      . How does this let me eliminate RulerIds?
+        Each block has [Ruler], it's small enough to just embed there.
+        Then I serialize and send to C++ whenever it changes, and rendering
+        happens in C++.
+      . Extend ruler is just adjust the `end` field, possibly trimming meters.
+      . I'm not sure about making TimeStep absolute though, because e.g. it
+        won't be able to skip by avartanam in misra chapu.  I could make
+        avartanam = 1t, but then I have 1/7 inexact everywhere, and it doesn't
+        work if I want to append one talam to another.
+      . If I say Q is akshara and S is matra, then what is E in kanda?
+      . What if I get W duration from the meter then divide?
+      . No, because kanda nadai.  In the presence of irregular division,
+        I'll always have a non binary division.
+      . Staff notation would write quintuplets, it would be quarters, and
+        eights would be q*2.  So it does make some sense to special case
+        W and Q and S, and make H = 2*Q, and E = 2*S.
+      . Staff notation does 5/4 by just varying the measure length.  We could
+        say it was 1.25 long.  But it can't do nadai.  Or rather it can, but
+        does it via implicit 16th is actually q/5, and 8th needs some
+        bracketing to be non-ambiguous.
+      . What if I say matra is 1/16 by definition.  Then akshara is 5/16.
+        Adi talam is 2.5t.  I might still want to have W = avartanam, but then
+        Hs won't line up on anything.  It'll be awkward if I have to go up to
+        W or down to Q to get "in phase".
+      . So I think I come back to
+  - bug: ruler is broken
+    . open save/complete/wayang/cerucuk-punyah.state
+    . delete most of score block, and then trim ruler with :
+    . ruler gets messed up
+    . in fact it's any clip block, I guess this has to do with old-style
+      and new-style Ruler?
+    . Can I mass update those?
+    . Yes, and can use LRuler.upgrade_gong
+    . Except it infers too many gongs.  Each note should be 'e', but becomes
+      'q'.
+    . I have 'e' = 1/2.  But gongs puts 'e' = 1/4.
+      Shouldn't it be e = 1/8?
+    . Default m44 has e = 1/8.
+
 fltk:
   - bug: skeleton display gets off from tracks
     . What could cause this?
@@ -6472,6 +6376,12 @@ fltk:
     . How about resizing automatically when it's from a drag?
       On the other hand, maybe I don't want to encourage manual drags?
   - track titles could expand to the left if they don't have room on the right
+    The dyn=6 problem is showing that track titles are pretty bad.
+      . Especially on the right side.
+      . How about they make a text field that covers the whole block, like the
+        block title?
+      . It still means you can't see when contracted, but I don't see a way
+        around that.  Unless I do some kind of mouseover highlight?
     Ideally I'd let them go outside the window, but not sure if I can?
     Actually, make floating_input its own window, and I could
     I'd still want to expand to the left if I'm on the right side of the
