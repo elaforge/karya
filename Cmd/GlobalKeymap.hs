@@ -339,8 +339,9 @@ viewConfigBindings = concat
     , secondaryChar ']' "next selection" (Selection.nextSelection True)
 
     -- TODO experimental
-    , commandChar 'q' "set suggested track widths"
-        (ViewConfig.setSuggestedTrackWidths =<< Cmd.getFocusedView)
+    , commandChar '\\' "set track width" ViewConfig.setSelectedTrackWidths
+    , commandChar '|' "set block widths"
+        (ViewConfig.setBlockTrackWidths =<< Cmd.getFocusedBlock)
 
     , plainChar '\\' "zoom to ruler or selection"
         ViewConfig.zoomToRulerOrSelection

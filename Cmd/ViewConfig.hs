@@ -14,7 +14,7 @@ module Cmd.ViewConfig (
     , scrollToEnd
     , scrollToHome
     -- * resize
-    , setSuggestedTrackWidths
+    , setSelectedTrackWidths, setBlockTrackWidths
     -- * window management
     , swapNeighbor
     , fitRects
@@ -161,17 +161,21 @@ scrollToHome = flip Views.setTimeOffset 0 =<< Cmd.getFocusedView
 
 -- * resize
 
-setSuggestedTrackWidths :: Cmd.M m => ViewId -> m ()
-setSuggestedTrackWidths viewId = do
-    blockId <- Ui.blockIdOf viewId
+setSelectedTrackWidths :: Cmd.M m => m ()
+setSelectedTrackWidths = do
+    (blockId, tracknums, _, _) <- Selection.tracks
+    setWidths blockId tracknums
+
+setBlockTrackWidths :: Cmd.M m => BlockId -> m ()
+setBlockTrackWidths blockId = do
     tracks <- Ui.blockTracknums blockId
-    let changes = do
-            (track, tracknum) <- tracks
-            let suggested = Block.trackSuggestedWidth track
-            guard (suggested /= Block.trackWidth track)
-            pure (tracknum, suggested)
-    unless (null changes) $ do
-        mapM_ (uncurry (Ui.setTrackWidth blockId)) changes
+    setWidths blockId (map snd tracks)
+
+setWidths :: Ui.M m => BlockId -> [TrackNum] -> m ()
+setWidths blockId tracknums = do
+    tracks <- Ui.blockTracknums blockId
+    forM_ (filter ((`elem` tracknums) . snd) tracks) $ \(track, tracknum) ->
+        Ui.setTrackWidth blockId tracknum track.trackSuggestedWidth
 
 -- * window management
 

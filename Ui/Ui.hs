@@ -1048,14 +1048,14 @@ getBlockTrackAt blockId tracknum =
 
 trackAt :: M m => BlockId -> TrackNum -> m (Maybe Block.TracklikeId)
 trackAt blockId tracknum = do
-    maybeTrack <- blockTrackAt blockId tracknum
-    pure $ fmap Block.tracklikeId maybeTrack
+    mbTrack <- blockTrackAt blockId tracknum
+    pure $ fmap Block.tracklikeId mbTrack
 
 -- | Like 'trackAt', but only for event tracks.
 eventTrackAt :: M m => BlockId -> TrackNum -> m (Maybe TrackId)
 eventTrackAt blockId tracknum = do
-    maybeTrack <- trackAt blockId tracknum
-    pure $ Block.trackIdOf =<< maybeTrack
+    mbTrack <- trackAt blockId tracknum
+    pure $ Block.trackIdOf =<< mbTrack
 
 -- | Like 'eventTrackAt' but throws if it's not there or not an event track.
 getEventTrackAt :: M m => BlockId -> TrackNum -> m TrackId
@@ -1069,8 +1069,8 @@ getEventTrackAt blockId tracknum = do
 -- out of range or doesn't have a ruler.
 rulerTrackAt :: M m => BlockId -> TrackNum -> m (Maybe RulerId)
 rulerTrackAt blockId tracknum = do
-    maybeTrack <- trackAt blockId tracknum
-    pure $ Block.rulerIdOf =<< maybeTrack
+    mbTrack <- trackAt blockId tracknum
+    pure $ Block.rulerIdOf =<< mbTrack
 
 -- | 0 is the conventional ruler tracknum.
 blockRuler :: M m => BlockId -> m RulerId
