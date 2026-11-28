@@ -116,8 +116,19 @@ public:
     // Create a name -> Symbol association.  An existing one will be replaced.
     void insert(const std::string &name, const Symbol &sym);
 
-    // Wrapped words, as [(Line, BoundingBox)].
-    typedef std::vector<std::pair<std::string, DPoint>> Wrapped;
+    struct Wrapped {
+        // Wrapped lines, as [(Line, BoundingBox)].
+        std::vector<std::pair<std::string, DPoint>> lines;
+        // Width of the text if it were all on one line.
+        double unwrapped_width = 0;
+        // Width of the widest word, which is the narrowest width that doesn't
+        // need to split a word into glyphs.  This includes the word's leading
+        // space, so it can overestimate by a space.
+        double longest_word = 0;
+        // The box of each word, in order, including leading spaces.  This is
+        // enough to estimate the wrapped layout at another width.
+        std::vector<DPoint> words;
+    };
     Wrapped wrap(const std::string &text, const Style &style, int wrap_width)
         const;
 

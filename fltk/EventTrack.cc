@@ -48,9 +48,15 @@ enum { MIN_PIXEL = -10000, MAX_PIXEL = 10000 };
 // doesn't confusingly look like it should be audible.
 static constexpr float max_peak_scale = 2.0;
 
-// compute_suggested_width will never go below this width.
-// 26 fits a short instrument like ">mr", but not ">mm".
-static constexpr int minimum_suggested_width = 26;
+namespace suggest {
+    // compute_suggested_width will never go below this width.
+    // 24 fits a short instrument like ">mr", but not ">mm".
+    static constexpr int minimum = 24;
+
+    // If true, compute_suggested_width suggests the unwrapped width.
+    // If false, suggest the width of the longest word.
+    static constexpr bool unwrapped = false;
+};
 
 namespace padding {
     enum {
@@ -435,6 +441,25 @@ wrap_text(const Event &event, int width)
         return SymbolTable::get()->wrap(event.text, style, width);
 }
 
+// Vertical layout of event text.  This is shared by compute_text_box, which
+// lays out text to draw, and layout_text, which lays it out for the suggested
+// width, so they agree.
+
+// Space taken by a line of the given height, including the gap below it.
+static int
+line_advance(double height)
+{
+    return ceil(height) + 1;
+}
+
+// Top of text whose lines add up to 'height', according to line_advance.
+// Text goes below the trigger, or above it for a negative event, with a couple
+// pixels to avoid overlapping it.
+static int
+text_top(int trigger, bool negative, int height)
+{
+    return negative ? trigger - 2 - height : trigger + 1;
+}
 
 static EventTrack::TextBox
 compute_text_box(
@@ -443,24 +468,19 @@ compute_text_box(
     int track_min, int track_max)
 {
     vector<pair<string, IRect>> lines;
-    lines.reserve(wrapped.size());
-    if (event.is_negative()) {
-        // When going top-to-bottom, I add 1 for padding, so I have to do the
-        // same when figuring out the top.
-        for (const pair<string, DPoint> &line : wrapped)
-            y -= ceil(line.second.y) + 1;
-        y -= 2; // Up a couple pixels to avoid overlapping the trigger.
-    } else {
-        y++;
-    }
+    lines.reserve(wrapped.lines.size());
+    int height = 0;
+    for (const pair<string, DPoint> &line : wrapped.lines)
+        height += line_advance(line.second.y);
+    y = text_top(y, event.is_negative(), height);
     x += padding::left;
-    for (const pair<string, DPoint> &line : wrapped) {
+    for (const pair<string, DPoint> &line : wrapped.lines) {
         int tx = align == EventTrack::Right
             ? x + width - ceil(line.second.x)
             : x;
         IRect box(tx, y, ceil(line.second.x), ceil(line.second.y));
         lines.push_back(std::make_pair(line.first, box));
-        y += ceil(line.second.y) + 1;
+        y += line_advance(line.second.y);
     }
     // Avoid putting text past the unscrollable start and end of the track.
     if (!lines.empty()) {
@@ -568,6 +588,17 @@ EventTrack::Body::update_size()
 
 // compute_suggested_width //
 
+// What compute_suggested_width needs about each event.  It lays the words out
+// again at its own width, so it doesn't depend on the track's current width.
+struct SuggestText {
+    std::vector<DPoint> words;
+    // The narrowest this text may be, either unwrapped or the longest word.
+    double min_width;
+    int trigger;
+    bool negative;
+    EventTrack::Align align;
+};
+
 struct Line {
     IRect rect;
     EventTrack::Align align;
@@ -585,69 +616,103 @@ operator<<(std::ostream &os, const Line &a)
     return os << "Line(" << a.rect << ", " << a.align << ")";
 }
 
-// Flatten TextBoxes and sort by y.
-static vector<Line>
-order_by_line(const vector<EventTrack::TextBox> &boxes)
+// Wrap the words at the given width and append a Line for each line, placed
+// like compute_text_box.  Unlike SymbolTable::wrap, this keeps a leading space
+// at the start of a line, so it errs on the side of more and wider lines.
+//
+// This is a simplified reimplementation of SymbolTable::wrap and
+// compute_text_box.  It's needed because the suggested width needs a layout
+// at a width other than the track's, and SymbolTable::wrap measures and breaks
+// lines in one loop, so calling it again would measure everything again.
+// This reuses the word measurements from the wrap draw() already did.
+static void
+layout_text(const SuggestText &text, double width, vector<Line> &out)
 {
-    int total = 0;
-    for (const EventTrack::TextBox &box : boxes) {
-        total += box.lines.size();
+    const size_t first = out.size();
+    int y = 0;
+    double line_w = 0, line_h = 0;
+    const auto emit = [&]() {
+        out.push_back(
+            Line(IRect(0, y, ceil(line_w), ceil(line_h)), text.align));
+        y += line_advance(line_h);
+        line_w = line_h = 0;
+    };
+    for (const DPoint &word : text.words) {
+        if (line_w > 0 && line_w + word.x > width)
+            emit();
+        line_w += word.x;
+        line_h = std::max(line_h, word.y);
     }
-    vector<Line> lines;
-    lines.reserve(total);
-    for (const EventTrack::TextBox &box : boxes) {
-        for (const auto &line : box.lines) {
-            lines.push_back(Line(line.second, box.align));
-        }
-    }
-    std::sort(lines.begin(), lines.end(), Line::lt);
-    return lines;
+    if (line_w > 0)
+        emit();
+    // Now y is the total height.
+    const int top = text_top(text.trigger, text.negative, y);
+    for (size_t i = first; i < out.size(); i++)
+        out[i].rect.y += top;
 }
 
-
-// Figure out the minimum width needed for all of the text boxes to fit.
-// This is made tricky because they wrap, and because there are Left and
-// Right ones.
+// Width needed for the lines, which must be sorted by y.  Each line needs its
+// own width, or if left and right lines overlap vertically, both side by side.
 static int
-compute_suggested_width(const vector<Line> &lines)
+lines_width(const vector<Line> &lines)
 {
     int width = 0;
-
-    // For each left, find overlapping rights and expand.  But I might expand
-    // except it would then unwrap.  So I must keep doing it until it stops
-    // expanding.
-    //
-    // The slick way would be to somehow solve this with just the boxes I have
-    // now.  The brute force way would be to just keep rerunning and
-    // rewrapping.  The laziest way is to just rely on the user manually
-    // hitting the expand command until satisfied, so I'll do that for now.
-    IRect left, right;
+    const Line *left = nullptr, *right = nullptr;
     for (const Line &line : lines) {
-        // DEBUG("line: " << line);
+        DEBUG("line: " << line);
         int w = 0;
         if (line.align == EventTrack::Left) {
-            left = line.rect;
-            if (left.y < right.b()) {
-                w = left.w + padding::gap + right.w;
-                // DEBUG("left overlap: " << w);
-            } else {
-                w = left.w;
-            }
+            left = &line;
+            if (right && left->rect.y < right->rect.b())
+                w = left->rect.w + padding::gap + right->rect.w;
+            else
+                w = left->rect.w;
         } else {
-            right = line.rect;
-            if (right.y < left.b()) {
-                w = left.w + padding::gap + right.w;
-                // DEBUG("right overlap: " << w);
-            } else {
-                w = right.w;
-            }
+            right = &line;
+            if (left && right->rect.y < left->rect.b())
+                w = left->rect.w + padding::gap + right->rect.w;
+            else
+                w = right->rect.w;
         }
-        w += padding::left + padding::right + padding::suggested;
+        DEBUG("w " << w);
         width = std::max(width, w);
-        // DEBUG("width: " << width);
     }
+    return width;
+}
 
-    return std::max(minimum_suggested_width, width);
+// Figure out the width needed for all of the text to fit.
+//
+// This depends only on the events and not on the current width.  That's
+// important because a change here emits msg_track_width, which can resize the
+// window and redraw, so if it depended on the width it could feed back on
+// itself.  So start with the narrowest width any text may have, lay all the
+// text out at that width, and widen it if left and right lines collide.
+static int
+compute_suggested_width(const vector<SuggestText> &texts)
+{
+    // Lines are measured in whole pixels, so start there too, or the first
+    // iteration just rounds up.
+    int width = 0;
+    for (const SuggestText &text : texts)
+        width = std::max(width, int(ceil(text.min_width)));
+
+    vector<Line> lines;
+    // Widening can rewrap the text into different collisions, so repeat until
+    // it settles.  The width only grows, and is bounded by the unwrapped
+    // widths, so it will settle.
+    for (;;) {
+        lines.clear();
+        for (const SuggestText &text : texts)
+            layout_text(text, width, lines);
+        std::sort(lines.begin(), lines.end(), Line::lt);
+        const int needed = lines_width(lines);
+        DEBUG("width " << width << " needed " << needed);
+        if (needed <= width)
+            break;
+        width = needed;
+    }
+    const int w = width + padding::left + padding::right + padding::suggested;
+    return std::max(suggest::minimum, w);
 }
 
 
@@ -677,6 +742,8 @@ EventTrack::Body::draw()
 
     vector<TextBox> boxes(count);
     vector<int> triggers(count);
+    vector<SuggestText> suggest_texts;
+    suggest_texts.reserve(count);
 
     const int wrap_width = w() - padding::left - padding::right;
 
@@ -684,16 +751,23 @@ EventTrack::Body::draw()
     const int end = track_end(*this);
     for (int i = 0; i < count; i++) {
         triggers[i] = start + this->zoom.to_pixels(events[i].start);
-        const SymbolTable::Wrapped wrapped(wrap_text(events[i], wrap_width));
+        SymbolTable::Wrapped wrapped(wrap_text(events[i], wrap_width));
         Align align = ranks[i] > 0 ? Right : Left;
         boxes[i] = compute_text_box(
             events[i], wrapped, x(), triggers[i], wrap_width, align,
             start, end);
+        if (!wrapped.words.empty()) {
+            suggest_texts.push_back(SuggestText {
+                std::move(wrapped.words),
+                suggest::unwrapped
+                    ? wrapped.unwrapped_width : wrapped.longest_word,
+                triggers[i], events[i].is_negative(), align
+            });
+        }
     }
     {
         // TODO: could draw_upper_layer be simplified by using 'lines'?
-        const vector<Line> lines(order_by_line(boxes));
-        int w = compute_suggested_width(lines);
+        const int w = compute_suggested_width(suggest_texts);
         if (w != this->suggested_width) {
             this->suggested_width = w;
             MsgCollector::get()->track(UiMsg::msg_track_width, &parent);

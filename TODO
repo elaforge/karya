@@ -2211,6 +2211,21 @@ window management: autotile:
         since I am doing drawing in haskell, then I have the text boxes right
         there.
   - fltk: not wrapping by char is quite annoying
+    . This makes suggested widths unstable, symptom is dragging tracks
+      gets out of control since resizing the window triggers a rewrap etc.
+    . But I only want to use this to squeeze out unnecessary space?
+      So what if it only decreased?
+    . It depends how I edit, if I start with narrow tracks and add symbols,
+      then I will want to expand.
+    . But also depends on when I set suggested.
+      If I do it continually, then I can never split words.
+      If I do manually then I get either the word-wrapped or unwrapped.
+      Is there a middle ground?
+      Invoking on a manual entry is basically automatically.
+    . How about manual, and q is this track, and Q is all tracks?
+      cmd-Q is logout!
+    . Ok how about cmd-\ and cmd-|
+
     I think I did this on purpose though?
     . SymbolTable::do_wrap_glyphs
     . I think EventTrack.cc wrap_text -> SymbolTable::wrap

@@ -21,7 +21,7 @@ using std::string;
 // meant that Event::suggested_width would be sort of useless because it uses
 // wrapped text, and if text is always able to wrap then it doesn't want to
 // expand.  Also wrapped glyphs are not that readable.  So let's disable it.
-static const bool do_wrap_glyphs = false;
+static const bool do_wrap_glyphs = true;
 
 
 SymbolTable::SymbolTable()
@@ -341,12 +341,21 @@ next_symbol(const string &text, size_t start)
 SymbolTable::Wrapped
 SymbolTable::wrap(const string &text, const Style &style, int wrap_width) const
 {
-    std::vector<std::pair<string, DPoint>> lines;
+    Wrapped wrapped;
+    std::vector<std::pair<string, DPoint>> &lines = wrapped.lines;
     string line;
     line.reserve(text.length());
 
     // Otherwise glyphs will overlap the edge a bit anyway.
     wrap_width--;
+
+    // A word is measured whole before deciding where it goes, so count it for
+    // unwrapped_width and longest_word then, and only once: a word that doesn't
+    // fit on a line is measured again on the next line, and the remainder of
+    // a glyph-split word is measured again too.  Both of those end at
+    // a position already counted.  The whitespace skipped after a line break
+    // is part of the following word, so it's counted too.
+    size_t counted_to = 0;
 
     size_t start = 0;
     DPoint line_box(0, 0);
@@ -354,6 +363,12 @@ SymbolTable::wrap(const string &text, const Style &style, int wrap_width) const
     while (start < text.length()) {
         size_t end = next_split(text, start);
         DPoint word_box = this->measure(text, start, end, style);
+        if (end > counted_to) {
+            wrapped.unwrapped_width += word_box.x;
+            wrapped.longest_word = std::max(wrapped.longest_word, word_box.x);
+            wrapped.words.push_back(word_box);
+            counted_to = end;
+        }
         if (line_box.x + word_box.x <= wrap_width) {
             // DEBUG(start << "--" << end << ": " << word_box << " <= "
             //     << wrap_width);
@@ -402,7 +417,7 @@ SymbolTable::wrap(const string &text, const Style &style, int wrap_width) const
     // for (int i = 0; i < lines.size(); i++) {
     //     DEBUG("LINE " << i << ": " << lines[i]);
     // }
-    return lines;
+    return wrapped;
 }
 
 
