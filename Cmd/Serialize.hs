@@ -303,7 +303,7 @@ instance Serialize Block.Block where
     put (Block.Block a config b c d e f g) = putVersion 14
         >> put a >> put b >> put c >> put d >> put e >> put f >> put g
         >> put (Block.configSkeleton config)
-    get = getVersion >>= \case
+    get = fmap upgradeMerged $ getVersion >>= \case
         11 -> do
             title :: Text <- get
             tracks :: [Block.Track] <- get
@@ -348,6 +348,25 @@ instance Serialize Block.Block where
         v -> badVersion "Block.Block" v
         where
         config = Block.defaultConfig { Block.configSkeleton = Block.Explicit }
+
+-- | Before dc7e0a2b0 (2022-10-04), 'Ui.mergeTrack' marked the merged track
+-- with 'Block.Collapse', since there was no 'Block.Merge'.  The flags alone
+-- can't tell them apart, but a track merged into another can't be meant as
+-- plain collapsed, because unmerging removes it from 'Block.trackMerged'.
+upgradeMerged :: Block.Block -> Block.Block
+upgradeMerged block =
+    block { Block.blockTracks = map upgrade (Block.blockTracks block) }
+    where
+    merged = mconcat $ map Block.trackMerged (Block.blockTracks block)
+    upgrade track
+        | Just tid <- Block.trackId track, Set.member tid merged
+        , Set.member Block.Collapse flags, Set.notMember Block.Merge flags =
+            track
+                { Block.trackFlags =
+                    Set.insert Block.Merge (Set.delete Block.Collapse flags)
+                }
+        | otherwise = track
+        where flags = Block.trackFlags track
 
 instance Serialize Block.Skeleton where
     put = \case
