@@ -62,7 +62,6 @@ import qualified Ui.Sel as Sel
 import qualified Ui.Track as Track
 import qualified Ui.Types as Types
 import qualified Ui.Ui as Ui
-import qualified Ui.UiConfig as UiConfig
 import qualified Ui.UiMsg as UiMsg
 import qualified Ui.Update as Update
 import qualified Ui.Zoom as Zoom
@@ -188,16 +187,14 @@ uiUpdate ctx viewId update = case update of
         when (rect /= Block.viewRect view) $ Ui.setViewRect viewId rect
         when (Block.viewPadding view /= padding) $
             Ui.setViewPadding viewId padding
-    UiMsg.UpdateTrackWidth width suggestedWidth -> case maybeTracknum of
+    UiMsg.UpdateTrackWidth width suggestedWidth -> case mbTracknum of
         Just tracknum -> do
             blockId <- Ui.blockIdOf viewId
-            collapsed <- Block.isCollapsed <$>
-                Ui.trackFlags blockId tracknum
+            collapsed <- Block.isCollapsed <$> Ui.trackFlags blockId tracknum
             -- fltk shouldn't send widths for collapsed tracks, but it does
             -- anyway because otherwise it would have to cache the track sizes
             -- to know which one changed.  See BlockView::track_tile_cb.
-            unless collapsed $
-                Ui.setTrackWidth blockId tracknum width
+            unless collapsed $ Ui.setTrackWidth blockId tracknum width
             when (suggestedWidth > 0) $
                 Ui.setTrackSuggestedWidth blockId tracknum suggestedWidth
         Nothing -> Ui.throw $ "update with no track: " <> showt update
@@ -206,7 +203,7 @@ uiUpdate ctx viewId update = case update of
     -- Handled in caller, modifies Cmd.State.
     UiMsg.UpdateInput {} -> pure ()
     where
-    maybeTracknum = fst <$> UiMsg.ctxTrack ctx
+    mbTracknum = fst <$> UiMsg.ctxTrack ctx
 
 
 -- * record ui updates

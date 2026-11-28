@@ -214,16 +214,6 @@ UNSORTED
       sync-2.2.6-5d66ea65:Control.Concurrent.Async.Internal
     . Now I get:
       ---  Cmd/Performance.hs:387 - hGetBuffer "/Users/elaforge/src/seq/main/data/sampler/mridangam-d/Nam/60-66-71-95-97-nam.flac": handle is closed
-  - Sometimes repl just crashes with interrupt:
-    repl: Uncaught exception
-      haskeline-0.8.4.1-2c9c:System.Console.Haskeline.Term.Interrupt:
-      Interrupt
-      HasCallStack backtrace:
-        throwIO, called at
-        libraries/ghc-internal/src/GHC/Internal/IO/Handle/Internals.hs:195:13
-        in ghc-internal:GHC.Internal.IO.Handle.Internals
-    *** Cmd/Repl.hs:120 caught exception from socket write: <socket: 84>:
-      hPutBuf: resource vanished (Broken pipe)
   * mridangam: lt ^ implementation broken
     . Because it casts an Expr back to a Symbol, and Drums.Stroke assumes
       unique (name, attrs) pairs, where name is a symbol, not expr.
@@ -384,7 +374,7 @@ UNSORTED
     . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
       probably too loud.
   * remove 'mappend = (<>)'
-  - Allow UiDamage to directly carry Updates:
+  / Allow UiDamage to directly carry Updates:
     _bringToFront, _titleFocus, _globalStatus
     . Maybe just slightly better.  toDamage should still omit BringToFront
     GlobalStatus actually is state to sync, but it would be Cmd.State.
@@ -417,8 +407,6 @@ UNSORTED
     . Mouse: MouseDown 1 [] (42,23) click: True 1 {focus=(vid "untitled/b1.v1")}
   * I want some kind of automatically dump to text, so eg I can print out
     kendang parts.  Or at least display them in a compact way.
-  - This in turn is revealing that horizontal really is more compact when
-    I can fit into 1 or 2 chars.
   - play from shift-/ sometimes plays a non focused block.
     ? is it the root?
   - I only needed to do track commenting because im can only mute by
@@ -630,7 +618,7 @@ UNSORTED
     . I have 'e' = 1/2.  But gongs puts 'e' = 1/4.
       Shouldn't it be e = 1/8?
     . Default m44 has e = 1/8.
-  - also there is old-style collapsed pitch tracks with black, can I
+  + also there is old-style collapsed pitch tracks with black, can I
     update all states to remove those?
     . Not clear why this happened.  Is the Merged flag now interpreted as
       Collapsed?  Can I just replace Collapsed with Merged?
@@ -2108,12 +2096,6 @@ window management: autotile:
     ? If I do automatic size, do I need merged tracks?
       I think yes, because common case is still "" notes.
       It doesn't make sizing much more complicated, just add widths.
-  automatic track widths:
-      . ViewConfig.setSuggestedTrackWidths -> Block.trackSuggestedWidth
-        Ui.setSuggestedTrackWidths -> UiMsg.UpdateTrackWidth width suggested
-        fltk suggested_width
-      . This is sent along with track width.
-      . How about a heuristic that tries to find the max but ignores outliers.
   * can I make OS X omit the jellybeans?
     . Yes, remove all with win->clear_border(), but can maybe make it
       draggable like:
@@ -2137,12 +2119,97 @@ window management: autotile:
   * automatic window placement
     . I can just do full vertical
   * automatic window width, no horizontal scroll or blank space
-  - automatic track widths
-    . Solve setSuggestedTrackWidths, and make it work with wrapped
+  automatic track widths
+    * too conservative, it winds up expanding kendang notation
+      . It claims 8.003px for P -> 9.
+        This seems right, but the tracks don't seem like 9px.
+      . I think there is some padding pixels I'm not counting, seems to be
+        around 4.  Maybe in text draw?
+    . because of minimum_suggested_width, but remove it and now it's too
+      aggressive.
     . Or have a key to bump track width?
-    . ViewConfig.setSuggestedTrackWidths is too conservative
     . Ultimately, I'd like it to be all automatic, and propagate to window
       width, and propagate to tiling.
+    ? How about a heuristic that tries to find the max but ignores outliers.
+  shrink tracks: suggested widths:
+    . Shrink tracks to fit text width
+    notes:
+      . Could I even automate this?  Make tracks always wide enough to fit the
+        longest text, up to some limit.
+      . Write a query to fltk for the max width.
+      . Or even don't bother, but guess it myself via text.  I guess that's hard
+        to know though since it's variable width fonts.  I could FFI fl_width,
+        but I'm already calling that to draw it, so maybe I just remember the
+        bounding boxes and FFI a call to return that.
+      . It gets complicated if I want to exploit wrapping.  I suppose I could
+        return the widest box at the current width and hence wrapping.
+      . Then it gets more complicated if I want to show right-aligned text.
+        I could expand so no right text is hidden, but that then can unwrap,
+        which results in hiding it again!
+      . What if I made a rule that right aligned text causes wrapping?  Then
+        I just find the max of left width + right width + spacing.
+      . In this case, right text is only hidden if there is a single word in
+        both.
+      . Currently I don't wrap right text at all.  So if there is a right,
+        I can't wrap left at all, because before that happens it will hide
+        right.  Of course after it wraps it may reveal right, but it may not.
+      . So one way is to get the unwrapped left width if there is any right.
+      . A fancier way would be to find any wrapped left where right can fit.
+        I would have to try all wrap points from smallest up until I found
+        one where right can fit.  I guess this can be not too expensive because
+        I'm dealing with bounding boxes at this point.
+      . Well, except I currently have unwrapped boxes, so I'd need to change
+        SymbolTable to emit a box for each word.
+      . I still won't wrap right, because it seems much harder to optimize two
+        wrapping problems.
+      . Trying to make use of wrapped can fail because if I increase to fit both
+        sides, now left unwraps, and it no longer fits!
+      . The only way it can work is if right happens to fit before left unwraps.
+        That happens when the next left word is longer than right.
+        Hmm that's not so bad to check?
+      . Or I could have a brief mode that just shows Left and ignores Right, and
+        a wide mode that makes both visible.  I can use wide mode when editing,
+        and short mode for reading.
+      . This is like tracks that are compressed by default, but expand if you
+        have them selected.
+      . Views.resize_to_fit doesn't work after a size change, because it needs
+        a respond cycle to get the TrackWidth messages back.
+      . One way would be to move it to C++, but then what about tiling etc?  It
+        seems better to make it accurate in haskell.
+      . That implies I should be able to interleave haskell and C++ stuff... but
+        that's sort of incompatible with the idea of having pure commands.
+      . So I could either 1 have it be non-pure, and directly query C++ for when
+        I need to interleave, or 2 queue another command for after the UiUpdates
+        come back.
+      . 2 would be less work probably and fit in better with the design, but
+        it's kind of indirect, and I don't have a guarantee that the next msg
+        will be what I want, especially since there will be multiple track
+        resizes, and I want want to wait for all of them.
+      . For 1, what if I skip the Updates and diff nonsense, and directly
+        call the BlockC functions?  If I want to still not be in IO but still
+        interact with it, I'm getting into a free monad thing.
+      . Really it's just that I want window info to be up to date all the time.
+        Currently it gets pushed from the UI, but it would be less error-prone
+        to pull it.  But, that involves IO.  Even though this is really just
+        variable access, since that stuff is all in the C++ side.
+      . I'm a bit afraid of making stuff like Block.view_rect actually
+        unsafePerformIO FFI calls, because those values are mutable.
+      . I could load them on each respond, and I guess it's efficient enough?
+        Wait this is no good, it's still too late!  I need to load immediately.
+      . If I make commands like BringToFront skip all the diff and updates, then
+        I can make more, and can make ResizeToFit.
+      . How about update a suggested size, and then do the track resizes all in
+        haskell?
+      . That would mean another UiMsg.  It seems not great how now I would have
+        to be sending track width info on every single edit, even if I'm not
+        using it, while the command version computes and uses it when needed.
+        Previously I actually did eager compute but now it even gets into a
+        UiMsg.  That means updating the data on the haskell side etc.
+      . I guess it's acceptable overhead, but it seems like I do this kind of
+        too-eager computation a lot.
+      . If I didn't have the c++ / haskell split, this would be much simpler,
+        since I am doing drawing in haskell, then I have the text boxes right
+        there.
   - fltk: not wrapping by char is quite annoying
     I think I did this on purpose though?
     . SymbolTable::do_wrap_glyphs
@@ -6347,99 +6414,32 @@ performance:
           to take that out.  Though of course keeping the Reader part is fine,
           and necessary.
 
+horizontal score:
+  . For things where I can have short notations, horizontal really is more
+    compact, especially since monitors are usually wider than tall.
+    E.g. kendang notation.
+  . Should be possible to do this at the fltk level but I'll have to re-insert
+    a whole bunch of abstraction to do coordinates by (track, time) rather
+    than (x, y).
+  . Also I probably want to rotate hjkl and arrow cursor movement keys.
+  . Also horizontalTile becomes vertical tile.
+
 fltk:
   - bug: skeleton display gets off from tracks
     . What could cause this?
   - simplify skeleton display by omitting linear sequences?
     Or I could omit it entirely for implicit skeleton.
   - WrappedInput expansion incorrect when entering in already-wrapped
-  - when editing a floating input or resizing a track afterwards, the whole
-    window went black.  How to reproduce?
-  - embiggening the rightmost track could embiggen the window too
+  * embiggening the rightmost track could embiggen the window too
     . A more extreme version is to remove horizontal scrolling by making the
       window always fit the tracks.
     . How about resizing automatically when it's from a drag?
       On the other hand, maybe I don't want to encourage manual drags?
-  shrink tracks: suggested widths:
-    . Shrink tracks to fit text width
-    notes:
-      . Could I even automate this?  Make tracks always wide enough to fit the
-        longest text, up to some limit.
-      . Write a query to fltk for the max width.
-      . Or even don't bother, but guess it myself via text.  I guess that's hard
-        to know though since it's variable width fonts.  I could FFI fl_width,
-        but I'm already calling that to draw it, so maybe I just remember the
-        bounding boxes and FFI a call to return that.
-      . It gets complicated if I want to exploit wrapping.  I suppose I could
-        return the widest box at the current width and hence wrapping.
-      . Then it gets more complicated if I want to show right-aligned text.
-        I could expand so no right text is hidden, but that then can unwrap,
-        which results in hiding it again!
-      . What if I made a rule that right aligned text causes wrapping?  Then
-        I just find the max of left width + right width + spacing.
-      . In this case, right text is only hidden if there is a single word in
-        both.
-      . Currently I don't wrap right text at all.  So if there is a right,
-        I can't wrap left at all, because before that happens it will hide
-        right.  Of course after it wraps it may reveal right, but it may not.
-      . So one way is to get the unwrapped left width if there is any right.
-      . A fancier way would be to find any wrapped left where right can fit.
-        I would have to try all wrap points from smallest up until I found
-        one where right can fit.  I guess this can be not too expensive because
-        I'm dealing with bounding boxes at this point.
-      . Well, except I currently have unwrapped boxes, so I'd need to change
-        SymbolTable to emit a box for each word.
-      . I still won't wrap right, because it seems much harder to optimize two
-        wrapping problems.
-      . Trying to make use of wrapped can fail because if I increase to fit both
-        sides, now left unwraps, and it no longer fits!
-      . The only way it can work is if right happens to fit before left unwraps.
-        That happens when the next left word is longer than right.
-        Hmm that's not so bad to check?
-      . Or I could have a brief mode that just shows Left and ignores Right, and
-        a wide mode that makes both visible.  I can use wide mode when editing,
-        and short mode for reading.
-      . This is like tracks that are compressed by default, but expand if you
-        have them selected.
-      . Views.resize_to_fit doesn't work after a size change, because it needs
-        a respond cycle to get the TrackWidth messages back.
-      . One way would be to move it to C++, but then what about tiling etc?  It
-        seems better to make it accurate in haskell.
-      . That implies I should be able to interleave haskell and C++ stuff... but
-        that's sort of incompatible with the idea of having pure commands.
-      . So I could either 1 have it be non-pure, and directly query C++ for when
-        I need to interleave, or 2 queue another command for after the UiUpdates
-        come back.
-      . 2 would be less work probably and fit in better with the design, but
-        it's kind of indirect, and I don't have a guarantee that the next msg
-        will be what I want, especially since there will be multiple track
-        resizes, and I want want to wait for all of them.
-      . For 1, what if I skip the Updates and diff nonsense, and directly
-        call the BlockC functions?  If I want to still not be in IO but still
-        interact with it, I'm getting into a free monad thing.
-      . Really it's just that I want window info to be up to date all the time.
-        Currently it gets pushed from the UI, but it would be less error-prone
-        to pull it.  But, that involves IO.  Even though this is really just
-        variable access, since that stuff is all in the C++ side.
-      . I'm a bit afraid of making stuff like Block.view_rect actually
-        unsafePerformIO FFI calls, because those values are mutable.
-      . I could load them on each respond, and I guess it's efficient enough?
-        Wait this is no good, it's still too late!  I need to load immediately.
-      . If I make commands like BringToFront skip all the diff and updates, then
-        I can make more, and can make ResizeToFit.
-      . How about update a suggested size, and then do the track resizes all in
-        haskell?
-      . That would mean another UiMsg.  It seems not great how now I would have
-        to be sending track width info on every single edit, even if I'm not
-        using it, while the command version computes and uses it when needed.
-        Previously I actually did eager compute but now it even gets into a
-        UiMsg.  That means updating the data on the haskell side etc.
-      . I guess it's acceptable overhead, but it seems like I do this kind of
-        too-eager computation a lot.
-      . If I didn't have the c++ / haskell split, this would be much simpler,
-        since I am doing drawing in haskell, then I have the text boxes right
-        there.
-
+  - track titles could expand to the left if they don't have room on the right
+    Ideally I'd let them go outside the window, but not sure if I can?
+    Actually, make floating_input its own window, and I could
+    I'd still want to expand to the left if I'm on the right side of the
+    screen.
   tiling:
     . Currently I use OS windows and have a few basic utilities for tiling
       them (just ViewConfig.horizontal_tile actually).  The thought was to

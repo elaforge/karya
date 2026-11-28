@@ -33,23 +33,37 @@ using std::vector;
 // The color of events at a non-zero rank is scaled by this.  This should be
 // high enough to make them easily distinguishable, but not so high they are
 // too low-contrast to read.
-static const double rank_brightness = 1.35;
+static constexpr double rank_brightness = 1.35;
 // The color of events with a negative duration is scaled by this.
-// static const double negative_duration_brightness = .85;
-static const double negative_duration_brightness = 1.4;
+// static constexpr double negative_duration_brightness = .85;
+static constexpr double negative_duration_brightness = 1.4;
 
 // Height of the ears on either side of the trigger line.
-static const double trigger_height = 7;
+static constexpr double trigger_height = 7;
 
 // Don't use INT_MIN because it overflows too easily.
 enum { MIN_PIXEL = -10000, MAX_PIXEL = 10000 };
 
-// This is enough to fix -x00 for a control track.
-static const int minimum_suggested_width = 29;
-
 // Scale waveform by at most this much.  It's limited so inaudible stuff
 // doesn't confusingly look like it should be audible.
-static const float max_peak_scale = 2.0;
+static constexpr float max_peak_scale = 2.0;
+
+// compute_suggested_width will never go below this width.
+// 26 fits a short instrument like ">mr", but not ">mm".
+static constexpr int minimum_suggested_width = 26;
+
+namespace padding {
+    enum {
+        // Padding for text on left and right side of the track.
+        left = 2,
+        right = 2,
+        // compute_suggested_width gives this much extra space to everything.
+        suggested = 2,
+        // compute_suggested_width preserves this much space between left
+        // and right text.
+        gap = 3,
+    };
+}
 
 
 // TrackSignal //////////
@@ -381,6 +395,7 @@ EventTrack::draw()
 }
 
 
+[[maybe_unused]] // debugging
 static void
 show_found_events(ScoreTime start, ScoreTime end, Event *events, int count)
 {
@@ -438,10 +453,11 @@ compute_text_box(
     } else {
         y++;
     }
+    x += padding::left;
     for (const pair<string, DPoint> &line : wrapped) {
         int tx = align == EventTrack::Right
             ? x + width - ceil(line.second.x)
-            : x + 2;
+            : x;
         IRect box(tx, y, ceil(line.second.x), ceil(line.second.y));
         lines.push_back(std::make_pair(line.first, box));
         y += ceil(line.second.y) + 1;
@@ -562,10 +578,11 @@ struct Line {
     }
 };
 
+[[maybe_unused]]
 static std::ostream &
 operator<<(std::ostream &os, const Line &a)
 {
-    return os << "Line('" << a.rect << ", " << a.align << ")";
+    return os << "Line(" << a.rect << ", " << a.align << ")";
 }
 
 // Flatten TextBoxes and sort by y.
@@ -594,10 +611,7 @@ order_by_line(const vector<EventTrack::TextBox> &boxes)
 static int
 compute_suggested_width(const vector<Line> &lines)
 {
-    const int gap = 5;
-    // Right text doesn't line up flush with the right side of the track.
-    const int gap_r = 3;
-    int width = minimum_suggested_width;
+    int width = 0;
 
     // For each left, find overlapping rights and expand.  But I might expand
     // except it would then unwrap.  So I must keep doing it until it stops
@@ -608,30 +622,32 @@ compute_suggested_width(const vector<Line> &lines)
     // rewrapping.  The laziest way is to just rely on the user manually
     // hitting the expand command until satisfied, so I'll do that for now.
     IRect left, right;
-    for (int i = 0; i < lines.size(); i++) {
-        const Line &line = lines[i];
+    for (const Line &line : lines) {
         // DEBUG("line: " << line);
         int w = 0;
         if (line.align == EventTrack::Left) {
             left = line.rect;
             if (left.y < right.b()) {
-                w = left.w + gap + right.w + gap_r;
+                w = left.w + padding::gap + right.w;
                 // DEBUG("left overlap: " << w);
-            } else
+            } else {
                 w = left.w;
+            }
         } else {
             right = line.rect;
             if (right.y < left.b()) {
-                w = left.w + gap + right.w + gap_r;
+                w = left.w + padding::gap + right.w;
                 // DEBUG("right overlap: " << w);
-            } else
-                w = left.w;
+            } else {
+                w = right.w;
+            }
         }
+        w += padding::left + padding::right + padding::suggested;
         width = std::max(width, w);
         // DEBUG("width: " << width);
     }
 
-    return width;
+    return std::max(minimum_suggested_width, width);
 }
 
 
@@ -662,7 +678,7 @@ EventTrack::Body::draw()
     vector<TextBox> boxes(count);
     vector<int> triggers(count);
 
-    const int wrap_width = w() - 3; // minus some padding to avoid the edge
+    const int wrap_width = w() - padding::left - padding::right;
 
     const int start = track_start(*this);
     const int end = track_end(*this);

@@ -22,9 +22,10 @@ enum Events {
     Negative,
     Symbols,
     Many,
-    Waveform
+    Waveform,
+    SuggestedWidths,
 };
-static const Events t1_use_events = Normal;
+static const Events events_style = Normal;
 // Turn this off just draw a single track.
 static const bool many_tracks = false;
 static const bool show_keycaps = false;
@@ -99,7 +100,7 @@ void t1_set()
     StyleId style = 0;
     StyleId style2 = 1;
 
-    switch (t1_use_events) {
+    switch (events_style) {
     case Negative:
         e.push_back(EventInfo(0,
             Event(ScoreTime(8), ScoreTime(-8), "a", style)));
@@ -169,6 +170,16 @@ void t1_set()
         }
         break;
     case Waveform:
+        break;
+    case SuggestedWidths:
+        e.push_back(EventInfo(0,
+            Event(ScoreTime(16), ScoreTime(0), "T", style)));
+        e.push_back(EventInfo(1,
+            Event(ScoreTime(16), ScoreTime(0), "4", style)));
+        e.push_back(EventInfo(0,
+            Event(ScoreTime(32), ScoreTime(0), "a abcdefgh", style)));
+        e.push_back(EventInfo(1,
+            Event(ScoreTime(32), ScoreTime(0), "z", style)));
         break;
     }
 }
@@ -418,7 +429,9 @@ timeout_func(void *unused)
         // PeakCache::get()->gc();
 
         // block.floating_open(0, ScoreTime(16), "floaty boaty", 20, 20);
-        // set_suggested_track_widths(&block);
+        if (events_style == SuggestedWidths) {
+            set_suggested_track_widths(&block);
+        }
         BlockWindow::set_global_status(99, "end", "end");
         BlockWindow::set_global_status(1, "_1", "hi");
         BlockWindow::set_global_status(4, "4", "there");
@@ -503,15 +516,14 @@ main(int argc, char **argv)
     Marklists nomarks;
 
     RulerConfig ruler(
-        ruler_bg, false, true, true, t1_use_events == Negative, m44_last_pos);
+        ruler_bg, false, true, true, events_style == Negative, m44_last_pos);
     ruler.marklists = mlists;
     RulerConfig no_ruler(
-        ruler_bg, false, true, true, t1_use_events == Negative, ScoreTime(0));
+        ruler_bg, false, true, true, events_style == Negative, ScoreTime(0));
     DividerConfig divider(Color(0x00, 0xff, 0x00));
 
     int i = t1_events.size() - 1;
-    ScoreTime t1_time_end = t1_events.size() == 0
-        ? ScoreTime(0) : t1_events[i].event.start + t1_events[i].event.duration;
+    const ScoreTime t1_time_end(m44_last_pos);
 
     EventTrackConfig empty_track(track_bg, t1_no_events, t1_time_end,
         RenderConfig(RenderConfig::render_line, render_color));
@@ -531,7 +543,7 @@ main(int argc, char **argv)
     // view.border(0);
 
     view.block.insert_track(0, Tracklike(&ruler), 20);
-    if (t1_use_events == Waveform) {
+    if (events_style == Waveform) {
         view.block.insert_track(1, Tracklike(&track1, &no_ruler), 40);
         std::vector<double> ratios;
         ratios.push_back(1/64.0);
@@ -552,7 +564,7 @@ main(int argc, char **argv)
         //     1, 1, PeakCache::Params(audio_chunk1_rev, ScoreTime(4), ratios));
 
         PeakCache::get()->gc();
-    } else if (t1_use_events == Many) {
+    } else if (events_style == Many) {
         for (int i = 1; i < 24; i++) {
             view.block.insert_track(i, Tracklike(&track1, &ruler), 30);
         }
@@ -585,7 +597,9 @@ main(int argc, char **argv)
     } else {
         view.block.insert_track(1, Tracklike(&track1, &no_ruler), 40);
         view.block.track_at(1)->set_title("track title");
-        view.block.set_track_signal(1, *control_track_signal());
+        if (events_style == Normal) {
+            view.block.set_track_signal(1, *control_track_signal());
+        }
     }
     view.block.set_title("clocky blocky");
     view.block.set_status("status");
