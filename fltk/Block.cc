@@ -66,7 +66,7 @@ Block::Block(int x, int y, int w, int h,
                 ruler_track(nullptr), // filled in later by insert_track
         right_col(0, 0, 1, 1),
             skel_display_scroll(0, 0, 1, 1),
-                skel_display(0, 0, 1, 1),
+                skel_display(0, 0, 1, 1, track_tile),
             track_group(0, 0, 1, 1),
                 track_sb(0, 0, 1, 1),
                 track_scroll(0, 0, 1, 1),
@@ -450,12 +450,6 @@ Block::remove_track(int tracknum)
         delete t;
 
         this->update_scrollbars();
-        // This removes the track but doesn't fix the skeleton.  If it's really
-        // a delete then there will be a skeleton config update coming soon
-        // enough to fix that.  If the track is being replaced (e.g.  a
-        // collapse), then the skeleton will be right again.  This is kind of
-        // sketchy but it seems to work.
-        this->skel_display.remove_track(tracknum);
     } else if (this->tracks() == 1) {
         if (this->ruler_track != this->no_ruler) {
             Track *t = this->replace_ruler_track(this->no_ruler, 0);
@@ -470,16 +464,20 @@ Block::remove_track(int tracknum)
             delete removed;
         }
     }
+    // Tracks may have moved in or out of track_tile.
+    this->skel_display.redraw();
 }
 
 void
 Block::set_display_track(int tracknum, const DisplayTrack &dtrack)
 {
     ASSERT(0 <= tracknum && tracknum < this->tracks());
-    if (tracknum > 0) {
-        this->skel_display.set_status(tracknum-1, dtrack.status);
+    Track *track = this->track_at(tracknum);
+    if (track->skeleton_status != dtrack.status) {
+        track->skeleton_status = dtrack.status;
+        this->skel_display.redraw();
     }
-    this->track_at(tracknum)->set_event_brightness(dtrack.event_brightness);
+    track->set_event_brightness(dtrack.event_brightness);
     this->set_track_width(tracknum, dtrack.width);
 }
 
@@ -515,8 +513,8 @@ Block::insert_track_view(int tracknum, Track *track, int width)
         tracknum--; // adjust to be relative to the first non-ruler track
         track_tile.insert_track(tracknum, track, width);
         this->track_tile.set_zoom(this->zoom);
-        this->skel_display.insert_track(tracknum, width);
     }
+    this->skel_display.redraw();
     this->update_scrollbars();
 }
 
@@ -608,7 +606,7 @@ Block::set_track_width(int tracknum, int width)
         MsgCollector::get()->block(UiMsg::msg_resize, this);
     } else {
         track_tile.set_track_width(tracknum-1, width);
-        skel_display.set_width(tracknum-1, width);
+        skel_display.redraw();
     }
 }
 
@@ -719,16 +717,14 @@ Block::track_tile_cb(Fl_Widget *w, void *vp)
 
     // TODO cache last track widths and only emit changes?
     // A track resize can affect all tracks to the left of it.
-    for (int i = 0; i <= track; i++) {
-        // This causes skel_display to call recalculate_centers a bunch of
-        // times but it's fast.
-        if (i != 0)
-            self->skel_display.set_width(i-1, self->get_track_width(i));
-        // Don't spam out updates until a release.
-        if (Fl::event() == FL_RELEASE)
+    // Don't spam out updates until a release.
+    if (Fl::event() == FL_RELEASE) {
+        for (int i = 0; i <= track; i++) {
             MsgCollector::get()->track(
                 UiMsg::msg_track_width, self->track_at(i));
+        }
     }
+    self->skel_display.redraw();
     // body tile drags could resize the skel_display, which will change the
     // visible track area.
     if (w == &self->body && Fl::event() == FL_RELEASE)

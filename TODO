@@ -120,6 +120,8 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
+  - shift click over ruler track:
+    Ui/Ui.hs:1032 block_track_at: negative tracknum: -1
   - when rerendering im, sometimes I get logs like:
     . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
     . First, eleminate the double line number thing.
@@ -6188,7 +6190,7 @@ horizontal score:
 
 ruler:
   - simplify rulers: meters:
-    . doc/ruler.md
+    . doc/agent/ruler.md
     . Eliminate RulerIds.  Instead, have a high level Meter specification that
       generates marks as needed.  I could even reconsider moving it to c++ so
       marks need never be materialized.
@@ -6365,7 +6367,7 @@ ruler:
     . Default m44 has e = 1/8.
 
 fltk:
-  - bug: skeleton display gets off from tracks
+  * bug: skeleton display gets off from tracks
     . What could cause this?
   - simplify skeleton display by omitting linear sequences?
     Or I could omit it entirely for implicit skeleton.

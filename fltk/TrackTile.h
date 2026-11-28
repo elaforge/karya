@@ -24,8 +24,11 @@
 
 #include "MoveTile.h"
 #include "Track.h"
+#include "WrappedInput.h"
 #include "f_util.h"
 #include "global.h"
+
+class EventTrack;
 
 
 class TrackTile : public MoveTile {

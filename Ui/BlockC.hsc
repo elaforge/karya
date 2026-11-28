@@ -551,7 +551,7 @@ instance CStorable SkeletonConfig where
     peek = error "SkeletonConfig peek unimplemented"
     poke = error "SkeletonConfig poke unimplemented"
     -- peek and poke intentionally not implemented, due to dynamic allocation
-    -- for internal pointers.  Use 'with_skeleton_config' instead.
+    -- for internal pointers.  Use 'withSkeletonConfig' instead.
 
 data SkeletonEdge = SkeletonEdge TrackNum TrackNum Types.Width Color.Color
     deriving (Show)

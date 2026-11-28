@@ -1029,7 +1029,7 @@ trackCount blockId = do
 blockTrackAt :: M m => BlockId -> TrackNum -> m (Maybe Block.Track)
 blockTrackAt blockId tracknum
     | tracknum < 0 =
-        throw $ "block_track_at: negative tracknum: " <> showt tracknum
+        throw $ "blockTrackAt: negative tracknum: " <> showt tracknum
     | otherwise = do
         block <- getBlock blockId
         pure $ Lists.at (Block.blockTracks block) tracknum

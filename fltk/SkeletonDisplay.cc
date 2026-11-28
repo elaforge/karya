@@ -12,25 +12,28 @@
 #include "util.h"
 
 #include "SkeletonDisplay.h"
+#include "TrackTile.h"
 
 
-SkeletonDisplay::SkeletonDisplay(int x, int y, int w, int h) :
-    Fl_Box(x, y, w, h)
+SkeletonDisplay::SkeletonDisplay(
+        int x, int y, int w, int h, const TrackTile &track_tile) :
+    Fl_Box(x, y, w, h), track_tile(track_tile)
 {
     box(FL_FLAT_BOX);
 }
 
 
-void
-SkeletonDisplay::recalculate_tracks()
-{
-    int right = 0;
-    for (size_t i = 0; i < tracks.size(); i++) {
-        int width = tracks[i].width;
-        tracks[i].center = right + (width/2);
-        tracks[i].left = right;
-        right += width;
-    }
+namespace {
+
+// Where a track is, relative to the left of the TrackTile.
+struct TrackPos {
+    int left;
+    int width;
+    int center;
+    int height; // Number of children, as defined by 'track_height'.
+    SkeletonStatus status;
+};
+
 }
 
 
@@ -71,10 +74,7 @@ track_height(const std::vector<SkeletonEdge> &edges, int tracknum)
 void
 SkeletonDisplay::print_debug() const
 {
-    for (const Track &t : tracks) {
-        DEBUG("track: " << t.width << ' ' << t.left << ' ' << t.center
-            << ' ' << t.height << ": " << t.status);
-    }
+    DEBUG("heights: " << heights);
     DEBUG("edges: " << edges);
 }
 
@@ -83,9 +83,12 @@ void
 SkeletonDisplay::set_config(const SkeletonConfig &config)
 {
     edges.assign(config.edges, config.edges + config.edges_len);
-    for (size_t i = 0; i < tracks.size(); i++) {
-        tracks[i].height = track_height(edges, i);
-    }
+    int max_tracknum = -1;
+    for (const SkeletonEdge &e : edges)
+        max_tracknum = std::max(max_tracknum, std::max(e.parent, e.child));
+    heights.assign(max_tracknum + 1, 0);
+    for (int i = 0; i <= max_tracknum; i++)
+        heights[i] = track_height(edges, i);
     this->redraw();
 }
 
@@ -94,52 +97,6 @@ void
 SkeletonDisplay::set_title(const char *title)
 {
     this->title = title;
-    this->redraw();
-}
-
-
-void
-SkeletonDisplay::set_status(int tracknum, SkeletonStatus status)
-{
-    ASSERT(0 <= tracknum);
-    if (static_cast<size_t>(tracknum) < tracks.size()) {
-        if (tracks[tracknum].status != status) {
-            tracks[tracknum].status = status;
-            this->redraw();
-        }
-    }
-}
-
-
-void
-SkeletonDisplay::set_width(int tracknum, int width)
-{
-    ASSERT(0 <= tracknum);
-    // If a track has been added and the skeleton not yet updated, tracknum
-    // could be out of range.
-    if (static_cast<size_t>(tracknum) < tracks.size()) {
-        ASSERT(static_cast<size_t>(tracknum) < tracks.size());
-        tracks[tracknum].width = width;
-        this->recalculate_tracks();
-        this->redraw();
-    }
-}
-
-
-void
-SkeletonDisplay::insert_track(int tracknum, int width)
-{
-    tracks.insert(tracks.begin() + tracknum, Track());
-    set_width(tracknum, width);
-    this->redraw();
-}
-
-
-void
-SkeletonDisplay::remove_track(int tracknum)
-{
-    tracks.erase(tracks.begin() + tracknum);
-    this->recalculate_tracks();
     this->redraw();
 }
 
@@ -179,13 +136,24 @@ void
 SkeletonDisplay::draw()
 {
     Fl_Box::draw();
-    const int ntracks = this->tracks.size();
+    const int ntracks = track_tile.tracks();
+    std::vector<TrackPos> tracks;
+    tracks.reserve(ntracks);
+    for (int i = 0; i < ntracks; i++) {
+        const Track *track = track_tile.track_at(i);
+        const int left = track->x() - track_tile.x();
+        tracks.push_back(TrackPos {
+            .left = left, .width = track->w(), .center = left + track->w() / 2,
+            .height = i < util::ssize(heights) ? heights[i] : 0,
+            .status = track->skeleton_status
+        });
+    }
     const int top = y();
     const int bottom = y() + h();
 
     int max_height = 0;
-    for (int i = 0; i < ntracks; i++)
-        max_height = std::max(max_height, tracks[i].height);
+    for (const TrackPos &t : tracks)
+        max_height = std::max(max_height, t.height);
     // Keep half of the display free for the arrow arcs, and divide the lower
     // half among the steps.
     const int height_step = h() / 2 / (max_height+1);

@@ -69,16 +69,18 @@ operator<<(std::ostream &os, const SkeletonStatus &s)
         << ")";
 }
 
+class TrackTile;
+
 // Display the arrows for the skeleton tree.
 //
-// Since the arrows line up with the tracks below them, this must be kept
-// in sync with the state of the tracks.  However, I also want the skeleton
-// to remain the same until told otherwise, so I don't modify it when new
-// tracks are added or removed, and it's not fatal for the config to point to
-// out of range tracknums.
+// The arrows line up with the tracks below them, so the track positions and
+// statuses are read from the TrackTile when drawing, rather than kept here,
+// so they can't get out of sync.  Whoever changes the tracks should call
+// redraw().  The edges remain the same until told otherwise, so it's not
+// fatal for them to point to out of range tracknums.
 class SkeletonDisplay : public Fl_Box {
 public:
-    SkeletonDisplay(int x, int y, int w, int h);
+    SkeletonDisplay(int x, int y, int w, int h, const TrackTile &track_tile);
     void print_debug() const;
     // This does not reject configs with tracks out of range because fltk
     // should do what haskell says or it gets out of sync.  But draw() will
@@ -86,32 +88,16 @@ public:
     // Since this copies the config, it doesn't need to live beyond this call.
     void set_config(const SkeletonConfig &config);
     void set_title(const char *title);
-    void set_status(int tracknum, SkeletonStatus status);
-    void set_width(int tracknum, int width);
-
-    void insert_track(int tracknum, int width);
-    void remove_track(int tracknum);
 
 protected:
     void draw() override;
 
 private:
-    struct Track {
-        Track() : width(0), left(0), center(0), height(0), status() {}
-        Track(int width, int height, SkeletonStatus status)
-            : width(width), left(0), center(0), height(height), status(status)
-        {}
-        int width; // Width of this track.
-        // Left edge of the track.  It's technically redundant, since it should
-        // always be center - width/2, but it's simpler to cache it.
-        int left;
-        int center;
-        int height; // Number of children, as defined by 'track_height'.
-        SkeletonStatus status;
-    };
-
-    void recalculate_tracks();
+    const TrackTile &track_tile;
     std::string title;
-    std::vector<Track> tracks;
     std::vector<SkeletonEdge> edges;
+    // Indexed by tracknum, as defined by 'track_height'.  This depends only on
+    // the edges, so it's computed in set_config.  Tracks past the end have no
+    // edges, so have height 0.
+    std::vector<int> heights;
 };

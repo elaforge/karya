@@ -22,6 +22,7 @@
 #include "Color.h"
 #include "PeakCache.h"
 #include "Selection.h"
+#include "SkeletonDisplay.h"
 #include "Zoom.h"
 #include "f_util.h"
 #include "global.h"
@@ -113,6 +114,10 @@ public:
 
     virtual void set_title(const char *title) {}
     virtual void set_title_focus() {}
+
+    // Shown above the track by SkeletonDisplay.  It lives here so it moves
+    // with the track when tracks are inserted or removed.
+    SkeletonStatus skeleton_status;
 
 protected:
     enum { DAMAGE_SELECTION = FL_DAMAGE_USER1 };
