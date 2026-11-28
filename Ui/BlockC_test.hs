@@ -113,9 +113,9 @@ test_set_config = do
     ioHuman "track box turns red" $
         send $ BlockC.setConfig view
             (config { Block.configTrackBox = Block.Box Color.red ' ' })
-    ioHuman "sb box red, gets 中" $
+    ioHuman "skel box red, gets 中" $
         send $ BlockC.setConfig view
-            (config { Block.configSbBox = Block.Box Color.red '中' })
+            (config { Block.configSkelBox = Block.Box Color.red '中' })
 
 test_set_title :: Test
 test_set_title = do

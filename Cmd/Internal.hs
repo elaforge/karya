@@ -479,29 +479,31 @@ syncEditState saveStatus st = do
     syncRecordedActions (Cmd.stateRecordedActions st)
     syncInstrumentAttributes (Cmd.stateInstrumentAttributes st)
 
--- | The two upper boxes reflect the edit state.  The lower box is red for
--- 'Cmd.ValEdit' or dark red for 'Cmd.MethodEdit'.  The upper box is green
--- for 'Cmd.stateAdvance' mode, and red otherwise.
+-- | The two upper boxes reflect the edit state.
 --
--- The lower box has a @K@ if 'Cmd.stateKbdEntry' mode is enabled, and the
--- upper box has an @o@ if 'Cmd.stateChord' mode is enabled.  The upper box
--- also has a @\/@ if the score state hasn't been saved to disk, or @x@ if
--- it can't save to disk because there is no save file.
+-- The lower box setEditBox sets color for EditMode and a 'K' for kbd entry.
+--
+-- The upper box setPlayBox color is owned by play, char represents save
+-- status and chord mode.
 syncEditBox :: Cmd.M m => SaveStatus -> Cmd.EditState -> m ()
 syncEditBox saveStatus st = do
     Cmd.setStatus Config.statusRecord $
         if Cmd.stateRecordVelocity st then Just "vel" else Nothing
-    Cmd.setEditBox skel track
+    blockIds <- Ui.allBlockIds
+    forM_ blockIds $ \bid -> Ui.setEditBox bid $ const editBox
+    forM_ blockIds $ \bid -> Ui.setPlayBox bid $
+        \b -> b { Block.boxChar = playChar }
     where
     mode = Cmd.stateEditMode st
-    skel = Block.Box (skelColor mode (Cmd.stateAdvance st)) $
-        (if Cmd.stateChord st then snd else fst) $ case saveStatus of
-            -- Behold my cutesy attempt to fit in both bits of info.
-            CantSave -> ('x', '⊗')
-            Unsaved ->  ('/', 'ø')
-            Saved ->    (' ', 'o')
-    track = Block.Box (editColor mode)
-        (if Cmd.stateKbdEntry st then 'K' else ' ')
+    editBox = Block.Box
+        { boxColor = editColor st.stateAdvance mode
+        , boxChar = if st.stateKbdEntry then 'K' else ' '
+        }
+    playChar = (if Cmd.stateChord st then snd else fst) $ case saveStatus of
+        -- Behold my cutesy attempt to fit in both bits of info.
+        CantSave -> ('x', '⊗')
+        Unsaved ->  ('/', 'ø')
+        Saved ->    (' ', 'o')
 
 data SaveStatus = CantSave | Unsaved | Saved deriving (Eq, Show)
 
@@ -514,17 +516,12 @@ getSaveStatus state = case Cmd.stateSaveFile state of
         | otherwise -> Saved
         where Cmd.Saved savedState editorOpen = Cmd.stateSaved state
 
-skelColor :: Cmd.EditMode -> Bool -> Color.Color
-skelColor Cmd.NoEdit _ = editColor Cmd.NoEdit
-skelColor _ advance
-    -- Advance mode is only relevent for ValEdit.
-    | advance = Config.advanceColor
-    | otherwise = Config.noAdvanceColor
-
-editColor :: Cmd.EditMode -> Color.Color
-editColor mode = case mode of
+editColor :: Bool -> Cmd.EditMode -> Color.Color
+editColor advance = \case
     Cmd.NoEdit -> Config.boxColor
-    Cmd.ValEdit -> Config.valEditColor
+    Cmd.ValEdit
+        | not advance -> Config.noAdvanceColor
+        | otherwise -> Config.valEditColor
     Cmd.MethodEdit -> Config.methodEditColor
 
 syncStepStatus :: Cmd.M m => Cmd.EditState -> m ()

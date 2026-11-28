@@ -759,17 +759,15 @@ modifyBlockConfig :: M m => BlockId -> (Block.Config -> Block.Config) -> m ()
 modifyBlockConfig blockId modify = modifyBlock blockId $
     \block -> block { Block.blockConfig = modify (Block.blockConfig block) }
 
-setEditBox :: M m => BlockId -> Block.Box -> Block.Box -> m ()
-setEditBox blockId skel track = modifyBlockConfig blockId $
-    \config -> config
-        { Block.configSkelBox = skel
-        , Block.configTrackBox = track
-        }
+-- | configTrackBox is adjacent to track titles.
+setEditBox :: M m => BlockId -> (Block.Box -> Block.Box) -> m ()
+setEditBox blockId modify = modifyBlockConfig blockId $ \config ->
+    config { Block.configTrackBox = modify (Block.configTrackBox config) }
 
--- | The play box doesn't use a char, so I leave that out.
-setPlayBox :: M m => BlockId -> Color.Color -> m ()
-setPlayBox blockId color = modifyBlockConfig blockId $ \config -> config
-    { Block.configSbBox = Block.Box color ' ' }
+-- | configSkelBox is adjacent to the skeleton display.
+setPlayBox :: M m => BlockId -> (Block.Box -> Block.Box) -> m ()
+setPlayBox blockId modify = modifyBlockConfig blockId $ \config ->
+    config { Block.configSkelBox = modify (Block.configSkelBox config) }
 
 -- | Get the end of the block according to the ruler.  This means that if the
 -- block has no rulers (e.g. a clipboard block) then blockRulerEnd will be 0.

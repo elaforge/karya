@@ -496,13 +496,17 @@ instance CStorable TracklikePtr where
 instance CStorable Block.Config where
     sizeOf _ = #size BlockConfig
     alignment _ = alignment Color.black
-    poke configp (Block.Config skelBox trackBox sbBox skelConfig) = do
-        (#poke BlockConfig, skel_box) configp skelBox
-        (#poke BlockConfig, track_box) configp trackBox
-        (#poke BlockConfig, sb_box) configp sbBox
-        (#poke BlockConfig, skeleton_editable) configp $ case skelConfig of
+    poke configp config = do
+        (#poke BlockConfig, skel_box) configp configSkelBox
+        (#poke BlockConfig, track_box) configp configTrackBox
+        (#poke BlockConfig, sb_box) configp configSbBox
+        (#poke BlockConfig, skeleton_editable) configp $ case configSkeleton of
             Block.Explicit -> 1 :: CChar
             Block.Implicit -> 0
+        where
+        Block.Config
+            { configSkelBox, configTrackBox, configSbBox , configSkeleton
+            } = config
 
 instance CStorable Block.Box where
     sizeOf _ = #size BlockBox

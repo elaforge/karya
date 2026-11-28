@@ -98,7 +98,8 @@ cmdPlayMsg uiChan msg = do
             -- And play normally only comes after derive is completed.
             setAllPlayBoxes Config.boxColor
     deriveStatusMsg blockId status = do
-        whenJust (deriveStatusColor status) (Ui.setPlayBox blockId)
+        whenJust (deriveStatusColor status) $ \boxColor ->
+            Ui.setPlayBox blockId (\b -> b { Block.boxColor })
         -- When I get word that a performance is complete, I promote it from
         -- stateCurrentPerformance to statePerformance.  Previously I used
         -- the performance in the DeriveComplete, but Play may have flipped
@@ -120,7 +121,7 @@ cmdPlayMsg uiChan msg = do
                     updateHighlights uiChan blockId (Cmd.perfEvents perf)
             _ -> pure ()
         handleImStatus uiChan blockId status
-    deriveStatusColor status = case status of
+    deriveStatusColor = \case
         Msg.OutOfDate {} -> Just $ Color.brightness 1.5 Config.busyColor
         Msg.Deriving {} -> Just Config.busyColor
         Msg.DeriveComplete _ Msg.ImStarted ->
@@ -129,9 +130,11 @@ cmdPlayMsg uiChan msg = do
         Msg.ImStatus _ _ (Msg.ImComplete {}) -> Just Config.boxColor
         Msg.ImStatus {} -> Nothing
 
+-- | Play status is the color of setPlayBox, the letter is used by
+-- Internal.syncEditBox.
 setAllPlayBoxes :: Ui.M m => Color.Color -> m ()
-setAllPlayBoxes color =
-    mapM_ (flip Ui.setPlayBox color) =<< Ui.allBlockIds
+setAllPlayBoxes boxColor = mapM_ set =<< Ui.allBlockIds
+    where set bid = Ui.setPlayBox bid $ \b -> b { Block.boxColor }
 
 type Range = (TrackTime, TrackTime)
 

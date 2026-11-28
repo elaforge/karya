@@ -263,10 +263,11 @@ valEditColor = Color.rgb 1 0.5 0.5
 -- Similar to val color because you toggle between val and method.
 methodEditColor = Color.rgb 0.6 0 0
 
--- | Colors indicate if 'Cmd.state_advance' is set.
-advanceColor, noAdvanceColor :: Color.Color
-advanceColor = playColor
-noAdvanceColor = valEditColor
+-- | Colors indicate if 'Cmd.stateAdvance' is not set.
+-- It's kind of backwards, it should be playColor for advance, but I'm used to
+-- red for "record".
+noAdvanceColor :: Color.Color
+noAdvanceColor = playColor
 
 -- | Set when playing.
 playColor :: Color.Color

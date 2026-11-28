@@ -136,8 +136,8 @@ test_set_block_config = do
         setSelection tViewId (selection 1 10 2 60)
     ioHuman "boxes go red" $ run state $ do
         let box = Block.Box Color.red ' '
-        Ui.setEditBox tBlockId box box
-        Ui.setPlayBox tBlockId Color.red
+        Ui.setEditBox tBlockId $ const box
+        Ui.setPlayBox tBlockId $ const box
     pure ()
 
 test_set_skeleton :: Test

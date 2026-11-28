@@ -1978,6 +1978,27 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
+  * remove track / horizontal scrollbar
+    . This means I'd lose Block.configSbBox, which is Ui.setPlayBox
+    . PlayC.deriveStatusColor
+    . It seems useful, what if I merge into edit box?
+    . red for edit... but also green for advance.
+    Ui.setEditBox:
+      . All these boxes are redundant since it's actually a global status.
+      . Cmd.setEditBox
+      track: edit color: gray or red or dark red for method, K for kbd entry
+      skel:
+        gray or green for advance mode
+        X for ro, / for unsaved
+        O for chord mode
+    . I never use advance mode, and I could squeeze into K kbd entry, so
+      color is available.
+    . It's now unused, but I'll leave it for now since I'll leave the
+      scrollbar, since maybe I'll want it for horizontal mode?
+  - remove track scrolling
+    . horizontal scrolling is still functional but no longer reachable.
+    . Block.viewTrackScroll goes away
+    . But in horizontal mode would I want this?
   / in Fl_Sys_Scrollbar, could I replace the "seq" menu with the name of the
     score?
     . No, not without some hacky cocoa stuff that might not work.

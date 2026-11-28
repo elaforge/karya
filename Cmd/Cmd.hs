@@ -1047,8 +1047,6 @@ data EditState = EditState
     , stateKbdEntryOctave :: Pitch.Octave
     , stateRecordedActions :: RecordedActions
     , stateInstrumentAttributes :: Map ScoreT.Instrument Attrs.Attributes
-    -- | See 'setEditBox'.
-    , stateEditBox :: (Block.Box, Block.Box)
     } deriving (Eq, Show)
 
 initialEditState :: EditState
@@ -1067,8 +1065,7 @@ initialEditState = EditState {
     , stateKbdEntryOctave = 3
     , stateRecordedActions = mempty
     , stateInstrumentAttributes = mempty
-    , stateEditBox = (box, box)
-    } where box = uncurry Block.Box Config.bconfigBox
+    }
 
 -- | These enable various commands to edit event text.  What exactly val
 -- and method mean are dependent on the track.
@@ -1726,15 +1723,6 @@ inflictTrackDamage blockId trackId = inflictDamage $ mempty
 
 modifyEditState :: M m => (EditState -> EditState) -> m ()
 modifyEditState f = modify $ \st -> st { stateEdit = f (stateEdit st) }
-
--- | At the Ui level, the edit box is per-block, but I use it to indicate edit
--- mode, which is global.  So it gets stored in Cmd.State and must be synced
--- with new blocks.
-setEditBox :: M m => Block.Box -> Block.Box -> m ()
-setEditBox skel track = do
-    modifyEditState $ \st -> st { stateEditBox = (skel, track) }
-    blockIds <- Ui.allBlockIds
-    forM_ blockIds $ \bid -> Ui.setEditBox bid skel track
 
 isValEdit :: M m => m Bool
 isValEdit = (== ValEdit) <$> gets (stateEditMode . stateEdit)
