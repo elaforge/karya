@@ -1752,11 +1752,11 @@ verify state = case runId state fixState of
 --
 -- TODO a better approach would be to make sure Sync can't be broken by State.
 quickVerify :: Update.UiDamage -> State -> Either String (State, [Text])
-quickVerify damage state = case runId state quickFix of
+quickVerify damage state = case runId state verifyM of
     Left err -> Left $ prettys err
     Right (errs, state, _) -> Right (state, errs)
     where
-    quickFix = do
+    verifyM = do
         st <- get
         mapM_ verifyBlock $ Map.elems $
             Map.restrictKeys (stateBlocks st) (Update._blocks damage)
@@ -1770,18 +1770,28 @@ quickVerify damage state = case runId state quickFix of
         mapM_ getTrack (Block.blockTrackIds block)
         mapM_ getRuler (Block.blockRulerIds block)
 
--- | Fix State invariants that may have been broken by cmds.
+-- | Fix State invariants that may have been broken by cmds.  Return warnings
+-- for what was fixed.
 --
 -- Like 'quickVerify' but actually corrects problems, like 'fixState' but more
--- efficient.
-quickFix :: M m => Update.UiDamage -> m ()
-quickFix damage = mapM_ clampTrackWidths (Set.toList damage._blocks)
+-- efficient since it only looks at damaged blocks.
+quickFix :: M m => Update.UiDamage -> m [Text]
+quickFix damage = concatMapM fix (Set.toList damage._blocks)
+    where
+    fix blockId = fmap (map (prefix<>)) $ lookupBlock blockId >>= \case
+        Nothing -> pure []
+        Just block -> do
+            clampTrackWidths blockId block
+            concatMapM (withBlock blockId)
+                [fixRulerIds, fixSkeleton, fixMerged]
+        where prefix = showt blockId <> ": "
 
-clampTrackWidths :: M m => BlockId -> m ()
-clampTrackWidths blockId = whenJustM (lookupBlock blockId) $ \block -> do
+clampTrackWidths :: M m => BlockId -> Block.Block -> m [a]
+clampTrackWidths blockId block = do
     forM_ (zip [0..] block.blockTracks) $ \(tracknum, t) -> do
         let w = max (minimumWidth tracknum t.tracklikeId) t.trackWidth
         when (w /= t.trackWidth) $ setTrackWidth blockId tracknum w
+    pure []
     where
     -- The ruler track can go to 0 width.
     minimumWidth 0 = const 0
@@ -1794,8 +1804,8 @@ fixState :: M m => m [Text]
 fixState = do
     views <- gets (Map.toList . stateViews)
     viewErrs <- concatMapM (uncurry verifyView) views
-    blocks <- gets (Map.toList . stateBlocks)
-    blockErrs <- concatMapM (uncurry fixBlock) blocks
+    blockIds <- gets (Map.keys . stateBlocks)
+    blockErrs <- concatMapM fixBlock blockIds
     pure $ viewErrs ++ blockErrs
 
 -- | Drop views with invalid BlockIds.
@@ -1809,18 +1819,21 @@ verifyView viewId view = do
             pure [showt viewId <> ": dropped because of invalid "
                 <> showt (Block.viewBlock view)]
 
-fixBlock :: M m => BlockId -> Block.Block -> m [Text]
-fixBlock blockId block =
-    map ((showt blockId <> ": ") <>) . mconcat <$> sequence
-        [ fixTrackIds blockId block
-        , uniqueTrackIds blockId block
-        , fixRulerIds blockId block
-        , fixSkeleton blockId block
-        , concatMapM (fixMerged blockId) tracks
-        , fixIntegratedBlock blockId block
-        , fixIntegratedTracks blockId block
+fixBlock :: M m => BlockId -> m [Text]
+fixBlock blockId = map ((showt blockId <> ": ") <>) <$>
+    concatMapM (withBlock blockId)
+        [ fixTrackIds
+        , uniqueTrackIds
+        , fixRulerIds
+        , fixSkeleton
+        , fixMerged
+        , fixIntegratedBlock
+        , fixIntegratedTracks
         ]
-    where tracks = zip [0..] (Block.blockTracks block)
+
+-- | Fixes modify the block, so each one has to get the current one.
+withBlock :: M m => BlockId -> (BlockId -> Block.Block -> m a) -> m a
+withBlock blockId fix = fix blockId =<< getBlock blockId
 
 -- | Drop invalid track ids.
 fixTrackIds :: M m => BlockId -> Block.Block -> m [Text]
@@ -1828,38 +1841,94 @@ fixTrackIds blockId block = do
     allTrackIds <- gets stateTracks
     let isValid = (`Map.member` allTrackIds)
     let invalid = filter (not . isValid . snd) (blockEventTracknums block)
-    mapM_ (removeTrack blockId . fst) invalid
+    mapM_ (removeTrack blockId . fst) (reverse invalid)
     pure ["tracknum " <> showt tracknum <> ": dropped invalid "
         <> showt trackId | (tracknum, trackId) <- invalid]
 
--- | Replace invalid ruler ids with noRuler.
+-- | Replace invalid ruler ids with 'noRuler'.
 fixRulerIds :: M m => BlockId -> Block.Block -> m [Text]
-fixRulerIds _blockId _block = pure [] -- TODO
+fixRulerIds blockId block = do
+    rulers <- gets stateRulers
+    let invalid =
+            [ (tracknum, rulerId)
+            | (tracknum, track) <- zip [0..] (Block.blockTracks block)
+            , Just rulerId <- [Block.rulerIdOf (Block.tracklikeId track)]
+            , rulerId /= noRuler
+            , Map.notMember rulerId rulers
+            ]
+    forM_ invalid $ \(tracknum, _) -> modifyBlockTrack blockId tracknum $
+        \track -> track
+            { Block.tracklikeId =
+                Block.setRulerId noRuler (Block.tracklikeId track)
+            }
+    pure ["tracknum " <> showt tracknum <> ": replaced invalid "
+        <> showt rulerId <> " with noRuler" | (tracknum, rulerId) <- invalid]
 
 -- | Each TrackId of a block is unique.
 uniqueTrackIds :: M m => BlockId -> Block.Block -> m [Text]
 uniqueTrackIds blockId block = do
     let invalid = concatMap snd $ snd $
             Lists.partitionDups snd (blockEventTracknums block)
-    mapM_ (removeTrack blockId . fst) invalid
+    mapM_ (removeTrack blockId . fst) (reverse invalid)
     pure ["tracknum " <> showt tracknum <> ": dropped duplicate "
         <> showt trackId | (tracknum, trackId) <- invalid]
 
--- | Skeleton tracknums in range.
+-- | Drop skeleton edges that are out of range or don't point to event tracks,
+-- according to 'edgesInRange'.
 fixSkeleton :: M m => BlockId -> Block.Block -> m [Text]
-fixSkeleton _blockId _block = pure [] -- TODO
+fixSkeleton blockId block = do
+    unless (null invalid) $ modifyBlock blockId $ \b -> b
+        { Block.blockSkeleton =
+            Skeleton.removeEdges (map fst invalid) (Block.blockSkeleton b)
+        }
+    pure ["dropped skeleton edge " <> showt edge <> ": " <> err
+        | (edge, err) <- invalid]
+    where
+    invalid =
+        [ (edge, err)
+        | edge <- Skeleton.flatten (Block.blockSkeleton block)
+        , Just err <- [edgesInRange block edge]
+        ]
 
--- | Strip invalid Block.trackMerged.
-fixMerged :: M m => BlockId -> (TrackNum, Block.Track) -> m [Text]
-fixMerged blockId (tracknum, track) = do
-    allTrackIds <- gets stateTracks
-    let isValid = (`Map.member` allTrackIds)
-    let (valid, invalid) = Set.partition isValid (Block.trackMerged track)
-    unless (Set.null invalid) $
-        modifyBlockTrack blockId tracknum
-            (const $ track { Block.trackMerged = valid })
-    pure ["tracknum " <> showt tracknum <> ": stripped invalid merged "
-        <> showt trackId | trackId <- Set.toList invalid]
+-- | Merged tracks must be other tracks in the same block.  A track has the
+-- 'Block.Merge' flag if and only if another track in the block has it in
+-- 'Block.trackMerged'.
+fixMerged :: M m => BlockId -> Block.Block -> m [Text]
+fixMerged blockId block = do
+    forM_ stripped $ \(tracknum, _, valid) ->
+        setMergedTracks blockId tracknum valid
+    forM_ wrongFlag $ \(tracknum, merged) ->
+        (if merged then addTrackFlag else removeTrackFlag)
+            blockId tracknum Block.Merge
+    pure $
+        [ "tracknum " <> showt tracknum <> ": stripped invalid merged "
+            <> pretty invalid
+        | (tracknum, invalid, _) <- stripped
+        ] ++
+        [ "tracknum " <> showt tracknum
+            <> (if merged then ": added missing" else ": removed orphaned")
+            <> " Merge flag"
+        | (tracknum, merged) <- wrongFlag
+        ]
+    where
+    stripped =
+        [ (tracknum, Set.difference (Block.trackMerged track) valid, valid)
+        | (tracknum, track) <- zip [0..] block.blockTracks
+        , let valid = validMerged track
+        , valid /= Block.trackMerged track
+        ]
+    wrongFlag =
+        [ (tracknum, merged)
+        | (tracknum, track) <- zip [0..] block.blockTracks
+        , Just tid <- [Block.trackId track]
+        , let merged = Set.member tid referenced
+        , merged /= Set.member Block.Merge track.trackFlags
+        ]
+    referenced = mconcat (map validMerged block.blockTracks)
+    validMerged track = Set.filter
+        (\tid -> Set.member tid inBlock && Just tid /= Block.trackId track)
+        track.trackMerged
+    inBlock = Set.fromList (Block.blockTrackIds block)
 
 -- | Drop blockIntegrated if the source BlockId doesn't exist, and strip out
 -- TrackDestinations whose TrackIds aren't in this block.

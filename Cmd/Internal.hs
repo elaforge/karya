@@ -27,6 +27,7 @@ import qualified Data.Text as Text
 
 import qualified Util.GitT as GitT
 import qualified Util.Lists as Lists
+import qualified Util.Log as Log
 import qualified Util.Maps as Maps
 import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
@@ -294,7 +295,9 @@ trackBg track
 -- after every non-failing cmd.
 syncComputed :: Ui.State -> Cmd.State -> Update.UiDamage -> Cmd.CmdId Cmd.Status
 syncComputed uiFrom cmdFrom damage = do
-    Ui.quickFix damage
+    warns <- Ui.quickFix damage
+    unless (null warns) $
+        Log.warn $ "fixed invariants: " <> Text.intercalate "; " warns
     uiTo <- Ui.get
     Cmd.modify $ updateSaved damage uiFrom uiTo
     cmdTo <- Cmd.get
