@@ -305,13 +305,11 @@ gongStrokeMap = Drum.strokeMapSimple []
     where open = ""
 
 gongConvertMap :: Drum.ConvertMap Gong
-gongConvertMap = Drum.ConvertMap
-    { dynRange = (0.9, 1.1)
-    , naturalNn = Just gongNn
-    , pitchAdjust = const 0
-    , muteTime = Nothing
-    , getFilename = gongFilename
-    , allFilenames = gongAllFilenames
+gongConvertMap = Drum.convertMap
+    { Drum.dynRange = (0.9, 1.1)
+    , Drum.naturalNn = Just gongNn
+    , Drum.getFilename = gongFilename
+    , Drum.allFilenames = gongAllFilenames
     }
 
 gongFilename :: Gong -> Signal.Y -> Signal.Y

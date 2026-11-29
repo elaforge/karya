@@ -119,13 +119,11 @@ cInferHands = Derive.transformer Module.instrument "infer-hands" mempty
     handAttr HLeft = Attrs.left
 
 rincikConvertMap :: Drum.ConvertMap Rincik
-rincikConvertMap = Drum.ConvertMap
-    { dynRange = (0.5, 1)
-    , naturalNn = Nothing
-    , pitchAdjust = const 0
-    , muteTime = Just 0.05
-    , getFilename = \art dyn -> first Just . rincikGetFilename art dyn
-    , allFilenames = rincikAllFilenames
+rincikConvertMap = Drum.convertMap
+    { Drum.dynRange = (0.5, 1)
+    , Drum.muteTime = Just 0.05
+    , Drum.getFilename = \art dyn -> first Just . rincikGetFilename art dyn
+    , Drum.allFilenames = rincikAllFilenames
     }
 
 rincikAllFilenames :: Set FilePath
@@ -222,13 +220,11 @@ kopyakStrokeMap = Drum.replaceSoft 0.75 $ Drum.strokeMapSimple stops
     closed = "closed"
 
 kopyakConvertMap :: Inst -> Drum.ConvertMap Kopyak
-kopyakConvertMap inst = Drum.ConvertMap
-    { dynRange = (0.5, 1)
-    , naturalNn = Nothing
-    , pitchAdjust = const 0
-    , muteTime = Just 0.05
-    , getFilename = \art dyn -> first Just . kopyakGetFilename inst art dyn
-    , allFilenames = kopyakAllFilenames inst
+kopyakConvertMap inst = Drum.convertMap
+    { Drum.dynRange = (0.5, 1)
+    , Drum.muteTime = Just 0.05
+    , Drum.getFilename = \art dyn -> first Just . kopyakGetFilename inst art dyn
+    , Drum.allFilenames = kopyakAllFilenames inst
     }
 
 kopyakAllFilenames :: Inst -> Set FilePath

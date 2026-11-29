@@ -121,6 +121,7 @@ data ConvertMap art = ConvertMap
     -- pitch.  It won't be asked for articulations without a pitch.
     , naturalNn :: Maybe (art -> Pitch.NoteNumber)
     , pitchAdjust :: art -> Pitch.NoteNumber
+    , dynAdjust :: art -> Util.Dyn
     -- | Time to mute at the end of a note.
     , muteTime :: Maybe RealTime.RealTime
     -- | articulation -> dynamic -> variation -> (FilePath, (lowDyn, highDyn)).
@@ -131,28 +132,37 @@ data ConvertMap art = ConvertMap
     , allFilenames :: ~(Set FilePath)
     }
 
--- | Create a '_getFilename' with the strategy where each articulation has
+convertMap :: ConvertMap art
+convertMap = ConvertMap
+    { dynRange = (0.6, 1)
+    , naturalNn = Nothing
+    , pitchAdjust = const 0
+    , dynAdjust = const 1
+    , muteTime = Nothing
+    , getFilename = \_ _ _ -> (Nothing, Nothing)
+    , allFilenames = mempty
+    }
+
+-- | Create a 'getFilename' with the strategy where each articulation has
 -- a @[FilePath]@, sorted evenly over the dynamic range.
 variableDynamic :: Show art => Signal.Y
     -- ^ A note may pick a sample of this much dyn difference on either side.
     -> (art -> [FilePath])
     -> (art -> Util.Dyn -> Signal.Y -> (Maybe FilePath, Maybe a))
-    -- ^ Maybe is unused, it's for compatibility with '_getFilename'
 variableDynamic variationRange articulationSamples = \art dyn var ->
     ( (show art </>) <$>
         pickDynamicVariation variationRange (articulationSamples art) dyn var
-    , Nothing
+    , Nothing -- for compatibility with 'getFilename'
     )
 
 -- | See 'pickDynWeighted'.
 variableDynamicWeighted :: Show art => Signal.Y
     -> (art -> Map Util.Dyn [FilePath])
     -> (art -> Util.Dyn -> Signal.Y -> (Maybe FilePath, Maybe a))
-    -- ^ Maybe is unused, it's for compatibility with '_getFilename'
 variableDynamicWeighted varRange articulationSamples = \art dyn var ->
     ( (show art </>) . fst <$>
         pickDynWeighted varRange (articulationSamples art) dyn var
-    , Nothing
+    , Nothing -- for compatibility with 'getFilename'
     )
 
 {-
@@ -246,7 +256,7 @@ convert attributeMap cmap = \note -> do
     let var = fromMaybe 0 $ Note.initial Control.variation note
     let (mbFilename, mbDynRange) = cmap.getFilename articulation dyn var
     filename <- tryJust "no sample" mbFilename
-    let noteDyn = case mbDynRange of
+    let noteDyn = cmap.dynAdjust articulation * case mbDynRange of
             Nothing -> Num.scale minDyn maxDyn dyn
             Just dynRange ->
                 Util.dynamicAutoScale (minDyn, maxDyn) dynRange dyn

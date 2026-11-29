@@ -95,19 +95,19 @@ articulationToAttrs = \case
     DeL -> K.de <> Attrs.left
 
 convertMap :: Tuning -> Drum.ConvertMap Articulation
-convertMap tuning = Drum.ConvertMap
-    { dynRange = (0.4, 1.15)
-    , naturalNn = Nothing
-    , pitchAdjust = case tuning of
+convertMap tuning = Drum.convertMap
+    { Drum.dynRange = (0.4, 1.15)
+    , Drum.pitchAdjust = case tuning of
         Lanang -> \case
             Plak -> 0
             Ka -> 0
             Pak -> 0
             _ -> 4 -- raise pitched strokes, my lanang is too low
         Wadon -> const 0
-    , muteTime = Just 0.05
-    , getFilename = \art dyn var -> (getFilename tuning art dyn var, Nothing)
-    , allFilenames = allFilenames
+    , Drum.muteTime = Just 0.05
+    , Drum.getFilename = \art dyn var ->
+        (getFilename tuning art dyn var, Nothing)
+    , Drum.allFilenames
     }
 
 allFilenames :: Set FilePath

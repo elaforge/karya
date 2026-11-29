@@ -9,9 +9,9 @@ module Cmd.Instrument.Mridangam (
     code
     , stops
     , allStrokes
-    , ki, ta, nam, din, dim, chapu, muru, arai
-    , kin, tan
-    , tha, thom
+    , ki, ta, tra, mi, min, nam, din, dim, chapu, muru, arai
+    , kin, tan, dhe, re
+    , tha, thom, gum
     , palm, fingers, fingertips
     -- * used by pakhawaj
     , Binding(..), makeBoth, makeCode

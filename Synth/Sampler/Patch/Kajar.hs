@@ -64,13 +64,11 @@ strokeMap = Drum.replaceSoft 0.75 $ Drum.strokeMapTable stops
     closed = "closed"
 
 convertMap :: Drum.ConvertMap Articulation
-convertMap = Drum.ConvertMap
-    { dynRange = (0.5, 1)
-    , naturalNn = Nothing
-    , pitchAdjust = const 0
-    , muteTime = Just 0.05
-    , getFilename = Drum.variableDynamic 0.15 articulationSamples
-    , allFilenames = Drum.allFilenames 171 articulationSamples
+convertMap = Drum.convertMap
+    { Drum.dynRange = (0.5, 1)
+    , Drum.muteTime = Just 0.05
+    , Drum.getFilename = Drum.variableDynamic 0.15 articulationSamples
+    , Drum.allFilenames = Drum.allFilenames 171 articulationSamples
     }
 
 -- * calls

@@ -24,13 +24,12 @@ data Articulation = OpenCenter | MuteCenter | OpenEdge | MuteEdge
     deriving (Eq, Ord, Show, Enum, Bounded)
 
 convertMap :: Drum.ConvertMap Articulation
-convertMap = Drum.ConvertMap
-    { dynRange = (0.8, 1.15)
-    , naturalNn = Just (const 79.92) -- 5g#
-    , pitchAdjust = const 0
-    , muteTime = Just 0.15
-    , getFilename = Drum.variableDynamic 0.15 articulationSamples
-    , allFilenames = Drum.allFilenames 62 articulationSamples
+convertMap = Drum.convertMap
+    { Drum.dynRange = (0.8, 1.15)
+    , Drum.naturalNn = Just (const 79.92) -- 5g#
+    , Drum.muteTime = Just 0.15
+    , Drum.getFilename = Drum.variableDynamic 0.15 articulationSamples
+    , Drum.allFilenames = Drum.allFilenames 62 articulationSamples
     }
 
 strokeMap :: Drum.StrokeMap Articulation

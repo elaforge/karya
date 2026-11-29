@@ -111,18 +111,21 @@ legong1 = korvaiV adi
 
 -- * sinom ladrang
 
-sinom_ladrang_pengecet :: Korvai
-sinom_ladrang_pengecet = korvaiV adi
-    -- .P.TP.TP.T.TP+  .TP+.+. +.-+ + .P+ + .+ TP-+ .TP.-+.+.TP...T-+
-    --  .P.TT TP.TPTP+ P.TP+.+ T TT T ++ + +.T^.Ø ^ PØØØP + ØØ.P.øØ T
-    [ ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYPoioYYkp.YYod__"
+sinom_pengecet :: Korvai
+sinom_pengecet = korvaiV adi
+    [ phrase1
     --                                                 .P.-+ .+. +   T
     --                                                  .P.T + + T   +
-    , ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYkpod_ioi_d___i_"
+    , phrase1 `replaceEnd` "kpod_ioi_d___i_"
     -- T + T + T +++ + +.P.+. + TT+.+.+ TP+.TP+.T-+ .P.P++ + .TT...P.+
     -- + T + T + TTT T TP.+  +  ++.+.+.+ TP+.TP Ø T ØØØP  + .TP.TP  + +
-    , "i_d_i_d_i_ddd_d_dkpid.id_iioioioitloitloiYod_YYYPooio.tl.tlkpioi"
+    , "i_d_i_d_i_ddd_d_dkpid.id_iioioioitloitloiYod_YYYpooio.tl.tlkpioi"
     ]
+    where
+    phrase1 =
+        g ".kptl.tl.tltloi_ptloioi_d.od_d_iioioiod.tYod_pYYYpoioYYkp.YYod__"
+        -- .P.TP.TP.T.TP+  .TP+.+. +.-+ + .P+ + .+ TP-+ .TP.-+.+.TP...T-+
+        --  .P.TT TP.TPTP+ P.TP+.+ T TT T ++ + +.T^.Ø ^ PØØØP + ØØ.P.øØ T
 
 realizeA :: Korvai -> IO ()
 realizeA = realizeConfig arrival

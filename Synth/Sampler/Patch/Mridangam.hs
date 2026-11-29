@@ -49,6 +49,7 @@ attributeMap = Common.attributeMap
     , (Mridangam.thom <> Attrs.up, GumkiUp)
     , (Mridangam.ki, Ki)
     , (Mridangam.ta, Ta)
+    , (Mridangam.mi, Mi)
     , (Mridangam.nam, Nam)
     , (Mridangam.din, Din)
     , (Mridangam.chapu, Chapu)
@@ -66,9 +67,12 @@ convertMap = Drum.ConvertMap
     , pitchAdjust = \case
         Thom -> -2 -- my thoppi was too high, this lowers it
         _ -> 0
+    , dynAdjust = \case
+        Mi -> 0.85
+        _ -> 1
     , muteTime = Just 0.05
     , getFilename = Drum.variableDynamic 0.15 articulationSamples
-    , allFilenames = Drum.allFilenames 356 articulationSamples
+    , allFilenames = Drum.allFilenames 398 articulationSamples
     }
 
 naturalNn :: Pitch.NoteNumber
@@ -76,7 +80,7 @@ naturalNn = 62.65
 
 data Articulation
     = Tha | Thom | Gumki | GumkiUp
-    | Ki | Ta | Nam | Din | Chapu | Dheem
+    | Ki | Ta | Mi | Nam | Din | Chapu | Dheem
     | Kin | Tan
     deriving (Eq, Ord, Show, Enum, Bounded)
 
@@ -87,6 +91,7 @@ _makeArticulationSamples = Drum.makeFileList (untxt patchName)
 
 articulationSamples :: Articulation -> [FilePath]
 articulationSamples = \case
+    Mi -> articulationSamples Ki -- no sample, so simulate as soft ki
     Tha ->
         [ "12-18-23-0-3-tha.flac"
         , "12-18-23-4-7-tha.flac"
