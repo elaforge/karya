@@ -397,10 +397,8 @@ updateBlock viewsOf trackSignals setStyle blockId update = case update of
                 (Block.dtracklikeId dtrack) setStyle
         pure $ for viewIds $ \viewId -> do
             BlockC.setDisplayTrack viewId tracknum dtrack
-            let merged = eventsOfTrackIds state
-                    (Block.dtrackMerged dtrack)
-            -- This is unnecessary if I just collapsed the track, but
-            -- no big deal.
+            let merged = eventsOfTrackIds state (Block.dtrackMerged dtrack)
+            -- Unnecessary if I just collapsed the track, but no big deal.
             BlockC.updateEntireTrack False viewId tracknum tracklike
                 merged setStyleLow
     where

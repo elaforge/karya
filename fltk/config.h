@@ -60,7 +60,9 @@ namespace Block {
         // a few pixels too small for 'ViewConfig.zoom_to_ruler' to get the
         // bottom of the ruler in sight, probably due to those all-important
         // bevels.
-        extra_time_padding = 6
+        extra_time_padding = 6,
+        min_track_width = 10,
+        divider_width = 3,
     };
 };
 

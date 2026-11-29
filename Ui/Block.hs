@@ -464,7 +464,7 @@ collapsedTrack :: DisplayTrack
 collapsedTrack = DisplayTrack
     { dtracklikeId = DId $ Divider $
         Color.brightness 0.5 Config.abbreviationColor
-    , dtrackWidth = Config.collapsedWidth -- TODO maybe a bit wider?
+    , dtrackWidth = Config.dividerWidth
     , dtrackMerged = mempty
     , dtrackStatus = emptyStatus
     , dtrackEventBrightness = 1
@@ -473,7 +473,7 @@ collapsedTrack = DisplayTrack
 mergedTrack :: DisplayTrack
 mergedTrack = DisplayTrack
     { dtracklikeId = DId (Divider Config.abbreviationColor)
-    , dtrackWidth = Config.collapsedWidth
+    , dtrackWidth = Config.dividerWidth
     , dtrackMerged = mempty
     , dtrackStatus = emptyStatus
     , dtrackEventBrightness = 1

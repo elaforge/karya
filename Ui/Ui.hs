@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 {- | The overall UI state is described here.  This is an immutable data
     structure that contains all the tracks, rulers, note data, and so forth.
     It exports a StateT monad for modification and access.
@@ -118,6 +119,7 @@ module Ui.Ui (
 
     -- * verify
     , quickVerify, verify -- TODO should be done automatically by put
+    , quickFix
     , fixState
 
     -- * ID
@@ -1767,6 +1769,26 @@ quickVerify damage state = case runId state quickFix of
     verifyBlock block = do
         mapM_ getTrack (Block.blockTrackIds block)
         mapM_ getRuler (Block.blockRulerIds block)
+
+-- | Fix State invariants that may have been broken by cmds.
+--
+-- Like 'quickVerify' but actually corrects problems, like 'fixState' but more
+-- efficient.
+quickFix :: M m => Update.UiDamage -> m ()
+quickFix damage = mapM_ clampTrackWidths (Set.toList damage._blocks)
+
+clampTrackWidths :: M m => BlockId -> m ()
+clampTrackWidths blockId = whenJustM (lookupBlock blockId) $ \block -> do
+    forM_ (zip [0..] block.blockTracks) $ \(tracknum, t) -> do
+        let w = max (minimumWidth tracknum t.tracklikeId) t.trackWidth
+        when (w /= t.trackWidth) $ setTrackWidth blockId tracknum w
+    where
+    -- The ruler track can go to 0 width.
+    minimumWidth 0 = const 0
+    minimumWidth _ = \case
+        Block.DId {} -> Config.dividerWidth
+        Block.TId {} -> Config.minTrackWidth
+        Block.RId {} -> Config.minTrackWidth
 
 fixState :: M m => m [Text]
 fixState = do

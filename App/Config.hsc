@@ -344,8 +344,12 @@ trackWidth :: Types.Width
 trackWidth = 40
 
 -- | Width of the divider that represents a collapsed track.
-collapsedWidth :: Types.Width
-collapsedWidth = 3
+dividerWidth :: Types.Width
+dividerWidth = #const Config::Block::divider_width
+
+-- | Minimum width for non-divider tracks.
+minTrackWidth :: Types.Width
+minTrackWidth = #const Config::Block::min_track_width
 
 -- | Default color for the track signal, as rendered in the track UI.
 trackSignalColor :: Color.Color

@@ -18,7 +18,8 @@
 
 TrackTile::TrackTile(int x, int y, int w, int h, Color bg_color,
         int title_height) :
-    MoveTile(x, y, w, h),
+    MoveTile(x, y, w, h,
+        IPoint(Config::Block::min_track_width, Config::Block::min_track_width)),
     title_height(title_height),
     track_pad(x, y, w, h),
     floating_input(nullptr),
@@ -233,6 +234,8 @@ TrackTile::insert_track(int tracknum, Track *track, int width)
     // which are supposed to be small.
     if (track->track_resizable())
         width = std::max(this->minimum_size.x, width);
+    else
+        width = std::max<int>(Config::Block::divider_width, width);
 
     // Just set sizes here, coords will be fixed by update_sizes()
     Fl_Widget &title = track->title_widget();
@@ -290,10 +293,11 @@ TrackTile::get_track_width(int tracknum) const
 void
 TrackTile::set_track_width(int tracknum, int width)
 {
-    width = std::max(3, width);
     Track *track = this->track_at(tracknum);
     if (track->track_resizable())
         width = std::max(this->minimum_size.x, width);
+    else
+        width = std::max<int>(Config::Block::divider_width, width);
     if (track->w() == width)
         return;
 

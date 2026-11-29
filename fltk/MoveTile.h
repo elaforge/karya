@@ -37,9 +37,9 @@ public:
     // 'move_positive. is the other way around.
     enum MoveDirection { no_move, move_negative, move_positive };
 
-    MoveTile(int x, int y, int w, int h, char *label = 0) :
+    MoveTile(int x, int y, int w, int h, IPoint minimum_size, char *label = 0) :
         Fl_Group(x, y, w, h, label),
-        minimum_size(10, 10),
+        minimum_size(minimum_size),
         dragged_child(-1),
         grab_area(3)
     {}

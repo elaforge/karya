@@ -294,6 +294,7 @@ trackBg track
 -- after every non-failing cmd.
 syncComputed :: Ui.State -> Cmd.State -> Update.UiDamage -> Cmd.CmdId Cmd.Status
 syncComputed uiFrom cmdFrom damage = do
+    Ui.quickFix damage
     uiTo <- Ui.get
     Cmd.modify $ updateSaved damage uiFrom uiTo
     cmdTo <- Cmd.get

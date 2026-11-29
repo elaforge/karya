@@ -273,7 +273,6 @@ diffTrack state trackId track1 track2 = do
         -- true.
         changes [Update.Track tid Update.TrackAllEvents
             | tid <- siblingTracks state trackId]
-
     when (unequal Track.trackBg) $
         emit $ Update.TrackBg (Track.trackBg track2)
     when (unequal Track.trackRender) $

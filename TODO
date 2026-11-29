@@ -1750,7 +1750,8 @@ window management: autotile:
     Not sure if this is necessary, especially if I use keybindings instead of
     drags.
   * keybindings to bump track widths
-  - decreasing beyond the limit resizes the window and messes up state
+  * decreasing beyond the limit resizes the window and messes up state
+    . block.set_display_track
   * remove track / horizontal scrollbar
     . This means I'd lose Block.configSbBox, which is Ui.setPlayBox
     . PlayC.deriveStatusColor
