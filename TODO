@@ -1668,7 +1668,7 @@ TASKS:
   GUI:
     . Prettier events, smooth scrolling etc.  OpenGL?
     . TrackSignals could use y position and color / transparency.
-    . Window management: automatic tiling, window manager configuration.
+    * Window management: automatic tiling, window manager configuration.
       OS X: https://github.com/rxhanson/Rectangle
     . Switch logview and browser to Fl_Html_Display.
   Linux:
@@ -1746,6 +1746,11 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
+  - I can no longer drag the rightmost track.
+    Not sure if this is necessary, especially if I use keybindings instead of
+    drags.
+  * keybindings to bump track widths
+  - decreasing beyond the limit resizes the window and messes up state
   * remove track / horizontal scrollbar
     . This means I'd lose Block.configSbBox, which is Ui.setPlayBox
     . PlayC.deriveStatusColor

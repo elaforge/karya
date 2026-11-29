@@ -334,13 +334,15 @@ viewConfigBindings = concat
     , plainChar '{' "zoom out *0.8" (ViewConfig.cmdZoomAroundInsert (*0.8))
     , plainChar '}' "zoom in *1.25" (ViewConfig.cmdZoomAroundInsert (*1.25))
     -- undo and redo for selection, but I never use it
-    , secondaryChar '[' "previous selection"
+    , secondaryChar '{' "previous selection"
         (Selection.previousSelection True)
-    , secondaryChar ']' "next selection" (Selection.nextSelection True)
+    , secondaryChar '}' "next selection" (Selection.nextSelection True)
 
-    , commandChar '\\' "set track width" ViewConfig.setSelectedTrackWidths
+    , secondaryChar ']' "increase track width" BlockConfig.increaseTrackWidth
+    , secondaryChar '[' "decrease track width" BlockConfig.decreaseTrackWidth
+    , commandChar '\\' "set track width" BlockConfig.setSelectedTrackWidths
     , commandChar '|' "set block widths"
-        (ViewConfig.setBlockTrackWidths =<< Cmd.getFocusedBlock)
+        (BlockConfig.setBlockTrackWidths =<< Cmd.getFocusedBlock)
 
     , plainChar '\\' "zoom to ruler or selection"
         ViewConfig.zoomToRulerOrSelection

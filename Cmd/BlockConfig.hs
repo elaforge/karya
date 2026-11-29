@@ -2,8 +2,9 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
--- | Cmds that affect global block config but don't fit into any of the
--- more specefic modules.
+{-# LANGUAGE OverloadedRecordDot #-}
+-- | Cmds that affect blocks but don't fit into any of the more specefic
+-- modules.
 module Cmd.BlockConfig (
     cmdToggleEdge
     , toggleMergeAll
@@ -11,6 +12,10 @@ module Cmd.BlockConfig (
     , cmdOpenBlock
     , cmdAddBlockTitle
     , clip
+    -- * track size
+    , increaseTrackWidth, decreaseTrackWidth
+    , setSelectedTrackWidths, setBlockTrackWidths
+    -- * collapse / expand tracks
     , collapseChildren
     , expandChildren
     , append
@@ -49,6 +54,7 @@ import qualified Ui.Events as Events
 import qualified Ui.Meter.Meter as Meter
 import qualified Ui.Skeleton as Skeleton
 import qualified Ui.TrackTree as TrackTree
+import qualified Ui.Types as Types
 import qualified Ui.Ui as Ui
 import qualified Ui.Update as Update
 
@@ -184,6 +190,35 @@ clipTo blockId end = do
     trackIds <- Ui.trackIdsOf blockId
     forM_ trackIds $ \trackId ->
         Ui.modifyEvents trackId $ Events.clip True end
+
+-- * track sizes
+
+increaseTrackWidth :: Cmd.M m => m ()
+increaseTrackWidth = do
+    (blockId, tracknums, _, _) <- Selection.tracks
+    modifyWidths blockId tracknums (\t -> t.trackWidth + 8)
+
+decreaseTrackWidth :: Cmd.M m => m ()
+decreaseTrackWidth = do
+    (blockId, tracknums, _, _) <- Selection.tracks
+    modifyWidths blockId tracknums (\t -> t.trackWidth - 8)
+
+setSelectedTrackWidths :: Cmd.M m => m ()
+setSelectedTrackWidths = do
+    (blockId, tracknums, _, _) <- Selection.tracks
+    modifyWidths blockId tracknums (.trackSuggestedWidth)
+
+setBlockTrackWidths :: Cmd.M m => BlockId -> m ()
+setBlockTrackWidths blockId = do
+    tracks <- Ui.blockTracknums blockId
+    modifyWidths blockId (map snd tracks) (.trackSuggestedWidth)
+
+modifyWidths :: Ui.M m => BlockId -> [TrackNum]
+    -> (Block.Track -> Types.Width) -> m ()
+modifyWidths blockId tracknums modify = do
+    tracks <- Ui.blockTracknums blockId
+    forM_ (filter ((`elem` tracknums) . snd) tracks) $ \(track, tracknum) ->
+        Ui.setTrackWidth blockId tracknum (modify track)
 
 -- * collapse / expand tracks
 
