@@ -21,9 +21,9 @@ everythingScore :: Text
 everythingScore =
     "-- Comments use double-dash.\n\
     \-- Toplevel directives apply to everything below them.\n\
-    \-- The supported directives are in 'Check.parse_directive'.\n\
-    \%meter=adi\n\
-    \%ky=''\n\
+    \-- The supported directives are in 'Check.parseDirective'.\n\
+    \%meter = adi\n\
+    \%ky = ''\n\
     \    x y z\n\
     \''\n\
     \-- Optional per-block directives, and quoted block title.\n\

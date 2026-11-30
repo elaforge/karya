@@ -14,6 +14,7 @@ import qualified App.StaticConfig as StaticConfig
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Msg as Msg
 import qualified Derive.C.All as C.All
+import qualified Midi.Midi as Midi
 
 import           Global
 
@@ -46,4 +47,5 @@ getMidiConfig _db = pure $ StaticConfig.Midi
     , wdevMap = StaticConfig.makeWdevMap
         [("loop" <> showt n, "IAC Driver " <> showt n) | n <- [1..4]]
     , readDevices = mempty
+    , playCache = Just (Midi.writeDevice "loop4", 15)
     }

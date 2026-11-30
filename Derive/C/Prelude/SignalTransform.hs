@@ -101,8 +101,8 @@ cQuantize = Derive.transformer Module.prelude "quantize" mempty
 quantize :: RealTime -> Signal.Y -> Signal.Control -> Signal.Control
 quantize srate val
     | val == 0 = id
-    | otherwise = Signal.mapY srate
-        (\y -> fromIntegral (round (y / val)) * val)
+    | otherwise =
+        Signal.mapY srate (\y -> fromIntegral (round (y / val)) * val)
 
 cSlew :: Derive.Transformer Derive.Control
 cSlew = Derive.transformer Module.prelude "slew" mempty

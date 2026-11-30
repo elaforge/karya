@@ -343,14 +343,14 @@ instance Element (T.Note T.Call (T.NPitch T.Pitch) T.NDuration) where
             makeNote pos call pitch zeroDur dur
         where
         pZeroDur = P.option False (P.char '*' *> pure True)
-        makeNote notePos call pitch noteZeroDuration noteDuration = do
+        makeNote notePos call notePitch noteZeroDuration noteDuration = do
             -- If I allow "" as a note, I can't get P.many of them.
             guard (note { T.notePos = T.Pos 0 } /= emptyNote)
             pure note
             where
             note = T.Note
                 { noteCall = fromMaybe (T.Call "") call
-                , notePitch = pitch
+                , notePitch
                 , noteZeroDuration
                 , noteDuration
                 , notePos
