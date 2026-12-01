@@ -205,7 +205,7 @@ updatePerformance uiFrom uiTo cmdState uiDamage = do
     chan <- Chan.newChan
     let damage = Diff.deriveDiff uiFrom uiTo uiDamage uiUpdates
     cstate <- Performance.updatePerformance
-        (\bid status -> Chan.writeChan chan (bid, status))
+        (\_ bid status -> Chan.writeChan chan (bid, status))
         uiTo (setImmediate cmdState) damage
     -- This will delay until the perform thread has derived enough of the
     -- performance to hand over.

@@ -906,8 +906,7 @@ instance Show PlayCmd where
 newtype Thread = Thread (Async.Async ())
 
 instance Show Thread where
-    show = show . Async.asyncThreadId . u
-        where u (Thread t) = t
+    show (Thread async) = show (Async.asyncThreadId async)
 
 killThread :: Thread -> IO ()
 killThread (Thread async) = Async.cancel async

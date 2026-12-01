@@ -23,6 +23,7 @@ module Cmd.Msg (
     , context
     , contextTrack
 ) where
+import qualified Control.Concurrent as Concurrent
 import           Control.DeepSeq (deepseq)
 import qualified Data.Map as Map
 import qualified Data.Text as Text
@@ -68,8 +69,11 @@ data Msg
     -- | Message from the transport/play thread.
     | Transport Transport.Status
     -- | Message about the derivation status, from the background derivation
-    -- threads.
-    | DeriveStatus BlockId DeriveStatus
+    -- threads.  The ThreadId is the performance thread that sent it, so
+    -- messages from a thread that has since been replaced can be ignored.
+    -- After a cancel, it takes a little while to kill the subprocesses, which
+    -- may continue to emit out of date updates.
+    | DeriveStatus Concurrent.ThreadId BlockId DeriveStatus
     -- | Message from the REPL socket, includes the socket handle than can be
     -- used to write a response.  Whoever responds to it should close the
     -- handle.
@@ -84,7 +88,7 @@ showShort = \case
     Transport status -> pretty status
     -- showShort is used for timing, and Show DeriveStatus can force stuff in
     -- Performance, so let's avoid the Show instance.
-    DeriveStatus bid status -> Id.identText bid <> ":" <> case status of
+    DeriveStatus _ bid status -> Id.identText bid <> ":" <> case status of
         OutOfDate -> "OutOfDate"
         Deriving -> "Deriving"
         DeriveComplete {} -> "DeriveComplete"
@@ -97,7 +101,7 @@ instance Pretty Msg where
         Midi msg -> "Midi: " <> pretty msg
         InputNote msg -> "Input: " <> showt msg
         Transport status -> pretty status
-        DeriveStatus bid status -> "DeriveStatus: " <> showt bid <> ": "
+        DeriveStatus _ bid status -> "DeriveStatus: " <> showt bid <> ": "
             <> pretty status
         Socket _hdl query -> "Socket: " <> pretty query
 

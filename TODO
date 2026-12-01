@@ -101,10 +101,13 @@ external:
 UNSORTED
   - shift click over ruler track:
     Ui/Ui.hs:1032 block_track_at: negative tracknum: -1
-  - when rerendering im, sometimes I get logs like:
+  * when rerendering im, sometimes I get logs like:
     . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
-    . First, eleminate the double line number thing.
-    . Then, what causes this?
+    . I suspect it's due to canceling renders in progress, since it happens
+      when rerendering in quick succession, e.g. when changing playback tempo.
+  - Eliminate the double line number thing.
+    . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
+    . Responder.hs is the generic warn for all responder errors.
   - when doing aliased reyong parts like
     `>r1 = v=1 | pan = -.4` and `alias: r1 = r`, inst transformer `>r` doesn't
     apply, so how can I do a realize-reyong?

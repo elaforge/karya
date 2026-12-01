@@ -79,7 +79,7 @@ import           Types
 -- blocks or tracks which are marked as integrate destinations.  A special
 -- derive call captures events and saves them in 'Cmd.perfIntegrated'.
 cmdIntegrate :: Cmd.M m => Msg.Msg -> m Cmd.Status
-cmdIntegrate (Msg.DeriveStatus blockId (Msg.DeriveComplete perf _)) = do
+cmdIntegrate (Msg.DeriveStatus _ blockId (Msg.DeriveComplete perf _)) = do
     -- If a block or track wants to integrate twice with different events,
     -- I don't know which ones to give to the destinations, and wind up
     -- creating a new track every time.

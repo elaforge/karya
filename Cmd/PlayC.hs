@@ -75,7 +75,7 @@ cmdPlayMsg :: Fltk.Channel -> Msg.Msg -> Cmd.CmdT IO Cmd.Status
 cmdPlayMsg uiChan msg = do
     case msg of
         Msg.Transport status -> transportMsg status
-        Msg.DeriveStatus blockId status -> deriveStatusMsg blockId status
+        Msg.DeriveStatus _ blockId status -> deriveStatusMsg blockId status
         _ -> Cmd.abort
     pure Cmd.Done
     where
@@ -174,6 +174,10 @@ handleImStatus uiChan rootBlockId = \case
 
 startImProgress :: Fltk.Channel -> BlockId -> Cmd.CmdT IO ()
 startImProgress uiChan blockId = do
+    -- Ranges from a previous render don't apply to this one.
+    Cmd.modifyPlayState $ \st -> st
+        { Cmd.stateImProgress = Map.delete blockId (Cmd.stateImProgress st)
+        }
     trackIds <- getImInstrumentTracks blockId
     let pending = ((0, endOfTrack), Config.imPendingColor)
     sels <- resolveTracks

@@ -22,6 +22,8 @@ module Cmd.Responder (
     , respond, State(..)
 #endif
 ) where
+import qualified Control.Concurrent as Concurrent
+import qualified Control.Concurrent.Async as Async
 import qualified Control.Concurrent.MVar as MVar
 import qualified Control.Concurrent.STM as STM
 import qualified Control.Concurrent.STM.TChan as TChan
@@ -170,9 +172,10 @@ runSetupCmd cmd state = fmap snd $ runResponder state $ do
         runSyncStatus
     pure $ Right Cmd.Continue
 
-sendDeriveStatus :: Loopback -> BlockId -> Msg.DeriveStatus -> IO ()
-sendDeriveStatus loopback blockId status =
-    loopback (Msg.DeriveStatus blockId status)
+sendDeriveStatus :: Loopback -> Concurrent.ThreadId -> BlockId
+    -> Msg.DeriveStatus -> IO ()
+sendDeriveStatus loopback threadId blockId status =
+    loopback (Msg.DeriveStatus threadId blockId status)
 
 -- | Create the MsgReader to pass to 'responder'.
 createMsgReader ::
@@ -375,20 +378,35 @@ handleSpecialStatus uiChan uiState cmdState transportInfo = \case
     _ -> pure cmdState
 
 respond :: State -> Msg.Msg -> IO (Bool, State)
-respond state msg = runResponder state $ do
-    -- Normal cmds abort as son as one returns a non-Continue.
-    result <- fmap unerror $ Except.runExceptT $ do
-        handleUnsynced msg
-        Trace.trace "handle_unsynced"
-        runCoreCmds msg
-        Trace.trace "core_cmds"
-        pure $ Right Cmd.Done
-    case result of
-        Right _ -> runSyncStatus
-        Left _ -> pure ()
-    Trace.trace "sync_status"
-    pure result
+respond state msg
+    | staleDeriveStatus (stateCmd state) msg = pure (False, state)
+    | otherwise = runResponder state $ do
+        -- Normal cmds abort as son as one returns a non-Continue.
+        result <- fmap unerror $ Except.runExceptT $ do
+            handleUnsynced msg
+            Trace.trace "handle_unsynced"
+            runCoreCmds msg
+            Trace.trace "core_cmds"
+            pure $ Right Cmd.Done
+        case result of
+            Right _ -> runSyncStatus
+            Left _ -> pure ()
+        Trace.trace "sync_status"
+        pure result
     where unerror = either (\(Done r) -> r) id
+
+-- | True if this is a status from a performance thread that has been
+-- replaced, e.g. killed because the score changed.  Its performance is gone,
+-- so its progress and completion no longer apply.  Messages it sent before it
+-- died may still be in the queue.
+staleDeriveStatus :: Cmd.State -> Msg.Msg -> Bool
+staleDeriveStatus cmdState = \case
+    Msg.DeriveStatus threadId blockId _ ->
+        Just threadId /= (asyncThreadId <$> Map.lookup blockId threads)
+    _ -> False
+    where
+    threads = Cmd.statePerformanceThreads (Cmd.statePlay cmdState)
+    asyncThreadId (Cmd.Thread async) = Async.asyncThreadId async
 
 -- * keycaps
 

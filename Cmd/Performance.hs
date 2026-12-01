@@ -14,6 +14,7 @@ module Cmd.Performance (
     , Process, evaluateIm
     , waitForSubprocesses
 ) where
+import qualified Control.Concurrent as Concurrent
 import qualified Control.Concurrent.Chan as Chan
 import qualified Control.Monad.State.Strict as Monad.State
 import qualified Data.HashSet as HashSet
@@ -69,7 +70,10 @@ import           Global
 import           Types
 
 
-type SendStatus = BlockId -> Msg.DeriveStatus -> IO ()
+-- | Send a status from the performance thread with the given ThreadId.
+-- ThreadId is to to ignore statuses from threads that have been replaced.
+type SendStatus = Concurrent.ThreadId -> BlockId -> Msg.DeriveStatus -> IO ()
+
 type StateM = Monad.State.StateT Cmd.State IO ()
 
 {- | Update the performances by rederiving if necessary.  This means figuring
@@ -222,18 +226,19 @@ generatePerformance uiState wait sendStatus blockId = do
     cmdState <- Monad.State.get
     let (perf, logs) = derive uiState cmdState blockId
     mapM_ Log.write logs
-    threadId <- liftIO $ Thread.asyncLogged ("perf:" <> prettys blockId) $ do
+    thread <- liftIO $ Thread.asyncLogged ("perf:" <> prettys blockId) $ do
+        threadId <- Concurrent.myThreadId
         let allocs = Ui.config#UiConfig.allocations #$ uiState
             imConfig = Cmd.configIm (Cmd.stateConfig cmdState)
         let lookupInst = either (const Nothing) Just
                 . Cmd.stateLookupInstrument uiState cmdState
         evaluatePerformance
             (if imAllocated allocs then Just imConfig else Nothing)
-            lookupInst wait sendStatus (Cmd.imScorePath cmdState)
+            lookupInst wait (sendStatus threadId) (Cmd.imScorePath cmdState)
             (Cmd.statePlayMultiplier (Cmd.statePlay cmdState)) blockId perf
     Monad.State.modify $ modifyPlayState $ \st -> st
         { Cmd.statePerformanceThreads = Map.insert blockId
-            (Cmd.Thread threadId) (Cmd.statePerformanceThreads st)
+            (Cmd.Thread thread) (Cmd.statePerformanceThreads st)
         , Cmd.stateCurrentPerformance = Map.insert blockId
             perf (Cmd.stateCurrentPerformance st)
         }
@@ -263,10 +268,20 @@ derive uiState cmdState blockId = (perf, logs)
     (_state, _midi, logs, cmdResult) = Cmd.runId uiState cmdState $
         PlayUtil.deriveBlock prevCache damage blockId
 
+-- | Force a Cmd.Performance.  Extract im notes and start the necessary
+-- subprocesses to evaluate them, and forward their status as
+-- 'Msg.DeriveStatus' msgs.
+--
+-- TODO too many args
 evaluatePerformance :: Maybe Config.Config
     -> (ScoreT.Instrument -> Maybe Cmd.ResolvedInstrument)
-    -> Thread.Seconds -> SendStatus -> FilePath -> RealTime -> BlockId
-    -> Cmd.Performance -> IO ()
+    -> Thread.Seconds
+    -> (BlockId -> Msg.DeriveStatus -> IO ())
+    -> FilePath
+    -> RealTime
+    -> BlockId
+    -> Cmd.Performance
+    -> IO ()
 evaluatePerformance imConfig lookupInst wait sendStatus scorePath
         playMultiplier blockId perf = do
     sendStatus blockId Msg.OutOfDate

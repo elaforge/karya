@@ -130,7 +130,7 @@ printResults :: [Result] -> IO ()
 printResults = mapM_ $ \result -> do
     Pretty.pprint (resultMsg result)
     case resultMsg result of
-        Msg.DeriveStatus _ (Msg.DeriveComplete perf _) ->
+        Msg.DeriveStatus _ _ (Msg.DeriveComplete perf _) ->
             mapM_ Pretty.pprint (Cmd.perfLogs perf)
         _ -> pure ()
     let logs = CmdTest.resultLogs (resultCmd result)
@@ -159,7 +159,7 @@ getPerf chan = do
     msg <- readMsg 3 chan
     case msg of
         Nothing -> errorIO "get_perf: time out reading chan"
-        Just (Msg.DeriveStatus blockId (Msg.DeriveComplete perf _)) ->
+        Just (Msg.DeriveStatus _ blockId (Msg.DeriveComplete perf _)) ->
             pure (blockId, perf)
         Just _ -> getPerf chan
 
@@ -206,7 +206,7 @@ continueAll blocksGone timeout prevResult =
                     let completed = maybe id Set.insert (complete msg)
                             completeBlocks
                     (result:) <$> go completed (resultStates result)
-    complete (Msg.DeriveStatus blockId (Msg.DeriveComplete {})) = Just blockId
+    complete (Msg.DeriveStatus _ blockId (Msg.DeriveComplete {})) = Just blockId
     complete _ = Nothing
 
 readMsg :: Thread.Seconds -> Chan.Chan Msg.Msg -> IO (Maybe Msg.Msg)
