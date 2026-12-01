@@ -6,6 +6,7 @@
 module Cmd.Repl.LBlock where
 import qualified Data.List as List
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -80,6 +81,14 @@ findF match = do
     titles <- mapM Ui.getBlockTitle blockIds
     pure [(blockId, title) | (blockId, title) <- zip blockIds titles,
         match title]
+
+-- | Find blocks with no associated views.
+withoutViews :: Ui.M m => m [BlockId]
+withoutViews = do
+    views <- Ui.gets (Map.elems . Ui.stateViews)
+    let refBlocks = Set.fromList (map Block.viewBlock views)
+    blocks <- Ui.gets (Set.fromAscList . Map.keys . Ui.stateBlocks)
+    pure $ Set.toList (blocks `Set.difference` refBlocks)
 
 -- | Transform all block titles.
 mapTitles :: (Text -> Text) -> Cmd.CmdL ()

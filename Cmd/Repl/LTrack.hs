@@ -21,8 +21,6 @@ import qualified Ui.Block as Block
 import qualified Ui.Event as Event
 import qualified Ui.Events as Events
 import qualified Ui.Track as Track
-import qualified Ui.TrackTree as TrackTree
-import qualified Ui.Types as Types
 import qualified Ui.Ui as Ui
 
 import           Global
@@ -75,18 +73,6 @@ removeEmpty blockId = do
 
 removeAllEmpty :: Cmd.CmdL ()
 removeAllEmpty = mapM_ removeEmpty =<< Ui.allBlockIds
-
-mapWidths :: (Text -> Bool) -> (Types.Width -> Types.Width) -> Cmd.CmdL ()
-mapWidths wanted f = do
-    blockIds <- Ui.allBlockIds
-    forM_ blockIds $ \blockId -> do
-        tracknums <- map Ui.trackTracknum
-            . filter (wanted . Ui.trackTitle) <$>
-                TrackTree.tracksOf blockId
-        widths <- map Block.trackWidth <$>
-            mapM (Ui.getBlockTrackAt blockId) tracknums
-        zipWithM_ (Ui.setTrackWidth blockId)
-            tracknums (map f widths)
 
 -- | Transform all track titles.
 mapTitles :: (Text -> Text) -> Cmd.CmdL ()

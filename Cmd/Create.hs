@@ -44,9 +44,12 @@ module Cmd.Create (
     , insertTrackRight
     , trackFocus
     , track
+    , emptyTrack
     , trackEvents
     , destroySelectedTracks
     -- * ruler
+    , ruler
+    , newRuler
     , setBlockRuler
 #ifdef TESTING
     , module Cmd.Create
@@ -115,11 +118,6 @@ renameBlock :: Ui.M m => BlockId -> Id.Id -> m ()
 renameBlock blockId newName = Transform.mapBlockIds $ \id ->
     if Id.BlockId id == blockId then newName else id
 
-copyBlock :: Ui.M m => BlockId -> Id.Id -> m ()
-copyBlock blockId newName = do
-    from <- Ui.getBlock blockId
-    void $ Ui.createConfigBlock newName from
-
 -- | Find tracks which are not found in any block.  Probably used to pass them
 -- to Ui.destroyTrack for \"gc\".
 orphanTracks :: Ui.M m => m (Set TrackId)
@@ -143,25 +141,6 @@ orphanRulers = do
     let refRulers = Set.fromList (concatMap Block.blockRulerIds blocks)
     rulers <- Ui.gets (Set.fromAscList . Map.keys . Ui.stateRulers)
     pure $ Set.toList (rulers `Set.difference` refRulers)
-
--- | Find blocks with no associated views.
-orphanBlocks :: Ui.M m => m [BlockId]
-orphanBlocks = do
-    views <- Ui.gets (Map.elems . Ui.stateViews)
-    let refBlocks = Set.fromList (map Block.viewBlock views)
-    blocks <- Ui.gets (Set.fromAscList . Map.keys . Ui.stateBlocks)
-    pure $ Set.toList (blocks `Set.difference` refBlocks)
-
--- | Modify track titles with a function.
---
--- TODO this is inadequate.  I need a function to get parsed inst and control
--- track titles separately.  Use TrackTree.trackTreeOf to figure inst vs.
--- control.
-mapTrackTitles :: Ui.M m => (Text -> Text) -> m ()
-mapTrackTitles f = do
-    tracks <- Map.assocs . Ui.stateTracks <$> Ui.get
-    forM_ tracks $ \(trackId, track) ->
-        Ui.setTrackTitle trackId (f (Track.trackTitle track))
 
 
 -- * block
@@ -316,9 +295,6 @@ viewScreen viewId =
     Cmd.getScreen . Just . Rect.upperLeft . Block.viewRect
         =<< Ui.getView viewId
 
-blockView :: Cmd.M m => RulerId -> m ViewId
-blockView rulerId = block rulerId >>= view
-
 -- * track
 
 -- | Create a track and splice it below the current one.  The track will
@@ -348,35 +324,6 @@ spliceAbove = do
     whenM (Ui.hasExplicitSkeleton blockId) $
         Ui.spliceSkeletonAbove blockId tracknum (tracknum+1)
     pure trackId
-
-{-
--- | Create a track and make it parent to the current one along with its
--- siblings.  If the selected track has no parent, the new track will become
--- parent to all toplevel tracks and be placed at tracknum 1.  Otherwise, it
--- will be inserted to the right of the parent.
-spliceAboveAll :: Cmd.M m => m TrackId
-spliceAboveAll = do
-    (blockId, tracknum, _, _) <- Selection.getInsert
-    tree <- Ui.trackTreeOf blockId
-    (_, parents) <- Cmd.require
-        ("spliceAbove: tracknum not in tree: " ++ show tracknum) $
-        Trees.findWithParents ((==tracknum) . num) tree
-    let newTracknum = maybe 1 ((+1) . num . Tree.rootLabel)
-            (Lists.head parents)
-    let parent = bump . num . Tree.rootLabel <$> Lists.head parents
-        bump n = if n >= newTracknum then n + 1 else n
-    trackId <- emptyTrack blockId newTracknum
-    -- Splice above means splice below the parent!
-    case parent of
-        Just parent ->
-            Ui.spliceSkeletonBelow blockId newTracknum parent
-        Nothing -> do
-            -- No parent?  Becomes the parent of all toplevel tracks.
-            let toplevel = map ((+1) . num . Tree.rootLabel) tree
-            Ui.addEdges blockId (map ((,) newTracknum) toplevel)
-    return trackId
-    where num = Ui.trackTracknum
--}
 
 -- | Get the ancestors (topmost parents) of the selected tracks and create
 -- a parent track to them.  It will be inserted to the left of the leftmost
@@ -479,9 +426,6 @@ trackFocus focus viewId tracknum = do
                     Sel.modifyTracks (const tracknum) sel
     pure trackId
 
-emptyTrack :: Ui.M m => BlockId -> TrackNum -> m TrackId
-emptyTrack blockId tracknum = track blockId tracknum "" Events.empty
-
 -- | Like 'trackEvents', but copy the ruler from the track to the left.
 track :: Ui.M m => BlockId -> TrackNum -> Text -> Events.Events
     -> m TrackId
@@ -497,6 +441,9 @@ track blockId tracknum title events = do
         | otherwise = maybe (findRuler (tracknum-1)) pure
             =<< Ui.rulerTrackAt blockId tracknum
 
+emptyTrack :: Ui.M m => BlockId -> TrackNum -> m TrackId
+emptyTrack blockId tracknum = track blockId tracknum "" Events.empty
+
 -- | Lowest level track creator.  The new TrackId will be in the same namespace
 -- as the given BlockId.
 trackEvents :: Ui.M m =>
@@ -507,24 +454,6 @@ trackEvents blockId rulerId tracknum width track = do
     Ui.insertTrack blockId tracknum
         (Block.track (Block.TId tid rulerId) width)
     pure tid
-
--- | Create a track with the given name, in the same namespace as the BlockId.
-namedTrack :: Ui.M m =>
-    BlockId -> RulerId -> TrackNum -> Text -> Track.Track -> m TrackId
-namedTrack blockId rulerId tracknum name track = do
-    ident <- Ui.readId (Id.identName blockId <> "." <> name)
-    allTracks <- Ui.gets Ui.stateTracks
-    when (Id.TrackId ident `Map.member` allTracks) $
-        Ui.throw $ "track " <> showt ident <> " already exists"
-    tid <- Ui.createTrack ident track
-    Ui.insertTrack blockId tracknum
-        (Block.track (Block.TId tid rulerId) Config.trackWidth)
-    pure tid
-
-removeSelectedTracks :: Cmd.M m => m ()
-removeSelectedTracks = do
-    (blockId, tracknums, _, _) <- Selection.tracks
-    mapM_ (Ui.removeTrack blockId) (reverse tracknums)
 
 destroySelectedTracks :: Cmd.M m => m ()
 destroySelectedTracks = do
@@ -542,24 +471,6 @@ destroyTrack blockId tracknum = do
     whenJust (Block.trackIdOf tracklike) $ \trackId ->
         whenM (orphanTrack trackId) $
             Ui.destroyTrack trackId
-
--- | Swap the tracks at the given tracknums.  If one of the tracknums is out
--- of range, the track at the other tracknum will be moved to the beginning or
--- end, i.e. swapped with empty space.
-swapTracks :: Ui.M m => BlockId -> TrackNum -> TrackNum -> m ()
-swapTracks blockId num0 num1 = do
-    track0 <- Ui.blockTrackAt blockId num0
-    track1 <- Ui.blockTrackAt blockId num1
-    case (track0, track1) of
-        (Nothing, Nothing) -> pure ()
-        (Just t0, Nothing) -> remove num0 >> insert num1 t0
-        (Nothing, Just t1) -> remove num1 >> insert num0 t1
-        (Just t0, Just t1) -> do
-            remove num0 >> insert num0 t1
-            remove num1 >> insert num1 t0
-    where
-    remove = Ui.removeTrack blockId
-    insert = Ui.insertTrack blockId
 
 -- ** util
 
