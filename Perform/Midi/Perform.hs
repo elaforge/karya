@@ -635,8 +635,8 @@ performControlMsgs prevNoteOff nextNoteOn event (dev, chan) noteOff
         map (map chanMsg) (pitchPosMsgs : controlPosMsgs)
     controlSigs = Map.toList (T.eventControls event)
     cmap = T.patchControlMap (T.eventPatch event)
-    -- |===---
-    --      -|===---
+    -- > |===---
+    -- >      -|===---
     -- Drop controls that would overlap with the next note on.
     -- The controls after the note off are clipped to make room for the next
     -- note's leading controls.  Lead time will get pushed forward if the

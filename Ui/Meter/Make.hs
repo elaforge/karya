@@ -167,7 +167,7 @@ bigNumberComponents :: Int -> LabelComponents
 bigNumberComponents subStart = LabelComponents $ take maxLabelDepth $
     map bigLabel (countFrom subStart) : List.repeat (countFrom subStart)
     where
-    -- | Limit label component depth.  I'll never take more than this anyway so
+    -- Limit label component depth.  I'll never take more than this anyway so
     -- it probably doesn't matter, but let's avoid too many infinite lists.
     maxLabelDepth :: Int
     maxLabelDepth = 10

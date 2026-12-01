@@ -99,8 +99,11 @@ external:
     . using tscore, especially standalone
 
 UNSORTED
-  - shift click over ruler track:
+  * shift click over ruler track:
     Ui/Ui.hs:1032 block_track_at: negative tracknum: -1
+    . Click over ruler is recognized as track 0, I think I don't need that.
+    . But not bad to have click on ruler, I can use it for selection, though
+      it's leftmost track, maybe it should be all or something.
   * when rerendering im, sometimes I get logs like:
     . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
     . I suspect it's due to canceling renders in progress, since it happens

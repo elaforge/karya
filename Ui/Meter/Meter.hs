@@ -342,7 +342,6 @@ meterSplit n m
                   )
                 )
             | otherwise -> (n3, (D subs : pre2, post2))
-            -- | otherwise -> second (first (D subs :)) (go n2 ts)
             where
             (n2, (pre, post)) = go n subs
             (n3, (pre2, post2)) = go n2 ts

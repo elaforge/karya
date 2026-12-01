@@ -962,7 +962,7 @@ removeTrack blockId tracknum = do
     block <- getBlock blockId
     let tracks = Block.blockTracks block
     unless (1 <= tracknum && tracknum < length tracks) $
-        throw $ "remove_track " <> showt blockId <> " " <> showt tracknum
+        throw $ "removeTrack " <> showt blockId <> " " <> showt tracknum
             <> " out of range 1--" <> showt (length tracks)
     views <- Map.map (removeFromView block tracknum) <$> viewsOf blockId
     setBlock blockId $ block
@@ -981,7 +981,7 @@ removeTrack blockId tracknum = do
 moveTrack :: M m => BlockId -> TrackNum -> TrackNum -> m ()
 moveTrack blockId from to = do
     block <- getBlock blockId
-    let msg = "move_track: from " <> showt from <> " to " <> showt to
+    let msg = "moveTrack: from " <> showt from <> " to " <> showt to
             <> " out of range"
     tracks <- require msg $ do
         -- Things get generally messed up if you try to move an event track to
@@ -1029,12 +1029,9 @@ trackCount blockId = do
 
 -- | Get the Track at @tracknum@, or Nothing if its out of range.
 blockTrackAt :: M m => BlockId -> TrackNum -> m (Maybe Block.Track)
-blockTrackAt blockId tracknum
-    | tracknum < 0 =
-        throw $ "blockTrackAt: negative tracknum: " <> showt tracknum
-    | otherwise = do
-        block <- getBlock blockId
-        pure $ Lists.at (Block.blockTracks block) tracknum
+blockTrackAt blockId tracknum = do
+    block <- getBlock blockId
+    pure $ Lists.at (Block.blockTracks block) tracknum
 
 getBlockTrackAt :: M m => BlockId -> TrackNum -> m Block.Track
 getBlockTrackAt blockId tracknum =

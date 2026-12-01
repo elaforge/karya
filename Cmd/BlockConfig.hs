@@ -332,6 +332,7 @@ cmdMoveTracks :: Cmd.M m => Msg.Msg -> m ()
 cmdMoveTracks msg = do
     (blockId, tracknums, _, _) <- Selection.tracks
     clicked <- Cmd.abortUnless $ msgClickedTrack msg
+    when (clicked == 0) Cmd.abort
     dest <- moveTracks blockId tracknums clicked
     -- Shift selection so it's still covering the tracks that moved.
     whenJust (Lists.minimumOn abs $ map (dest-) tracknums) $
@@ -355,8 +356,10 @@ moveTracks blockId sources dest = do
 -- | True if this has a merged track to its right.  Presumably that track will
 -- be collapsed, but I don't check that.
 isMergedFromRight :: Ui.M m => BlockId -> TrackNum -> m Bool
-isMergedFromRight blockId tracknum = do
-    merged <- Block.trackMerged <$>
-        Ui.getBlockTrackAt blockId tracknum
-    tracknums <- mapMaybeM (Ui.tracknumOf blockId) (Set.toList merged)
-    pure $ any (== tracknum+1) tracknums
+isMergedFromRight blockId tracknum =
+    Ui.blockTrackAt blockId tracknum >>= \case
+        Nothing -> pure False
+        Just track -> do
+            tracknums <- mapMaybeM (Ui.tracknumOf blockId) $
+                Set.toList track.trackMerged
+            pure $ any (== tracknum+1) tracknums
