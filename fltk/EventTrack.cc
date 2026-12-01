@@ -868,7 +868,7 @@ EventTrack::Body::draw_waveforms(int min_y, int max_y, ScoreTime start)
 
     fl_line_style(FL_SOLID | FL_CAP_ROUND, 1);
     fl_color(Config::waveform_color.fl());
-    fl_begin_polygon();
+    fl_begin_complex_polygon();
     // Go over max_y for a little bit.  Otherwise, the slope on the last sample
     // seems to want to go to 0.
     for (; y < max_y+2; y += pixels_per_peak, i++, time = time+time_per_peak) {
@@ -920,7 +920,7 @@ EventTrack::Body::draw_waveforms(int min_y, int max_y, ScoreTime start)
     fl_vertex(min_x, y);
     // DEBUG("v: (" << min_x << ", " << min_y << ")");
     fl_vertex(min_x, min_y);
-    fl_end_polygon();
+    fl_end_complex_polygon();
 }
 
 

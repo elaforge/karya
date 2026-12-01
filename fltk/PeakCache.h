@@ -56,6 +56,11 @@ public:
                 && ratios == that.ratios;
         }
         size_t hash() const {
+            return std::hash<std::string>()(filename)
+                ^ std::hash<double>()(start.to_real())
+                ^ hash_ratios(ratios);
+        }
+        static size_t hash_ratios(const std::vector<double> &ratios) {
             size_t val = ratios.size();
             // Magic courtesy of stack overflow "how to specialize std::hash".
             // Ultimately it comes from boost combine_hash.
@@ -63,9 +68,7 @@ public:
                 val ^= std::hash<double>()(d)
                     + 0x9e3779b9 + (val << 6) + (val >> 2);
             }
-            return std::hash<std::string>()(filename)
-                ^ std::hash<double>()(start.to_real())
-                ^ val;
+            return val;
         }
     };
 
@@ -89,7 +92,8 @@ public:
     // file is the expensive step.
     class MixedEntry {
     public:
-        MixedEntry(ScoreTime start) : start(start), cached_zoom(0) {}
+        MixedEntry(ScoreTime start)
+            : start(start), _max_peak(0), cached_zoom(0) {}
         void add(std::shared_ptr<const Entry> entry);
         float max_peak() const { return _max_peak; };
         // Get peaks adapted for this zoom level.

@@ -21,19 +21,16 @@
 #include "Synth/Shared/config.h"
 
 
-enum {
-    // Store a max value at this sampling rate.  This should be small enough to
-    // make display fast, and large enough to retain resolution in the
-    // waveform.
-    reduced_sampling_rate = 120,
-    // Read this many frames at once when reading the file.
-    read_buffer_frames = 256,
-
-    sampling_rate = SAMPLING_RATE,
-};
+// Store a max value at this sampling rate.  This should be small enough to
+// make display fast, and large enough to retain resolution in the
+// waveform.
+static constexpr double reduced_sampling_rate = 120;
+// Read this many frames at once when reading the file.
+static constexpr int read_buffer_frames = 256;
+static constexpr double sampling_rate = SAMPLING_RATE;
 
 // If true, print some stats about resampling times.
-const static bool print_metrics = false;
+static constexpr bool print_metrics = false;
 
 
 PeakCache *
@@ -142,8 +139,8 @@ period_at(const std::vector<double> &ratios, Wav::Frames frame,
     if (ratios.empty()) {
         return 1;
     }
-    ASSERT(frame < frames_count);
     size_t i = floor((double(frame) / double(frames_count)) * ratios.size());
+    i = std::min(i, ratios.size() - 1);
     return ratios[i];
 }
 
@@ -181,24 +178,32 @@ read_file(const std::string &filename, const std::vector<double> &ratios)
     //     << period_at(ratios, frame, frames_count) << " = " << period);
     unsigned int index = 0;
     float accum = 0;
+    // True if frames have gone into accum since it was last pushed.
+    bool pending = false;
     for (;;) {
         if (frames_left == 0) {
             frames_left += wav->read(buffer.data(), read_buffer_frames);
-            if (!frames_left)
+            if (!frames_left) {
+                if (pending)
+                    peaks->push_back(accum);
                 break;
+            }
             index = 0;
         }
         Wav::Frames consume = floor(std::min(period, double(frames_left)));
+        const size_t end = index + consume * wav->channels();
         // TODO can I vectorize?  fabs(3) on OS X documents SIMD vvfabsf().
-        for (; index < consume * wav->channels(); index++) {
+        for (; index < end; index++) {
             accum = std::max(accum, fabsf(buffer[index]));
         }
+        pending = pending || consume > 0;
         frames_left -= consume;
         period -= consume;
         frame += consume;
         if (period < 1) {
             peaks->push_back(accum);
             accum = 0;
+            pending = false;
             period += srate * period_at(ratios, frame, frames_count);
         }
     }
@@ -206,31 +211,63 @@ read_file(const std::string &filename, const std::vector<double> &ratios)
     return peaks;
 }
 
+static bool
+write_checked(const std::string &filename, int fd, const void *buf,
+    size_t bytes)
+{
+    ssize_t b = write(fd, buf, bytes);
+    if (b != ssize_t(bytes)) {
+        DEBUG("error writing '" << filename << "': "
+            << (b == -1 ? strerror(errno) : "short write"));
+        return false;
+    }
+    return true;
+}
+
+static bool
+read_checked(const char *filename, int fd, void *buf, size_t bytes)
+{
+    ssize_t b = read(fd, buf, bytes);
+    if (b != ssize_t(bytes)) {
+        DEBUG("failed to read '" << filename << "' :"
+            << (b == -1 ? strerror(errno) : "short read"));
+        return false;
+    }
+    return true;
+}
+
 
 static void
-write_cache(const char *filename, const std::vector<float> peaks,
-    double ratios_sum)
+write_cache(const char *filename, const std::vector<float> &peaks,
+    size_t ratios_hash)
 {
     // Use 0644 because if the ratios change, I'll be overwriting this file.
-    int fd = open(filename, O_WRONLY | O_CREAT, 0644);
+    std::string tmp = std::string(filename) + ".tmp";
+    int fd = open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd == -1) {
         DEBUG("can't open for writing '" << filename << "': "
             << strerror(errno));
         return;
     }
-    if (write(fd, &ratios_sum, sizeof(double)) != (ssize_t) sizeof(double)
-        || write(fd, peaks.data(), sizeof(float) * peaks.size())
-            != (ssize_t) (sizeof(float) * peaks.size()))
-    {
-        DEBUG("error writing " << filename);
-        unlink(filename);
+    // Write hash, then floats for peaks.
+    bool ok = write_checked(tmp, fd, &ratios_hash, sizeof(ratios_hash))
+        && write_checked(tmp, fd, peaks.data(), sizeof(float) * peaks.size());
+    if (close(fd) != 0) {
+        DEBUG("error closing '" << tmp << "': " << strerror(errno));
+        ok = false;
     }
-    close(fd);
+    // Only replace the cache with a complete file.
+    if (!ok) {
+        unlink(tmp.c_str());
+    } else if (rename(tmp.c_str(), filename) != 0) {
+        DEBUG("renaming " << tmp << " to " << filename << ": "
+            << strerror(errno));
+        unlink(tmp.c_str());
+    }
 }
 
-
 static std::vector<float> *
-read_cache(const char *filename, double ratios_sum)
+read_cache(const char *filename, size_t ratios_hash)
 {
     struct stat stats;
     if (stat(filename, &stats) == -1)
@@ -241,19 +278,20 @@ read_cache(const char *filename, double ratios_sum)
             << strerror(errno));
         return nullptr;
     }
-    double sum = 0;
-    if (read(fd, &sum, sizeof(double)) == -1) {
-        DEBUG("failed to read '" << filename << "' :" << strerror(errno));
-    }
+    size_t hash = 0;
     // If the ratios have changed, this cache is invalid.
-    if (sum != ratios_sum) {
+    if (size_t(stats.st_size) < sizeof(hash)
+        || !read_checked(filename, fd, &hash, sizeof(hash))
+        || hash != ratios_hash)
+    {
         close(fd);
         return nullptr;
     }
-    std::vector<float> *peaks =
-        new std::vector<float>(stats.st_size / sizeof(float));
-    if (read(fd, peaks->data(), stats.st_size) == -1) {
-        DEBUG("failed to read '" << filename << "' :" << strerror(errno));
+    const size_t floats = (stats.st_size - sizeof(hash)) / sizeof(float);
+    std::vector<float> *peaks = new std::vector<float>(floats);
+    if (!read_checked(filename, fd, peaks->data(), floats * sizeof(float))) {
+        delete peaks;
+        peaks = nullptr;
     }
     close(fd);
     return peaks;
@@ -263,16 +301,13 @@ read_cache(const char *filename, double ratios_sum)
 static std::vector<float> *
 cached_load(const std::string &filename, const std::vector<double> &ratios)
 {
-
     std::string cache_filename = filename + ".peaks";
-    double ratios_sum = 0;
-    for (double d : ratios)
-        ratios_sum += d;
-    std::vector<float> *peaks = read_cache(cache_filename.c_str(), ratios_sum);
+    size_t ratios_hash = PeakCache::Params::hash_ratios(ratios);
+    std::vector<float> *peaks = read_cache(cache_filename.c_str(), ratios_hash);
     if (peaks)
         return peaks;
     peaks = read_file(filename, ratios);
-    write_cache(cache_filename.c_str(), *peaks, ratios_sum);
+    write_cache(cache_filename.c_str(), *peaks, ratios_hash);
     return peaks;
 }
 

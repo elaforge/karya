@@ -56,10 +56,6 @@ usability:
     . Record in edit mode?  Why not?
 
 external:
-  haddock:
-    - When it fails with some type error, last line is:
-      load' failed
-      . This looks like a mistake!
   vim:
     - mark ] is set on the last yanked character. So when you move stuff
       arround, after you pressed p, to indent you just need to press >']
@@ -69,34 +65,6 @@ external:
   - find some way to integrate Shake.ImportQuery into my workflow
     . At least I'd like a warning about what adding or removing an import
       means.  Maybe that means integrate with fix-imports?
-  record screencast of using karya:
-    . https://neilmitchell.blogspot.com/2021/01/recording-video.html
-    basic notes / intro:
-      . basic note entry, with kbd and midi
-      . show keycaps
-      . switch to twelve-r, key changes
-      . other scales, tuning
-      . write a melody, show Factor, put phrase in several spots
-      . refactor to a relative pitch offset
-      . add some random, e.g. alternates
-      . what if I want to change one?  Show integrate?
-      . percussion: write drum track
-      . show sampler/break
-      . show MIDI, im, sc backends
-    im:
-      . sampler
-      . show faust, write a basic patch, use it
-    fancy notes:
-      . sekar, with track integration
-      . balinese stuff
-    full score:
-      . editing .ky
-      . TScore.edit, especially for score sequence
-    controls:
-      . interpolation, docs with LBlock.doc_equal "i>"
-      . high level pitch notation
-      . gamakam
-    . using tscore, especially standalone
 
 UNSORTED
   * shift click over ruler track:
@@ -125,14 +93,6 @@ UNSORTED
       with no _naturalNn, so drumCall strips their pitch (e.g. din plays Key 66
       where 60 is expected). That's the pitchedStrokes → _naturalNn step from
       the plan, which I didn't touch.
-  linux:
-    . I'm now relying on event_state() via Key.Modifier, but seems like
-      on X11 I'll have to update it for the current key or mouse:
-    . Under X11 and Wayland, Fl::event_state() indicates the state of the
-      modifier keys and mouse buttons just prior to the event. Thus, during the
-      FL_KEYDOWN event generated when pressing the shift key, for example, the
-      FL_SHIFT bit of event_state() is 0 and becomes 1 only at the next event
-      which can be any other event, including e.g. FL_MOVE.
   - variaton control doesn't happen on unison from dummy insts
     . Don't the re-dispatch?
     . No, it modifies directly via setInstrument.
@@ -226,11 +186,13 @@ UNSORTED
       mi, tra, kra, dhere
   - mridangam: allow thoppi to change pitch, for pasangan?
   - bali: kendang needs a soft lh pak and soft rh
+    . I have the samples, just need a notation and key binding.
   - im instrument ml: .25s: sample .883 > .75, this may destroy your ears or
     automute
     . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
       probably too loud.
     - What if I highlighted >1 in the waveform display?
+    - Figure out what's going on with db signal, branch im-dbsignal
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
@@ -9381,6 +9343,14 @@ darwin:
   - fltk transparency seems broken under >10.13
 
 linux:
+  - verify event_state() behaviour
+    . I'm now relying on event_state() via Key.Modifier, but seems like
+      on X11 I'll have to update it for the current key or mouse:
+    . Under X11 and Wayland, Fl::event_state() indicates the state of the
+      modifier keys and mouse buttons just prior to the event. Thus, during the
+      FL_KEYDOWN event generated when pressing the shift key, for example, the
+      FL_SHIFT bit of event_state() is 0 and becomes 1 only at the next event
+      which can be any other event, including e.g. FL_MOVE.
   - gutters between tracks have little artifacts
   - decorated_h() is 0 even with decorations, which messes up maximize
     . How does fltk X implement decorated_h()?
