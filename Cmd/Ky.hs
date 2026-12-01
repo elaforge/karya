@@ -71,6 +71,9 @@ reload integrate mbKyCode = do
         either Cmd.throw_ pure $ checkKy uiState cmdState ky
     mapM_ Log.write logs
     Cmd.put cmdState
+    -- New definitions can change the derivation.  This leaves the threads, so
+    -- 'Cmd.Performance.killThreads' can kill them.
+    Cmd.invalidatePerformances
     -- TODO This has allocs since they used to be saved with the main Ui.State,
     -- but now they should move to Cmd.State.
     Ui.unsafePut uiState
@@ -122,12 +125,6 @@ checkKy uiState cmdState ky = do
                 { kyBuiltins
                 , kyAliases = Map.fromList (Ky.defAliases defs)
                 , kyTscoreFingerprint
-                }
-            , Cmd.statePlay = (Cmd.statePlay cmdState)
-                -- TODO should I kill threads?
-                { Cmd.statePerformance = mempty
-                , Cmd.stateCurrentPerformance = mempty
-                , Cmd.statePerformanceThreads = mempty
                 }
             }
         , logs

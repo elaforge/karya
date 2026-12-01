@@ -120,7 +120,6 @@ UNSORTED
     a $inst-pitch-offset arg.
   ? drums: Attrs.soft is built-in to CUtil.resolveStroke
     Can I make use of that?
-
     ? Remaining in the wip: the 3 Kontakt/Mridangam_test failures come from
       drumCall.  CUtil.pitchedStrokes still hands pitched strokes a callConfig
       with no _naturalNn, so drumCall strips their pitch (e.g. din plays Key 66
@@ -175,8 +174,8 @@ UNSORTED
   - bali: unison for pokok instruments is different than gangsa, it would
     set tuning, not polos/sangsih.
   - bali: sampler:
-    - pemade
-    - penyacah
+    - pemade - add tuning
+    - penyacah - add tuning
     except calibration:
       - dynamics across pitches?
       . Is there a more automatic way to do this?
@@ -231,6 +230,7 @@ UNSORTED
     automute
     . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
       probably too loud.
+    - What if I highlighted >1 in the waveform display?
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
@@ -313,15 +313,11 @@ UNSORTED
     . Unless I want to NoRecordDot on them, but it seems complicated.
     . On the other hand, adding the pragma everywhere is enough overhead to
       discourage use.
-    - ask claude to convert to use dots everywhere?
   - repl: can I turn off type error context:
     . In the expression:
       In an equation for `_compileParsedExpr':
     . It's just ReplGhc stuff.
     . Or maybe just ad-hoc filter it out.
-  - osx: how to disable that "reopen windows" feature?
-    defaults write -app "Application Name" NSQuitAlwaysKeepsWindows -bool false
-    defaults write -app /Applications/tastyworks.app NSQuitAlwaysKeepsWindows -bool false
   save/bali/bapang-saba
     - What is Kompiang's tuning, an I put that in?
       . Like saba, but a little lower.
@@ -374,40 +370,6 @@ UNSORTED
       . turns out I need
         defaults write -g ApplePressAndHoldEnabled -bool false
       . There must be some way for the app to signal that it wants this.
-  - What if I highlighted >1 in the waveform display?
-  - im thru for samples is missing transpose and attr
-  live play:
-    . What would it take for karya to be able to do live performance?
-    . I'd want to be able to script such that it loops until forward or
-      backward, then can transition out, and go to the next section.
-    . Requires either MIDI or a streaming variant of im.
-    . I'd need a way to annotate flow control in the score.
-      I want this anyway, for alternate endings.
-    . Then script like: loop AB, transition AC, loop D.
-      Going back like loop D, transition E, loop AB
-      . Javanese scores also want this.
-    . Unlike loop play, I'd want to actually generate score and stream it,
-      so randomness works.  It would be like an infinite score stream.
-    . Even if derive is streaming (and it should be), it can't actually be
-      a lazy list, not without unsafePerformIO, due to user input.  But,
-      I can generate chunks, right?  I would need to be able to resume
-      derive, which should be possible if I keep the state.
-    . UI would have to change to stream too, if I want to show the score as it
-      plays.  Probably also want to scroll in realtime?  This is just nice to
-      have, but at minimum I'd want to show the script and where I am in it.
-    . But, there won't be a single strict Warp out of it.  I think what I do
-      is derive it without loops, so I get Warp and track signals.  Then
-      splice together the warps for playback, even as I'm streaming new
-      Ui.Events.  This is accurate, because if the UI display position it's
-      a fake up based on the logical score position.
-    . So this is like loop play, only instead of looping the MIDI or audio,
-      I loop the UI events.
-    what about tap for tempo?
-      . Or maybe easier to use a knob or a button to step tempo.
-      . This would dynamically stretch the streamed UI events.
-      . Of course tempo tracks are in there too, but they would get stretched
-        too.
-
   - bug: LPerf.selSamplerEvents uses the local track even when using
     LPerf.Root
     . Also it should default to Root, and have a _local option?
@@ -426,7 +388,7 @@ UNSORTED
   - why is zero-mute not working for java samples?
     . Probably because it needs a special postproc, can I build that in?
     . Is working for gender wayang.
-  - bug: error in ky spams errors in logview
+  * bug: error in ky spams errors in logview
     . It should suppress after too many of them?  Or subsystems themselves
       should suppress?
   - divide up App.Config
@@ -496,7 +458,7 @@ UNSORTED
         . At least keep a reference to the generating perform event.
         . But I want to do it so it's efficient in the usual case when I don't
           want it.
-  semara-dana:
+  save/bali/legong/semara-dana:
     - '/' or '?' to play from root starts in the wrong spot in dim-g-ang1
     - ugal notes still get stuck mutes
     - semara-dana-im fails on ngoret and stops rendering after the 1st block
@@ -536,7 +498,7 @@ UNSORTED
       . see notes below, will allow Eq Val instance
       - serialize ControlFunction as an expression
       - serialize Pitch as a constant pitch
-    - kill threads in Cmd.Ky.update_cache?
+    * kill threads in Cmd.Ky.updateCache?
     - Refactor to remove the duplication by embedding an RVal in a DVal.
       . type              DVal    RVal (* has parser, - has type)
         Num               *       -
@@ -825,7 +787,6 @@ UNSORTED
     . Maybe I can use this to get rid of the haskell-src dep.
     . Also this is maybe an up to date variant:
       https://hackage.haskell.org/package/prettyprinter
-
     . pretty-simple takes up too much vertical space, and I think I don't want
       the colors.
     pretty-show:
@@ -1145,7 +1106,7 @@ UNSORTED
     a bit for shorter notes.  E.g. it's absolute but scales down to 0 below
     a certain threshold.
   - I have a feeling like FM8 doesn't obey ResetAllControls
-    Maybe I should extend Midi.Interface.note_tracker to keep track of
+    Maybe I should extend Midi.Interface.noteTracker to keep track of
     used CCs to issue resets for them.  Some reset to 1, e.g. cc2 and cc7,
     the rest reset to 0.
 
@@ -2951,6 +2912,7 @@ synth: im:
           that use knowledge of the future would have to be adapted to not
           having that.
     refactor thru:
+      - im thru for samples is missing transpose and attr
       . Motivated by thru doesn't work in kendang-legong:
       . MidiThru does an eval, I should do the same for im thru.
       . The im version of that is eval to Score.Event, then convert.  Don't
@@ -9861,6 +9823,38 @@ research:
         MoveTile, SymbolTable, etc.
       . No IME at the moment, will proabbly come eventually.
       . Dependency on rust.
+  live play:
+    . What would it take for karya to be able to do live performance?
+    . I'd want to be able to script such that it loops until forward or
+      backward, then can transition out, and go to the next section.
+    . Requires either MIDI or a streaming variant of im.
+    . I'd need a way to annotate flow control in the score.
+      I want this anyway, for alternate endings.
+    . Then script like: loop AB, transition AC, loop D.
+      Going back like loop D, transition E, loop AB
+      . Javanese scores also want this.
+    . Unlike loop play, I'd want to actually generate score and stream it,
+      so randomness works.  It would be like an infinite score stream.
+    . Even if derive is streaming (and it should be), it can't actually be
+      a lazy list, not without unsafePerformIO, due to user input.  But,
+      I can generate chunks, right?  I would need to be able to resume
+      derive, which should be possible if I keep the state.
+    . UI would have to change to stream too, if I want to show the score as it
+      plays.  Probably also want to scroll in realtime?  This is just nice to
+      have, but at minimum I'd want to show the script and where I am in it.
+    . But, there won't be a single strict Warp out of it.  I think what I do
+      is derive it without loops, so I get Warp and track signals.  Then
+      splice together the warps for playback, even as I'm streaming new
+      Ui.Events.  This is accurate, because if the UI display position it's
+      a fake up based on the logical score position.
+    . So this is like loop play, only instead of looping the MIDI or audio,
+      I loop the UI events.
+    what about tap for tempo?
+      . Or maybe easier to use a knob or a button to step tempo.
+      . This would dynamically stretch the streamed UI events.
+      . Of course tempo tracks are in there too, but they would get stretched
+        too.
+
 
 ness:
   Questions:
