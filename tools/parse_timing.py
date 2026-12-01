@@ -5,12 +5,14 @@
     See NOTE [ui-loop-timing].
 """
 
+import argparse
 import builtins
 import sys, os, re
 
+timing_fname = 'seq.timing'
 
 class Fltk:
-    """analyze events from util::timing
+    """analyze timing file from util::timing
     """
     # Omit timings shorter than this.
     min_diff = 0.001
@@ -38,17 +40,20 @@ class Cmd:
 
 
 def main():
-    mode = cmd_mode
-    mode = fltk_mode
-    # mode = raw_output
-    if len(sys.argv) == 1:
-        mode(open('seq.events'), sys.stdout)
-    elif len(sys.argv) == 2:
-        input = sys.argv[1]
-        fltk_mode(open(input), open(f'{input}.times', 'w'))
-        raw_output(open(input), open(f'{input}.raw', 'w'))
+    modes = {
+        'cmd': cmd_mode,
+        'fltk': fltk_mode,
+    }
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=list(modes))
+    parser.add_argument('--input')
+    args = parser.parse_args()
+    mode = modes[args.mode]
+    if not args.input:
+        mode(sys.stdin, sys.stdout)
     else:
-        sys.exit('usage: parse_timing [ seq.events ]')
+        mode(open(args.input), open(f'{args.input}.times', 'w'))
+        raw_output(open(args.input), open(f'{args.input}.raw', 'w'))
 
 def cmd_mode(file, out_fp):
     prev_ts = None
@@ -82,6 +87,7 @@ def fltk_mode(file, out_fp):
     mode = Fltk
 
     wanted = set([
+        'EventTrack::draw-start',
         'EventTrack::find_events',
         'EventTrack::find_events-start',
         'EventTrack::ruler_overlay',

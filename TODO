@@ -547,8 +547,8 @@ UNSORTED
     . Ok, let's do it.
     . Not good enough, because it doesn't preserve the end of the scope.
     . Maybe I just go back to explicit skeleton then.
-  - convert scale_input_to_note to return 'Expr MiniVal'
-    . so ScaleDgree.pitch_expr can actually return an expr
+  - convert scaleInputToNote to return 'Expr MiniVal'
+    . so ScaleDgree.pitchExpr can actually return an expr
     . re-enable test in NoteTrack_test.test_cmd_val_edit_advance
   - test for Example.Integrate
   - bug: I made a top, calling b2, then LBlock.rename @b1, top still had b2
@@ -557,11 +557,6 @@ UNSORTED
     . Can I do quickcheck tests against the cache?
   - extend after delete shouldn't extend if the next event doesn't go to end
     of block
-  things that make bisecting not work:
-    . that rubberband ref in ShakeConfig
-    . fltk not version controlled
-      . Using nix would solve these.
-    . scores are not version controlled
   - save/bali is all messed up apparently due to some instrument change
     . add "r" for my reyong to bali.inst
     . gabor has old norots?
@@ -617,7 +612,7 @@ UNSORTED
       . Do I still want Symbol/Str distinction though?  Was it due to
         toplevel?
   - Remove duplication between PitchTrack.modifyNote and PitchTrack.parse
-    . Do "Make Derive.parse_expr invertible" first.
+    . Do "Make Derive.parseExpr invertible" first.
   - rename Pitch.Note to Pitch.Symbolic?
     . Then the problem is that 'sym' or 'symbolic' variable names are generic
       without the pitch qualification.

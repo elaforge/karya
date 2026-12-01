@@ -30,7 +30,7 @@ Timing::flush()
     if (events.empty())
         return;
     if (!fp.is_open()) {
-        fp.open("seq.events", std::ofstream::out | std::ofstream::app);
+        fp.open("seq.timing", std::ofstream::out | std::ofstream::app);
         ASSERT(fp.is_open());
         this->start = std::chrono::steady_clock::now();
     }

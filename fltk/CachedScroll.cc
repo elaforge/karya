@@ -52,6 +52,7 @@ CachedScroll::draw()
 void
 CachedScroll::redraw()
 {
+    util::timing(2, "CachedScroll::redraw");
     ASSERT(children() == 1);
     const int highres = 1; // OS X retina
     // TODO how to detect high dpi?
@@ -60,11 +61,14 @@ CachedScroll::redraw()
     // seems the set_current() resets coords back to 0, so they draw shifted.
 
     Fl_Image_Surface surface(c->w(), c->h(), highres);
+    util::timing(2, "CachedScroll::surface-new");
     // Apparently this will translate the child's (x, y) back to (0, 0) so it
     // gets drawn at (0, 0) on the surface.
     surface.draw(c);
+    util::timing(2, "CachedScroll::surface.draw");
 
     this->image.reset(surface.image());
+    util::timing(2, "CachedScroll::surface.image");
     // DEBUG("REDRAW: " << f_util::rect(this) << ", child: "
     //     << f_util::show_children(c));
     // DEBUG("image size: " << image->w() << "x" << image->h() << ", "
