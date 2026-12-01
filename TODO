@@ -105,7 +105,7 @@ UNSORTED
     . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
     . I suspect it's due to canceling renders in progress, since it happens
       when rerendering in quick succession, e.g. when changing playback tempo.
-  - Eliminate the double line number thing.
+  * Eliminate the double line number thing.
     . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
     . Responder.hs is the generic warn for all responder errors.
   - when doing aliased reyong parts like

@@ -32,7 +32,9 @@ import qualified Control.Monad.Except as Except
 import qualified Control.Monad.State.Strict as Monad.State
 
 import qualified Data.Map as Map
+import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
+
 import qualified Network.Socket as Socket
 import qualified System.IO as IO
 
@@ -295,7 +297,14 @@ runResponder state action = do
         <- Monad.State.runStateT action (makeRstate state)
     case val of
         Left err -> do
-            Log.warn (pretty err)
+            case err of
+                -- The stack on the exception is more interesting than the
+                -- stack right here.
+                Ui.Error stack msg -> Log.write $
+                    Log.msgCallStack stack Log.Warn Nothing (Text.strip msg)
+                -- I think this should never happen?  Someone should have
+                -- turned it into Cmd.Continue?
+                Ui.Abort -> Log.warn "unexpected Ui.Abort"
             -- Exception rolls back changes to uiState and cmdState.
             pure (False, state { stateUi = uiFrom, stateCmd = cmdFrom })
         Right status -> do
