@@ -2860,7 +2860,6 @@ synth: im:
       . Actually, never mind all of the above.  This damage is just for
         re-emitting Notes.  I can do a separate per-block cache to do
         a minimal rerender.
-
       . Ok, so the plan is:
         * Derive.Cache marks that bits that hit the cache.
           . That's already in logs, but I should stick it in Collect.

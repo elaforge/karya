@@ -93,8 +93,8 @@ test_multiple_tempo_tracks = do
         ([(0, 5.6), (5.6, 2.4)], [])
     -- TODO with a logical start time
 
-test_with_absolute :: Test
-test_with_absolute = do
+test_withAbsolute :: Test
+test_withAbsolute = do
     let run start dur tempo events = DeriveTest.extract Score.eventStart $
             DeriveTest.deriveBlocks
                 [ ("top", [(">", [(start, dur, "sub")])])
@@ -110,8 +110,8 @@ test_with_absolute = do
     equal (run 1 4 [(0, 0, "2")] 4) ([1, 2, 3, 4], [])
     equal (run 1 3 [(0, 0, "1"), (2, 0, "2")] 4) ([1, 2, 3, 3.5], [])
 
-_testWithHybrid :: Test
-_testWithHybrid = do
+test_withHybrid :: Test
+test_withHybrid = do
     let run start dur tempo events = DeriveTest.extract extent $
             DeriveTest.deriveBlocks
                 [ ("top", [(">", [(start, dur, "sub")])])
@@ -123,7 +123,7 @@ _testWithHybrid = do
     equal (run 0 2 [(0, 0, "1")] 4)
         ([(0, 0.5), (0.5, 1), (1, 1.5), (1.5, 2)], [])
     equal (run 0 2 [(0, 0, "2")] 4)
-        ([(0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1)], [])
+        ([(0, 0.5), (0.5, 1), (1, 1.5), (1.5, 2)], [])
 
     -- Absolute tempo, goes over event bounds.
     equal (run 0 2 [(0, 0, "0")] 4)
@@ -135,3 +135,12 @@ _testWithHybrid = do
     equalf 0.001 (run 0 6 tempo 4) ([(0, 1), (1, 2), (2, 4), (4, 6)], [])
     equalf 0.001 (run 2 4 tempo 4) ([(2, 3), (3, 4), (4, 5), (5, 6)], [])
     equalf 0.001 (run 2 6 tempo 4) ([(2, 3), (3, 4), (4, 6), (6, 8)], [])
+    -- The non-zero part's tempo is also cancelled out.
+    equalf 0.001 (run 0 3 [(0, 0, "0"), (2, 0, "2")] 4)
+        ([(0, 1), (1, 2), (2, 2.5), (2.5, 3)], [])
+
+    -- A ramp from zero would take infinite time.
+    equal (run 0 2 [(0, 0, "0"), (2, 0, "i 1")] 4)
+        ( []
+        , ["hybrid tempo can only be zero in flat segments: (0s, 0)--(2s, 1)"]
+        )

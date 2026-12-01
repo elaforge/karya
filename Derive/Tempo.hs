@@ -10,6 +10,8 @@ module Derive.Tempo (
     , tempoToWarp
 #endif
 ) where
+import qualified Util.Segment as Segment
+
 import qualified Ui.ScoreTime as ScoreTime
 import qualified Derive.Derive as Derive
 import qualified Derive.Deriver.Internal as Internal
@@ -164,51 +166,73 @@ withHybrid :: Monoid a => Bool -> Maybe (ScoreTime, ScoreTime)
     -> Maybe TrackId -> Signal.Tempo -> Derive.Deriver a -> Derive.Deriver a
 withHybrid toplevel range maybeTrackId signal deriver = do
     unless toplevel $ Derive.throw
-        "nested hybrid tracks not supported yet, use 'with_tempo' as a model"
-    Derive.throw "not implemented"
-    -- let warp = tempoToScoreWarp signal
-    -- place <- get_stretch_to_1 range $ \(blockStart, blockEnd) -> do
-    --     -- The special treatment of flat segments only works once: after that
-    --     -- it's a normal warp and stretches like any other warp.  So I can't
-    --     -- normalize to 0--1 expecting the caller to have stretched to the
-    --     -- right placement, as 'withTempo' does.  Instead, I have to
-    --     -- derive the whole thing in real time, and stretch and shift to the
-    --     -- expected time here.
-    --     start <- RealTime.toScore <$> Derive.real (0 :: ScoreTime)
-    --     end <- RealTime.toScore <$> Derive.real (1 :: ScoreTime)
-    --     let blockDur = blockEnd - blockStart
-    --     let absolute = Signal.flatDuration (Score.warpSignal warp)
-    --         realDur = max (RealTime.fromScore absolute)
-    --             (Warp.warp warp blockDur)
-    --         -- If the block's absolute time is greater than the time allotted,
-    --         -- the non-absolute bits become infinitely fast.  Infinitely fast
-    --         -- is not very musically interesting, so I limit to very fast.
-    --         -- TODO This should be configurable.
-    --         stretch = if blockDur == absolute then 1
-    --             else max 0.001 $ (end - start - absolute)
-    --                 / (blockDur - absolute)
-    --     -- TODO this is probably wrong for blockStart > 0, but I don't care
-    --     -- at the moment.
-    --     place <- requireNonzero blockDur realDur $
-    --         Internal.inRealTime . Derive.place start stretch
-    --         . Derive.at (-blockStart)
-    --     return (place, realDur)
-    -- place $ hybridWarp warp $ do
-    --     Internal.addNewTrackWarp maybeTrackId
-    --     deriver
-    -- where
-    -- hybridWarp warp = Internal.withWarp (\w -> compose w warp)
-    -- -- This is like 'tempoToWarp', but replaces zero tempo with
-    -- -- zeroes instead of a minimum, as is expected by 'Signal.composeHybrid'.
-    -- tempoToScoreWarp :: Signal.Tempo -> Score.Warp
-    -- tempoToScoreWarp sig = Score.Warp (hybridToWarp sig) 0 1
-    -- hybridToWarp :: Signal.Tempo -> Signal.Warp
-    -- hybridToWarp = Signal.integrate Signal.tempoSrate
-    --     . Signal.mapY (\y -> if y == 0 then 0 else 1 / y)
-    -- -- Like 'Score.composeWarps', but use 'Signal.composeHybrid'.  It also
-    -- -- can't use the id signal optimization, since that only works with normal
-    -- -- composition.
-    -- compose w1 w2 = Score.Warp (Signal.composeHybrid s1 s2) 0 1
-    --     where
-    --     s1 = Score.warpToSignal w1
-    --     s2 = Score.warpToSignal w2
+        "nested hybrid tracks not supported yet, use 'withTempo' as a model"
+    whenJust (checkHybrid signal) Derive.throw
+    -- The special treatment of zero segments only works once: after that
+    -- it's a normal warp and stretches like any other warp.  So I can't
+    -- normalize to 0--1 expecting the caller to stretch it into place, as
+    -- 'withTempo' does.  Instead, I derive in real time, and stretch only the
+    -- non-zero segments so the block fills its event.
+    isRoot <- Internal.isRootBlock
+    stretch <- case range of
+        Just (blockStart, blockEnd) | not isRoot -> do
+            start <- Derive.real (0 :: ScoreTime)
+            end <- Derive.real (1 :: ScoreTime)
+            pure $ hybridStretch signal blockStart blockEnd (end - start)
+        _ -> pure 1
+    let warp = hybridToWarp stretch signal
+    place <- getStretchTo1 range $ \(blockStart, blockEnd) -> do
+        start <- Derive.real (0 :: ScoreTime)
+        let realStart = Warp.warp warp blockStart
+            realDur = Warp.warp warp blockEnd - realStart
+        place <- requireNonzero (blockEnd - blockStart) realDur $
+            Internal.inRealTime
+                . Internal.place (RealTime.toScore (start - realStart)) 1
+        pure (place, realDur)
+    place $ Internal.warp warp $ do
+        Internal.addNewTrackWarp maybeTrackId
+        deriver
+
+-- | Zero tempo is only allowed in flat segments, since a ramp to or from zero
+-- would take infinite time.
+checkHybrid :: Signal.Tempo -> Maybe Text
+checkHybrid signal = case Signal.head signal of
+    Just (x, _) | x <= 0 -> case filter bad (Signal.toSegments signal) of
+        [] -> Nothing
+        seg : _ -> Just $
+            "hybrid tempo can only be zero in flat segments: " <> pretty seg
+    _ -> Just "tempo signal must start at 0"
+    where
+    bad (Segment.Segment _ y1 _ y2) =
+        y1 < 0 || y2 < 0 || (y1 == 0) /= (y2 == 0)
+
+-- | How much to stretch the non-zero tempo segments so the block takes
+-- @dur@.  Zero segments take their ScoreTime duration as seconds, and the
+-- non-zero segments get what's left.
+hybridStretch :: Signal.Tempo -> ScoreTime -> ScoreTime -> RealTime -> Double
+hybridStretch signal blockStart blockEnd dur
+    | normal == 0 = 1
+    -- If the absolute time is greater than the time allotted, the non-zero
+    -- segments become infinitely fast.  Infinitely fast is not very musically
+    -- interesting, so I limit to very fast.
+    -- TODO This should be configurable.
+    | otherwise = max 0.001 $ (RealTime.toSeconds dur - absolute) / normal
+    where
+    absolute = duration $ \y -> if y == 0 then 1 else 0
+    normal = duration $ \y -> if y == 0 then 0 else 1 / y
+    -- This must integrate the same way as 'hybridToWarp' so the block comes
+    -- out to exactly @dur@.
+    duration rate = Signal.at warp (RealTime.fromScore blockEnd)
+        - Signal.at warp (RealTime.fromScore blockStart)
+        where
+        warp = Signal.integrate $ Signal.mapY Signal.tempoSrate rate signal
+
+-- | Like 'tempoToWarp', but zero tempo segments go at 1:1, and non-zero ones
+-- are stretched by the given factor.
+hybridToWarp :: Double -> Signal.Tempo -> Warp.Warp
+hybridToWarp stretch signal
+    | Just y <- Signal.constantValFrom 0 signal =
+        Warp.stretch (ScoreTime.fromDouble (rate y)) Warp.identity
+    | otherwise = Warp.fromSignal $ Signal.integrate $
+        Signal.mapY Signal.tempoSrate rate signal
+    where rate y = if y == 0 then 1 else stretch / y

@@ -410,14 +410,3 @@ integrate = Signal . Segment.integrate tempoSrate . _signal
 
 tempoSrate :: X
 tempoSrate = RealTime.seconds 10
-
--- | Total duration of horizontal segments in the warp signal.  These are
--- the places where 'Warp.composeHybrid' will emit a 1\/1 line.
-_flatDuration :: Warp -> ScoreTime
-_flatDuration =
-    RealTime.toScore . fst . Vector.foldl' go (0, Segment.Sample 0 0)
-        . Segment.toVector . _signal
-    where
-    go (!acc, Segment.Sample x0 y0) sample@(Segment.Sample x y)
-        | y == y0 = (acc + (x - x0), sample)
-        | otherwise = (acc, sample)
