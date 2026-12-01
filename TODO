@@ -13,7 +13,7 @@ in progress:
     . Also make it less hacky to parameterize scales, e.g. interpolate.
       I think all this came up with tuning?
     . Also decide if I want to use Util.Affine as in JavaScales.
-  - fltk drawing on zoom in: branch fltk-tile-zoom: fltk-cached-text:
+  * fltk drawing on zoom in: branch fltk-tile-zoom: fltk-cached-text:
     It's still slow to zoom into big scores.  Do some kind of tiling?
   - Biggest problem is input lag when editing, or when rerendering.
     . I haven't been doing enough editing lately to know what it is.  Once

@@ -5,8 +5,7 @@
 #include "f_util.h"
 #include "util.h"
 
-#include <FL/Fl_Image_Surface.H>
-#include <FL/Fl_RGB_Image.H>
+#include <FL/fl_draw.H>
 
 #include "CachedScroll.h"
 
@@ -42,7 +41,7 @@ CachedScroll::draw()
     const int bottom = std::min(top + h(), c->h());
     // Previously I checked for FL_DAMAGE_SCROLL, but now I only invalidate
     // explicitly.
-    if (!image || !valid || top < tile.y || bottom > tile.b()) {
+    if (!surface || !valid || top < tile.y || bottom > tile.b()) {
         this->redraw_tile(top);
         valid = true;
     };
@@ -52,7 +51,8 @@ CachedScroll::draw()
         fl_color(bg.fl());
         fl_rectf(x(), y(), w(), h());
     }
-    image->draw(x(), y(), w(), h(), -offset.x, top - tile.y);
+    fl_copy_offscreen(x(), y(), w(), h(), surface->offscreen(),
+        -offset.x, top - tile.y);
 }
 
 
@@ -60,8 +60,8 @@ CachedScroll::draw()
 void
 CachedScroll::redraw_tile(int top)
 {
-    const int highres = 1; // OS X retina
-    // TODO how to detect high dpi?
+    // FLTK matches the window's scale, e.g. 2x for a retina display.
+    const int highres = 1;
 
     Fl_Widget *c = child(0);
     const int height = std::min(c->h(), tile_screens * std::max(1, h()));
@@ -69,16 +69,11 @@ CachedScroll::redraw_tile(int top)
     const int tile_top = util::clamp(
         0, c->h() - height, top - (height - h()) / 2);
 
-    Fl_Image_Surface surface(c->w(), height, highres);
+    surface = std::make_unique<Fl_Image_Surface>(c->w(), height, highres);
     util::timing(2, "CachedScroll::surface-new");
     // This translates the child's (x, y) to (0, -tile_top), so the tile
     // lands at (0, 0) on the surface, and the rest is clipped.
-    surface.draw(c, 0, -tile_top);
+    surface->draw(c, 0, -tile_top);
     util::timing(2, "CachedScroll::surface.draw");
-
-    this->image.reset(surface.image());
     this->tile = IRect(0, tile_top, c->w(), height);
-    util::timing(2, "CachedScroll::surface.image");
-    // DEBUG("image size: " << image->w() << "x" << image->h() << ", "
-    //     << (image->w() * image->h() * image->d()) / 1024 << "kb");
 }

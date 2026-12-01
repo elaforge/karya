@@ -6,23 +6,23 @@
 
 #include <memory>
 #include <FL/Fl_Scroll.H>
-#include <FL/Fl_RGB_Image.H>
+#include <FL/Fl_Image_Surface.H>
 
 #include "global.h"
 
 
 // This class assumes it has only one child, which will typically be larger
-// than its parent.  The child is drawn into an image, which subsequent draws
-// reuse, until explicitly invalidated.
+// than its parent.  The child is drawn into an offscreen buffer, which
+// subsequent draws copy from, until explicitly invalidated.
 //
 // Only a tile of the child around the visible area is cached, because caching
 // the whole child is slow when it gets large, e.g. a track at high zoom.
-// Scrolling within the tile just redraws the image, scrolling out of it
+// Scrolling within the tile just copies from the buffer, scrolling out of it
 // draws a new tile around the new visible area.
 class CachedScroll : public Fl_Group {
 public:
     CachedScroll(int x, int y, int w, int h) :
-        Fl_Group(x, y, w, h), valid(false), offset(0, 0), image(nullptr)
+        Fl_Group(x, y, w, h), valid(false), offset(0, 0)
     {}
     // Force a redraw.  See NOTE [invalidate].
     void invalidate() { valid = false; }
@@ -44,8 +44,9 @@ private:
     IPoint offset;
     IPoint prev_offset;
     Color bg;
-    std::unique_ptr<Fl_RGB_Image> image;
-    // The part of the child that 'image' has, in child coordinates.
+    // Holds the offscreen buffer for the tile.
+    std::unique_ptr<Fl_Image_Surface> surface;
+    // The part of the child that 'surface' has, in child coordinates.
     IRect tile;
 };
 

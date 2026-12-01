@@ -85,7 +85,7 @@ class Timing {
 public:
     // Verbosity level, higher is more verbose.  This is a constant so timing
     // calls above it should get removed entirely.
-    static constexpr int level = 3;
+    static constexpr int level = 0;
 
     static Timing *get();
     void timing(const char *name, int level);
