@@ -299,7 +299,7 @@ important to the performer.
 - make_db - If the instruments involve expensive operations like parsing
 directories full of sysex messages, they can serialize the parsed instruments
 to disk.  What this is exactly depends on the per-synth definitions in
-Local/Instrument/.  `make_db` just runs each instrument's `make_db` function.
+Local/Instrument/.  `make_db` just runs each instrument's `makeDb` function.
 
 - [repl](repl.md.html) - This connects to a running sequencer and lets you
 interact at the programmatic level by sending haskell expressions to be

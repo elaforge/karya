@@ -115,8 +115,7 @@ Because most instruments are pitched, note track cmds listen for pitches
 (either from the MIDI keyboard or [kbd entry](#note-entry)) and enter pitches
 on a neighboring pitch track, or create one if it doesn't exist.  So they
 mostly act like pitch tracks.  But ValEdit on note tracks also supports
-'Cmd.Cmd.state_chord' to enter chords easily, and
-'Cmd.Cmd.state_record_velocity'.
+'Cmd.Cmd.stateChord' to enter chords easily, and 'Cmd.Cmd.stateRecordVelocity'.
 
 Instruments can carry their own Cmds, which come into scope on the relative
 note track.  So for instance an drum instrument may override the note track
@@ -146,7 +145,7 @@ to normalize it.  This makes it fast and convenient to type normalized numbers,
 makes them all the same physical width, and doesn't rely on a tiny decimal
 point to determine their magnitude.  But you can still use [floating
 input](#floating-input) enter decimal numbers if you like them, or need numbers
-outside the 0--1 range.  As documented in 'Cmd.ControlTrack.cmd_val_edit', a
+outside the 0--1 range.  As documented in 'Cmd.ControlTrack.cmdValEdit', a
 track is only edited in normalized mode if it's inferred to be normalized.
 
 #### tempo track
@@ -171,7 +170,7 @@ tracks, starting at some time and ending at some other time.  At the lowest
 level, that's all they are, but of course cmds establish some conventional
 meanings for them.  The most frequently used is the insert selection, which
 corresponds to the "edit point selection" found in most programs, but there are
-others, configured and documented in 'App.Config.insert_selnum'.
+others, configured and documented in 'App.Config.insertSelnum'.
 
 Selections can have zero duration, at which point they're called "point
 selections" and in the case of the insert selection, some cmds may behave
@@ -189,7 +188,7 @@ A 'Cmd.TimeStep.TimeStep' describes a time interval, some of which are in terms
 of ruler mark ranks.  Utilities in 'Cmd.Ruler.RulerUtil' can create and modify
 rulers with appropriately spaced marks, which cause the various timesteps to
 correspond to whole notes, quarter notes, etc.  The short form of a TimeStep as
-emitted by 'Cmd.TimeStep.show_time_step' uses mnemonics like `w`, `h` and `q`,
+emitted by 'Cmd.TimeStep.showTimeStep' uses mnemonics like `w`, `h` and `q`,
 and in European meters these generally correspond to whole, half, and quarter
 notes, but not necessarily exactly, as documented in 'Cmd.Ruler.Meter'.
 
@@ -199,7 +198,7 @@ notes, but not necessarily exactly, as documented in 'Cmd.Ruler.Meter'.
 vi's modes.  Basically, each mode enables different editing oriented cmds.
 
 The current edit mode is displayed in the edit box, above the ruler.  The
-mapping is in 'Cmd.Internal.sync_edit_box', but basically a color means you're
+mapping is in 'Cmd.Internal.syncEditBox', but basically a color means you're
 in some edit mode, and gray means you're in command mode.
 
 The precise effect of each edit mode depends on the track:
@@ -279,7 +278,7 @@ derivation level](derivation.md.html#scales).
 Instruments have some presence at the [derivation
 level](derivation.md.html#instruments), and most of their complication is at
 the [performance level](instruments.md.html).  But they can also bring Cmds
-into scope, via 'Cmd.Cmd.inst_cmds'.  These cmds are only in scope on note
+into scope, via 'Cmd.Cmd.instCmds'.  These cmds are only in scope on note
 tracks, and there are utilities for their definition in
 'Cmd.Instrument.CUtil'.  Generally they do things like special input keys for
 drum maps.
@@ -293,4 +292,4 @@ you'll have to look at the instrument's source to know what they are.
 Since Karya doesn't host VSTs or record audio, you'll need a DAW to do those
 things.  Apparently the only way to do this is MTC, which sends a continuous
 stream of SMPTE time frames.  Karya can also use MMC to set the play head
-position.  See 'Cmd.Cmd.state_sync' for how to set this up on the Karya end.
+position.  See 'Cmd.Cmd.stateSync' for how to set this up on the Karya end.

@@ -11,7 +11,7 @@ everything else that's needed by the performer.
 ## Derivation
 
 Derivation starts from a root block.  You can derive from any block, but for
-convenience one block is marked as the root with 'Ui.Ui.config_root', and
+convenience one block is marked as the root with 'Ui.Ui.configRoot', and
 derivation normally starts from there.  The eventual output of derivation is a
 stream of 'Derive.Score.Event's.
 
@@ -106,8 +106,8 @@ pitch signal will replace the default unnamed pitch signal in scope, unless you
 give a `#name`.  There is no facility for combining pitch tracks as there is
 for control tracks.  Relative pitch signals are instead implemented by a
 control signal that represents chromatic or diatonic transposition.  What those
-are depends on the scale, but the defaults are 'Derive.Score.c_chromatic',
-'Derive.Score.c_diatonic' and 'Derive.Score.c_hz'.  As with control tracks, you
+are depends on the scale, but the defaults are 'Derive.Score.cChromatic',
+'Derive.Score.cDiatonic' and 'Derive.Score.cHz'.  As with control tracks, you
 can append a [transformer pipeline](#expression-pipeline).  Pitch tracks are
 highly related to [scales](#scales).
 
@@ -116,7 +116,7 @@ highly related to [scales](#scales).
 Control tracks look like `control`, `add control` or `%`.  If a control with
 the same name is already in scope, the new track will be merged with it.
 The default merge depends on the signal: additive for controls which are
-'Derive.Controls.is_additive' and multiplicative for the rest.  There's also a
+'Derive.Controls.isAdditive' and multiplicative for the rest.  There's also a
 `default-merge` call you can use to configure that locally.
 
 This behaviour can be changed with a leading "operator", e.g.  `set c` will
@@ -146,8 +146,8 @@ warp signal in scope.  Normally a single tempo track will have scope over all
 the tracks in a block, but it's also possible to have multiple tempo tracks.
 
 The optional word can be `abs` or `hybrid`.  `abs` is implemented by
-'Derive.Tempo.with_absolute', and `hybrid` is implemented by
-'Derive.Tempo.with_hybrid'.
+'Derive.Tempo.withAbsolute', and `hybrid` is implemented by
+'Derive.Tempo.withHybrid'.
 
 ### Slicing and inversion
 
@@ -477,7 +477,7 @@ A note parent is a note call that effectively takes other notes as arguments.
 This happens when a note track is the child of another note track.  Thanks to
 [slicing and inversion](slicing-inverting.md.html), a call on the parent track
 can then extract the events below it, and may do with them what it will.  What
-many do, courtesy of 'Derive.Call.Sub.sub_events', is evaluate them as little
+many do, courtesy of 'Derive.Call.Sub.subEvents', is evaluate them as little
 derivers and then manipulate them as the call sees fit.  The result is much
 like a transformer in that the call has opaque derivers to manipulate, but is
 more flexible since each sub-note becomes a separate deriver, and their
@@ -491,7 +491,7 @@ arguments in unevaluated form.  So one could evaluate sub-events in its own
 idiosyncratic way, thus implementing a kind of sub-notation.
 
 A note parent is just a generator that happens to call
-'Derive.Call.Sub.sub_events', even if it seems somewhat transformer-like.  In
+'Derive.Call.Sub.subEvents', even if it seems somewhat transformer-like.  In
 fact, some generators may check for the existence of sub events and either
 generate or transform children accordingly.
 
@@ -509,7 +509,7 @@ level.  I actually tried to make them into normal nested function calls once
 and it was all kinds of inconvenient.
 
 Gory details are in 'Derive.Eval', and evaluation is implemented by
-'Derive.Eval.apply_toplevel'.
+'Derive.Eval.applyToplevel'.
 
 ### call docs
 
@@ -563,17 +563,17 @@ ends on the beat), or a decay section.
 But some calls do have a duration.  For example, a block's duration is defined
 by the length of its ruler.  Normally a block call will stretch its contents to
 fit its event, but you can also ask for the CallDuration to stretch the event
-to the block.  This operation is bound to 'Cmd.Edit.cmd_set_call_duration', and
+to the block.  This operation is bound to 'Cmd.Edit.cmdSetCallDuration', and
 it's useful when callee blocks are in the same time scale as the caller.
 If you are doing that kind of thing, 'Cmd.Repl.LRuler.extract' is useful to
 synchronize the ruler of the caller block with those of its callees.
 
 On the subject of block calls, you can also explicitly set a block's
-CallDuration via the bounds ruler: 'Ui.Ruler.set_bounds'.
-'Cmd.Repl.LRuler.set_start' and 'Cmd.Repl.LRuler.set_end' will set start and
+CallDuration via the bounds ruler: 'Ui.Ruler.setBounds'.
+'Cmd.Repl.LRuler.setStart' and 'Cmd.Repl.LRuler.setEnd' will set start and
 end bounds, respectively.  Notes before a start bound will fall before the
 block call, and notes after the end bound will fall after the block call.
-'Ui.Ui.block_logical_bounds' takes this into account, so you should use that
+'Ui.Ui.blockLogicalBounds' takes this into account, so you should use that
 if you want the logical bounds.
 
 The implementation is documented in 'Derive.Deriver.Monad.CallDuration'.

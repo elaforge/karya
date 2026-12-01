@@ -33,7 +33,7 @@ in italics, and it will be bold if the event hasn't been changed.
 
 Block integration is triggered by adding a `<<` as a note transformer.
 It only works if you add it to a block title, because
-'Ui.Block.block_integrated' keeps track of block integration by BlockId.
+'Ui.Block.blockIntegrated' keeps track of block integration by BlockId.
 
 This will automatically create a new block with its contents as seen by the
 transformer.  You can create another block manually with
@@ -68,7 +68,7 @@ original block or track, rather than a lower level view of it.
 Like derive integration, score integration has both block and track variants.
 Unlike derive integration, there's no corresponding call, you directly add
 the "integrated from" annotation to the relevant block or track.
-'Cmd.Repl.LIntegrate.score_block' and 'Cmd.Repl.LIntegrate.score_track' do this
+'Cmd.Repl.LIntegrate.scoreBlock' and 'Cmd.Repl.LIntegrate.scoreTrack' do this
 for the currently selected block or track.  Similar to derive integration,
 score integration dependency is indicated with a greenish status line for a
 block, or a green arrow for a track.

@@ -29,10 +29,10 @@ synth definition is
 ```
 
 After this you can create an instrument bound to the
-'Instrument.InstTypes.Qualified' name `synth-name/` and it will have a
-pitch-bend range of (-12, 12), but no other configuration.  The rest of the
-configuration is opt-in, so the more things you set in there, the more fancy
-things the instrument can do.  Both the synth and patch names should conform to
+'Instrument.InstT.Qualified' name `synth-name/` and it will have a pitch-bend
+range of (-12, 12), but no other configuration.  The rest of the configuration
+is opt-in, so the more things you set in there, the more fancy things the
+instrument can do.  Both the synth and patch names should conform to
 'Ui.Id.valid'.  That's not a technical requirement, but the restriction is good
 for consistency and keeps my options open.
 
@@ -55,7 +55,7 @@ Utilities for generating per-instrument cmds are in 'Cmd.Instrument.CUtil'.
 ### LInst config
 
 The 'Cmd.Repl.LInst' module has utilities to configure per-score instrument
-configuration, which lives in 'Ui.UiConfig.config_allocations'.
+configuration, which lives in 'Ui.UiConfig.configAllocations'.
 
 The most useful functions are 'Cmd.Repl.LInst.list', to show an abbreviated
 version of the current configuration, 'Cmd.Repl.LInst.add' to allocate a new
@@ -68,7 +68,7 @@ At the derive level, an instrument is mostly just a string
 'Derive.ScoreT.Instrument'.  However, a few other bits of instrument config
 apply, as defined by 'Derive.Deriver.Monad.Instrument'.  Specifically, a note
 track with a title `>xyz` will wind up calling
-'Derive.Deriver.Lib.with_instrument' on `>xyz`.  A note track with an empty
+'Derive.Deriver.Lib.withInstrument' on `>xyz`.  A note track with an empty
 instrument name, like `>`, marks the track as a note track but won't alter
 anything.
 
@@ -80,7 +80,7 @@ instrument-specific calls.
 In theory, all the Perform level instrument configuration is specific to a
 backend, and a different backend may expose an entirely different set of
 fields.  However, currently the only backend with non-trivial instrument needs
-is MIDI (lilypond config is in 'Ui.UiConfig.config_lilypond', but it just
+is MIDI (lilypond config is in 'Ui.UiConfig.configLilypond', but it just
 cares about the name to put it on the staff).
 
 Performance specific details are in [performance.md](performance.md.html).

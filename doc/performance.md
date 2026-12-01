@@ -11,7 +11,7 @@ General instrument details are in [instrument.md](instrument.md.html).
 At the derive level, a 'Derive.ScoreT.Instrument' is simply a text string,
 but the first step in performance is to look up all those instruments in the
 [instrument db](#instrument-db), and in the per-score configuration, which is
-'Ui.UiConfig.config_allocations', which maps instruments to
+'Ui.UiConfig.configAllocations', which maps instruments to
 'Perform.Midi.Patch.Config's.
 
 The main feature of the Config is the allocation, which says which Addrs, (MIDI
@@ -24,7 +24,7 @@ The backend-indepndent per-allocation configuration is in
 ### controls
 
 As an example, one of the basic things that most all instruments set is
-'Perform.Midi.Patch.patch_control_map'.  This is just a mapping from
+'Perform.Midi.Patch.patchControlMap'.  This is just a mapping from
 symbolic control names to MIDI CC numbers.  As a special rule, you can always
 name controls like `cc15` or `cc23` and they will be mapped directly to MIDI CC
 numbers, but if the instrument has a control map, you can write names like
@@ -41,7 +41,7 @@ across them to try to keep pitch bend and controls from interfering with each
 other.  Any overlapping notes that are compatible will be merged into the same
 channel.  Compatible means they have the same control signals, compatible pitch
 signals (in parallel 12TET intervals), the same instrument, and the same
-keyswitch, and is implemented by 'Perform.Midi.Perform.can_share_chan'.
+keyswitch, and is implemented by 'Perform.Midi.Perform.canShareChan'.
 
 If a note can't be shared, it will get its own channel.  If all channels are in
 use, it will simply reuse the one that was used longest ago.
@@ -49,7 +49,7 @@ use, it will simply reuse the one that was used longest ago.
 The result is that if you allocate multiple channels, you should be able to
 give notes independent tunings, controls, or keyswitches.  This is especially
 important for scales which are not 12TET, since every note will be retuned
-(unless 'Perform.Midi.Patch.config_scale' is set to the same scale).  But
+(unless 'Perform.Midi.Patch.configScale' is set to the same scale).  But
 if you have more overlapping notes than channels, they will start to share and
 you'll hear artifacts.  This can happen easily if you have an instrument with a
 long decay.
@@ -72,7 +72,7 @@ There are lots of other kinds of configuration, see the haddock for details.
 
 ## lilypond
 
-Per-score lilypond configuration is in 'Ui.UiConfig.config_lilypond'.
+Per-score lilypond configuration is in 'Ui.UiConfig.configLilypond'.
 Unlike MIDI perforance, lilypond "performance" is always initiated manually,
 via the functions in 'Cmd.Repl.LLily'.
 

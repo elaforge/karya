@@ -22,7 +22,7 @@ with `>tr = special-trill`.
 - Ask lower levels to do things, instead of doing them yourself.  And ask them
 using a higher level method, if available.  So e.g. instead of shortening a
 note with postproc, shorten it with `Derive.stretch`.  Or instead of that,
-shorten it by setting 'Derive.Controls.sustain_abs', which the default note
+shorten it by setting 'Derive.Controls.sustainAbs', which the default note
 deriver will pay attention to.  Another example is that `g`, the grace note
 call, applies its generated notes to the `(` call, which should be bound to do
 the appropriate thing, whether that be overlap notes, bend pitch, or emit a
@@ -102,4 +102,4 @@ note's given pitch to a lower pitch at the note's end.
 - Suffix^ for high variant, suffix_ for low variant.  E.g. `tr^` and `tr_`.
 
 - Pitch calls take their "base" pitch (what that is exactly depend on the call)
-as their first argument.  This is assumed by 'Cmd.PitchTrack.modify_note'.
+as their first argument.  This is assumed by 'Cmd.PitchTrack.modifyNote'.

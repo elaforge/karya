@@ -420,7 +420,7 @@ UNSORTED
     - Disallow tscore: section inside ky of standalone tscore.
       . Alternately, parse standalone tscore as ky with a tscore section, not
         tscore with a %ky section.
-      . This could simplify tscore, see doc/tscore-to-ky
+      . This could simplify tscore, see doc/agent/tscore-to-ky
     - Remove App/Repl.hs and protocol for invoking editor.
       . I guess I still use it for :h?  Nope, different.
       . But LSol.edit uses it.  I've never really used that though.
@@ -432,6 +432,23 @@ UNSORTED
     - namespace
     - rootId
     - lilypond
+      . could use record like:
+      . lilypond =
+          { quarter-duration: 1
+          , quantize: 1/8
+          , dotted-rests: true
+          , staves =
+            { inst1:
+              { long: piano
+              , short: pno
+              , code: [some, code]
+              , display: true
+              , add-bass-staff: true
+              }
+            , inst2: { ... }
+            }
+          }
+        . Seems like a bunch of hassle unless I start using lilypond again.
   - text with git save backend:
     . What about using a text format and git?  I could get rid of the libgit2
       bindings and use a checked out repo, using the CLI commands directly.

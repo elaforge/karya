@@ -99,9 +99,9 @@ that.
     Later on, you should configure your specific synthesizers.  There are lots
 of fancy features, but the most basic configuration is synth name and pitch
 bend range.  Copy an existing soft synth, e.g.  'User.Elaforge.Instrument.Fm8',
-and add the new module's `synth` value to 'Local.Instrument.midi_synths'.  The
+and add the new module's `synth` value to 'Local.Instrument.midiSynths'.  The
 simplest configuration is a single patch named
-'Cmd.Instrument.MidiInst.default_patch' which is just "", so the qualified name
+'Cmd.Instrument.MidiInst.defaultPatch' which is just "", so the qualified name
 (used below when you allocate an instrument) will be `synth-name/`.
 
 - If you don't use qwerty, modify 'Local.KeyLayout'.  This is relevant because
@@ -141,11 +141,12 @@ stream `im` rendered audio.  `tools/install-vst` will build and install it
 on OS X.  Technically it builds on linux, but I've never used it there and
 don't know how to install VSTs on linux.  Help me out?
 
-You'll then have to use `LInst.add_play_cache` to configure the MIDI channel
-to talk to the `play_cache` VST on your DAW.
+There is then a special `play-cache` fake instrument whose purpose is to
+configure the MIDI channel to talk to the VST with.  Choose a consistent
+one, and configure it in 'App.StaticConfig.playCache'.
 
 If you want to avoid the MIDI headache entirely, you can set
-`StaticConfig.im_play_direct` via `Local.Config`, and it'll attempt to play
+'App.StaticConfig.imPlayDirect' via `Local.Config`, and it'll attempt to play
 audio itself (via sox at the moment, so have that installed), no `play_cache`
 or DAW needed.
 

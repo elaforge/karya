@@ -202,7 +202,7 @@ all the other notes over to the parent, which would then have a mixture of
 notes on a child note track that are not covered under any event on a parent
 note track, they're extracted out into their own event track and evaluated
 separately.  This is called "orphan extraction" and is implemented by
-'Derive.Slice.slice_orphans'.
+'Derive.Slice.sliceOrphans'.
 
 - If one of the intervening tracks is a note track that also has a call, it
 will in turn insert itself below the inverted call, and this will continue

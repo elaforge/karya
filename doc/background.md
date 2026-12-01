@@ -505,7 +505,7 @@ ad-hoc techniques to mitigate it, such as naming conventions (the realize calls
 are always named `realize-something`), pre-composed sets of realize calls to
 avoid the ordering problem, and a general mechanism for calls to store
 dynamically-typed arguments in a score event:
-'Derive.Call.Post.make_delayed'.[^3] The conventions and library support make
+'Derive.Call.Post.makeDelayed'.[^3] The conventions and library support make
 it easier to write these kinds of ornaments, but they're not eliminating the
 complexity, just making it easier to express.
 

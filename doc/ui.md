@@ -24,7 +24,7 @@ functions in 'Ui.Ui', which is what you should probably do.  The high level
 is defined by what Cmds are available, and it is at this level that UI changes
 have "meaning".  For example, a "K" in the edit box means that kbd entry is
 enabled only because there is a Cmd that notices when kbd entry is enabled
-('Cmd.Internal.sync_edit_box') and calls 'Ui.Ui.set_edit_box'.  This is all
+('Cmd.Internal.syncEditBox') and calls 'Ui.Ui.setEditBox'.  This is all
 to say that most of what is described here are simply the conventions
 established by the default set of Cmds, and if you write your own Cmds or
 override the defaults you can change things arbitrarily.  So you could put
@@ -124,7 +124,7 @@ ID to name it.  Ultimately IDs all turn into lookups on the maps in
 
 Each ID has a namespace and a name component, e.g.  `(bid "namespace/name")` is
 a BlockId.  Each score has a default namespace
-'Ui.UiConfig.config_namespace'.  New IDs get the default namespace, and when
+'Ui.UiConfig.configNamespace'.  New IDs get the default namespace, and when
 writing a block call you normally just write the name, leaving the namespace
 implicit.  The idea is that you should be able to merge two scores together and
 avoid ID clashes.
@@ -132,7 +132,7 @@ avoid ID clashes.
 Identifier naming is more strict than most languages.  Only lowercase letters
 a-z, digits 0-9, period and hyphen are allowed.  IDs also allow \`s so BlockIds
 can embed symbols.  This enforces a lowercase-with-hyphens naming scheme.  The
-exact definition is in 'Derive.Parse.p_identifier'.
+exact definition is in 'Derive.Parse.pIdentifier'.
 
 The intent of the restrictive rules are that they relieve me of the burden of
 remembering a naming scheme (e.g. '.' vs. '-' vs. '_') and leave room for
@@ -166,8 +166,8 @@ combinations of standard calls.  Small expressions can be defined inline in the
 score with the `=` call, e.g. `^down-to = "(g 2 1)`, but this is cumbersome
 if there are a lot of them.
 
-If you set 'Ui.UiConfig.config_ky_file', the tracklang call definitions in
+If you set 'Ui.UiConfig.configKyFile', the tracklang call definitions in
 the file are loaded each time it changes.  Then the built-in calls can focus on
 being flexible if verbose, and rely on local definitions to "instantiate" them
 in a way that makes sense for the specific score.  The syntax is described in
-'Derive.Parse.parse_ky'.
+'Derive.Parse.parseKy'.
