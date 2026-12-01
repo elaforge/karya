@@ -2524,7 +2524,7 @@ synth: im:
     - progress steps seem too small for sampler at least
       . Just make them bigger, or make faust and sampler different?
       . Why did I make them smaller than chunk size anyway?
-    + error in PeakCache:
+    * error in PeakCache:
       . cc 0/27 chunks: im/cache/sketch/21-01-10-cengceng/untitled/b3/cc
         (0.05 cpu / 0.04s)
       . fltk/PeakCache.cc:161 opening

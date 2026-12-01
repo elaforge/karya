@@ -28,9 +28,6 @@ import qualified Data.Text.IO as Text.IO
 import qualified Data.Vector as Vector
 
 import qualified Streaming.Prelude as S
-import qualified System.Directory as Directory
-import qualified System.FilePath as FilePath
-import           System.FilePath ((</>))
 import qualified System.IO as IO
 
 import qualified Util.Control as Control
@@ -370,7 +367,7 @@ watchSubprocesses rootBlockId makeStatus sendStatus procs =
         -- another, I can see its prorgess in the parent.
         | Config._blockId msg /= rootBlockId = pure ()
         | otherwise = case makeStatus msg of
-            ImStatus status -> sendStatus =<< resolveWaveformLinks status
+            ImStatus status -> sendStatus status
             ImWarn msg -> Log.write msg
             ImFail msg -> Log.write msg
             ImNothing -> pure ()
@@ -518,54 +515,6 @@ chunkRatios toScore start end n = do
         (fromIntegral Config.chunkSeconds / fromIntegral n)
             / ScoreTime.toDouble (end - start)
     bps = Lists.rangeEnd start end ((end - start) / fromIntegral n)
-
--- | Resolve symlinks in 'Track._filename's.  The PeakCache uses the filename
--- as a key, so I can get false hits if I use the symlinks, which all look like
--- 000.wav.
---
--- I don't do this in 'makeStatus' because that would put the whole thing into
--- IO.
-resolveWaveformLinks :: Msg.DeriveStatus -> IO Msg.DeriveStatus
-resolveWaveformLinks (Msg.ImStatus blockId trackIds
-        (Msg.ImWaveformsCompleted waveforms)) = do
-
-    -- resolved <- mapM (Directory.getSymbolicLinkTarget . Track._filename)
-    --     waveforms
-    -- when (any (not . ("checkpoint/" `List.isPrefixOf`)) resolved) $ do
-    --     Log.error $ "bad symlink in: " <> pretty
-    --         (zip (map Track._filename waveforms) resolved)
-    --     let dir = FilePath.takeDirectory $ Track._filename (head waveforms)
-    --     Process.callProcess "ls" ["-l", dir]
-
-    fns <- mapM (resolveLink . Track._filename) waveforms
-    -- I got a directory in there once and don't know why...
-    when (any (not . (".wav" `List.isSuffixOf`)) fns) $ do
-        Log.error $ "waveforms resolved to non-wav: "
-            <> pretty (zip (map Track._filename waveforms) fns)
-        fns2 <- mapM (resolveLink . Track._filename) waveforms
-        Log.error $ "tried again:"
-            <> pretty (zip (map Track._filename waveforms) fns2)
-
-    pure $ Msg.ImStatus blockId trackIds $ Msg.ImWaveformsCompleted
-        [wave { Track._filename = fn } | (fn, wave) <- zip fns waveforms]
-resolveWaveformLinks status = pure status
-
-resolveLink :: FilePath -> IO FilePath
-resolveLink fname = do
-    dest <- Directory.getSymbolicLinkTarget fname
-    dest <- if "checkpoint/" `List.isPrefixOf` dest
-            && ".wav" `List.isSuffixOf` dest
-        then pure dest
-        else do
-            dest2 <- Directory.getSymbolicLinkTarget fname
-            Log.error $ "bad symlink: " <> showt fname <> " -> " <> showt dest
-                <> ", next time: " <> showt dest2
-            pure dest2
-    pure $ FilePath.takeDirectory fname </> dest
-
--- resolveLink :: FilePath -> IO FilePath
--- resolveLink fname =
---     (FilePath.takeDirectory fname </>) <$> Directory.getSymbolicLinkTarget fname
 
 realToScore :: Transport.InverseTempoFunction -> BlockId -> Set TrackId
     -> RealTime -> Maybe ScoreTime

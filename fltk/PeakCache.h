@@ -26,7 +26,7 @@
 // MixedEntry, then ask MixedEntry for peaks at your zoom.
 //
 // MixedEntry *mixed = new MixedEntry(start);
-// mixed->add(PeakCache::get()->load(params));
+// if (auto entry = PeakCache::get()->load(params)) mixed->add(entry);
 // std::shared_ptr<std::vector<float>> peaks = mixed->at_zoom(zoom.factor);
 // ScoreTime chunk_start = mixed->start;
 class PeakCache {
@@ -118,7 +118,8 @@ public:
 
     // Load the file and downsample its peaks.  Use a cached Entry if one is
     // still alive.  The returned Entry will stay alive at least until the next
-    // 'gc'.
+    // 'gc'.  params.filename may be a symlink, which is resolved.  Return
+    // nullptr if the file can't be loaded, and don't cache the failure.
     std::shared_ptr<const Entry> load(const Params &params);
 
     // Remove cache entries which are only kept alive by gc_roots, and

@@ -365,7 +365,9 @@ EventTrack::set_waveform(int chunknum, const PeakCache::Params &params)
             body.peak_entries[chunknum].reset(
                 new PeakCache::MixedEntry(params.start));
         }
-        body.peak_entries[chunknum]->add(PeakCache::get()->load(params));
+        // If it failed, PeakCache will have logged why.
+        if (auto entry = PeakCache::get()->load(params))
+            body.peak_entries[chunknum]->add(entry);
     }
     float new_peak = get_max_peak(body.peak_entries);
     if (new_peak != body.max_peak)

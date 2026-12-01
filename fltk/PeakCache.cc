@@ -148,22 +148,22 @@ period_at(const std::vector<double> &ratios, Wav::Frames frame,
 // Originally I returned the vector directly and relied on return value
 // optimization, but there was still a copy.  unique_ptr didn't believe that
 // I wasn't making a copy either, so raw pointer given to Entry is it.
+// Return nullptr if the file couldn't be read.
 static std::vector<float> *
 read_file(const std::string &filename, const std::vector<double> &ratios)
 {
-    std::vector<float> *peaks = new std::vector<float>();
     std::unique_ptr<Wav> wav(new Wav(filename.c_str(), 0));
-
     if (wav->error()) {
         // TODO should be LOG
         DEBUG("opening " << filename << ": " << wav->error());
-        return peaks;
+        return nullptr;
     } else if (wav->srate() != sampling_rate) {
         DEBUG(filename << ": expected srate of " << sampling_rate << ", got "
             << wav->srate());
-        return peaks;
+        return nullptr;
     }
 
+    std::vector<float> *peaks = new std::vector<float>();
     std::vector<float> buffer(read_buffer_frames * wav->channels());
     Wav::Frames frame = 0;
     Wav::Frames frames_left = 0;
@@ -298,6 +298,8 @@ read_cache(const char *filename, size_t ratios_hash)
 }
 
 
+// Return nullptr if the file couldn't be read.  A failure isn't cached, so
+// the next load will try again.
 static std::vector<float> *
 cached_load(const std::string &filename, const std::vector<double> &ratios)
 {
@@ -307,14 +309,27 @@ cached_load(const std::string &filename, const std::vector<double> &ratios)
     if (peaks)
         return peaks;
     peaks = read_file(filename, ratios);
-    write_cache(cache_filename.c_str(), *peaks, ratios_hash);
+    if (peaks)
+        write_cache(cache_filename.c_str(), *peaks, ratios_hash);
     return peaks;
 }
 
 
 std::shared_ptr<const PeakCache::Entry>
-PeakCache::load(const Params &params)
+PeakCache::load(const Params &unresolved)
 {
+    // The filename is a symlink like 000.wav, which each render replaces.
+    // Its target is named by a hash of its contents, so it can be the cache
+    // key, and it can't change underneath the .peaks file.
+    char *path = realpath(unresolved.filename.c_str(), nullptr);
+    if (!path) {
+        DEBUG("resolving '" << unresolved.filename << "': "
+            << strerror(errno));
+        return nullptr;
+    }
+    const Params params(path, unresolved.start, unresolved.ratios);
+    free(path);
+
     auto found = this->cache.find(params);
     std::shared_ptr<Entry> entry;
     if (found != cache.end()) {
@@ -327,6 +342,8 @@ PeakCache::load(const Params &params)
 
         auto start = std::chrono::steady_clock::now();
         std::vector<float> *peaks = cached_load(params.filename, params.ratios);
+        if (!peaks)
+            return nullptr;
         entry.reset(new PeakCache::Entry(params.start, peaks));
 
         if (print_metrics) {
