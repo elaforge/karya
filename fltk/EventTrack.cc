@@ -784,7 +784,9 @@ EventTrack::Body::draw_event_boxes(
         if (ranks[i])
             continue;
         const Event &event = events[i];
-        int height = this->zoom.to_pixels(event.duration);
+        // Not to_pixels(duration), see 'Zoom::to_pixels'.
+        int height = zoom.to_pixels(event.start + event.duration)
+            - zoom.to_pixels(event.start);
         // If this event touches the next one, make its box one pixel short,
         // so it's clearer which direction it's facing.
         if (height > 0) {

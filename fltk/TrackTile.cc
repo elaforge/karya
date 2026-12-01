@@ -116,7 +116,7 @@ TrackTile::floating_open(int tracknum, ScoreTime pos, const char *text,
         width = w();
     } else {
         this->floating_on_skeleton = false;
-        ypos = this->zoom.to_pixels(pos - zoom.offset);
+        ypos = this->zoom.to_scrolled_pixels(pos);
         ypos = std::max(0, std::min(h(), ypos));
         xpos = tracks() == 0 ? x() : track_at(tracknum)->x();
         // The OS will make sure the window doesn't go off the right edge.

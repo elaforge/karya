@@ -119,10 +119,9 @@ RulerOverlay::draw(const IRect &box, const Zoom &zoom, const IRect &clip)
         return;
 
     util::timing(2, "RulerOverlay::draw-start");
-    ScoreTime start = zoom.to_time(clip.y - box.y);
+    // Only for culling, so it doesn't need to be exact.
+    ScoreTime start = zoom.offset + zoom.to_time(clip.y - box.y);
     ScoreTime end = start + zoom.to_time(clip.h);
-    start = start + zoom.offset;
-    end = end + zoom.offset;
 
     // Later marklists will draw over earlier ones.
     for (auto &mlist : config.marklists) {
@@ -134,7 +133,7 @@ RulerOverlay::draw(const IRect &box, const Zoom &zoom, const IRect &clip)
         else
             m = rewind_to_prev_visible(mlist->marks, m, zoom.factor);
         for (; m < marks_end; m++) {
-            int offset = box.y + zoom.to_pixels(m->pos - zoom.offset);
+            int offset = box.y + zoom.to_scrolled_pixels(m->pos);
             bool drew_text = draw_mark(
                 box, zoom, m->pos == ScoreTime(0), offset, m->mark);
             // There probably isn't any ruler text this tall.

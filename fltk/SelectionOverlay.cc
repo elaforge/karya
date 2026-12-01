@@ -61,14 +61,10 @@ SelectionOverlay::draw(
         for (const Selection &sel : sels) {
             if (sel.empty())
                 continue;
-            // Due to what I assume is rounding, the selection sometimes winds
-            // up one pixel short on either the top or bottom.  A conservative
-            // floor() / ceil() instead of round() makes it more consistent,
-            // but now it sometimes winds up a pixel above the arrow.  I can't
-            // be bothered to figure it out right now. TODO
-            int start = track_start
-                + floor(zoom.to_pixels_d(sel.low() - zoom.offset));
-            int height = ceil(zoom.to_pixels_d(sel.high() - sel.low()));
+            // Round absolute times, so the edges land on the same pixels as
+            // the event triggers at those times.
+            int start = track_start + zoom.to_scrolled_pixels(sel.low());
+            int height = zoom.to_pixels(sel.high()) - zoom.to_pixels(sel.low());
             height = std::max(height, selection_min_size);
 
             IRect sel_rect = IRect(x, start, w, height).intersect(
@@ -86,7 +82,7 @@ SelectionOverlay::draw(
 
             // Darken the the cur pos a bit, and make it non-transparent.
             fl_color(sel.color.brightness(0.5).fl());
-            int cur = track_start + zoom.to_pixels(sel.cur - zoom.offset);
+            int cur = track_start + zoom.to_scrolled_pixels(sel.cur);
             fl_line(x + 2, cur, x + w - 2, cur);
             draw_arrow(x, cur, sel);
             util::timing(2, "SelectionOverlay::draw-selection");

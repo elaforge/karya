@@ -24,17 +24,27 @@ struct Zoom {
     }
     bool operator!=(const Zoom &o) const { return !(*this == o); }
 
-    // How many pixels is the given pos at, at this zoom?  This doesn't take
-    // the zoom offset into account, so you'll have to subtract that from 'pos'
-    // if you want a scroll position.
+    // Pixel position of pos in absolute track coordinates, i.e. relative to
+    // ScoreTime(0).  Pixel positions should all round through this, and do
+    // arithmetic only on the rounded pixels, never round a difference of
+    // times.  Otherwise, the same pos can land on different pixels depending
+    // on what it was relative to, e.g. the scroll offset.
     int to_pixels(const ScoreTime pos) const {
         double scaled = to_pixels_d(pos);
         // A ScoreTime is not guaranteed to fit in an int.
         return int(round(std::max(double(-max_pixels),
                                   std::min(double(max_pixels), scaled))));
     }
+    // Unrounded, for drawing that wants fractional pixels.  Like 'to_pixels',
+    // pos should be absolute, not a difference.
     double to_pixels_d(const ScoreTime pos) const {
         return pos.scale(this->factor);
+    }
+    // Pixel position of pos in the scrolled view.  This is the absolute pixel
+    // minus the absolute pixel of the scroll offset, so scrolling is always
+    // a whole pixel shift of the same absolute positions.
+    int to_scrolled_pixels(const ScoreTime pos) const {
+        return to_pixels(pos) - to_pixels(offset);
     }
 
     // Given the current zoom, this many pixels corresponds to how much
