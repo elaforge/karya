@@ -12,8 +12,13 @@
 
 
 // This class assumes it has only one child, which will typically be larger
-// than its parent.  On the first draw, the child will be cached in an image,
-// and subsequent draws will reuse that image, until explicitly invalidated.
+// than its parent.  The child is drawn into an image, which subsequent draws
+// reuse, until explicitly invalidated.
+//
+// Only a tile of the child around the visible area is cached, because caching
+// the whole child is slow when it gets large, e.g. a track at high zoom.
+// Scrolling within the tile just redraws the image, scrolling out of it
+// draws a new tile around the new visible area.
 class CachedScroll : public Fl_Group {
 public:
     CachedScroll(int x, int y, int w, int h) :
@@ -34,12 +39,14 @@ protected:
     void draw() override;
 
 private:
-    void redraw();
+    void redraw_tile(int top);
     bool valid;
     IPoint offset;
     IPoint prev_offset;
     Color bg;
     std::unique_ptr<Fl_RGB_Image> image;
+    // The part of the child that 'image' has, in child coordinates.
+    IRect tile;
 };
 
 /*

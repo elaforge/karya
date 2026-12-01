@@ -4901,7 +4901,7 @@ performance:
       . -I0 to turn off idle GC.  But it's designed to be good for interactive
         use, and maybe I do pause for >.3s.  Or turn it up to 1sec?
   fltk:
-    - tile based rendering so highly zoomed in goes back to being fast
+    * tile based rendering so highly zoomed in goes back to being fast
       . Check out how ardour does it: https://ardour.org/canvas.html
         . ardour/libs/canvas
         . How does it do scrolling?  If it's just that it draws fast enough,
@@ -4977,7 +4977,7 @@ performance:
         0.0064 EventTrack::draw_waveforms
         0.0092 EventTrack::ruler_overlay
         0.0253 EventTrack::selection_overlay
-    - cache fl_draw
+    / cache fl_draw
       (int rotate, char *text)
       . Actually, cache the whole symbol.
       . Also cache measurements: draw(string, Style) measure(string, Style)
