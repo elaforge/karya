@@ -6,18 +6,18 @@
 
 #include "types.h"
 
-// You divide by factor to go from ScoreTime -> pixels, so it can't be 0.
-#define MINIMUM_FACTOR .0001
-
 struct Zoom {
     // ScoreTime are bigger than ints, so they have to be clipped.  If they
     // are clipped to INT_MIN/INT_MAX, overflow happens easily when they have
     // pixel offsets added to them.  So make it something with plenty of room
     // but still probably bigger than your monitor.
-    enum { max_pixels = INT_MAX / 2 };
+    static constexpr int max_pixels = INT_MAX / 2;
+    // You divide by factor to go from ScoreTime -> pixels, so it can't be 0.
+    static constexpr double minimum_factor = 0.0001;
+
     Zoom() : offset(0), factor(1) {}
     Zoom(ScoreTime offset, double factor) :
-        offset(offset), factor(std::max(MINIMUM_FACTOR, factor))
+        offset(offset), factor(std::max(minimum_factor, factor))
     {}
     bool operator==(const Zoom &o) const {
         return offset == o.offset && factor == o.factor;
@@ -68,5 +68,3 @@ operator<<(std::ostream &os, const Zoom &z)
 {
     return os << "Zoom(" << z.offset << ", " << z.factor << ")";
 }
-
-#undef MINIMUM_FACTOR

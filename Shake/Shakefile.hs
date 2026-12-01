@@ -810,7 +810,7 @@ configure = do
                 _ -> []
             , ["-Wall"]
             -- I'd like to turn on -Wold-style-cast, but faust uses it a lot
-            , ["-std=c++11"]
+            , [stdCpp]
             , ["-fPIC"] -- necessary for ghci loading to work in 7.8
             -- Turn on Effective C++ warnings, which includes uninitialized
             -- variables.  Unfortunately it's very noisy with lots of false
@@ -846,6 +846,9 @@ configure = do
             }
     run cmd args = strip <$> Process.readProcess cmd args ""
     frameworks = concatMap (\f -> ["-framework", f])
+
+stdCpp :: String
+stdCpp = "-std=c++17"
 
 configureFltk :: FilePath -> IO (String, [Flag], [Flag])
 configureFltk fltkConfig = do
@@ -1950,7 +1953,7 @@ hsc2hs config hs hsc =
     , concat
         [ ["hsc2hs", "-I" ++ ghcLib config </> "include"]
         -- Otherwise g++ complains about the offsetof macro hsc2hs uses.
-        , words "-c c++ --cflag -Wno-invalid-offsetof --cflag -std=c++11"
+        , words "-c c++ --cflag -Wno-invalid-offsetof --cflag" ++ [stdCpp]
         -- hsc2hs comes from nix, so it does the nix magic, so
         -- cIncludeUnwrapped is not necessary.
         , cInclude flags ++ C.libCompile (_libfltk (cLibs config))

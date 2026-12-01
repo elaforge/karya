@@ -226,8 +226,6 @@ private:
         body_scroll.invalidate();
     }
 
-    std::unique_ptr<Fl_RGB_Image> draw_cache;
-
     // Even though the title_input is inside the EventTrack object, the widget
     // is the child of and managed (size and position) by the TrackTile.
     WrappedInput title_input;
