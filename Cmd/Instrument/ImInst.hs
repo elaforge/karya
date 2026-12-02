@@ -118,8 +118,8 @@ nnRange (bottom, top) =
     environ EnvKey.instrumentBottom bottom
     . environ EnvKey.instrumentTop top
 
--- | Adapt a 'Thru.ThruFunction' to 'Cmd.ThruFunction'.
-thru :: Thru.ThruFunction -> Code
+-- | Adapt a 'Thru.ImThru' to 'Cmd.ThruFunction'.
+thru :: Thru.ImThru -> Code
 thru thruF = MidiInst.thru convert
     where
     convert scale attrs input = do

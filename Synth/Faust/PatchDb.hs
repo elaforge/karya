@@ -111,7 +111,7 @@ thruCode = ImInst.thru . thruFunction
 -- imThruFunction :: Map Pitch.NoteNumber FilePath -> CUtil.Thru
 -- imThruFunction = CUtil.ImThru . thruFunction
 
-thruFunction :: Map Pitch.NoteNumber FilePath -> Thru.ThruFunction
+thruFunction :: Map Pitch.NoteNumber FilePath -> Thru.ImThru
 thruFunction pitchToSample = fmap Thru.Plays . mapM note
     where
     note (Thru.Note { _pitch = pitch }) =

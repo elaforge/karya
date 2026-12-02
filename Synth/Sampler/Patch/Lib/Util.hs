@@ -254,7 +254,7 @@ imThruFunction :: FilePath -> (Note.Note -> Patch.ConvertM Sample.Sample)
 imThruFunction dir = CUtil.ImThru . thruFunction dir
 
 thruFunction :: FilePath -> (Note.Note -> Patch.ConvertM Sample.Sample)
-    -> Thru.ThruFunction
+    -> Thru.ImThru
 thruFunction sampleDir convert = fmap Thru.Plays . mapM note
     where
     note (Thru.Note pitch velocity attrs offset) = do

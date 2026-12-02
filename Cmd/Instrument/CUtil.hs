@@ -112,7 +112,7 @@ strokesToCalls strokes =
 -- patch type.  It's just that due to history and wanting to avoid duplicated
 -- code, the Cmd and Derive code in here doesn't care about MIDI vs. im...
 -- except for thru.
-data Thru = MidiThru | ImThru Thru.ThruFunction | NoThru
+data Thru = MidiThru | ImThru Thru.ImThru | NoThru
     -- WRT ImThru, I can't just delegate to MidiThru.cmdMidiThru because it
     -- doesn't know about the attrs, since it uses
     -- Cmd.getInstrumentAttributes.
@@ -145,9 +145,9 @@ insertExpr thru noteEntryMap = handler $ \msg -> do
             case thru of
                 NoThru -> pure ()
                 MidiThru -> exprMidiThru kstate expr
-                ImThru thruF -> case kstate of
+                ImThru imThru -> case kstate of
                     UiMsg.KeyDown ->
-                        mapM_ Cmd.writeThru =<< exprImThru thruF expr
+                        mapM_ Cmd.writeThru =<< exprImThru imThru expr
                     _ -> pure ()
             case kstate of
                 UiMsg.KeyDown -> keydown expr
@@ -176,10 +176,10 @@ mergeKbdEntry val = \case
     Cmd.WithoutOctave m -> Cmd.WithoutOctave $ Map.union m empty
     where empty = const val <$> PhysicalKey.pitchMap
 
-exprImThru :: Cmd.M m => Thru.ThruFunction -> DeriveT.Expr -> m [Cmd.Thru]
-exprImThru thruF expr = do
+exprImThru :: Cmd.M m => Thru.ImThru -> DeriveT.Expr -> m [Cmd.Thru]
+exprImThru imThru expr = do
     notes <- evalThruNotes expr
-    msg <- Cmd.requireRight ("thru_f: "<>) $ thruF notes
+    msg <- Cmd.requireRight ("imThru: "<>) $ imThru notes
     pure [Cmd.ImThru msg]
 
 evalThruNotes :: Cmd.M m => DeriveT.Expr -> m [Thru.Note]

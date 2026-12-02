@@ -5,14 +5,14 @@
 -- | This has the protocol to talk to a running play_cache and tell it to play
 -- samples in realtime.  This is for the audio preview aka "MIDI thru" feature
 -- for im.  Since each im patch may respond in its own way to a Note, this
--- relies on the patch itself exporting a 'ThruFunction' to find the
+-- relies on the patch itself exporting a 'ImThru' to find the
 -- appropriate sample.
 --
 -- This used to use OSC, but it turned out OSC wasn't really getting me
 -- anything, and its restrictions were troublesome, so now it's a custom
 -- format as emitted by 'serialize'.
 module Synth.Shared.Thru (
-    ThruFunction, Note(..)
+    ImThru, Note(..)
     , Message(..), Play(..)
     , send
 ) where
@@ -29,7 +29,7 @@ import           Global
 
 -- | This is a specialized version of 'Cmd.Cmd.ThruFunction'.  Being more
 -- specialized means I don't have to directly depend on "Cmd.Cmd" from here.
-type ThruFunction = [Note] -> Either Error Message
+type ImThru = [Note] -> Either Error Message
 
 data Message = Plays [Play] | Stop
     deriving (Show)
