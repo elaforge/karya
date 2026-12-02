@@ -259,7 +259,8 @@ formatDiagnostic mbFilename (Diagnostic mbLine position length_ msg) =
     case position of
         Nothing -> Texts.join2 ": " filename msg
         Just (row, column) -> Text.intercalate "\n" $
-            Text.intercalate ":" [filename, showt row, showt column, msg]
+            Text.intercalate ":" [filename, showt row, showt column]
+                <> ": " <> msg
             : maybe [] (formatLine row column) mbLine
     where
     filename = maybe "<unknown>" txt mbFilename
