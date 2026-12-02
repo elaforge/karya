@@ -8,8 +8,6 @@
 
 #include "patch_c.h"
 
-#include "build/faust_all.cc"
-
 #include "fltk/util.h"
 
 
@@ -18,9 +16,7 @@ extern "C" {
 int
 faust_patches(const Patch ***patches)
 {
-    // These variables come from the faust_all.cc include above.
-    *patches = all_patches;
-    return all_patches_count;
+    return faust_all_patches(patches);
 }
 
 int

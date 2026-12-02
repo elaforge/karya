@@ -25,9 +25,8 @@ import qualified Data.Map as Map
 import           Data.Map (Map)
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
-import qualified Data.Text as Text
 import           Data.Text (Text)
-import qualified Data.Text.IO as Text.IO
+import qualified Data.Text as Text
 
 import qualified Development.Shake as Shake
 import           Development.Shake (need, (%>), (&?>), (?==), (?>))
@@ -445,7 +444,7 @@ cppInImports = Set.fromList
 -- | Generated src files.
 generatedSrc :: HsDeps.Generated
 generatedSrc = HsDeps.Generated
-    { _generatedHs = Set.fromList [generatedKorvais, generatedFaustAll]
+    { _generatedHs = Set.fromList [generatedKorvais]
     , _generatedExtensions = [".hsc", ".chs"]
     }
 
@@ -466,7 +465,8 @@ hsToCc = Map.fromList $
     , ("LogView/LogViewC.hsc", ["LogView/interface.cc"])
     , ("Instrument/BrowserC.hsc", ["Instrument/interface.cc"])
     , ("Util/Fltk.hs", ["Util/fltk_interface.cc"])
-    , ("Synth/Faust/PatchC.hs", map ("Synth/Faust"</>) ["patch_c.cc"])
+    , ("Synth/Faust/PatchC.hs",
+        map ("Synth/Faust"</>) ["patch_c.cc"] ++ [generatedFaustAll])
     , ("Util/VectorC.hs", ["Util/vectorc.cc"])
     ] ++ map (, ["Ui/c_interface.cc"]) cInterface
     where
@@ -1455,8 +1455,9 @@ buildHs config rtsFlags libs hs fn = do
     -- hsconfig.h, but it's cheap to generate so lets always do it.
     need [hsconfigPath config]
     srcs <- HsDeps.transitiveImportsOf generatedSrc (cppFlags config) hs
-    let ccs = List.nub $
-            concat [Map.findWithDefault [] src hsToCc | src <- srcs]
+    generatedCcs <- concat <$> mapM hsToGeneratedCc srcs
+    let ccs = List.nub $ generatedCcs
+            ++ concat [Map.findWithDefault [] src hsToCc | src <- srcs]
         objs = List.nub (map (srcToObj config) (ccs ++ srcs)) ++ libs
     logDeps config "build" fn objs
     Util.cmdline $ linkHs config rtsFlags fn hs objs
@@ -1582,7 +1583,7 @@ faustCppDir :: FilePath
 faustCppDir = build </> "faust-cpp"
 
 faustRules :: Shake.Rules ()
-faustRules = faustRule *> faustCppRule *> faustAllRule
+faustRules = faustRule *> faustCppRule *> faustPatchRule *> faustAllRule
 
 faustCppRule :: Shake.Rules ()
 faustCppRule = faustCppDir </> "*.dsp" %> \output -> do
@@ -1598,29 +1599,15 @@ faustCppRule = faustCppDir </> "*.dsp" %> \output -> do
         , ["cpphs", "--noline", "-O" <> output, input]
         )
 
+-- | Faust doesn't generate a header, so its output goes in a .h, which is
+-- included by the .cc from 'faustPatchRule'.
 faustRule :: Shake.Rules ()
-faustRule = faustSrcDir </> "*.cc" %> \output -> do
-    -- build/faust/x.cc -> build/faust-cpp/x.dsp
+faustRule = faustSrcDir </> "*.h" %> \output -> do
+    -- build/faust/x.h -> build/faust-cpp/x.dsp
     let input = faustCppDir </> nameExt output ".dsp"
     need [input]
     Util.cmdline $ faustCmdline input output
-    -- Newer faust includes min_i and max_i functions, which means I can't
-    -- include them.  So comment them out in the files and include in
-    -- 'faustAll'.
-    liftIO $ modifyFile output $
-        commentOut ("static inline int " `Text.isPrefixOf`)
     Util.system "tools/clear_faust" [dspToName input]
-
-modifyFile :: FilePath -> (Text -> Text) -> IO ()
-modifyFile fname modify =
-    Text.IO.writeFile fname . modify =<< Text.IO.readFile fname
-
-commentOut :: (Text -> Bool) -> Text -> Text
-commentOut unwanted = Text.unlines . map comment . Text.lines
-    where
-    comment line
-        | unwanted line = "// " <> line
-        | otherwise = line
 
 faustCmdline :: FilePath -> FilePath -> Util.Cmdline
 faustCmdline input output =
@@ -1633,6 +1620,57 @@ faustCmdline input output =
       ]
     )
 
+-- | Wrap faust's output in a function to make a Patch, so it can be compiled
+-- by itself, and 'faustAll' can refer to it.
+faustPatchRule :: Shake.Rules ()
+faustPatchRule = faustSrcDir </> "*.cc" %> \output -> do
+    -- 'ccORule' will look for includes, so it has to exist by then.
+    need [FilePath.replaceExtension output "h"]
+    Shake.writeFileChanged output $
+        Text.unpack $ faustPatch $ Text.pack $ FilePath.dropExtension $
+            FilePath.takeFileName output
+
+faustPatch :: Text -> Text
+faustPatch name = Text.unlines $ concat
+    -- For some reason faust assumes these are global.
+    [ [ "#include <algorithm>"
+      -- Even though it's a GCC pragma, clang seems to understand it too:
+      -- https://clang.llvm.org/docs/UsersManual.html#pragma-gcc-diagnostic
+      , "#pragma GCC diagnostic ignored \"-Wunused-variable\""
+      , ""
+      -- Faust's output uses MetaGlue and UIGlue from Patch.h.
+      , "#include \"Synth/Faust/Patch.h\""
+      , "#include " <> showt (name <> ".h")
+      , ""
+      , "const Patch *"
+      , faustPatchFunction name <> "()"
+      , "{"
+      ]
+    , map (indent<>) $ concat
+      [ ["static const Patch *patch = new Patch("]
+      , map (indent<>)
+          [ showt name <> ","
+          , "sizeof(" <> struct <> "),"
+          , "getNumInputs" <> struct <> "(nullptr),"
+          , "getNumOutputs" <> struct <> "(nullptr),"
+          -- The casts make it unsafe, but the function takes some dsp
+          -- struct, while Patch.h declares it as State *.
+          , "(Patch::Initialize) init" <> struct <> ","
+          , "metadata" <> struct <> ","
+          , "(Patch::UiMetadata) buildUserInterface" <> struct <> ","
+          , "(Patch::Compute) compute" <> struct
+          ]
+      , [");", "return patch;"]
+      ]
+    , ["}"]
+    ]
+    where
+    struct = "__faust_" <> name
+    indent = "    "
+
+faustPatchFunction :: Text -> Text
+faustPatchFunction = ("faust_patch_"<>)
+
 dspToName :: FilePath -> String
 dspToName = FilePath.dropExtension . FilePath.takeFileName
 
@@ -1640,58 +1678,49 @@ dspToName = FilePath.dropExtension . FilePath.takeFileName
 dspToSrc :: FilePath -> FilePath
 dspToSrc dsp = faustSrcDir </> nameExt dsp ".cc"
 
+faustDsps :: Shake.Action [FilePath]
+faustDsps = Shake.getDirectoryFiles "" [faustDspDir </> "*.dsp"]
+
+-- | Like 'hsToCc', but for generated C++ whose names aren't known until the
+-- build runs.
+hsToGeneratedCc :: FilePath -> Shake.Action [FilePath]
+hsToGeneratedCc = \case
+    "Synth/Faust/PatchC.hs" -> map dspToSrc <$> faustDsps
+    _ -> pure []
+
+-- | This depends only on the patch names, so it only changes when a patch is
+-- added or removed.
 faustAllRule :: Shake.Rules ()
 faustAllRule = generatedFaustAll %> \output -> do
-    dsps <- Shake.getDirectoryFiles "" [faustDspDir </> "*.dsp"]
-    let include = "Synth/Faust/Patch.h"
-    logDepsGeneric "faust-all" output $ include : map dspToSrc dsps
-    Shake.writeFileChanged output $ faustAll dsps [include]
+    dsps <- faustDsps
+    Shake.writeFileChanged output $ Text.unpack $ faustAll $
+        map (Text.pack . dspToName) dsps
 
 -- | This is in build instead of build/faust because that makes it simpler to
--- just say build/faust/*.cc is generated by faust.
+-- just say build/faust/*.cc is generated by 'faustPatchRule'.
 generatedFaustAll :: FilePath
 generatedFaustAll = build </> "faust_all.cc"
 
-faustAll :: [FilePath] -> [FilePath] -> String
-faustAll dsps extraIncludes = unlines
-    -- For some reason faust assumes these are global.
-    [ "#include <algorithm>"
-    -- Even though it's a GCC pragma, clang seems to understand it too:
-    -- https://clang.llvm.org/docs/UsersManual.html#pragma-gcc-diagnostic
-    , "#pragma GCC diagnostic ignored \"-Wunused-variable\""
+faustAll :: [Text] -> Text
+faustAll names = Text.unlines $
+    [ "#include \"Synth/Faust/Patch.h\""
     , ""
-    , "// faust puts these in individual files, have to filter out to include"
-    -- TODO: I can get rid of this if I compile instruments individually.
-    , "static inline int max_i(int a, int b) { return (a > b) ? a : b; }"
-    , "static inline int min_i(int a, int b) { return (a < b) ? a : b; }"
-    , ""
-    , unlines (map ("#include "<>) includes)
-    , "static const int all_patches_count = " <> show (length names) <> ";"
-    , ""
-    , "static const Patch *all_patches[] ="
-    , "    { " <> Lists.join "\n    , "
-        [ "new Patch(" <> Lists.join ",\n        "
-            [ show name
-            , "sizeof(" <> struct name <> ")"
-            , "getNumInputs" <> struct name <> "(nullptr)"
-            , "getNumOutputs" <> struct name <> "(nullptr)"
-            -- The casts make it unsafe, but the function takes some dsp
-            -- struct, while Patch.h declares it as State *.
-            , "(Patch::Initialize) init" <> struct name
-            , "metadata" <> struct name
-            , "(Patch::UiMetadata) buildUserInterface" <> struct name
-            , "(Patch::Compute) compute" <> struct name
-            ]
-            <> ")"
-        | name <- names
-        ]
-
-    , "    };"
+    ] ++ ["const Patch *" <> faustPatchFunction name <> "();" | name <- names]
+    ++
+    [ ""
+    , "int"
+    , "faust_all_patches(const Patch ***patches)"
+    , "{"
+    -- The patches are initialized on the first call, so they don't depend on
+    -- static initialization order.
+    , "    static const Patch *all[] ="
+    , "        { " <> Lists.join "\n        , "
+        [faustPatchFunction name <> "()" | name <- names]
+    , "        };"
+    , "    *patches = all;"
+    , "    return " <> showt (length names) <> ";"
+    , "}"
     ]
-    where
-    struct = ("__faust_"<>)
-    names = map dspToName dsps
-    includes = map (show . dspToSrc) dsps ++ map show extraIncludes
 
 -- * markdown
 
@@ -2012,6 +2041,8 @@ srcToObj config fn = addDir $ if
             (oDir config </>) . dropDir (hscDir config)
         | chsDir config `List.isPrefixOf` fn =
             (oDir config </>) . dropDir (chsDir config)
+        -- Generated C++ is compiled per mode, like other C++.
+        | build `List.isPrefixOf` fn && ext == ".cc" = (oDir config </>)
         | build `List.isPrefixOf` fn = id
         | otherwise = (oDir config </>)
 
@@ -2076,14 +2107,6 @@ logDeps config stage fn deps
         Shake.putLoud $ ">>> " ++ stage ++ ": " ++ fn ++ " <- "
             ++ unwords (map (dropDir (oDir config)) deps)
 
--- | logDeps for Mode-independent build products.
-logDepsGeneric :: String -> FilePath -> [FilePath] -> Shake.Action ()
-logDepsGeneric stage fn deps
-    | null deps = pure ()
-    | otherwise = do
-        need deps
-        Shake.putLoud $ ">>> " ++ stage ++ ": " ++ fn ++ " <- " ++ unwords deps
-
 includesOf :: String -> Config -> [Flag] -> FilePath -> Shake.Action [FilePath]
 includesOf caller config moreIncludes fn = do
     let dirs =
@@ -2127,6 +2150,9 @@ dropSuffixError str suf =
 
 nameExt :: FilePath -> String -> FilePath
 nameExt fn = FilePath.replaceExtension (FilePath.takeFileName fn)
+
+showt :: Show a => a -> Text
+showt = Text.pack . show
 
 -- NOTE [no-package] I don't have a way to declare packages and their
 -- dependencies.  I just sort of ad-hoc it by giving most dependencies to

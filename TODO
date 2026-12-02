@@ -3461,7 +3461,7 @@ synth: im:
       . I could also use rubberband pitch shifting instead of resampling.
       . Per-patch signal network so I can incorporate faust effects.
   faust:
-    - I compile faust C by including build/faust_all.cc, which gets slower as
+    * I compile faust C by including build/faust_all.cc, which gets slower as
       I get more of them.  Instead I should compile the .c files individually
       and then link as usually.
       . I can't have a faust_all.cc with 'new Patch' calls, because faust

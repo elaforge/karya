@@ -191,3 +191,7 @@ private:
     Initialize initialize;
     Compute compute_;
 };
+
+// Get all the compiled-in patches.  This is defined in the generated
+// build/faust_all.cc, which links to a build/faust/*.cc for each patch.
+int faust_all_patches(const Patch ***patches);
