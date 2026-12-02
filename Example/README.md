@@ -10,5 +10,5 @@ requires my 800mb of samples for it.
 score/squart6 - String quartet, renders with MIDI and VSL, but renders with
 lilypond.  Render with `LLily.block @score`.
 
-tscore/*.tscore - Should render with `build/opt/tscore path/to/xyz.tscore,
-and mostly use im so no MIDI setup required.
+tscore/*.ky - Ky files with a tscore: section.  Should render with
+`build/opt/tscore path/to/xyz.ky`, and mostly use im so no MIDI setup required.

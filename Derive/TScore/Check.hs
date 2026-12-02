@@ -57,7 +57,6 @@ import           Types
 data Config = Config
     { configDuration :: DurationMode
     , configFrom :: Maybe From
-    , configKy :: Text
     , configMeter :: Meter
     , configNegative :: Bool -- ^ Notes arrive at beats instead of departing.
     , configOrder :: Bool
@@ -79,7 +78,6 @@ defaultConfig :: Config
 defaultConfig = Config
     { configDuration = Multiplicative
     , configFrom = Nothing
-    , configKy = ""
     , configMeter = meter44
     , configNegative = False
     , configOrder = False
@@ -107,20 +105,12 @@ parseDirective scope (T.Directive pos name maybeVal) config =
         "negative" -> withoutArg >> pure (config { configNegative = True })
         "scale" -> setConfig (\c a -> c { configScale = a })
             (`Map.lookup` scaleMap) =<< withArg
-        "ky" -> do
-            requireToplevel
-            unless (configKy config == "") $
-                Left "should only be one %ky"
-            setConfig (\c a -> c { configKy = a }) Just =<< withArg
         _ | name == Parse.defaultCall -> withoutArg >> pure config
         _ | name == Parse.orderBlock -> do
             withoutArg
             Right $ config { configOrder = True }
         _ -> Left $ "unknown directive: " <> name
     where
-    requireToplevel = case scope of
-        Global -> pure ()
-        _ -> Left "must be at global scope"
     withArg = tryJust "expected arg" maybeVal
     withoutArg = maybe (Right ()) (Left . ("unexpected arg: "<>)) maybeVal
     setConfig setter parse val = fmap (setter config) (lookup parse val)

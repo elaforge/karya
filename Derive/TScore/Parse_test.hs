@@ -23,9 +23,6 @@ everythingScore =
     \-- Toplevel directives apply to everything below them.\n\
     \-- The supported directives are in 'Check.parseDirective'.\n\
     \%meter = adi\n\
-    \%ky = ''\n\
-    \    x y z\n\
-    \''\n\
     \-- Optional per-block directives, and quoted block title.\n\
     \block1 = %scale=sargam \"block1 title\" [\n\
     \    -- Tracks start with a track title, which should start with >. It\n\

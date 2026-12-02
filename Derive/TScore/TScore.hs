@@ -13,7 +13,6 @@ module Derive.TScore.TScore (
     -- * for TScoreMain
     , GetExternalCallDuration
     , noExternalDuration
-    , MakeExternalCallDuration
     , getExternalDuration
     , scoreToUi
     , uiBlock
@@ -139,21 +138,15 @@ instance Pretty Track where
 cmdIntegrate :: Ui.M m => Cmd.State -> T.Score -> m (Either [T.Error] [BlockId])
 cmdIntegrate cmdState score = do
     uiState <- Ui.get
-    -- Embedded tscore isn't allowed its own %ky, it uses the one already in
-    -- the Cmd.State, so ignore it.
-    integrate (const $ Right $ getExternalDuration uiState cmdState) score
+    integrate (getExternalDuration uiState cmdState) score
 
-integrate :: Ui.M m => MakeExternalCallDuration -> T.Score
+integrate :: Ui.M m => GetExternalCallDuration -> T.Score
     -> m (Either [T.Error] [BlockId]) -- ^ newly created blocks
-integrate makeExtDur score = do
+integrate getExtDur score = do
     ns <- Ui.getNamespace
-    case trackBlocks ns makeExtDur score of
+    case trackBlocks ns getExtDur score of
         Left errs -> pure $ Left errs
-        Right (blocks, config) -> do
-            unless (config == ScoreConfig mempty) $
-                Ui.throw $ "ky is only for standalone tscore,\
-                    \ put those in the Ui.State directly: " <> showt config
-            Right <$> integrateBlocks blocks
+        Right blocks -> Right <$> integrateBlocks blocks
 
 integrateBlocks :: Ui.M m => [Block NTrack] -> m [BlockId]
 integrateBlocks blocks = do
@@ -178,20 +171,20 @@ destroySubs = do
     mapM_ (Ui.destroyBlock . fst) blocks
     mapM_ Ui.destroyTrack $ concatMap (Block.blockTrackIds . snd) blocks
 
-trackBlocks :: Id.Namespace -> MakeExternalCallDuration -> T.Score
-    -> Either [T.Error] ([Block NTrack], ScoreConfig)
-trackBlocks namespace makeExtDur score = do
-    (errs, blocks, config) <- trackBlocks_ namespace makeExtDur score
+trackBlocks :: Id.Namespace -> GetExternalCallDuration -> T.Score
+    -> Either [T.Error] [Block NTrack]
+trackBlocks namespace getExtDur score = do
+    (errs, blocks) <- trackBlocks_ namespace getExtDur score
     unless (null errs) $ Left errs
-    pure (blocks, config)
+    pure blocks
 
 -- | Like 'trackBlocks', but return the tracks that did resolve along with
 -- the errors, instead of failing entirely.  This is for 'standaloneDuration',
 -- which wants whatever blocks it can get.
-trackBlocks_ :: Id.Namespace -> MakeExternalCallDuration -> T.Score
-    -> Either [T.Error] ([T.Error], [Block NTrack], ScoreConfig)
-trackBlocks_ namespace makeExtDur score = do
-    (blocks, config) <- first (:[]) $ parseBlocks score
+trackBlocks_ :: Id.Namespace -> GetExternalCallDuration -> T.Score
+    -> Either [T.Error] ([T.Error], [Block NTrack])
+trackBlocks_ namespace getExtDur score = do
+    blocks <- first (:[]) $ parseBlocks score
     whenJust (checkRecursion $ map (trackTokens <$>) blocks) $ Left . (:[])
     case checkRecursiveCopyFrom blocks of
         [] -> pure ()
@@ -199,11 +192,8 @@ trackBlocks_ namespace makeExtDur score = do
     case concatMap checkUniqueKeys blocks of
         [] -> pure ()
         errs -> Left errs
-    -- Parsing doesn't need durations, so the %ky is available before
-    -- 'resolveBlocks', which is what needs it.
-    getExtDur <- makeExtDur (configKy config)
     (errs, blocks) <- pure $ partitionErrors $ resolveBlocks getExtDur blocks
-    pure (errs, map (setNamespace namespace) blocks, config)
+    pure (errs, map (setNamespace namespace) blocks)
 
 checkUniqueKeys :: Block ParsedTrack -> [T.Error]
 checkUniqueKeys block =
@@ -250,12 +240,6 @@ type GetExternalCallDuration =
 -- 'standaloneDuration'.
 noExternalDuration :: GetExternalCallDuration
 noExternalDuration _ _ = (Left "external call duration not supported", [])
-
--- | Make a 'GetExternalCallDuration' given the score's %ky.  Standalone tscore
--- has to build a derive environment out of that ky, while embedded tscore
--- already has one in its Cmd.State and ignores the argument.
-type MakeExternalCallDuration =
-    Text -> Either [T.Error] GetExternalCallDuration
 
 -- TODO I'll need some way to get the logs out, but I'd prefer to not make
 -- everything monadic.
@@ -591,14 +575,12 @@ sourceKey = "tscore"
 
 -- * uiState
 
-scoreToUi :: MakeExternalCallDuration -> T.Score -> Either [T.Error] Ui.State
-scoreToUi makeExtDur score = do
-    (blocks, ScoreConfig ky) <- trackBlocks
-        (UiConfig.configNamespace UiConfig.emptyConfig)
-        makeExtDur score
-    first (pure . T.Error Nothing . pretty) $ Ui.exec Ui.empty $ do
+scoreToUi :: GetExternalCallDuration -> T.Score -> Either [T.Error] Ui.State
+scoreToUi getExtDur score = do
+    blocks <- trackBlocks (UiConfig.configNamespace UiConfig.emptyConfig)
+        getExtDur score
+    first (pure . T.Error Nothing . pretty) $ Ui.exec Ui.empty $
         mapM_ uiBlock blocks
-        Ui.modifyConfig $ UiConfig.ky #= ky
 
 -- | Turn a Block NTrack into a UI block directly.  'integrateBlock' does same
 -- thing, but does so via the integrate machinery.
@@ -640,15 +622,9 @@ uiRuler block = RulerUtil.replace (_blockId block) $ const $ Right $
 
 -- * makeBlocks
 
-newtype ScoreConfig = ScoreConfig { configKy :: Text } deriving (Eq, Show)
-
-parseBlocks :: T.Score -> Either T.Error ([Block ParsedTrack], ScoreConfig)
-parseBlocks (T.Score defs) = do
-    (blocks, config) <- foldM collect ([], Check.defaultConfig) defs
-    pure
-        ( blocks
-        , ScoreConfig { configKy = Check.configKy config }
-        )
+parseBlocks :: T.Score -> Either T.Error [Block ParsedTrack]
+parseBlocks (T.Score defs) =
+    fst <$> foldM collect ([], Check.defaultConfig) defs
     where
     collect (accum, config) (_pos, def) = do
         (blocks, config) <- interpretToplevel config def

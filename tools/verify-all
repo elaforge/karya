@@ -8,6 +8,6 @@ bin/run build/opt/verify_performance --out=build/verify save/complete/*
 tscore=build/opt/tscore
 mk $tscore
 
-for fn in Example/tscore/*.tscore; do
+for fn in Example/tscore/*.ky; do
     $tscore --dump $fn >/dev/null
 done

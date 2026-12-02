@@ -394,17 +394,15 @@ integrate :: Ui.M m => Text -> m [BlockId]
 integrate source = do
     tscore <- Ui.requireRight (T.showErrors "fn" source) $ parseScore source
     Ui.requireRight (T.showErrors "fn" source)
-        =<< TScore.integrate makeExtDur tscore
+        =<< TScore.integrate TScore.noExternalDuration tscore
 
--- | Tests exercise tscore, not the deriver, so don't give them a derive
--- environment.  'TScore.standaloneDuration' is the one that does.
-makeExtDur :: TScore.MakeExternalCallDuration
-makeExtDur = const $ Right TScore.noExternalDuration
-
+-- | Tests exercise tscore, not the deriver, so they use
+-- 'TScore.noExternalDuration'.  'TScoreMain.standaloneDuration' is the one
+-- that gives them a derive environment.
 scoreToUi :: Text -> Either Text Ui.State
 scoreToUi source = first (T.showErrors "fn" source) $ do
     tscore <- parseScore source
-    TScore.scoreToUi makeExtDur tscore
+    TScore.scoreToUi TScore.noExternalDuration tscore
 
 parseScore :: Text -> Either [T.Error] T.Score
 parseScore = first (:[]) . Parse.parseScore
@@ -413,7 +411,7 @@ scoreToSpecs :: Text -> Either Text [UiTest.BlockSpec]
 scoreToSpecs = fmap UiTest.extractBlocks . scoreToUi
 
 scoreToBlocks :: Text -> [TScore.Block TScore.ParsedTrack]
-scoreToBlocks = fst . expectRight . TScore.parseBlocks
+scoreToBlocks = expectRight . TScore.parseBlocks
     . expectRight . Parse.parseScore
 
 isIntegral :: RealFrac a => a -> Bool

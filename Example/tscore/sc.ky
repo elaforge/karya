@@ -1,0 +1,13 @@
+-- supercollider
+note transformer:
+GLOBAL = scale=raga | key = hemavati | dyn=.75
+
+instrument:
+>sine sc/sine [ms] sc
+
+tscore:
+%scale = sargam
+
+score = [
+    >sine 4s4 r g m p d n s | n d p m | g r s n | s1
+]

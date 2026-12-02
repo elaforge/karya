@@ -20,6 +20,7 @@ import qualified GHC.IO.Encoding as Encoding
 import qualified System.Console.GetOpt as GetOpt
 import qualified System.Environment as Environment
 import qualified System.Exit as Exit
+import qualified System.FilePath as FilePath
 import qualified System.IO as IO
 
 import qualified Util.Audio.PortAudio as PortAudio
@@ -41,13 +42,11 @@ import qualified Cmd.Performance as Performance
 import qualified Cmd.SaveGitT as SaveGitT
 import qualified Cmd.Simple as Simple
 
-import qualified Derive.Derive as Derive
 import qualified Derive.DeriveSaved as DeriveSaved
 import qualified Derive.LEvent as LEvent
 import qualified Derive.Parse.Ky as Ky
 import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
-import qualified Derive.TScore.Parse as Parse
 import qualified Derive.TScore.T as T
 import qualified Derive.TScore.TScore as TScore
 
@@ -97,7 +96,7 @@ main = do
             _ -> usage []
     where
     usage errors = die $ Text.stripEnd $ Text.unlines $ map txt errors ++
-        [ "usage: tscore [ flags ] input.tscore"
+        [ "usage: tscore [ flags ] input.ky"
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
 
@@ -131,11 +130,10 @@ initializeMidi app = MidiDriver.initialize "tscore" (const False) $ \case
 
 checkScore :: FilePath -> IO ()
 checkScore fname = do
-    source <- Text.IO.readFile fname
     cmdConfig <- DeriveSaved.loadCmdConfig
-    case parseScore cmdConfig source of
-        Left errs -> Text.IO.putStrLn $ T.showErrors fname source errs
-        Right uiState -> Text.IO.putStr $ Transform.showStats uiState
+    loadScore fname cmdConfig >>= \case
+        Left err -> Text.IO.putStrLn err
+        Right (uiState, _) -> Text.IO.putStr $ Transform.showStats uiState
 
 listDevices :: IO ()
 listDevices = PortAudio.initialize $ initializeMidi $ \midiInterface -> do
@@ -151,9 +149,8 @@ listDevices = PortAudio.initialize $ initializeMidi $ \midiInterface -> do
 
 dumpScore :: FilePath -> IO ()
 dumpScore fname = do
-    source <- Text.IO.readFile fname
     cmdConfig <- DeriveSaved.loadCmdConfig
-    (uiState, cmdState) <- either die pure =<< loadScore fname cmdConfig source
+    (uiState, cmdState) <- either die pure =<< loadScore fname cmdConfig
     dump <- either (die . pretty) pure $ Ui.eval uiState Simple.dumpState
     Pretty.pprint dump
 
@@ -204,9 +201,8 @@ convertIm uiState cmdState blockId events =
 playScore :: Maybe String -> FilePath -> IO ()
 playScore mbDevice fname = PortAudio.initialize $ initializeMidi $
         \midiInterface -> do
-    source <- Text.IO.readFile fname
     cmdConfig <- loadCmdConfig midiInterface
-    (uiState, cmdState) <- either die pure =<< loadScore fname cmdConfig source
+    (uiState, cmdState) <- either die pure =<< loadScore fname cmdConfig
     initializeInstruments uiState cmdState
 
     blockId <- maybe (die "no root block") pure $
@@ -389,69 +385,48 @@ loadCmdConfig midiInterface = do
     pure $ StaticConfig.cmdConfig appDir saveDir midiInterface
         staticConfig (SaveGitT.User "user" "name")
 
-loadScore :: FilePath -> Cmd.Config -> T.Code
-    -> IO (Either Error (Ui.State, Cmd.State))
-loadScore fname cmdConfig code = Except.runExceptT $ do
-    uiState <- tryRight $ first (T.showErrors fname code) $
-        parseScore cmdConfig code
-    -- TODO adjust starting line in error
-    -- TODO This is a special case because it's ky-inside-tscore, where
-    -- ky also now has a tscore section.  I should probably make .tscore
-    -- files simply .ky ones with a tscore section, and remove the %ky
-    -- directive.
-    (builtins, aliases, allocs) <- tryRight . first ("parsing %ky: "<>)
-        =<< liftIO (Cmd.Ky.compileKy kyPaths (Ui.config#UiConfig.ky #$ uiState))
-    let cmdState = DeriveSaved.addLibrary builtins aliases $
+-- | Load a .ky file with a tscore: section.  The ky definitions are compiled
+-- into the Cmd.State, and the tscore becomes the Ui.State.
+loadScore :: FilePath -> Cmd.Config -> IO (Either Error (Ui.State, Cmd.State))
+loadScore fname cmdConfig = Except.runExceptT $ do
+    ky <- tryRight . first ParseM.showError =<< liftIO (Ky.loadKy paths fname)
+    tscore@(_, _, _, score) <- case Ky.kyTscores ky of
+        [tscore] -> pure tscore
+        [] -> Except.throwError $ txt fname <> ": no tscore: section"
+        tscores -> Except.throwError $ txt fname
+            <> ": only one tscore: section allowed, got: "
+            <> Text.unwords [txt fn | (fn, _, _, _) <- tscores]
+    let (builtins, aliases, allocs) = Cmd.Ky.compile ky
+        cmdState = DeriveSaved.addLibrary builtins aliases $
             Cmd.initialState cmdConfig
+    uiState <- tryRight $ first (Cmd.Ky.showTscoreErrors tscore) $ do
+        getExtDur <- standaloneDuration cmdState allocs score
+        TScore.scoreToUi getExtDur score
     pure (Ui.config#UiConfig.allocations #= allocs $ uiState, cmdState)
     where
-    -- For now, I don't support ky import.
-    kyPaths = []
+    -- Imports are relative to the file, then the usual ky paths.
+    paths = FilePath.takeDirectory fname : Cmd.configKyPaths cmdConfig
 
 -- * tscore
 
-parseScore :: Cmd.Config -> T.Code -> Either [T.Error] Ui.State
-parseScore cmdConfig code = do
-    tscore <- first (:[]) $ Parse.parseScore code
-    TScore.scoreToUi (standaloneDuration cmdConfig tscore) tscore
+{- | Standalone tscore has no Ui.State, since it's in the middle of creating
+    it, so make it from the score itself.
 
-{- | Standalone tscore has no Ui.State or Cmd.State, since it's in the middle
-    of creating them, so make them from the score itself.
-
-    The Cmd.State comes from the score's %ky, and there's no circularity there
-    because parsing doesn't need durations, so the ky is in hand before
-    'resolveBlocks' asks for any.
-
-    The Ui.State is trickier, because the calls whose durations I want are
-    usually transformers on a tscore block, e.g. @repeat=2 | b@, and the
-    deriver can only call @b@ if it's actually in the Ui.State.  So do a first
-    pass with 'noExternalDuration', which resolves everything tscore can do
-    by itself.  That's exactly the blocks the external calls want to call, and
-    the tracks that fail are the ones I'm about to resolve here.  It means
-    parsing and resolving the score twice, but that's cheap next to deriving.
+    The calls whose durations I want are usually transformers on a tscore
+    block, e.g. @repeat=2 | b@, and the deriver can only call @b@ if it's
+    actually in the Ui.State.  So do a first pass with 'noExternalDuration',
+    which resolves everything tscore can do by itself.  That's exactly the
+    blocks the external calls want to call, and the tracks that fail are the
+    ones I'm about to resolve here.  It means parsing and resolving the score
+    twice, but that's cheap next to deriving.
 -}
-standaloneDuration :: Cmd.Config -> T.Score -> TScore.MakeExternalCallDuration
-standaloneDuration cmdConfig tscore ky = do
-    (builtins, aliases, allocs) <- first (pure . T.Error Nothing) $ parseKy ky
-    (_errs, blocks, _config) <- TScore.trackBlocks_ namespace
-        (const (Right TScore.noExternalDuration)) tscore
+standaloneDuration :: Cmd.State -> UiConfig.Allocations -> T.Score
+    -> Either [T.Error] TScore.GetExternalCallDuration
+standaloneDuration cmdState allocs tscore = do
+    (_errs, blocks) <- TScore.trackBlocks_ namespace TScore.noExternalDuration
+        tscore
     uiState <- first (pure . T.Error Nothing . pretty) $ Ui.exec Ui.empty $ do
         mapM_ TScore.uiBlock blocks
         Ui.modifyConfig $ UiConfig.allocations #= allocs
-    let cmdState = (Cmd.initialState cmdConfig)
-            { Cmd.stateKyCache = Just $ Cmd.PermanentKy (builtins, aliases) }
     pure $ TScore.getExternalDuration uiState cmdState
     where namespace = UiConfig.configNamespace UiConfig.emptyConfig
-
-parseKy :: Text -> Either Text
-    (Derive.Builtins, Derive.InstrumentAliases, UiConfig.Allocations)
-parseKy text = do
-    -- TODO this is basically duplicating Cmd.Ky.compileKy in 'loadScore'.
-    -- Why do I need it?
-    -- It's because ky-in-tscore, if I invert it, then this goes away.
-    ky <- first ParseM.showError $ Ky.parseKy "" text
-    ky <- case Ky.kyImports ky of
-        [] -> Right $ ky { Ky.kyImports = [] }
-        imports -> Left $ "imports not supported for standalone tscore: "
-            <> Text.unwords (map showt imports)
-    pure $ Cmd.Ky.compile ky

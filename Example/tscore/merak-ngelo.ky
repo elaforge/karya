@@ -2,44 +2,42 @@
 -- It's an experiment if tscore can express a proper score.
 -- It kind of can but it has a lot complicated syntax and I'm not
 -- sure if this is better than the graphical style.
-%ky=''
-    note transformer:
+note transformer:
+GLOBAL = scale=wayang-srg | symbolic-pitch=t | import bali.gangsa
+    | apply-start-offset | realize-ngoret
 
-    GLOBAL = scale=wayang-srg | symbolic-pitch=t | import bali.gangsa
-        | apply-start-offset | realize-ngoret
+>pl = hand=l
+>pr = hand=r
+>sl = hand=l
+>sr = hand=r
 
-    >pl = hand=l
-    >pr = hand=r
-    >sl = hand=l
-    >sr = hand=r
+l = hand=l
+r = hand=r
 
-    l = hand=l
-    r = hand=r
+set-pemade   = >pl = pu | >pr = pu | >sl = pi | >sr = pi | randomize
+set-kantilan = >pl = ku | >pr = ku | >sl = ki | >sr = ki | t-dia=5
+    | randomize
 
-    set-pemade   = >pl = pu | >pr = pu | >sl = pi | >sr = pi | randomize
-    set-kantilan = >pl = ku | >pr = ku | >sl = ki | >sr = ki | t-dia=5
-        | randomize
+randomize = dyn = (cf-rnd01 -.25 .25) | start-s = (cf-rnd-a .05)
 
-    randomize = dyn = (cf-rnd01 -.25 .25) | start-s = (cf-rnd-a .05)
+note generator:
++ = sus-a .35 |
 
-    note generator:
-    + = sus-a .35 |
+alias:
+pl = pu
+pr = pu
+sl = pi
+sr = pi
 
-    alias:
-    pl = pu
-    pr = pu
-    sl = pi
-    sr = pi
+instrument:
+>ki sampler/wayang-kantilan-isep    [ms] im
+>ku sampler/wayang-kantilan-umbang  [ms] im
+>pi sampler/wayang-pemade-isep      [ms] im
+>pu sampler/wayang-pemade-umbang    [ms] im
 
-    instrument:
-    >ki sampler/wayang-kantilan-isep    [ms] im
-    >ku sampler/wayang-kantilan-umbang  [ms] im
-    >pi sampler/wayang-pemade-isep      [ms] im
-    >pu sampler/wayang-pemade-umbang    [ms] im
-''
-
-%scale=sargam
-%dur=add
+tscore:
+%scale = sargam
+%dur = add
 
 score = %default-call [
     intro/0 to-p1 sec1 sec1b sec1c sec2 sec2 end

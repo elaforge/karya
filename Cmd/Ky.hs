@@ -7,7 +7,7 @@
 -- The syntax is defined by 'Ky.parseKy'.
 module Cmd.Ky (
     reload
-    , compileKy
+    , showTscoreErrors
     , compile
     , compileDefinitions
 #ifdef TESTING
@@ -79,23 +79,19 @@ reload integrate mbKyCode = do
     Ui.unsafePut uiState
     when integrate $ whenJust mbTscore integrateTscore
 
--- | Just compile the non-tscore parts of ky code.  This is for standalone
--- tscore, which has a %ky section.
-compileKy :: [FilePath] -> Ky.Code
-    -> IO (Either Text
-        (Derive.Builtins, Derive.InstrumentAliases, UiConfig.Allocations))
-compileKy paths kyText =
-    bimap ParseM.showError compile <$> Ky.loadKyCode paths kyText
-
 integrateTscore :: Cmd.M m => Ky.TScore -> m ()
-integrateTscore (fname, row, code, score) = do
+integrateTscore tscore@(_, _, _, score) = do
     cmdState <- Cmd.get
     TScore.cmdIntegrate cmdState score >>= \case
         Right newBlocks -> mapM_ Create.view newBlocks
-        Left errs ->
-            Cmd.throw_ $ Text.intercalate "\n" $
-                map (ParseM.showError . ParseM.addRow row) errors
-            where errors = map (TScore.T.convertError fname code) errs
+        Left errs -> Cmd.throw_ $ showTscoreErrors tscore errs
+
+-- | Show errors with positions in the ky file, rather than in the tscore
+-- section.
+showTscoreErrors :: Ky.TScore -> [TScore.T.Error] -> Text
+showTscoreErrors (fname, row, code, _) = Text.intercalate "\n"
+    . map (ParseM.showError . ParseM.addRow row
+        . TScore.T.convertError fname code)
 
 checkLoadKy :: Cmd.State -> Maybe Ky.Code
     -> IO (Maybe (Either Error (Ky.Ky Ky.Loaded)))

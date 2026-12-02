@@ -373,7 +373,7 @@ UNSORTED
   ky separate file cleanup:
     - Allocs no longer belong in UiConfig, probably they should go into
       Cmd.State along with the loaded ky.
-    - Disallow tscore: section inside ky of standalone tscore.
+    * Disallow tscore: section inside ky of standalone tscore.
       . Alternately, parse standalone tscore as ky with a tscore section, not
         tscore with a %ky section.
       . This could simplify tscore, see doc/agent/tscore-to-ky
@@ -8044,7 +8044,7 @@ tscore:
       Even with sync-to-tracklang on save, it's still an extra step.
     . The automatic block length stuff is really nice.  I want this for
       tracklang.
-    . I want to integrate ky and tscore so I can edit them together.  Maybe
+    * I want to integrate ky and tscore so I can edit them together.  Maybe
       make tscore into a section of the ky file?  This will make syntax
       highlighting more complicated if tscore further diverges from ky.
   mascii has some nice ideas
@@ -8066,12 +8066,12 @@ tscore:
     - tambura with no elements just made silence, no warnings
     - start from non-zero, and solo/mute
       . But how to indicate where to start?
-    - without get_external_duration, merak-ngelo.tscore is broken
+    * without get_external_duration, merak-ngelo.tscore is broken
       . it uses Derive to get duration for expressions like "repeat=2 | p3a"
       . This is doable if I refine the get_external duration stuff to only
         take what it needs, and it makes it clearer that it's not actually
         circular.  But annoying:
-      - get parse ky and inst allocs in parse_score
+      * get parse ky and inst allocs in parse_score
         . Actually it has to be in track_blocks, after parse_blocks
       * implement mini_derive
     - Trigger --check automatically on save, or via 'entr' like ghcid.
