@@ -196,6 +196,7 @@ performFrom start events = do
 
 -- | Perform midi only, from time 0, without mutes.
 performRaw :: Cmd.M m => [Score.Event] -> m Perform.MidiEvents
+performRaw [] = pure mempty
 performRaw events = do
     allocs <- Ui.gets $ UiConfig.configAllocations . Ui.stateConfig
     lookupInst <- Cmd.getLookupInstrument

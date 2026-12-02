@@ -19,7 +19,13 @@
 
 
 enum {
-    max_voices = 3 // Max simultaneous voices.
+    // Max simultaneous voices.  I statically allocate a streamer for each one.
+    // It could be higher but this only works for 'Play's that arrive in the
+    // same Message, so it's not for chords, basically just for pasangan
+    // instruments.  TODO if I want chords I could probably fancy things up
+    // with separate stops and note ids and stuff and remove the unconditional
+    // stop on new Message in Thru::loop.
+    max_voices = 4
 };
 
 

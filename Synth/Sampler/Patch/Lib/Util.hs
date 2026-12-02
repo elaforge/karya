@@ -17,7 +17,6 @@ import qualified Util.Lists as Lists
 import qualified Util.Maps as Maps
 import qualified Util.Num as Num
 
-import qualified Cmd.Instrument.CUtil as CUtil
 import qualified Cmd.Instrument.ImInst as ImInst
 import qualified Derive.Attrs as Attrs
 import qualified Instrument.Common as Common
@@ -248,10 +247,6 @@ triggerRelease dyn releaseTime note = Signal.fromPairs
 thru :: FilePath -> (Note.Note -> Patch.ConvertM Sample.Sample)
     -> ImInst.Code
 thru sampleDir convert = ImInst.thru $ thruFunction sampleDir convert
-
-imThruFunction :: FilePath -> (Note.Note -> Patch.ConvertM Sample.Sample)
-    -> CUtil.Thru
-imThruFunction dir = CUtil.ImThru . thruFunction dir
 
 thruFunction :: FilePath -> (Note.Note -> Patch.ConvertM Sample.Sample)
     -> Thru.ImThru

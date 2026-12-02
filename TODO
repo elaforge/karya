@@ -21,7 +21,7 @@ in progress:
       then figure out how to fix.
   - raga-janaka stalled
   . infer gender damping:
-  - make kendang sampler instrument
+  * make kendang sampler instrument
     . Make thru work for it, and refactor thru in general.
     . refactor thru:
   tracklang:
@@ -67,6 +67,8 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  - AllocRecord: support { env: { val: _ } } to unset
+    RVal.demote needs NotGiven I think
   * shift click over ruler track:
     Ui/Ui.hs:1032 block_track_at: negative tracknum: -1
     . Click over ruler is recognized as track 0, I think I don't need that.
@@ -212,7 +214,7 @@ UNSORTED
       I actually ad-hoc define a mode?
     . Ad-hoc mode sounds cooler, I guess it would affect diatonic
       transposition.
-  - no thru for im dummy pasang
+  * no thru for im dummy pasang
     . Simple way would be special case way to pick a stand-in.
     . Complex way would be to instrument transformer, e.g. unison or kempyung,
       and play the results.
@@ -289,7 +291,7 @@ UNSORTED
     - waveform display seems broken?
       Seems to inconsistently miss strokes?
       They come back when adding a new track, gone again on next update.
-  - No thru for im kendang pasang
+  * No thru for im kendang pasang
     Known issue: refactor thru:
   get rid of hlibgit2 dep?
     . It's a complicated library with a big unmaintained haskell binding.
@@ -2838,62 +2840,33 @@ synth: im:
         for the moment I don't have any of those.
   preview: thru:
     - why two "streamLoop wait" after samples run out?
-    overview:
-      . Im instruments should have a midi thru-like preview sound.
-      . This doesn't have to be performance-level of low latency,
-        probably < 100ms will do.  Still, the lower the better.
-      ? Experiment with how various latencies feel, so I know my target.
-      . If I do hybrid im and MIDI: below then I need to make play_cache into a
-        little sampler, which just means streaming through libsamplerate.
-    possible designs:
-      parallel MIDI:
-        . Assign a parallel MIDI instrument for thru.
-        . All I get is the right pitch and possibly similar instrument sound.
-        . Probably in practice I'd just have a single MIDI instrument with
-          a neutral sound.
-      hybrid im and MIDI:
-        . A compromise would be a general mechanism to render samples, and
-          then feed that into a realtime sampler.  Of course commercial
-          samplers can do that but would insert a lot of manual work into
-          the process.  So maybe I can write a minimal MIDI VST sampler.
-        . All it needs to do is play a sample with a given pitch (pitch bend
-          and pitch) and velocity.
-        . For this, I need to prepare each instrument by rendering a set of
-          example samples.
-        . I don't want to have to encode notes as MIDI, so just have
-          play_cache open a socket, which takes a filename and pitch and
-          immediately plays whatever it gets.  All I have to do is teach
-          play_cache to resample and maybe scale volume.
-        . Maybe I just run the convert function, and then take only the
-          Sample.filename, and send it to play_cache.
-      pure im:
-        . I have to give a single Note to the im synthesizer, which then has
-          to stream to the VST, which has a socket to immediately play
-          samples.
-        . I might have to run im synthesizers persistently to avoid startup
-          overhead.
-        . Presumably I also have to ensure they use a sufficiently small
-          block size to get that first block out quickly.  Since I'm not
-          doing realtime control, I don't actually care about the rest of
-          the blocks.
-        . This is more complicated, but is accurate for the instrument:
-          I get the right sounds so I can e.g. see how sampler-im picks
-          samples in realtime-ish.  However, if I go this far, it might not
-          be that much more work to go for the full realtime interface.
-      realtime interface:
-        . This is basically try to turn im into a realtime interface.
-        . The difference with the previous is that I'd also support realtime
-          control signals.
-        . The reason to want this is that I could explore instruments
-          interactively.
-        . I would probably have to take MIDI or OSC, run the im synth
-          persistently, and either stream to the VST or directly to audio
-          out.
-        . I'd have to plan out a general purpose interface.  Synthesizers
-          that use knowledge of the future would have to be adapted to not
-          having that.
-    refactor thru:
-      - im thru for samples is missing transpose and attr
+    * refactor thru:
+      . The thru subsystem is responsible for producing preview sounds on demand
+        for notes.  It's like a mini-derivation of a single note expression.
+        That then produces Score.Events which go through a mini-perform
+        conversion.
+      . For MIDI, it can reuse Perform.Midi, but it needs to track channel
+        allocation in the same way Perform does.
+      . MIDI is fundamentally realtime, but im is offline.  So the im strategy
+        is to ask play_cache to play a sample that should be close enough to
+        the note.
+      . For sampler-im, each patch exports the logic it uses to choose
+        samples, and simply reinvokes that.
+      . For faust-im, the `render-preview` command makes samples for
+        representative pitches.  [who runs this?]  The thru then picks the
+        closest pitch (how?) and sends that to play_cache.
+      . Pitched instruments are most interesting along the pitch dimension,
+        while drums often have no pitch but vary along attributes.  That said,
+        from MIDI backend, everything is flattened into MIDI NoteOns, while
+        the sampler just needs to be given a Note with appropriate controls
+        and attrs, so I don't see why there is a distinction here.
+      things that don't work:
+        . sampler/kendang-bali-pasang
+          . I got
+            P: CUtil.exprToMidi: TypeError: arg environ:"P-wadon"/wadon:
+              expected Str but got no value
+          . Why is it using exprToMidi if it's a sampler dummy?
+      . im thru for samples is missing transpose and attr
       . Motivated by thru doesn't work in kendang-legong:
       . MidiThru does an eval, I should do the same for im thru.
       . The im version of that is eval to Score.Event, then convert.  Don't
@@ -2927,13 +2900,12 @@ synth: im:
       . To really eval, I need to have the thru function in the patch map.
         Which I actually do... so why not look up instrument, and get the
         thru function out of that?
-
       How does thru work?
-        . In NoteEntry.cmds_with_input, msg_to_inputs gets kbd or midi msg and
+        . In NoteEntry.cmdsWithInput, msgToInputs gets kbd or midi msg and
           re-emits as InputNote.Input.
-        . InputNote then goes to MidiThru.cmd_midi_thru
+        . InputNote then goes to MidiThru.cmdMidiThru
         . If the inst has a ThruFunction, it calls it directly.  Otherwise,
-          it uses scale_input_to_nn to get a pitch and creates the pitch
+          it uses scaleInputToNn to get a pitch and creates the pitch
           with MIDI.
         If ThruFunction:
           . For im instruments, added via ImInst.thru.  Depends on backend.
@@ -2953,11 +2925,11 @@ synth: im:
           another route.  This is confusing, but it's a result of how I have
           a built-in default pitch-oriented MidiThru.
       How should thru work?
-        . There are two kinds: pitch oriented keyboard, and Attributes
-          oriented drums.  Then there are three backends, MIDI, im, sc (osc).
-          It's all keyed off of an instrument.
+        . There are two kinds of instruments: pitch oriented keyboard, and
+          Attributes oriented drums.  Then there are three backends, MIDI, im,
+          sc (osc).  It's all keyed off of an instrument.
         . So each patch can have a field for thru.  If it's pitch and MIDI or
-          sc, then invoke the whole NoteEntry.cmds_with_input set.  Actually,
+          sc, then invoke the whole NoteEntry.cmdsWithInput set.  Actually,
           this set is complicated, because it's pitched note entry, not just
           thru.  So actually each patch has a field for general note entry.
           But it's not keyed by instrument, but by track, since there are
@@ -3281,7 +3253,7 @@ synth: im:
       . what about tabla and mridangam?
         Can I find some recordings of a plain sarvalaghu / tekha sequence?
     rambat:
-      - No thru for >ra.  I guess this is the same problem that caused me to
+      * No thru for >ra.  I guess this is the same problem that caused me to
         want to refactor how thru is handled.  refactor thru:
         . Alternately as a short term fix, I could make a sampler/rambat dummy
           with the env vars and a thru that dispatches to one or both.
@@ -3291,7 +3263,7 @@ synth: im:
           general way, so I still want that, because it'll make kendang-legong
           work too.
     kendang-legong:
-      - Thru doesn't work with pasang, see refactor thru:
+      * Thru doesn't work with pasang, see refactor thru:
     reyong:
       kilitan:
         . there are natural light accents, e.g. on beats

@@ -13,7 +13,7 @@ module Cmd.Instrument.MidiInst (
     , generator, transformer, both, noteCalls
     , noteGenerators, noteTransformers, valCalls
     , nullCall, nullCalls
-    , postproc, cmd, thru
+    , postproc, cmd
 
     -- * Patch
     , Patch(..), patch, common
@@ -61,6 +61,7 @@ import qualified Perform.Midi.Control as Control
 import qualified Perform.Midi.Patch as Patch
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Signal as Signal
+import qualified Synth.Shared.Thru as Thru
 
 import qualified Ui.UiConfig as UiConfig
 
@@ -104,8 +105,8 @@ makeInst (Patch patch dummy common) = (, shadowed) $ Inst.Inst
     where (code, shadowed) = makeCode (Common.commonCode common)
 
 makeCode :: Code -> (Cmd.InstrumentCode, [Library.Shadowed])
-makeCode (Code library instPostproc instCmds instThru) =
-    ( Cmd.InstrumentCode { instCalls, instPostproc, instCmds, instThru }
+makeCode (Code library instPostproc instCmds instImThru) =
+    ( Cmd.InstrumentCode { instCalls, instPostproc, instCmds, instImThru }
     , shadowed
     )
     where (instCalls, shadowed) = compileLibrary library
@@ -135,21 +136,21 @@ data Code = Code
     { codeLibrary :: Library.Library
     , codePostproc :: Cmd.InstrumentPostproc
     , codeCmds :: [Cmd.HandlerId]
-    , codeThru :: Maybe Cmd.ThruFunction
+    , codeImThru :: Maybe Thru.ImThru
     }
 
 instance Pretty Code where
-    format (Code library _postproc cmds thru) =
+    format (Code library _postproc cmds imThru) =
         Pretty.record "Code"
             [ ("library", Pretty.format library)
             , ("cmds", Pretty.format $ length cmds)
-            , ("thru", Pretty.format thru)
+            , ("im_thru", Pretty.format imThru)
             ]
 
 instance Semigroup Code where
-    (<>)    (Code lib1 post1 cmds1 thru1)
-            (Code lib2 post2 cmds2 thru2) =
-        Code (lib1<>lib2) (merge post1 post2) (cmds1<>cmds2) (thru1<|>thru2)
+    (<>)    (Code lib1 post1 cmds1 imThru1) (Code lib2 post2 cmds2 imThru2) =
+        Code (lib1<>lib2) (merge post1 post2) (cmds1<>cmds2)
+            (imThru1<|>imThru2)
 instance Monoid Code where
     mempty = Code mempty (,[]) [] Nothing
 
@@ -210,9 +211,6 @@ postproc post = mempty { codePostproc = post }
 
 cmd :: Cmd.HandlerId -> Code
 cmd c = mempty { codeCmds = [c] }
-
-thru :: Cmd.ThruFunction -> Code
-thru f = mempty { codeThru = Just f }
 
 -- * Patch
 

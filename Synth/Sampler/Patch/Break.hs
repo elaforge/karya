@@ -71,7 +71,7 @@ patches = map make allBreaks
         , Patch._karyaPatch =
             ImInst.doc #= Doc.Doc
                 ("BPM: " <> Num.showFloat 2 break.bpm) $
-            ImInst.code #= (callCode <> drumCode) $
+            ImInst.code #= (callCode <> drumCode <> thru) $
             ImInst.makePatch $ Im.Patch.patch
                 { Im.Patch.patchControls = mconcat
                     [ Control.supportDyn
@@ -88,12 +88,12 @@ patches = map make allBreaks
             [ (Expr.Symbol stroke, breakCall (Just frame))
             | (_, stroke, frame) <- break.beats
             ]
-        drumCode = ImInst.cmd $ CUtil.insertExpr thru
+        drumCode = ImInst.cmd $ CUtil.insertExpr
             (lookupStroke break.increment break.perMeasure strokeMap)
             where
             strokeMap = Map.fromList
                 [(beat, stroke) | (beat, stroke, _) <- break.beats]
-        thru = Util.imThruFunction dir (convert sample break.pitchAdjust)
+        thru = Util.thru dir (convert sample break.pitchAdjust)
         beatMap = makeBeatMap break
         breakCall = cBreak break.bpm beatMap break.perMeasure
     dir = "break"

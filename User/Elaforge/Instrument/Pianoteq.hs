@@ -4,7 +4,6 @@
 
 -- | Modartt's amazing Pianoteq softsynth.
 module User.Elaforge.Instrument.Pianoteq (synth) where
-import qualified Cmd.Instrument.Bali as Bali
 import qualified Cmd.Instrument.MidiInst as MidiInst
 import qualified Derive.Call.GraceUtil as GraceUtil
 import qualified Derive.Call.Make as Make
@@ -37,7 +36,7 @@ patches =
         , (64, Controls.pedal)
         -- whole bunch more
         ]
-    , MidiInst.code #= Bali.pasangCode $ patch "pasang" []
+    , patch "pasang" []
     , MidiInst.nnRange (NN.g2, NN.a6) $ patch "yangqin" []
     , harp
     ]

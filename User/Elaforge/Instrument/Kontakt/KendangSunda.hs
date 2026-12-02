@@ -36,7 +36,7 @@ patches =
     where
     patch name = MidiInst.namedPatch (-24, 24) name [(4, pitchControl)]
     strokes = map fst pitchedStrokes
-    code = MidiInst.cmd (CUtil.drumCmd [] CUtil.MidiThru strokes)
+    code = MidiInst.cmd (CUtil.drumCmd [] strokes)
         <> MidiInst.noteGenerators
             (replaceDet $ CUtil.drumCalls (map (,CUtil.callConfig) strokes))
 

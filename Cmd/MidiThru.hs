@@ -5,6 +5,12 @@
 {-# LANGUAGE CPP #-}
 {- | Implement midi thru by mapping InputNotes to MIDI messages.
 
+    See @doc/thru.md@ for an overview.
+
+    It used to be just MIDI, but now it's generic Thru for im and OSC.
+    And "preview" would be a better term than thru, which comes from historical
+    MIDI terminology.
+
     This is effectively a recreation of the deriver and MIDI performer, but
     geared to producing a single note immediately rather than deriving and
     performing an entire score.  But since derivation and performance are both
@@ -59,7 +65,7 @@
     Effectively, the short-circuit thread is another way to cache this.
 -}
 module Cmd.MidiThru (
-    cmdMidiThru, forInstrument
+    cmdThru, forInstrument, imEventsThru, midiEventsThru
     , convertInput
     -- * util
     , channelMessages
@@ -67,12 +73,14 @@ module Cmd.MidiThru (
     , module Cmd.MidiThru
 #endif
 ) where
+import qualified Data.Either as Either
 import qualified Data.Map as Map
 import qualified Data.Set as Set
+
 import qualified Vivid.OSC as OSC
 
-import qualified Util.Log as Log
 import qualified Util.Lists as Lists
+import qualified Util.Log as Log
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.EditUtil as EditUtil
 import qualified Cmd.InputNote as InputNote
@@ -82,14 +90,19 @@ import qualified Cmd.Perf as Perf
 import qualified Cmd.Selection as Selection
 
 import qualified Derive.Attrs as Attrs
+import qualified Derive.Call as Call
 import qualified Derive.Controls as Controls
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
+import qualified Derive.EnvKey as EnvKey
+import qualified Derive.Eval as Eval
+import qualified Derive.Expr as Expr
 import qualified Derive.Scale as Scale
+import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
+import qualified Derive.Stream as Stream
 
 import qualified Instrument.Common as Common
-import qualified Instrument.Inst as Inst
 import qualified Midi.Midi as Midi
 import qualified Perform.Midi.Control as Control
 import qualified Perform.Midi.Patch as Patch
@@ -97,19 +110,20 @@ import           Perform.Midi.Patch (Addr)
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Sc.Patch as Sc.Patch
 import qualified Perform.Sc.Play as Sc.Play
+import qualified Perform.Signal as Signal
 
+import qualified Synth.Shared.Control as Shared.Control
+import qualified Synth.Shared.Thru as Thru
 import qualified Ui.Ui as Ui
 import qualified Ui.UiConfig as UiConfig
 
 import           Global
+import           Types
 
 
--- | Send midi thru, addressing it to the given Instrument.
---
--- Actually, this handles 'Cmd.ImThru' as well, since it relies on the
--- instrument itself providing the thru function in 'Cmd.instThru'.
-cmdMidiThru :: Msg.Msg -> Cmd.CmdId Cmd.Status
-cmdMidiThru msg = do
+-- | Send thru, addressing it to the given Instrument.
+cmdThru :: Msg.Msg -> Cmd.CmdId Cmd.Status
+cmdThru msg = do
     input <- case msg of
         Msg.InputNote input -> pure input
         _ -> Cmd.abort
@@ -119,29 +133,236 @@ cmdMidiThru msg = do
     mapM_ Cmd.writeThru =<< forInstrument scoreInst scale attrs input
     pure Cmd.Continue
 
-forInstrument :: ScoreT.Instrument -> Cmd.ThruFunction
-forInstrument scoreInst scale attrs input = do
-    resolved <- Cmd.getInstrument scoreInst
-    let codeOf = Common.commonCode . Inst.instCommon . Cmd.instInstrument
-    let flags = Common.commonFlags $ Cmd.instCommon resolved
-    case Cmd.instThru (codeOf resolved) of
+type InputThru =
+    Scale.Scale -> Attrs.Attributes -> InputNote.Input -> Cmd.CmdId [Cmd.Thru]
+
+-- | im instruments with 'Cmd.instImThru' use 'imThru', and dummies use
+-- 'dummyThru'.  MIDI and OSC convert the input directly.
+forInstrument :: ScoreT.Instrument -> InputThru
+forInstrument inst scale attrs input = do
+    resolved <- Cmd.getInstrument inst
+    case imThruOf resolved of
+        Just _ -> maybe [] ((:[]) . Cmd.ImThru) <$>
+            imThru inst scale attrs input
+        Nothing -> case Cmd.instBackend resolved of
+            Cmd.Dummy {} -> dummyThru inst scale attrs input
+            Cmd.Im {} -> convertInput inst scale input >>= \case
+                InputNote.NoteOn {} -> do
+                    Log.warn $ "instrument has no thru: " <> pretty inst
+                    pure []
+                _ -> pure []
+            _ -> backendThru inst attrs =<< convertInput inst scale input
+
+-- | Derive a note for the input and pass it to 'imEventsThru'.  A NoteOff
+-- can't be derived, so it becomes 'Thru.Stop'.
+imThru :: ScoreT.Instrument -> Scale.Scale -> Attrs.Attributes
+    -> InputNote.Input -> Cmd.CmdId (Maybe Thru.Message)
+imThru inst scale attrs = \case
+    -- im doesn't support multiple notes yet, so this drops the NoteId.
+    InputNote.NoteOn _ pitch velocity -> do
+        note <- EditUtil.inputToNote pitch
+        imEventsThru =<< deriveNote (\pos -> withNote pos note)
+            inst scale attrs velocity
+    InputNote.NoteOff _ _ -> pure $ Just Thru.Stop
+    _ -> pure Nothing
+
+{- | A dummy instrument has no backend, but if it has
+    'EnvKey.thruTransformer', that can realize the note to instruments that
+    do.  Each realized note gets its own NoteId, and they are remembered in
+    'Cmd.wdevThruNotes', since NoteOff and Control can't be derived.  A
+    PitchChange derives again, and the new pitches go to the remembered notes
+    in the same order.
+
+    The note is derived with the symbolic pitch rather than a NoteNumber, so
+    the realized instruments can have their own tuning, e.g. sangsih may be
+    isep.
+
+    This is a lot of faff but the central tension is between the ad-hoc special
+    cased MIDI thru implementation vs the generalized derive-oriented way.
+-}
+dummyThru :: ScoreT.Instrument -> InputThru
+dummyThru inst scale attrs input = case input of
+    InputNote.NoteOn noteId pitch velocity -> do
+        realized <- derive pitch velocity
+        let notes =
+                [ ((tinst, tattrs, InputNote.inputId $
+                    InputNote.offsetNoteId i input), (nn, dyn))
+                | (i, (tinst, tattrs, nn, dyn)) <- zip [0..] realized
+                ]
+        modifyThruNotes $ Map.insert noteId (map fst notes)
+        mergeImPlays . concat <$> sequence
+            [ backendThru tinst tattrs $ InputNote.NoteOn tnoteId nn dyn
+            | ((tinst, tattrs, tnoteId), (nn, dyn)) <- notes
+            ]
+    InputNote.PitchChange noteId pitch -> do
+        notes <- lookupNotes noteId
+        realized <- derive pitch 1
+        concat <$> sequence
+            [ backendThru tinst tattrs $ InputNote.PitchChange tnoteId nn
+            | ((tinst, tattrs, tnoteId), (inst, _, nn, _)) <- zip notes realized
+            , inst == tinst
+            ]
+    InputNote.NoteOff noteId velocity -> do
+        notes <- lookupNotes noteId
+        modifyThruNotes $ Map.delete noteId
+        concat <$> sequence
+            [ backendThru tinst tattrs $ InputNote.NoteOff tnoteId velocity
+            | (tinst, tattrs, tnoteId) <- notes
+            ]
+    InputNote.Control noteId control val -> do
+        notes <- lookupNotes noteId
+        concat <$> sequence
+            [ backendThru tinst tattrs $ InputNote.Control tnoteId control val
+            | (tinst, tattrs, tnoteId) <- notes
+            ]
+    where
+    derive pitch velocity = do
+        note <- EditUtil.inputToNote pitch
+        events <- deriveNote (\pos -> withNote pos note . thruTransformer)
+            inst scale attrs velocity
+        pure
+            [ ( Score.eventInstrument event, Score.eventAttributes event
+              , nn, Score.initialDynamic event
+              )
+            | event <- events, Just nn <- [Score.initialNn event]
+            ]
+    lookupNotes noteId = Map.findWithDefault [] noteId . Cmd.wdevThruNotes
+        <$> Cmd.getWdevState
+    modifyThruNotes f = Cmd.modifyWdevState $ \state ->
+        state { Cmd.wdevThruNotes = f (Cmd.wdevThruNotes state) }
+
+-- | Set the pitch to a symbolic note, so the instrument's tuning applies.
+withNote :: ScoreTime -> Pitch.Note -> Derive.NoteDeriver
+    -> Derive.NoteDeriver
+withNote pos note deriver = do
+    pitch <- Call.evalNote pos note
+    Call.withTransposedPitch pitch deriver
+
+-- | Apply 'EnvKey.thruTransformer'.  If there is none, the note has nowhere
+-- to go, so don't bother deriving it.
+thruTransformer :: Derive.NoteDeriver -> Derive.NoteDeriver
+thruTransformer deriver =
+    Derive.lookupVal EnvKey.thruTransformer >>= \case
+        Nothing -> pure Stream.empty
+        Just transformer ->
+            Eval.evalQuotedTransformers
+                (Derive.dummyContext 0 1 EnvKey.thruTransformer) transformer
+                deriver
+
+-- | Thru for an instrument with a backend.  Since the input has already been
+-- converted to a NoteNumber, it's for notes realized by 'dummyThru', or for
+-- MIDI and OSC instruments, which can handle realtime input directly.
+backendThru :: ScoreT.Instrument -> Attrs.Attributes -> InputNote.InputNn
+    -> Cmd.CmdId [Cmd.Thru]
+backendThru inst attrs input = do
+    resolved <- Cmd.getInstrument inst
+    let common = Cmd.instCommon resolved
+    case Cmd.instImThru (Common.commonCode common) of
+        Just thru -> case input of
+            InputNote.NoteOn _ nn velocity ->
+                fmap ((:[]) . Cmd.ImThru) $ Cmd.requireRight ("thru: " <>) $ do
+                    thru [Thru.Note nn velocity attrs 0]
+            InputNote.NoteOff {} -> pure [Cmd.ImThru Thru.Stop]
+            _ -> pure []
         Nothing
             | Just (patch, config) <- Cmd.midiPatch resolved ->
-                midiThru patch config scoreInst scale attrs input
+                midiThru patch config inst attrs input
             | Just patch <- Cmd.scPatch resolved ->
-                oscThru patch flags scoreInst scale attrs input
-            | otherwise -> Cmd.abort
-        Just thru -> thru scale attrs input
+                (:[]) . Cmd.OscThru <$>
+                    inputToOsc patch (Common.commonFlags common) input
+            | otherwise -> pure []
 
--- | This doesn't really fit with the name of the module, but OSC thru for
--- supercollider is so much simpler than MIDI I can just throw it in here.
-oscThru :: Sc.Patch.Patch -> Set Common.Flag -> ScoreT.Instrument
-    -> Cmd.ThruFunction
-oscThru patch flags scoreInst scale _attrs input = do
-    -- attrs is used for keyswitches in MIDI, but sc doesn't support attrs yet.
-    -- If I do, it'll probably be via string-valued controls.
-    input <- convertInput scoreInst scale input
-    (:[]) . Cmd.OscThru <$> inputToOsc patch flags input
+-- | Derive a default note call at the insertion point.  The transform should
+-- set the pitch.
+deriveNote :: (ScoreTime -> Derive.NoteDeriver -> Derive.NoteDeriver)
+    -> ScoreT.Instrument -> Scale.Scale -> Attrs.Attributes -> Signal.Y
+    -> Cmd.CmdId [Score.Event]
+deriveNote transform inst scale attrs velocity = do
+    (blockId, _, trackId, pos) <- Selection.getInsert
+    (result, logs) <- Perf.deriveAt blockId trackId $
+        Derive.withInstrument inst $ filterTransposers scale $
+        Call.addAttributes attrs $
+        Derive.withConstantControl Controls.dynamic velocity $
+        transform pos $ Eval.evalOneAt False pos 1 (Expr.generator0 "")
+    mapM_ Log.write logs
+    stream <- Cmd.requireRight ("thru: " <>) result
+    let (events, deriveLogs) = Stream.partition stream
+    mapM_ Log.write deriveLogs
+    pure events
+
+{- | Make im thru for derived events, dispatching on each event's instrument.
+    Events for instruments without 'Cmd.instImThru' are skipped.  All of the
+    notes go in one 'Thru.Plays', since play_cache stops the previous notes
+    on each one.
+-}
+imEventsThru :: Cmd.M m => [Score.Event] -> m (Maybe Thru.Message)
+imEventsThru events = do
+    resolved <- resolveInstruments events
+    msgs <- Cmd.requireRight ("thru: " <>) $ sequence
+        [ thru (map eventToNote events)
+        | (Just inst, events) <- resolved, Just thru <- [imThruOf inst]
+        ]
+    pure $ case [play | Thru.Plays plays <- msgs, play <- plays] of
+        [] -> Nothing
+        plays -> Just $ Thru.Plays plays
+
+{- | Make MIDI thru for derived events by performing them.  Events for
+    instruments that aren't MIDI are skipped.
+
+    If noteOn is False, this only emits NoteOffs.  This relies on the caller
+    deriving the same events again on key up, so they perform to the same
+    NoteOffs.
+-}
+midiEventsThru :: Cmd.M m => Bool -> [Score.Event] -> m [Cmd.Thru]
+midiEventsThru noteOn events = do
+    resolved <- resolveInstruments events
+    (midiMsgs, logs) <- Perf.perform $ Lists.sortOn Score.eventStart
+        [ event
+        | (Just inst, events) <- resolved
+        , Nothing <- [imThruOf inst]
+        , Just _ <- [Cmd.midiPatch inst]
+        , event <- events
+        ]
+    mapM_ Log.write logs
+    pure
+        [ Cmd.midiThru dev msg
+        | Midi.WriteMessage dev _ msg <- midiMsgs
+        , if noteOn then Midi.isNoteOn msg else isNoteOff msg
+        ]
+    where
+    isNoteOff (Midi.ChannelMessage _ (Midi.NoteOff {})) = True
+    isNoteOff _ = False
+
+resolveInstruments :: Cmd.M m => [Score.Event]
+    -> m [(Maybe Cmd.ResolvedInstrument, [Score.Event])]
+resolveInstruments events =
+    forM (Lists.keyedGroupSort Score.eventInstrument events) $
+        \(inst, events) -> (, events) <$> Cmd.lookupInstrument inst
+
+imThruOf :: Cmd.ResolvedInstrument -> Maybe Thru.ImThru
+imThruOf = Cmd.instImThru . Common.commonCode . Cmd.instCommon
+
+-- | play_cache stops the previous notes on each 'Thru.Plays', so notes that
+-- should sound together have to be in the same message.
+-- TODO I could relax this, see Thru.cc max_voices
+mergeImPlays :: [Cmd.Thru] -> [Cmd.Thru]
+mergeImPlays thrus = case plays of
+    [] -> others
+    _ -> Cmd.ImThru (Thru.Plays (concat plays)) : others
+    where
+    (plays, others) = Either.partitionEithers (map split thrus)
+    split (Cmd.ImThru (Thru.Plays ps)) = Left ps
+    split thru = Right thru
+
+eventToNote :: Score.Event -> Thru.Note
+eventToNote event = Thru.Note
+    { _pitch = fromMaybe 0 (Score.initialNn event)
+    , _velocity = Score.initialDynamic event
+    , _attributes = Score.eventAttributes event
+    , _startOffset = maybe 0 (floor . ScoreT.valOf) $
+        Score.controlAt (Score.eventStart event)
+            (Controls.fromShared Shared.Control.sampleStartOffset) event
+    }
 
 inputToOsc :: Cmd.M m => Sc.Patch.Patch -> Set Common.Flag
     -> InputNote.InputNn -> m [OSC.OSC]
@@ -165,14 +386,13 @@ inputToOsc patch flags = pure . \case
 -- I actually already do that a bit of tracking with noteTracker, but it's
 -- simpler to just always send PitchBend, unless it becomes a problem.
 midiThru :: Patch.Patch -> Patch.Config -> ScoreT.Instrument
-    -> Cmd.ThruFunction
-midiThru patch config scoreInst scale attrs input = do
-    input <- convertInput scoreInst scale input
+    -> Attrs.Attributes -> InputNote.InputNn -> Cmd.CmdId [Cmd.Thru]
+midiThru patch config inst attrs input = do
     let addrs = Patch.configAddrs config
     if null addrs then pure [] else do
         (inputNn, ks) <- Cmd.require
-            (pretty (Scale.scaleId scale) <> " doesn't have " <> pretty input)
-            =<< inputToNn scoreInst (Patch.patchAttributeMap patch)
+            (pretty inst <> " doesn't have " <> pretty input)
+            =<< inputToNn inst (Patch.patchAttributeMap patch)
                 (Patch.settings#Patch.scale #$ config) attrs input
         wdevState <- Cmd.getWdevState
         pbRange <- Cmd.require "no pb range" $

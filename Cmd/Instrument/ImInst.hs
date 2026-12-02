@@ -12,14 +12,11 @@ import qualified Data.Set as Set
 import qualified Util.Doc as Doc
 import qualified Util.Lens as Lens
 import qualified Cmd.Cmd as Cmd
-import qualified Cmd.EditUtil as EditUtil
-import qualified Cmd.InputNote as InputNote
 import qualified Cmd.Instrument.MidiInst as MidiInst
 import           Cmd.Instrument.MidiInst
     (Code, allocations, both, cmd, extractWarns, generator, instRange,
      makeCode, noteCalls, noteGenerators, noteTransformers, nullCall,
      postproc, transformer, valCalls)
-import qualified Cmd.MidiThru as MidiThru
 
 import qualified Derive.EnvKey as EnvKey
 import qualified Derive.Library as Library
@@ -118,21 +115,8 @@ nnRange (bottom, top) =
     environ EnvKey.instrumentBottom bottom
     . environ EnvKey.instrumentTop top
 
--- | Adapt a 'Thru.ImThru' to 'Cmd.ThruFunction'.
 thru :: Thru.ImThru -> Code
-thru thruF = MidiInst.thru convert
-    where
-    convert scale attrs input = do
-        inst <- Cmd.abortUnless =<< EditUtil.lookupInstrument
-        -- I drop InputNote.NodeId for both of these, because im doesn't
-        -- support multiple notes yet.
-        MidiThru.convertInput inst scale input >>= \case
-            InputNote.NoteOn _ pitch velocity ->
-                case thruF [Thru.Note pitch velocity attrs 0] of
-                    Left err -> Cmd.throw err
-                    Right msg -> pure [Cmd.ImThru msg]
-            InputNote.NoteOff _ _ -> pure [Cmd.ImThru Thru.Stop]
-            _ -> pure []
+thru imThru = mempty { MidiInst.codeImThru = Just imThru }
 
 addFlag :: Common.Flag -> Patch -> Patch
 addFlag flag = common#Common.flags %= Set.insert flag

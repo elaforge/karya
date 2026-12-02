@@ -41,7 +41,7 @@ kajarPatch =
     MidiInst.code #= code $
         CUtil.pitchedDrumPatch kajarPitchedStrokes $ patch "kajar"
     where
-    code = MidiInst.cmd (CUtil.insertCall CUtil.MidiThru charToCall)
+    code = MidiInst.cmd (CUtil.insertCall charToCall)
         <> MidiInst.noteGenerators generators
     generators = concat
         [ CUtil.drumCalls (map (,CUtil.callConfig) strokes)

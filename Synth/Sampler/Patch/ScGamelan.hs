@@ -19,8 +19,10 @@ import qualified Util.Maps as Maps
 import qualified Util.Num as Num
 import qualified Util.Regex as Regex
 
+import qualified Cmd.Instrument.Bali as Bali
 import qualified Cmd.Instrument.CUtil as CUtil
 import qualified Cmd.Instrument.ImInst as ImInst
+
 import qualified Derive.Attrs as Attrs
 import qualified Derive.EnvKey as EnvKey
 import qualified Derive.Scale as Scale
@@ -60,31 +62,34 @@ patches = concat
     , pair Pemade
     , pair Kantilan
     ]
-    -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
+    -- : CUtil.simpleDrum Nothing kempliKajarNotes
     --     (scPatch "kempli")
     -- : reyongKs (rangedPatch Legong.reyongRange "reyong")
     -- : rangedPatch Legong.trompongRange "trompong"
     where
-    pair inst = [make True inst Umbang, make True inst Isep]
+    pair inst = [pasang inst, make True inst Umbang, make True inst Isep]
+    pasang inst = Patch.patchKarya (instName inst) $
+        ImInst.dummy Bali.pasangMsg . setRange inst
+        . uncurry ImInst.environ Bali.pasangThru
     make showTuning inst tuning =
-        (Patch.patch $ "sc-" <> txt instS
+        (Patch.patch $ instName inst
             <> if showTuning then "-" <> Util.showtLower tuning else "")
         { Patch._dir = dir
         , Patch._convert = convert inst tuning
         , Patch._karyaPatch = ImInst.code #= code inst tuning $
-            ImInst.range (instRange inst) $ setTuning tuning $
-            ImInst.makePatch $
+            setRange inst $ setTuning tuning $ ImInst.makePatch $
             -- Lib.Bali.supportVariableMute $
             Util.patchPitchDynVar attributeMap
         , Patch._allFilenames = allFilenames inst tuning
         }
         where
-        instS = Util.showLower inst
-        dir = baseDir </> instS
+        dir = baseDir </> Util.showLower inst
         code inst tuning = Lib.Bali.zeroDurMute 0.65
             <> Util.thru dir (convert inst tuning)
             -- <> ImInst.postproc DUtil.withSymbolicPitch
     setTuning tuning = ImInst.environ EnvKey.tuning (ShowVal.showVal tuning)
+    setRange = ImInst.range . instRange
+    instName inst = "sc-" <> Util.showtLower inst
 
 -- * instruments
 

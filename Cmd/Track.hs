@@ -122,7 +122,7 @@ inputCmds editMode trackType hasNoteChildren =
     where
     universal =
         [ PitchTrack.cmdRecordNoteStatus
-        , MidiThru.cmdMidiThru
+        , MidiThru.cmdThru
         , NoteEntry.floatingInputInsert
         ]
 

@@ -106,11 +106,6 @@ standardControls = Map.fromList
 thruCode :: Map Pitch.NoteNumber FilePath -> ImInst.Code
 thruCode = ImInst.thru . thruFunction
 
--- This would be used for attribute-oriented instruments for a custom CUtil
--- call.
--- imThruFunction :: Map Pitch.NoteNumber FilePath -> CUtil.Thru
--- imThruFunction = CUtil.ImThru . thruFunction
-
 thruFunction :: Map Pitch.NoteNumber FilePath -> Thru.ImThru
 thruFunction pitchToSample = fmap Thru.Plays . mapM note
     where

@@ -48,7 +48,7 @@ insertCall tracks tracknum valEdit msg =
     fmap extract $ CmdTest.runWithPerformance ustate cstate $ do
         Cmd.modifyEditState (setEditMode valEdit)
         CmdTest.setSel tracknum 0 tracknum 0
-        Cmd.call (CUtil.insertCall CUtil.MidiThru charToCall) msg
+        Cmd.call (CUtil.insertCall charToCall) msg
     where
     (ustate, cstate) = CmdTest.setSynthsSimple [makeSynth strokeKeys]
         [("i1", "synth/1")] (CmdTest.makeTracks tracks)
@@ -117,4 +117,4 @@ makeSynth strokeKeys = UiTest.makeSynth "synth" [patch]
     code =
         MidiInst.noteGenerators
             (CUtil.drumCalls (map ((,CUtil.callConfig) . fst) strokeKeys))
-        <> MidiInst.cmd (CUtil.drumCmd [] CUtil.MidiThru (map fst strokeKeys))
+        <> MidiInst.cmd (CUtil.drumCmd [] (map fst strokeKeys))

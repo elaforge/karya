@@ -63,6 +63,7 @@ patches = pasang Pemade : pasang Kantilan
     where
     pasang inst = Patch.patchKarya ("wayang-" <> Util.showtLower inst) $
         ImInst.dummy Bali.pasangMsg . setRange inst
+        . uncurry ImInst.environ Bali.pasangThru
     make (inst, tuning) =
         (Patch.patch $ Text.intercalate "-"
             ["wayang", Util.showtLower inst, Util.showtLower tuning])

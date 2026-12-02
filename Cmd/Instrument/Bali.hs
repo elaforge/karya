@@ -5,8 +5,7 @@
 -- | Calls for Balinese instruments.
 module Cmd.Instrument.Bali (
     pasangMsg
-    , pasangCode
-    , pasangThru -- only used by tests
+    , pasangThru
     , zeroDurMute
     , gangsaNote
     , zeroDurMuteWith
@@ -16,21 +15,17 @@ module Cmd.Instrument.Bali (
 import qualified Data.List as List
 
 import qualified Util.Doc as Doc
-import qualified Cmd.Cmd as Cmd
-import qualified Cmd.InputNote as InputNote
 import qualified Cmd.Instrument.MidiInst as MidiInst
-import qualified Cmd.MidiThru as MidiThru
-import qualified Cmd.Perf as Perf
-import qualified Cmd.Selection as Selection
-
 import qualified Derive.Args as Args
-import qualified Derive.C.Bali.Gangsa as Gangsa
 import qualified Derive.C.Prelude.Note as Note
 import qualified Derive.Call as Call
 import qualified Derive.Call.Sub as Sub
 import qualified Derive.Derive as Derive
+import qualified Derive.EnvKey as EnvKey
 import qualified Derive.Eval as Eval
+import qualified Derive.Expr as Expr
 import qualified Derive.Instrument.DUtil as DUtil
+import qualified Derive.REnv as REnv
 import qualified Derive.Scale as Scale
 import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Symbols as Symbols
@@ -38,35 +33,20 @@ import qualified Derive.Symbols as Symbols
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Signal as Signal
 
-import Global
-import Types
+import           Global
+import           Types
 
 
 pasangMsg :: Text
 pasangMsg = "must be realized via `unison`, `kempyung`, `k`, &co"
 
--- | Emit events for both polos and sangsih.
-pasangCode :: MidiInst.Code
-pasangCode = MidiInst.thru pasangThru
-
--- | Dispatch MIDI through to both polos and sangsih instruments.
-pasangThru :: Cmd.ThruFunction
-pasangThru scale _attrs input = do
-    track <- Selection.track
-    polos <- Perf.lookupVal track Gangsa.instPolos
-    sangsih <- Perf.lookupVal track Gangsa.instSangsih
-    pThru <- case polos of
-        Nothing -> pure []
-        Just inst -> do
-            attrs <- Cmd.getInstrumentAttributes inst
-            MidiThru.forInstrument inst scale attrs input
-    sThru <- case sangsih of
-        Nothing -> pure []
-        Just inst -> do
-            attrs <- Cmd.getInstrumentAttributes inst
-            MidiThru.forInstrument inst scale attrs $
-                InputNote.offsetNoteId 1 input
-    pure $ pThru ++ sThru
+-- | Pasang instruments set 'Derive.EnvKey.thruTransformer' to this, so thru
+-- plays both polos and sangsih.
+pasangThru :: (EnvKey.Key, REnv.Expr)
+pasangThru =
+    ( EnvKey.thruTransformer
+    , Expr.call0 "bali.gangsa.unison" :| []
+    )
 
 zeroDurMute :: Signal.Y -> MidiInst.Code
 zeroDurMute dyn = zeroDurMuteWith "" (\_ -> Call.multiplyDynamic dyn)

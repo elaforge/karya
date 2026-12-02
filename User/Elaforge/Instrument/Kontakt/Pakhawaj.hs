@@ -26,7 +26,7 @@ patches = [MidiInst.code #= code $ patch "pakhawaj" pitchedStrokes]
     where
     patch name strokes = CUtil.pitchedDrumPatch strokes $
         MidiInst.namedPatch (-24, 24) name []
-    code = Mridangam.makeCode CUtil.MidiThru pitchedAttributes NN.c4 Nothing
+    code = Mridangam.makeCode pitchedAttributes NN.c4 Nothing
         allStrokes bothCalls
 
 pitchedStrokes :: CUtil.PitchedStrokes

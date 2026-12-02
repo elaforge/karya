@@ -31,8 +31,8 @@ patches = (:[]) $ (Patch.patch patchName)
     }
     where
     convert = Drum.convert attributeMap convertMap
-    code = Mridangam.code (Util.imThruFunction dir convert)
-        naturalNn (Just $ \_ -> Code.withVariationNormal 1)
+    code = Mridangam.code naturalNn (Just $ \_ -> Code.withVariationNormal 1)
+        <> Util.thru dir convert
     dir = untxt patchName
 
 patchName :: Text

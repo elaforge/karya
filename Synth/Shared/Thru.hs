@@ -27,8 +27,8 @@ import qualified Synth.Shared.Config as Config
 import           Global
 
 
--- | This is a specialized version of 'Cmd.Cmd.ThruFunction'.  Being more
--- specialized means I don't have to directly depend on "Cmd.Cmd" from here.
+-- | Pick preview samples for notes.  An im patch exports this as
+-- 'Cmd.Cmd.instImThru'.
 type ImThru = [Note] -> Either Error Message
 
 data Message = Plays [Play] | Stop

@@ -22,7 +22,7 @@ synth = MidiInst.synth "drumaxx" "Imagine-Line Drumaxx" patches
 
 patches :: [MidiInst.Patch]
 patches =
-    [ MidiInst.code #= CUtil.drumCode_ CUtil.MidiThru (map fst strokeKeys) $
+    [ MidiInst.code #= CUtil.drumCode_ (map fst strokeKeys) $
         CUtil.drumPatch strokeKeys $ MidiInst.defaultPatch pbRange []
     , MidiInst.code #= compositeCode $
         MidiInst.doc #= compositeDoc $

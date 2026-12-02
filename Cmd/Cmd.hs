@@ -74,7 +74,6 @@ import qualified Derive.Derive as Derive
 import qualified Derive.Expr as Expr
 import qualified Derive.ParseTitle as ParseTitle
 import qualified Derive.REnv as REnv
-import qualified Derive.Scale as Scale
 import qualified Derive.Scale.All as Scale.All
 import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
@@ -1111,6 +1110,11 @@ data WriteDeviceState = WriteDeviceState
     -- mapping them from MIDI input) because otherwise there's no way to know
     -- to which note they should be assigned.
     , wdevLastNoteId :: Maybe InputNote.NoteId
+    -- | Notes that a dummy instrument's thru was realized to, along with the
+    -- attributes they were realized with.  Each gets its own NoteId, so
+    -- NoteOff and controls can go to the same notes.
+    , wdevThruNotes :: Map InputNote.NoteId
+        [(ScoreT.Instrument, Attrs.Attributes, InputNote.NoteId)]
 
     -- Used by Cmd.PitchTrack:
     -- | NoteIds being entered into which pitch tracks.  When entering a chord,
@@ -1133,6 +1137,7 @@ emptyWdevState = WriteDeviceState
     , wdevAddrSerial = Map.empty
     , wdevSerial = 0
     , wdevLastNoteId = Nothing
+    , wdevThruNotes = Map.empty
     , wdevPitchTrack = Map.empty
     , wdevAddrInst = Map.empty
     }
@@ -1158,15 +1163,10 @@ data InstrumentCode = InstrumentCode
     { instCalls :: Derive.InstrumentCalls
     , instPostproc :: InstrumentPostproc
     , instCmds :: [HandlerId]
-    -- | An optional specialized cmd to write Thru.  This is separate from
-    -- 'instCmds' so it can be run wherever the instrument needs special thru,
-    -- not just in the instrument's note track.  This way custom thru works in
-    -- the pitch track too.
-    , instThru :: Maybe ThruFunction
+    -- | Thru for im instruments.  Since im can't play in real time, this
+    -- gets notes derived from the input, and picks preview samples for them.
+    , instImThru :: Maybe Thru.ImThru
     }
-
-type ThruFunction =
-    Scale.Scale -> Attrs.Attributes -> InputNote.Input -> CmdId [Thru]
 
 -- | Process each event before conversion.  This is like a postproc call,
 -- but it can only map events 1:1 and you don't have to explicitly call it.
@@ -1181,11 +1181,12 @@ type InstrumentPostproc = Score.Event -> (Score.Event, [Log.Msg])
 
 instance Show InstrumentCode where show _ = "((InstrumentCode))"
 instance Pretty InstrumentCode where
-    format (InstrumentCode calls _ cmds thru) = Pretty.record "InstrumentCode"
-        [ ("calls", Pretty.format calls)
-        , ("cmds", Pretty.format cmds)
-        , ("thru", Pretty.format thru)
-        ]
+    format (InstrumentCode calls _ cmds imThru) =
+        Pretty.record "InstrumentCode"
+            [ ("calls", Pretty.format calls)
+            , ("cmds", Pretty.format cmds)
+            , ("imThru", Pretty.format imThru)
+            ]
 
 makeDeriveInstrument :: ResolvedInstrument -> Derive.Instrument
 makeDeriveInstrument resolved = Derive.Instrument
@@ -1205,7 +1206,7 @@ emptyCode = InstrumentCode
     { instCalls = mempty
     , instPostproc = (,[])
     , instCmds = []
-    , instThru = Nothing
+    , instImThru = Nothing
     }
 
 -- | Instantiate 'Inst.Db' with the code type.  The only reason the Db has the

@@ -39,7 +39,7 @@ patches =
         patch "kendang-bali-pasang"
     ]
     where
-    tunggalCode = CUtil.drumCode CUtil.MidiThru
+    tunggalCode = CUtil.drumCode
         (map ((,CUtil.callConfig) . fst) tunggalStrokes)
     patch name = MidiInst.namedPatch (-24, 24) name []
 

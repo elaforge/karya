@@ -32,8 +32,6 @@ patches = pasang : map make [Wadon, Lanang]
             (const CUtil.callConfig)
         where name = patchName <> "-" <> txt (Util.showLower tuning)
     dir = untxt patchName </> "legong"
-    -- TODO thru doesn't work for this, because I have to evaluate the call,
-    -- and only MidiThru does that.
     pasang = Patch.patchKarya "kendang-bali-pasang" $
         ImInst.dummy "requires realize-kendang"
         . (ImInst.code #= K.pasangCode)

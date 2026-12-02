@@ -139,7 +139,7 @@ pasangEnv = Pasang
     <*> Sig.requiredEnviron "lanang" Sig.Unprefixed "Lanang instrument."
 
 pasangCmd :: Cmd.M m => Cmd.Handler m
-pasangCmd = CUtil.insertCall CUtil.MidiThru
+pasangCmd = CUtil.insertCall
     [(char, name) | (char, name, _) <- pasangCalls]
 
 cPasangCalls :: [(Expr.Symbol, Derive.Generator Derive.Note)]

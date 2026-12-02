@@ -56,6 +56,7 @@ patches = pasang : map make [Umbang, Isep]
     where
     pasang = Patch.patchKarya "rambat" $
         ImInst.dummy Bali.pasangMsg . setRange
+        . uncurry ImInst.environ Bali.pasangThru
     make tuning =
         (Patch.patch $ Text.intercalate "-" ["rambat", Util.showtLower tuning])
         { Patch._dir = dir

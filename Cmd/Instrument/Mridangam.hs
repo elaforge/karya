@@ -46,10 +46,10 @@ import qualified Solkattu.Solkattu as Solkattu
 import           Global
 
 
-code :: CUtil.Thru -> Pitch.NoteNumber
-    -> Maybe (Derive.TransformerF Derive.Note) -> ImInst.Code
-code thru naturalNn transform =
-    makeCode thru pitchedAttrs naturalNn transform allStrokes bindings
+code :: Pitch.NoteNumber -> Maybe (Derive.TransformerF Derive.Note)
+    -> ImInst.Code
+code naturalNn transform =
+    makeCode pitchedAttrs naturalNn transform allStrokes bindings
 
 -- | Calls and key bindings beyond the single strokes in 'Drums.Stroke'.
 -- Unlike a Drums.Stroke, these don't add attributes or stop groups.
@@ -313,13 +313,13 @@ fingertips = Attrs.attr "fingertips"
 -- * two-handed pitched drums
 
 -- | Make code for a pitched two-handed drum.  This isn't mridangam-specific.
-makeCode :: CUtil.Thru -> [Attrs.Attributes] -> Pitch.NoteNumber
+makeCode :: [Attrs.Attributes] -> Pitch.NoteNumber
     -> Maybe (Derive.TransformerF Derive.Note) -> [Drums.Stroke]
     -> [Binding] -> ImInst.Code
-makeCode thru pitchedAttrs naturalNn transform strokes bindings = mconcat
+makeCode pitchedAttrs naturalNn transform strokes bindings = mconcat
     [ ImInst.noteGenerators generators
     , ImInst.valCalls vals
-    , ImInst.cmd (CUtil.insertExprs thru charToExpr)
+    , ImInst.cmd (CUtil.insertExprs charToExpr)
     ]
     where
     add t = map (second (Make.modifyGenerator_ "" t))

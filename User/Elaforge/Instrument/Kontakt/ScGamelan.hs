@@ -35,8 +35,8 @@ synthName = "kontakt"
 
 patches :: [MidiInst.Patch]
 patches = map addDoc $
-    CUtil.simpleDrum CUtil.MidiThru gongStrokes (scPatch "gong")
-    : CUtil.simpleDrum CUtil.MidiThru kempliKajarNotes (scPatch "kempli")
+    CUtil.simpleDrum gongStrokes (scPatch "gong")
+    : CUtil.simpleDrum kempliKajarNotes (scPatch "kempli")
     : reyongKs (rangedPatch Legong.reyongRange "reyong")
     : rangedPatch Legong.trompongRange "trompong"
     : concat
@@ -51,13 +51,13 @@ patches = map addDoc $
     pasang wrapOctaves range name =
         [ tunggal wrapOctaves range name
         , MidiInst.dummy Bali.pasangMsg $ MidiInst.code #= code $
+            uncurry MidiInst.environ Bali.pasangThru $
             rangedPatch range (name <> "-pasang")
         ]
         where
         wrap = if wrapOctaves then Just range else Nothing
         code = Bali.gangsaNote 1 wrap
             <> MidiInst.nullCall DUtil.constantPitch
-            <> Bali.pasangCode
     tunggal wrapOctaves range name =
         MidiInst.code #= code $ gangsaKs $ rangedPatch range name
         where

@@ -11,7 +11,6 @@ module Cmd.Instrument.CUtil (
     insertCall
     , insertExprs
     , strokesToCalls -- only used by tests
-    , Thru(..)
     , insertExpr
     -- * keyswitch
     , keyswitches
@@ -69,8 +68,6 @@ import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
 import qualified Derive.LEvent as LEvent
 import qualified Derive.PSignal as PSignal
-import qualified Derive.Score as Score
-import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Sig as Sig
 
@@ -80,23 +77,20 @@ import qualified Perform.Midi.Patch as Patch
 import qualified Perform.Pitch as Pitch
 import qualified Perform.Signal as Signal
 
-import qualified Synth.Shared.Control as Control
-import qualified Synth.Shared.Thru as Thru
 import qualified Ui.KeycapsT as KeycapsT
 import qualified Ui.UiMsg as UiMsg
 
 import           Global
-import           Types
 
 
 -- * eval call
 
-insertCall :: Cmd.M m => Thru -> [(Char, Expr.Symbol)] -> Cmd.Handler m
-insertCall thru = insertExprs thru . map (second Expr.generator0)
+insertCall :: Cmd.M m => [(Char, Expr.Symbol)] -> Cmd.Handler m
+insertCall = insertExprs . map (second Expr.generator0)
 
 -- | Like 'insertCall', but the keys can insert arbitrary expressions.
-insertExprs :: Cmd.M m => Thru -> [(Char, DeriveT.Expr)] -> Cmd.Handler m
-insertExprs thru charExprs = insertExpr thru $ Cmd.WithoutOctave $
+insertExprs :: Cmd.M m => [(Char, DeriveT.Expr)] -> Cmd.Handler m
+insertExprs charExprs = insertExpr $ Cmd.WithoutOctave $
     Map.fromList $ map (first PhysicalKey.physicalKey) charExprs
 
 strokesToCalls :: [Drums.Stroke] -> [(Char, Expr.Symbol)]
@@ -105,25 +99,11 @@ strokesToCalls strokes =
     | s <- strokes, Just c <- [Drums._char s]
     ]
 
--- | Select the flavor of thru to use when inserting an expression.  This
--- selects either 'exprMidiThru' or 'exprImThru'.
---
--- Choosing manually is silly because the valid kind of thru depends on the
--- patch type.  It's just that due to history and wanting to avoid duplicated
--- code, the Cmd and Derive code in here doesn't care about MIDI vs. im...
--- except for thru.
-data Thru = MidiThru | ImThru Thru.ImThru | NoThru
-    -- WRT ImThru, I can't just delegate to MidiThru.cmdMidiThru because it
-    -- doesn't know about the attrs, since it uses
-    -- Cmd.getInstrumentAttributes.
-
 -- | Create a custom kbd entry cmd that inserts tracklang expressions at
 -- the insertion point.  Since this shadows the default note entry cmd, it
--- has to handle thru on its own.
-insertExpr :: Cmd.M m => Thru -- ^ Evaluate the expression and emit MIDI thru.
-    -> Cmd.NoteEntryMap DeriveT.Expr
-    -> Cmd.Handler m
-insertExpr thru noteEntryMap = handler $ \msg -> do
+-- has to handle thru on its own, via 'exprThru'.
+insertExpr :: Cmd.M m => Cmd.NoteEntryMap DeriveT.Expr -> Cmd.Handler m
+insertExpr noteEntryMap = handler $ \msg -> do
     unlessM Cmd.isKbdEntry Cmd.abort
     EditUtil.fallthrough EditUtil.NoBackspace msg
     (kstate, char) <- Cmd.abortUnless $ Msg.char msg
@@ -142,13 +122,7 @@ insertExpr thru noteEntryMap = handler $ \msg -> do
             | Map.member char PhysicalKey.pitchMap -> pure Cmd.Done
             | otherwise -> pure Cmd.Continue
         Just expr -> do
-            case thru of
-                NoThru -> pure ()
-                MidiThru -> exprMidiThru kstate expr
-                ImThru imThru -> case kstate of
-                    UiMsg.KeyDown ->
-                        mapM_ Cmd.writeThru =<< exprImThru imThru expr
-                    _ -> pure ()
+            exprThru kstate expr
             case kstate of
                 UiMsg.KeyDown -> keydown expr
                 _ -> pure ()
@@ -176,32 +150,9 @@ mergeKbdEntry val = \case
     Cmd.WithoutOctave m -> Cmd.WithoutOctave $ Map.union m empty
     where empty = const val <$> PhysicalKey.pitchMap
 
-exprImThru :: Cmd.M m => Thru.ImThru -> DeriveT.Expr -> m [Cmd.Thru]
-exprImThru imThru expr = do
-    notes <- evalThruNotes expr
-    msg <- Cmd.requireRight ("imThru: "<>) $ imThru notes
-    pure [Cmd.ImThru msg]
-
-evalThruNotes :: Cmd.M m => DeriveT.Expr -> m [Thru.Note]
-evalThruNotes expr = do
-    (blockId, _, trackId, pos) <- Selection.getInsert
-    result <- LEvent.writeSndPrefix "CUtil.expr_attributes"
-        =<< Perf.deriveExpr blockId trackId pos expr
-    events <- Cmd.requireRight ("CUtil.expr_attributes: "<>) result
-    when (null events) $ Cmd.throw $ "expected events when evaluating: "
-        <> ShowVal.showVal expr
-    pure $ map make events
-    where
-    make event = Thru.Note
-        { _pitch = fromMaybe 0 (Score.initialNn event)
-        , _velocity = Score.initialDynamic event
-        , _attributes = Score.eventAttributes event
-        , _startOffset = maybe 0 (floor . ScoreT.valOf) $
-            Score.controlAt (Score.eventStart event)
-                (Controls.fromShared Control.sampleStartOffset) event
-        }
-
-{- | Emit MIDI thru for an arbitrary expresison.
+{- | Emit thru for an arbitrary expression.  The events go to the thru of
+    their own instruments, so a call can dispatch to other instruments, e.g.
+    kendang pasang to wadon and lanang.
 
     This is more accurate and principled than what the usual kbd entry cmds do,
     since it reuses the deriver and performer directly, while they recreate the
@@ -212,41 +163,26 @@ evalThruNotes expr = do
     real time.  Still, perhaps it would be possible to integrate them better
     than I have.
 -}
-exprMidiThru :: Cmd.M m => UiMsg.KbdState -> DeriveT.Expr -> m ()
-exprMidiThru kstate expr = case kstate of
+exprThru :: Cmd.M m => UiMsg.KbdState -> DeriveT.Expr -> m ()
+exprThru kstate expr = case kstate of
     UiMsg.KeyRepeat -> pure ()
-    UiMsg.KeyDown -> do
+    UiMsg.KeyDown -> emit True
+    -- This relies on deriving exactly the same thing as on KeyDown, so the
+    -- MIDI NoteOffs will cancel out the NoteOns.  If this seems too
+    -- unreliable, I could keep a Map from exprs to the note offs.  Keeping
+    -- state around is also a bit unreliable, but maybe less so.
+    UiMsg.KeyUp -> emit False
+    where
+    emit noteOn = do
         (blockId, _, trackId, pos) <- Selection.getInsert
-        msgs <- exprToMidi blockId trackId pos expr
-        let noteOns =
-                [ (Midi.wmsgDev wmsg, Midi.wmsgMsg wmsg)
-                | wmsg <- msgs
-                , Midi.isNoteOn (Midi.wmsgMsg wmsg)
-                ]
-        mapM_ (uncurry Cmd.midi) noteOns
-    UiMsg.KeyUp -> do
-        -- This runs relies on 'exprToMidi' producing exactly the same thing
-        -- as the call above, so the NoteOffs will cancel out the NoteOns.  If
-        -- this seems too unreliable, I could keep a Map from exprs to the note
-        -- offs.  Keeping state around is also a bit unreliable, but maybe less
-        -- so.
-        (blockId, _, trackId, pos) <- Selection.getInsert
-        msgs <- exprToMidi blockId trackId pos expr
-        let noteOffs =
-                [ (dev, msg)
-                | Midi.WriteMessage dev _
-                    msg@(Midi.ChannelMessage _ (Midi.NoteOff _ _)) <- msgs
-                ]
-        mapM_ (uncurry Cmd.midi) noteOffs
-
--- | Call a note call and return the MIDI msgs it produces.
-exprToMidi :: Cmd.M m => BlockId -> TrackId -> TrackTime -> DeriveT.Expr
-    -> m [Midi.WriteMessage]
-exprToMidi blockId trackId pos expr = do
-    result <- LEvent.writeSndPrefix "CUtil.expr_to_midi"
-        =<< Perf.deriveExpr blockId trackId pos expr
-    events <- Cmd.requireRight ("CUtil.expr_to_midi: "<>) result
-    LEvent.writeSnd =<< Perf.perform events
+        result <- LEvent.writeSndPrefix "CUtil.exprThru"
+            =<< Perf.deriveExpr blockId trackId pos expr
+        events <- Cmd.requireRight ("CUtil.exprThru: "<>) result
+        when (null events) $ Cmd.throw $ "expected events when evaluating: "
+            <> ShowVal.showVal expr
+        when noteOn $ whenJustM (MidiThru.imEventsThru events) $
+            Cmd.writeThru . Cmd.ImThru
+        mapM_ Cmd.writeThru =<< MidiThru.midiEventsThru noteOn events
 
 -- * keyswitch
 
@@ -285,35 +221,34 @@ keyswitches inputs = handler $ \msg -> do
 -- | Create an unpitched drum instrument.  This is an instrument with an
 -- enumeration of symbols and no pitch or duration.  Each key maps to its
 -- own symbol.
-simpleDrum :: Thru -> [(Drums.Stroke, Midi.Key)] -> MidiInst.Patch
-    -> MidiInst.Patch
-simpleDrum thru strokeKeys patch =
+simpleDrum :: [(Drums.Stroke, Midi.Key)] -> MidiInst.Patch -> MidiInst.Patch
+simpleDrum strokeKeys patch =
     MidiInst.code #= code $ drumPatch strokeKeys patch
     where
-    code = drumCode thru (map ((,callConfig) . fst) strokeKeys)
+    code = drumCode (map ((,callConfig) . fst) strokeKeys)
 
 -- ** code
 
 -- | Construct code from drum strokes.  This is both the deriver calls to
 -- interpret the stroke names, and the cmds to enter them.
-drumCode :: Thru -> [(Drums.Stroke, CallConfig)] -> MidiInst.Code
+drumCode :: [(Drums.Stroke, CallConfig)] -> MidiInst.Code
 drumCode = drumCodeCmd []
 
 -- | 'drumCode', but with the opportunity to insert extra keys for
 -- 'insertCall'.  This is because 'insertExpr' can't be stacked, since it
 -- consumes kbd entry keys it doesn't map, since it's confusing if it doesn't.
-drumCodeCmd :: [(Char, Expr.Symbol)] -> Thru -> [(Drums.Stroke, CallConfig)]
+drumCodeCmd :: [(Char, Expr.Symbol)] -> [(Drums.Stroke, CallConfig)]
     -> MidiInst.Code
-drumCodeCmd extraCmds thru strokeConfigs =
+drumCodeCmd extraCmds strokeConfigs =
     MidiInst.noteGenerators (drumCalls strokeConfigs)
-    <> MidiInst.cmd (drumCmd extraCmds thru (map fst strokeConfigs))
+    <> MidiInst.cmd (drumCmd extraCmds (map fst strokeConfigs))
 
-drumCode_ :: Thru -> [Drums.Stroke] -> MidiInst.Code
-drumCode_ thru = drumCode thru . map (,callConfig)
+drumCode_ :: [Drums.Stroke] -> MidiInst.Code
+drumCode_ = drumCode . map (,callConfig)
 
-drumCmd :: Cmd.M m => [(Char, Expr.Symbol)] -> Thru -> [Drums.Stroke]
+drumCmd :: Cmd.M m => [(Char, Expr.Symbol)] -> [Drums.Stroke]
     -> Cmd.Handler m
-drumCmd extras thru = insertCall thru . (extras++) . strokesToCalls
+drumCmd extras = insertCall . (extras++) . strokesToCalls
 
 -- ** patch
 

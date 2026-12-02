@@ -188,6 +188,12 @@ hand = "hand"
 hold :: Key
 hold = "hold"
 
+-- | VQuoted or VStr: Note transformer applied by thru for a dummy instrument,
+-- to realize its notes to instruments with a backend.  E.g. a pasang
+-- instrument could set it to @unison@, which plays polos and sangsih.
+thruTransformer :: Key
+thruTransformer = "thru-transformer"
+
 
 -- * im-specific
 

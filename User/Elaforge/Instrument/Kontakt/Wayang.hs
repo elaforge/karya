@@ -66,7 +66,8 @@ patches = map (MidiInst.code #= code <> withWeak)
     ]
     where
     pasang = MidiInst.dummy Bali.pasangMsg
-        . (MidiInst.code #= Bali.pasangCode <> withWeak)
+        . uncurry MidiInst.environ Bali.pasangThru
+        . (MidiInst.code #= withWeak)
     code = MidiInst.postproc (Gangsa.mutePostproc (Attrs.mute <> Attrs.loose))
         <> MidiInst.nullCall DUtil.constantPitch
     withWeak = MidiInst.nullCall $ DUtil.zeroDuration "note"

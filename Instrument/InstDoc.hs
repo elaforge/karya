@@ -94,7 +94,7 @@ commonFields tags common =
 showCmds :: Cmd.InstrumentCode -> Text
 showCmds code = Text.unlines $ concat
     [ map showHandler (Cmd.instCmds code)
-    , maybe [] (const ["[custom thru]"]) $ Cmd.instThru code
+    , maybe [] (const ["[im thru]"]) $ Cmd.instImThru code
     ]
 
 showHandler :: Cmd.Handler m -> Text

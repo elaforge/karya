@@ -69,8 +69,7 @@ patch dir name smap cmap configOf = (Patch.patch name)
     , Patch._preprocess =
         if Map.null smap.stops then id else inferDuration smap
     , Patch._convert = convert smap.attributeMap cmap
-    , Patch._karyaPatch = karyaPatch dir smap cmap configOf
-        smap.extraCalls
+    , Patch._karyaPatch = karyaPatch dir smap cmap configOf smap.extraCalls
     , Patch._allFilenames = cmap.allFilenames
     }
 
@@ -85,13 +84,13 @@ karyaPatch dir smap cmap configOf extraCalls =
     makePatch smap.attributeMap (Maybe.isJust cmap.naturalNn)
     where
     extraCmds = [(char, sym) | (Just char, sym, _) <- extraCalls]
-    code = CUtil.drumCodeCmd extraCmds thru
+    code = CUtil.drumCodeCmd extraCmds
         [ (stroke, set (configOf mbArt))
         | (stroke, mbArt) <- smap.strokes
         ]
         <> ImInst.noteGenerators [(sym, call) | (_, sym, call) <- extraCalls]
+        <> Util.thru dir (convert smap.attributeMap cmap)
     set config = config { CUtil._transform = Code.withVariation }
-    thru = Util.imThruFunction dir (convert smap.attributeMap cmap)
 
 -- | Make an unconfigured patch, without code, in case it's too custom for
 -- 'karyaPatch'.

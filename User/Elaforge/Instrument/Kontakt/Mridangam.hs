@@ -33,7 +33,7 @@ patches =
     patch name strokes = CUtil.pitchedDrumPatch strokes $
         MidiInst.namedPatch (-24, 24) name []
     code naturalNn = MidiInst.code
-        #= M.code CUtil.MidiThru naturalNn Nothing
+        #= M.code naturalNn Nothing
 
 strokesD, strokesG :: CUtil.PitchedStrokes
 (strokesD, _unmappedStrokesD) = makeStrokes Key.gs3 Key.d4
