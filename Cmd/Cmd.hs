@@ -1636,7 +1636,7 @@ resolveInstrument db alloc = do
     -- do something like map to NotGiven.
     mergeEnviron :: Common.Common InstrumentCode -> Common.Config
         -> Common.Config
-    mergeEnviron common = Common.cenviron %= (Common.commonEnviron common <>)
+    mergeEnviron common = Common.cenviron %= (<> Common.commonEnviron common)
 
     -- TODO: I'm not sure if I want this or not... now Convert converts all
     -- attrs, while this had the effect of only converting supported ones.
