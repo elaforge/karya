@@ -7,7 +7,7 @@
 -- It omits pitches, which are code and can't be serialized.
 module Derive.REnv (
     Environ(..)
-    , toMap, fromList, convert, lookup, null
+    , toMap, fromList, convert, lookup, null, unionWithDelete
     -- * val
     , promote, demote
     , Val(..)
@@ -65,6 +65,12 @@ lookup key (Environ env) = Map.lookup key env
 null :: Environ -> Bool
 null (Environ env) = Map.null env
 
+-- | Merge the first environ over the second.  A 'VNotGiven' in the first
+-- deletes the key, which is how an allocation can unset a patch default.
+unionWithDelete :: Environ -> Environ -> Environ
+unionWithDelete (Environ top) (Environ bottom) =
+    Environ $ Map.filter (/= VNotGiven) $ top <> bottom
+
 -- * val
 
 -- | This is like 'DeriveT.Val', except missing fields that can't be
@@ -82,6 +88,7 @@ data Val
     | VStr Expr.Str
     | VQuoted Expr
     | VList [Val]
+    | VNotGiven
     deriving (Eq, Show)
 
 promote :: Val -> DeriveT.Val
@@ -96,6 +103,7 @@ promote = \case
     VStr a -> DeriveT.VStr a
     VQuoted a -> DeriveT.VQuoted $ DeriveT.Quoted $ Expr.mapLiterals promote a
     VList a -> DeriveT.VList $ map promote a
+    VNotGiven -> DeriveT.VNotGiven
 
 demote :: DeriveT.Val -> Maybe Val
 demote = \case
@@ -112,7 +120,7 @@ demote = \case
         VQuoted <$> traverse (traverse demote) a
     DeriveT.VCFunction _ -> Nothing
     DeriveT.VPFunction _ -> Nothing
-    DeriveT.VNotGiven -> Nothing
+    DeriveT.VNotGiven -> Just VNotGiven
     DeriveT.VSeparator -> Nothing
     DeriveT.VList as -> VList <$> mapM demote as
 
@@ -182,6 +190,7 @@ instance Serialize.Serialize Val where
         VList v -> Serialize.putTag 7 >> put v
         VConstantPitch (ConstantPitch scaleId note nn) -> Serialize.putTag 8
             >> put scaleId >> put note >> put nn
+        VNotGiven -> Serialize.putTag 9
     get = do
         tag <- Serialize.getTag
         case tag of
@@ -194,6 +203,7 @@ instance Serialize.Serialize Val where
             6 -> VQuoted <$> get
             7 -> VList <$> get
             8 -> fmap VConstantPitch $ ConstantPitch <$> get <*> get <*> get
+            9 -> pure VNotGiven
             _ -> Serialize.badTag "REnv.Val" tag
 
 instance Serialize.Serialize Call where

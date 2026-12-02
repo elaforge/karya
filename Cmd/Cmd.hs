@@ -1629,14 +1629,13 @@ resolveInstrument db alloc = do
         , instBackend = backend
         }
     where
-    -- Merge instrument default environ with the local Allocation.
-    -- I used to use Maybe and replace when it was Just, but it turns out
-    -- I definitely want to merge things like inst-top and inst-bottom.
-    -- This means I can't delete keys, but if I ever need that I could
-    -- do something like map to NotGiven.
+    -- Merge instrument default environ with the local Allocation.  I used to
+    -- use Maybe and replace when it was Just, but it turns out I definitely
+    -- want to merge things like inst-top and inst-bottom.
     mergeEnviron :: Common.Common InstrumentCode -> Common.Config
         -> Common.Config
-    mergeEnviron common = Common.cenviron %= (<> Common.commonEnviron common)
+    mergeEnviron common =
+        Common.cenviron %= (`REnv.unionWithDelete` Common.commonEnviron common)
 
     -- TODO: I'm not sure if I want this or not... now Convert converts all
     -- attrs, while this had the effect of only converting supported ones.

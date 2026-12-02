@@ -22,6 +22,7 @@ test_resolve_instrument_environ = do
     let db = UiTest.makeDb1 $
             MidiInst.environ "both" ("patch" :: Text) $
             MidiInst.environ "patch" ("patch" :: Text) $
+            MidiInst.environ "unset" ("patch" :: Text) $
             MidiInst.namedPatch (-1, 1) "p" []
         UiConfig.Allocations allocs = DeriveTest.simpleAllocs [("i", "s/p")]
         setEnv alloc = alloc
@@ -29,6 +30,8 @@ test_resolve_instrument_environ = do
                 { Common.configEnviron = REnv.fromList
                     [ ("both", REnv.toVal ("alloc" :: Text))
                     , ("alloc", REnv.toVal ("alloc" :: Text))
+                    , ("unset", REnv.VNotGiven)
+                    , ("unset-missing", REnv.VNotGiven)
                     ]
                 }
             }
@@ -36,6 +39,8 @@ test_resolve_instrument_environ = do
             . Cmd.instCommonConfig <$> Cmd.resolveInstrument db alloc
         str = REnv.VStr
     -- The allocation overrides the patch, and keys from both are kept.
+    -- VNotGiven deletes the patch's key, and is not left in the environ even
+    -- if there was nothing to delete.
     equal (resolve . setEnv <$> Map.lookup "i" allocs) $ Just $ Right $
         Map.fromList
             [ ("alloc", str "alloc"), ("both", str "alloc")

@@ -47,6 +47,7 @@ allocation = UiConfig.Allocation
                 Expr.call "f" [num 1, str "a"])
             , ("num", num 42)
             , ("str", str "str")
+            , ("unset", REnv.VNotGiven)
             ]
         , configControls = Map.fromList [(Controls.dynamic, 0.25)]
         , configMute = False
@@ -73,6 +74,7 @@ allocExpr =
     \    { expr: \"(f 1 a)\n\
     \    , num: 42\n\
     \    , str: str\n\
+    \    , unset: _\n\
     \    }\n\
     \, controls: {dyn: .25}\n\
     \, initialization: Tuning\n\
