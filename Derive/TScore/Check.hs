@@ -397,10 +397,10 @@ resolveTime tokens = go (EList.zipPaddedSnd starts tokens)
         T.TNote _ note
             | isTied t ->
                 case tiedNotes note (Lists.mapMaybeSnd id (EList.elts pre)) of
-                    Left err -> (EList.Meta (Left err) :) <$> go post
+                    Left err -> (EList.Meta (Left err) :) <$> goPost
                     Right end ->
                         (EList.Elt (start, setDur (end-start) note) :) <$>
-                            go post
+                            goPost
             | otherwise ->
                 (EList.Elt (start, setDur (fst (T.noteDuration note)) note) :)
                     <$> go ts
@@ -409,14 +409,22 @@ resolveTime tokens = go (EList.zipPaddedSnd starts tokens)
             (EList.Meta (Right (AssertCoincident start pos)) :) <$> go ts
         T.TRest {}
             | isTied t -> case tiedRests (mapMaybe snd (EList.elts pre)) of
-                Just err -> (EList.Meta (Left err) :) <$> go post
-                Nothing -> go post
+                Just err -> (EList.Meta (Left err) :) <$> goPost
+                Nothing -> goPost
             | otherwise -> go ts
         where
         (pre, post) = Then.span anyTied (splitAt 1) ts
         anyTied (EList.Meta _) = True
         anyTied (EList.Elt (_, Just n)) = isBarline n || isTied n
         anyTied (EList.Elt (_, Nothing)) = False
+        -- The tied notes are merged, but don't lose errors from e.g.
+        -- 'checkBarlines', or barline assertions in between.
+        goPost = (mapMaybe metaOf pre ++) <$> go post
+        metaOf = \case
+            EList.Meta m -> Just $ EList.Meta m
+            EList.Elt (s, Just (T.TBarline pos T.AssertCoincident)) ->
+                Just $ EList.Meta $ Right $ AssertCoincident s pos
+            EList.Elt _ -> Nothing
     go (EList.Meta e : ts) = (EList.Meta e :) <$> go ts
     go [] = (0, [])
     setDur dur note = note { T.noteDuration = dur }

@@ -157,6 +157,9 @@ test_check_barlines = do
     leftLike (f "b = %meter=bargle [s r g]") "unknown meter: bargle"
     leftLike (f "b = [s4 r g | m]")
         "beat 3/4: saw |, next beat of that rank is 1"
+    -- not fooled by ties
+    leftLike (f "b = [s4 r g~ | g]")
+        "beat 3/4: saw |, next beat of that rank is 1"
     rightEqual (f "b = [s4 r g m |]") ()
     -- 8/8 is the same as 4/4.
     leftLike (f "b = %meter=88 [s4 r g | m]")
