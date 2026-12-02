@@ -1408,6 +1408,8 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
+  - ViewConfig.swapNeighbor seems to get unreliable when there are overlapping
+    windows
   - I can no longer drag the rightmost track.
     Not sure if this is necessary, especially if I use keybindings instead of
     drags.

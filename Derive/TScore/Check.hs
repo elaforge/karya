@@ -466,30 +466,27 @@ checkBarlines :: Meter
     -> Stream (Token call pitch (T.Time, tie))
 checkBarlines meter =
     fst . flip State.runState 0 . EList.concatMapEM checkToken
-        . EList.zip [0..]
     where
-    checkToken (i, token) = do
+    checkToken token = do
         now <- State.get
         State.put $! now + dur
         pure $ EList.Elt token : warning now
         where
         dur = durationOf token
         warning now = case token of
-            T.TBarline pos bar -> maybe [] (:[]) (check pos now i bar)
+            T.TBarline pos bar -> maybe [] (:[]) (check pos now bar)
             _ -> []
-    check pos now i (T.Barline rank) = case checkBeat beatRank beat rank of
+    check pos now (T.Barline rank) = case checkBeat beatRank beat rank of
         Nothing -> Nothing
-        Just err -> Just $ mkerror pos $ warn i $
-            "beat " <> pretty beat <> ": " <> err
+        Just err -> Just $ mkerror pos $ "beat " <> pretty beat <> ": " <> err
         where beat = now `Num.fmod` cycleDur
     -- resolveTime will turn this into 'AssertCoincident'.
-    check _ _ _ T.AssertCoincident = Nothing
+    check _ _ T.AssertCoincident = Nothing
     cycleDur = meterDuration meter
     beatRank = Map.fromList $ filter ((>0) . snd) $
         zip (Lists.range_ 0 (meterStep meter))
             -- Two bars, to ensure 'checkBeat' can always find the next beat.
             (meterPattern meter ++ meterPattern meter)
-    warn i msg = "barline check: token " <> showt i <> ": " <> msg
 
 -- | Nothing if the expected rank falls on the given beat, or an error msg.
 checkBeat :: Map T.Time T.Rank -> T.Time -> T.Rank -> Maybe Text

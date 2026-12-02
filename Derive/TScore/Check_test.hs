@@ -138,8 +138,8 @@ test_resolve_time = do
     equal (f "_~ | _ a") (3, [Right (2, 1)])
     equal (f "a~") (0, [Left "final note has a tie"])
 
-test_score_block :: Test
-test_score_block = do
+test_order_directive :: Test
+test_order_directive = do
     let f = parsedScore
     -- pretty much the same test as TScore_test.test_call_duration
     rightEqual (f "b = %order [x x /1g4]\nx = [s r]")
@@ -178,8 +178,7 @@ test_check_barlines_negative :: Test
 test_check_barlines_negative = do
     let f negative = map extract . check config . parse
             where
-            config = Check.defaultConfig
-                { Check.configNegative = negative }
+            config = Check.defaultConfig { Check.configNegative = negative }
         extract = bimap pretty $ fmap (fromMaybe "" . T.notePitch)
     equal (f False "4s2 r | g m") $ map Right
         [(0, "4s"), (1/2, "4r"), (1, "4g"), (3/2, "4m")]
