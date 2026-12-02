@@ -56,11 +56,10 @@ patches = concat
     , [make False Ugal Umbang]
     , pair Jegog
     , pair Calung
-    -- , pair Penyacah
-    -- , pair Pemade
+    , pair Penyacah
+    , pair Pemade
     , pair Kantilan
     ]
-    -- CUtil.simpleDrum CUtil.MidiThru Nothing gongStrokes (scPatch "gong")
     -- : CUtil.simpleDrum CUtil.MidiThru Nothing kempliKajarNotes
     --     (scPatch "kempli")
     -- : reyongKs (rangedPatch Legong.reyongRange "reyong")
@@ -170,11 +169,20 @@ samplePitches = \case
         Umbang -> make [61.91, 63.13, 64.70, 67.38, 68.94, 70.12, 71.96]
         Isep ->   make [62.33, 63.50, 65.06, 67.70, 69.21, 70.39, 72.17]
     Penyacah -> \case
-        Umbang -> mempty
-        Isep -> mempty
+        Umbang -> make [74.13, 75.31, 76.88, 79.57, 81.09, 82.29, 84.08]
+        Isep ->   make [74.34, 75.50, 77.10, 79.73, 81.22, 82.41, 84.19]
     Pemade -> \case
-        Umbang -> mempty
-        Isep -> mempty
+        Umbang -> Map.fromAscList $ zip pitches
+            [ 63.10, 64.70, 68.93, 70.10
+            , 74.10, 75.33, 76.88, 79.55, 81.09, 82.28, 84.10
+            , 86.22
+            ]
+        Isep -> Map.fromAscList $ zip pitches
+            [ 63.52, 65.05, 69.21, 70.38
+            , 74.34, 75.50, 77.08, 79.73, 81.20, 82.41, 84.19
+            , 86.35
+            ]
+        where pitches = [2, 3, 5, 6, 11, 12, 13, 14, 15, 16, 17, 21]
     Kantilan -> \case
         Umbang -> Map.fromAscList $ zip pitches
             [ 75.35, 76.89, 81.09, 82.24, 86.22, 87.40, 89.00, 91.62, 93.13
@@ -208,16 +216,13 @@ samplePitches = \case
     -- NoteNumbers.  TODO If I assume it's an arbitrary increasing number I
     -- shouldn't need to repeat them in here...
 
-missing :: [Instrument]
-missing = [Penyacah, Pemade]
-
 -- * generate sampleMap
 
 -- Run to regenerate 'sampleMap' in this file.  It would be nice to put in
 -- a separate module, but it uses types in here.
 _writeSampleMap :: FilePath -> IO ()
 _writeSampleMap fname = do
-    smaps <- mapM getSampleMap $ filter (`notElem` missing) [minBound ..]
+    smaps <- mapM getSampleMap [minBound ..]
     Text.IO.writeFile fname $ mconcat $
         "sampleMap :: SampleMap\n"
         : "sampleMap = "
@@ -1657,6 +1662,1925 @@ sampleMap = Map.fromAscList
                         , (112, "Calung-HiD-07-B112.flac")
                         , (120, "Calung-HiD-07-B120.flac")
                         , (127, "Calung-HiD-07-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        ]
+    )
+    , (Penyacah, Map.fromAscList
+        [ (Umbang, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (74.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (37, "Penyacah-Lo-1-A037.flac")
+                        , (59, "Penyacah-Lo-1-A059.flac")
+                        , (77, "Penyacah-Lo-1-A077.flac")
+                        , (94, "Penyacah-Lo-1-A094.flac")
+                        , (108, "Penyacah-Lo-1-A108.flac")
+                        , (119, "Penyacah-Lo-1-A119.flac")
+                        , (127, "Penyacah-Lo-1-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (40, "Penyacah-Lo-1-B040.flac")
+                        , (64, "Penyacah-Lo-1-B064.flac")
+                        , (90, "Penyacah-Lo-1-B090.flac")
+                        , (108, "Penyacah-Lo-1-B108.flac")
+                        , (119, "Penyacah-Lo-1-B119.flac")
+                        , (127, "Penyacah-Lo-1-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.31, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "Penyacah-Lo-2-A033.flac")
+                        , (52, "Penyacah-Lo-2-A052.flac")
+                        , (65, "Penyacah-Lo-2-A065.flac")
+                        , (87, "Penyacah-Lo-2-A087.flac")
+                        , (108, "Penyacah-Lo-2-A108.flac")
+                        , (118, "Penyacah-Lo-2-A118.flac")
+                        , (127, "Penyacah-Lo-2-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "Penyacah-Lo-2-B030.flac")
+                        , (54, "Penyacah-Lo-2-B054.flac")
+                        , (74, "Penyacah-Lo-2-B074.flac")
+                        , (91, "Penyacah-Lo-2-B091.flac")
+                        , (106, "Penyacah-Lo-2-B106.flac")
+                        , (118, "Penyacah-Lo-2-B118.flac")
+                        , (127, "Penyacah-Lo-2-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.88, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Penyacah-Lo-3-A024.flac")
+                        , (36, "Penyacah-Lo-3-A036.flac")
+                        , (49, "Penyacah-Lo-3-A049.flac")
+                        , (65, "Penyacah-Lo-3-A065.flac")
+                        , (81, "Penyacah-Lo-3-A081.flac")
+                        , (97, "Penyacah-Lo-3-A097.flac")
+                        , (109, "Penyacah-Lo-3-A109.flac")
+                        , (119, "Penyacah-Lo-3-A119.flac")
+                        , (127, "Penyacah-Lo-3-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "Penyacah-Lo-3-B030.flac")
+                        , (54, "Penyacah-Lo-3-B054.flac")
+                        , (76, "Penyacah-Lo-3-B076.flac")
+                        , (95, "Penyacah-Lo-3-B095.flac")
+                        , (110, "Penyacah-Lo-3-B110.flac")
+                        , (120, "Penyacah-Lo-3-B120.flac")
+                        , (127, "Penyacah-Lo-3-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.57, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "Penyacah-Lo-4-A030.flac")
+                        , (49, "Penyacah-Lo-4-A049.flac")
+                        , (64, "Penyacah-Lo-4-A064.flac")
+                        , (76, "Penyacah-Lo-4-A076.flac")
+                        , (89, "Penyacah-Lo-4-A089.flac")
+                        , (101, "Penyacah-Lo-4-A101.flac")
+                        , (112, "Penyacah-Lo-4-A112.flac")
+                        , (121, "Penyacah-Lo-4-A121.flac")
+                        , (127, "Penyacah-Lo-4-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Penyacah-Lo-4-B031.flac")
+                        , (50, "Penyacah-Lo-4-B050.flac")
+                        , (67, "Penyacah-Lo-4-B067.flac")
+                        , (83, "Penyacah-Lo-4-B083.flac")
+                        , (95, "Penyacah-Lo-4-B095.flac")
+                        , (108, "Penyacah-Lo-4-B108.flac")
+                        , (120, "Penyacah-Lo-4-B120.flac")
+                        , (127, "Penyacah-Lo-4-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (22, "Penyacah-Lo-5-A022.flac")
+                        , (37, "Penyacah-Lo-5-A037.flac")
+                        , (52, "Penyacah-Lo-5-A052.flac")
+                        , (65, "Penyacah-Lo-5-A065.flac")
+                        , (77, "Penyacah-Lo-5-A077.flac")
+                        , (88, "Penyacah-Lo-5-A088.flac")
+                        , (99, "Penyacah-Lo-5-A099.flac")
+                        , (111, "Penyacah-Lo-5-A111.flac")
+                        , (120, "Penyacah-Lo-5-A120.flac")
+                        , (127, "Penyacah-Lo-5-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (32, "Penyacah-Lo-5-B032.flac")
+                        , (50, "Penyacah-Lo-5-B050.flac")
+                        , (61, "Penyacah-Lo-5-B061.flac")
+                        , (75, "Penyacah-Lo-5-B075.flac")
+                        , (88, "Penyacah-Lo-5-B088.flac")
+                        , (101, "Penyacah-Lo-5-B101.flac")
+                        , (112, "Penyacah-Lo-5-B112.flac")
+                        , (120, "Penyacah-Lo-5-B120.flac")
+                        , (127, "Penyacah-Lo-5-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.29, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (45, "Penyacah-Lo-6-A045.flac")
+                        , (64, "Penyacah-Lo-6-A064.flac")
+                        , (77, "Penyacah-Lo-6-A077.flac")
+                        , (89, "Penyacah-Lo-6-A089.flac")
+                        , (102, "Penyacah-Lo-6-A102.flac")
+                        , (112, "Penyacah-Lo-6-A112.flac")
+                        , (120, "Penyacah-Lo-6-A120.flac")
+                        , (127, "Penyacah-Lo-6-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Penyacah-Lo-6-B031.flac")
+                        , (52, "Penyacah-Lo-6-B052.flac")
+                        , (69, "Penyacah-Lo-6-B069.flac")
+                        , (82, "Penyacah-Lo-6-B082.flac")
+                        , (93, "Penyacah-Lo-6-B093.flac")
+                        , (102, "Penyacah-Lo-6-B102.flac")
+                        , (112, "Penyacah-Lo-6-B112.flac")
+                        , (120, "Penyacah-Lo-6-B120.flac")
+                        , (127, "Penyacah-Lo-6-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Penyacah-Lo-7-A021.flac")
+                        , (38, "Penyacah-Lo-7-A038.flac")
+                        , (52, "Penyacah-Lo-7-A052.flac")
+                        , (66, "Penyacah-Lo-7-A066.flac")
+                        , (79, "Penyacah-Lo-7-A079.flac")
+                        , (90, "Penyacah-Lo-7-A090.flac")
+                        , (100, "Penyacah-Lo-7-A100.flac")
+                        , (110, "Penyacah-Lo-7-A110.flac")
+                        , (120, "Penyacah-Lo-7-A120.flac")
+                        , (127, "Penyacah-Lo-7-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "Penyacah-Lo-7-B030.flac")
+                        , (45, "Penyacah-Lo-7-B045.flac")
+                        , (58, "Penyacah-Lo-7-B058.flac")
+                        , (70, "Penyacah-Lo-7-B070.flac")
+                        , (85, "Penyacah-Lo-7-B085.flac")
+                        , (99, "Penyacah-Lo-7-B099.flac")
+                        , (110, "Penyacah-Lo-7-B110.flac")
+                        , (120, "Penyacah-Lo-7-B120.flac")
+                        , (127, "Penyacah-Lo-7-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (74.13, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (33, "Penyacah-LoD-1-A033.flac")
+                        , (49, "Penyacah-LoD-1-A049.flac")
+                        , (66, "Penyacah-LoD-1-A066.flac")
+                        , (81, "Penyacah-LoD-1-A081.flac")
+                        , (96, "Penyacah-LoD-1-A096.flac")
+                        , (110, "Penyacah-LoD-1-A110.flac")
+                        , (119, "Penyacah-LoD-1-A119.flac")
+                        , (127, "Penyacah-LoD-1-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Penyacah-LoD-1-B024.flac")
+                        , (44, "Penyacah-LoD-1-B044.flac")
+                        , (63, "Penyacah-LoD-1-B063.flac")
+                        , (79, "Penyacah-LoD-1-B079.flac")
+                        , (96, "Penyacah-LoD-1-B096.flac")
+                        , (109, "Penyacah-LoD-1-B109.flac")
+                        , (119, "Penyacah-LoD-1-B119.flac")
+                        , (127, "Penyacah-LoD-1-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.31, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Penyacah-LoD-2-A024.flac")
+                        , (43, "Penyacah-LoD-2-A043.flac")
+                        , (60, "Penyacah-LoD-2-A060.flac")
+                        , (77, "Penyacah-LoD-2-A077.flac")
+                        , (93, "Penyacah-LoD-2-A093.flac")
+                        , (108, "Penyacah-LoD-2-A108.flac")
+                        , (120, "Penyacah-LoD-2-A120.flac")
+                        , (127, "Penyacah-LoD-2-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (38, "Penyacah-LoD-2-B038.flac")
+                        , (56, "Penyacah-LoD-2-B056.flac")
+                        , (75, "Penyacah-LoD-2-B075.flac")
+                        , (92, "Penyacah-LoD-2-B092.flac")
+                        , (106, "Penyacah-LoD-2-B106.flac")
+                        , (118, "Penyacah-LoD-2-B118.flac")
+                        , (127, "Penyacah-LoD-2-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.88, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "Penyacah-LoD-3-A030.flac")
+                        , (52, "Penyacah-LoD-3-A052.flac")
+                        , (70, "Penyacah-LoD-3-A070.flac")
+                        , (89, "Penyacah-LoD-3-A089.flac")
+                        , (107, "Penyacah-LoD-3-A107.flac")
+                        , (119, "Penyacah-LoD-3-A119.flac")
+                        , (127, "Penyacah-LoD-3-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (45, "Penyacah-LoD-3-B045.flac")
+                        , (69, "Penyacah-LoD-3-B069.flac")
+                        , (88, "Penyacah-LoD-3-B088.flac")
+                        , (106, "Penyacah-LoD-3-B106.flac")
+                        , (118, "Penyacah-LoD-3-B118.flac")
+                        , (127, "Penyacah-LoD-3-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.57, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (38, "Penyacah-LoD-4-A038.flac")
+                        , (54, "Penyacah-LoD-4-A054.flac")
+                        , (68, "Penyacah-LoD-4-A068.flac")
+                        , (81, "Penyacah-LoD-4-A081.flac")
+                        , (95, "Penyacah-LoD-4-A095.flac")
+                        , (108, "Penyacah-LoD-4-A108.flac")
+                        , (119, "Penyacah-LoD-4-A119.flac")
+                        , (127, "Penyacah-LoD-4-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (32, "Penyacah-LoD-4-B032.flac")
+                        , (46, "Penyacah-LoD-4-B046.flac")
+                        , (61, "Penyacah-LoD-4-B061.flac")
+                        , (73, "Penyacah-LoD-4-B073.flac")
+                        , (84, "Penyacah-LoD-4-B084.flac")
+                        , (96, "Penyacah-LoD-4-B096.flac")
+                        , (108, "Penyacah-LoD-4-B108.flac")
+                        , (119, "Penyacah-LoD-4-B119.flac")
+                        , (127, "Penyacah-LoD-4-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (32, "Penyacah-LoD-5-A032.flac")
+                        , (45, "Penyacah-LoD-5-A045.flac")
+                        , (59, "Penyacah-LoD-5-A059.flac")
+                        , (74, "Penyacah-LoD-5-A074.flac")
+                        , (87, "Penyacah-LoD-5-A087.flac")
+                        , (99, "Penyacah-LoD-5-A099.flac")
+                        , (110, "Penyacah-LoD-5-A110.flac")
+                        , (120, "Penyacah-LoD-5-A120.flac")
+                        , (127, "Penyacah-LoD-5-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (26, "Penyacah-LoD-5-B026.flac")
+                        , (39, "Penyacah-LoD-5-B039.flac")
+                        , (53, "Penyacah-LoD-5-B053.flac")
+                        , (68, "Penyacah-LoD-5-B068.flac")
+                        , (82, "Penyacah-LoD-5-B082.flac")
+                        , (97, "Penyacah-LoD-5-B097.flac")
+                        , (110, "Penyacah-LoD-5-B110.flac")
+                        , (120, "Penyacah-LoD-5-B120.flac")
+                        , (127, "Penyacah-LoD-5-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.29, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (41, "Penyacah-LoD-6-A041.flac")
+                        , (56, "Penyacah-LoD-6-A056.flac")
+                        , (70, "Penyacah-LoD-6-A070.flac")
+                        , (86, "Penyacah-LoD-6-A086.flac")
+                        , (99, "Penyacah-LoD-6-A099.flac")
+                        , (110, "Penyacah-LoD-6-A110.flac")
+                        , (119, "Penyacah-LoD-6-A119.flac")
+                        , (127, "Penyacah-LoD-6-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (30, "Penyacah-LoD-6-B030.flac")
+                        , (48, "Penyacah-LoD-6-B048.flac")
+                        , (64, "Penyacah-LoD-6-B064.flac")
+                        , (80, "Penyacah-LoD-6-B080.flac")
+                        , (96, "Penyacah-LoD-6-B096.flac")
+                        , (109, "Penyacah-LoD-6-B109.flac")
+                        , (119, "Penyacah-LoD-6-B119.flac")
+                        , (127, "Penyacah-LoD-6-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (54, "Penyacah-LoD-7-A054.flac")
+                        , (77, "Penyacah-LoD-7-A077.flac")
+                        , (96, "Penyacah-LoD-7-A096.flac")
+                        , (109, "Penyacah-LoD-7-A109.flac")
+                        , (120, "Penyacah-LoD-7-A120.flac")
+                        , (127, "Penyacah-LoD-7-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (38, "Penyacah-LoD-7-B038.flac")
+                        , (63, "Penyacah-LoD-7-B063.flac")
+                        , (85, "Penyacah-LoD-7-B085.flac")
+                        , (104, "Penyacah-LoD-7-B104.flac")
+                        , (120, "Penyacah-LoD-7-B120.flac")
+                        , (127, "Penyacah-LoD-7-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        , (Isep, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (74.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (36, "Penyacah-Hi-1-A036.flac")
+                        , (55, "Penyacah-Hi-1-A055.flac")
+                        , (73, "Penyacah-Hi-1-A073.flac")
+                        , (91, "Penyacah-Hi-1-A091.flac")
+                        , (107, "Penyacah-Hi-1-A107.flac")
+                        , (118, "Penyacah-Hi-1-A118.flac")
+                        , (127, "Penyacah-Hi-1-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Penyacah-Hi-1-B024.flac")
+                        , (42, "Penyacah-Hi-1-B042.flac")
+                        , (60, "Penyacah-Hi-1-B060.flac")
+                        , (77, "Penyacah-Hi-1-B077.flac")
+                        , (94, "Penyacah-Hi-1-B094.flac")
+                        , (109, "Penyacah-Hi-1-B109.flac")
+                        , (121, "Penyacah-Hi-1-B121.flac")
+                        , (127, "Penyacah-Hi-1-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (50, "Penyacah-Hi-2-A050.flac")
+                        , (72, "Penyacah-Hi-2-A072.flac")
+                        , (91, "Penyacah-Hi-2-A091.flac")
+                        , (107, "Penyacah-Hi-2-A107.flac")
+                        , (119, "Penyacah-Hi-2-A119.flac")
+                        , (127, "Penyacah-Hi-2-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (36, "Penyacah-Hi-2-B036.flac")
+                        , (60, "Penyacah-Hi-2-B060.flac")
+                        , (82, "Penyacah-Hi-2-B082.flac")
+                        , (100, "Penyacah-Hi-2-B100.flac")
+                        , (116, "Penyacah-Hi-2-B116.flac")
+                        , (127, "Penyacah-Hi-2-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Penyacah-Hi-3-A024.flac")
+                        , (45, "Penyacah-Hi-3-A045.flac")
+                        , (69, "Penyacah-Hi-3-A069.flac")
+                        , (90, "Penyacah-Hi-3-A090.flac")
+                        , (105, "Penyacah-Hi-3-A105.flac")
+                        , (117, "Penyacah-Hi-3-A117.flac")
+                        , (127, "Penyacah-Hi-3-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (36, "Penyacah-Hi-3-B036.flac")
+                        , (59, "Penyacah-Hi-3-B059.flac")
+                        , (78, "Penyacah-Hi-3-B078.flac")
+                        , (92, "Penyacah-Hi-3-B092.flac")
+                        , (106, "Penyacah-Hi-3-B106.flac")
+                        , (118, "Penyacah-Hi-3-B118.flac")
+                        , (127, "Penyacah-Hi-3-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.73, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Penyacah-Hi-4-A023.flac")
+                        , (36, "Penyacah-Hi-4-A036.flac")
+                        , (51, "Penyacah-Hi-4-A051.flac")
+                        , (65, "Penyacah-Hi-4-A065.flac")
+                        , (81, "Penyacah-Hi-4-A081.flac")
+                        , (97, "Penyacah-Hi-4-A097.flac")
+                        , (110, "Penyacah-Hi-4-A110.flac")
+                        , (120, "Penyacah-Hi-4-A120.flac")
+                        , (127, "Penyacah-Hi-4-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (14, "Penyacah-Hi-4-B014.flac")
+                        , (27, "Penyacah-Hi-4-B027.flac")
+                        , (41, "Penyacah-Hi-4-B041.flac")
+                        , (57, "Penyacah-Hi-4-B057.flac")
+                        , (73, "Penyacah-Hi-4-B073.flac")
+                        , (87, "Penyacah-Hi-4-B087.flac")
+                        , (100, "Penyacah-Hi-4-B100.flac")
+                        , (112, "Penyacah-Hi-4-B112.flac")
+                        , (121, "Penyacah-Hi-4-B121.flac")
+                        , (127, "Penyacah-Hi-4-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Penyacah-Hi-5-A023.flac")
+                        , (37, "Penyacah-Hi-5-A037.flac")
+                        , (53, "Penyacah-Hi-5-A053.flac")
+                        , (69, "Penyacah-Hi-5-A069.flac")
+                        , (83, "Penyacah-Hi-5-A083.flac")
+                        , (97, "Penyacah-Hi-5-A097.flac")
+                        , (110, "Penyacah-Hi-5-A110.flac")
+                        , (120, "Penyacah-Hi-5-A120.flac")
+                        , (127, "Penyacah-Hi-5-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Penyacah-Hi-5-B031.flac")
+                        , (46, "Penyacah-Hi-5-B046.flac")
+                        , (64, "Penyacah-Hi-5-B064.flac")
+                        , (81, "Penyacah-Hi-5-B081.flac")
+                        , (94, "Penyacah-Hi-5-B094.flac")
+                        , (105, "Penyacah-Hi-5-B105.flac")
+                        , (114, "Penyacah-Hi-5-B114.flac")
+                        , (120, "Penyacah-Hi-5-B120.flac")
+                        , (127, "Penyacah-Hi-5-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "Penyacah-Hi-6-A030.flac")
+                        , (54, "Penyacah-Hi-6-A054.flac")
+                        , (69, "Penyacah-Hi-6-A069.flac")
+                        , (81, "Penyacah-Hi-6-A081.flac")
+                        , (93, "Penyacah-Hi-6-A093.flac")
+                        , (108, "Penyacah-Hi-6-A108.flac")
+                        , (120, "Penyacah-Hi-6-A120.flac")
+                        , (127, "Penyacah-Hi-6-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (39, "Penyacah-Hi-6-B039.flac")
+                        , (55, "Penyacah-Hi-6-B055.flac")
+                        , (69, "Penyacah-Hi-6-B069.flac")
+                        , (81, "Penyacah-Hi-6-B081.flac")
+                        , (93, "Penyacah-Hi-6-B093.flac")
+                        , (107, "Penyacah-Hi-6-B107.flac")
+                        , (119, "Penyacah-Hi-6-B119.flac")
+                        , (127, "Penyacah-Hi-6-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.19, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (27, "Penyacah-Hi-7-A027.flac")
+                        , (43, "Penyacah-Hi-7-A043.flac")
+                        , (59, "Penyacah-Hi-7-A059.flac")
+                        , (76, "Penyacah-Hi-7-A076.flac")
+                        , (90, "Penyacah-Hi-7-A090.flac")
+                        , (100, "Penyacah-Hi-7-A100.flac")
+                        , (111, "Penyacah-Hi-7-A111.flac")
+                        , (119, "Penyacah-Hi-7-A119.flac")
+                        , (127, "Penyacah-Hi-7-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (34, "Penyacah-Hi-7-B034.flac")
+                        , (52, "Penyacah-Hi-7-B052.flac")
+                        , (70, "Penyacah-Hi-7-B070.flac")
+                        , (85, "Penyacah-Hi-7-B085.flac")
+                        , (96, "Penyacah-Hi-7-B096.flac")
+                        , (108, "Penyacah-Hi-7-B108.flac")
+                        , (120, "Penyacah-Hi-7-B120.flac")
+                        , (127, "Penyacah-Hi-7-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (74.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (29, "Penyacah-HiD-1-A029.flac")
+                        , (54, "Penyacah-HiD-1-A054.flac")
+                        , (70, "Penyacah-HiD-1-A070.flac")
+                        , (83, "Penyacah-HiD-1-A083.flac")
+                        , (96, "Penyacah-HiD-1-A096.flac")
+                        , (109, "Penyacah-HiD-1-A109.flac")
+                        , (119, "Penyacah-HiD-1-A119.flac")
+                        , (127, "Penyacah-HiD-1-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (48, "Penyacah-HiD-1-B048.flac")
+                        , (66, "Penyacah-HiD-1-B066.flac")
+                        , (81, "Penyacah-HiD-1-B081.flac")
+                        , (94, "Penyacah-HiD-1-B094.flac")
+                        , (107, "Penyacah-HiD-1-B107.flac")
+                        , (119, "Penyacah-HiD-1-B119.flac")
+                        , (127, "Penyacah-HiD-1-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Penyacah-HiD-2-A021.flac")
+                        , (40, "Penyacah-HiD-2-A040.flac")
+                        , (57, "Penyacah-HiD-2-A057.flac")
+                        , (73, "Penyacah-HiD-2-A073.flac")
+                        , (86, "Penyacah-HiD-2-A086.flac")
+                        , (102, "Penyacah-HiD-2-A102.flac")
+                        , (118, "Penyacah-HiD-2-A118.flac")
+                        , (127, "Penyacah-HiD-2-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Penyacah-HiD-2-B027.flac")
+                        , (47, "Penyacah-HiD-2-B047.flac")
+                        , (65, "Penyacah-HiD-2-B065.flac")
+                        , (79, "Penyacah-HiD-2-B079.flac")
+                        , (93, "Penyacah-HiD-2-B093.flac")
+                        , (108, "Penyacah-HiD-2-B108.flac")
+                        , (119, "Penyacah-HiD-2-B119.flac")
+                        , (127, "Penyacah-HiD-2-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (26, "Penyacah-HiD-3-A026.flac")
+                        , (56, "Penyacah-HiD-3-A056.flac")
+                        , (71, "Penyacah-HiD-3-A071.flac")
+                        , (85, "Penyacah-HiD-3-A085.flac")
+                        , (98, "Penyacah-HiD-3-A098.flac")
+                        , (110, "Penyacah-HiD-3-A110.flac")
+                        , (119, "Penyacah-HiD-3-A119.flac")
+                        , (127, "Penyacah-HiD-3-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (45, "Penyacah-HiD-3-B045.flac")
+                        , (66, "Penyacah-HiD-3-B066.flac")
+                        , (84, "Penyacah-HiD-3-B084.flac")
+                        , (97, "Penyacah-HiD-3-B097.flac")
+                        , (110, "Penyacah-HiD-3-B110.flac")
+                        , (119, "Penyacah-HiD-3-B119.flac")
+                        , (127, "Penyacah-HiD-3-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.73, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Penyacah-HiD-4-A025.flac")
+                        , (55, "Penyacah-HiD-4-A055.flac")
+                        , (74, "Penyacah-HiD-4-A074.flac")
+                        , (89, "Penyacah-HiD-4-A089.flac")
+                        , (100, "Penyacah-HiD-4-A100.flac")
+                        , (111, "Penyacah-HiD-4-A111.flac")
+                        , (120, "Penyacah-HiD-4-A120.flac")
+                        , (127, "Penyacah-HiD-4-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (48, "Penyacah-HiD-4-B048.flac")
+                        , (66, "Penyacah-HiD-4-B066.flac")
+                        , (83, "Penyacah-HiD-4-B083.flac")
+                        , (99, "Penyacah-HiD-4-B099.flac")
+                        , (110, "Penyacah-HiD-4-B110.flac")
+                        , (119, "Penyacah-HiD-4-B119.flac")
+                        , (127, "Penyacah-HiD-4-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (24, "Penyacah-HiD-5-A024.flac")
+                        , (40, "Penyacah-HiD-5-A040.flac")
+                        , (53, "Penyacah-HiD-5-A053.flac")
+                        , (65, "Penyacah-HiD-5-A065.flac")
+                        , (77, "Penyacah-HiD-5-A077.flac")
+                        , (92, "Penyacah-HiD-5-A092.flac")
+                        , (107, "Penyacah-HiD-5-A107.flac")
+                        , (118, "Penyacah-HiD-5-A118.flac")
+                        , (127, "Penyacah-HiD-5-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (37, "Penyacah-HiD-5-B037.flac")
+                        , (53, "Penyacah-HiD-5-B053.flac")
+                        , (66, "Penyacah-HiD-5-B066.flac")
+                        , (78, "Penyacah-HiD-5-B078.flac")
+                        , (90, "Penyacah-HiD-5-B090.flac")
+                        , (101, "Penyacah-HiD-5-B101.flac")
+                        , (110, "Penyacah-HiD-5-B110.flac")
+                        , (119, "Penyacah-HiD-5-B119.flac")
+                        , (127, "Penyacah-HiD-5-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (40, "Penyacah-HiD-6-A040.flac")
+                        , (65, "Penyacah-HiD-6-A065.flac")
+                        , (88, "Penyacah-HiD-6-A088.flac")
+                        , (103, "Penyacah-HiD-6-A103.flac")
+                        , (117, "Penyacah-HiD-6-A117.flac")
+                        , (127, "Penyacah-HiD-6-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (35, "Penyacah-HiD-6-B035.flac")
+                        , (54, "Penyacah-HiD-6-B054.flac")
+                        , (69, "Penyacah-HiD-6-B069.flac")
+                        , (85, "Penyacah-HiD-6-B085.flac")
+                        , (101, "Penyacah-HiD-6-B101.flac")
+                        , (117, "Penyacah-HiD-6-B117.flac")
+                        , (127, "Penyacah-HiD-6-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.19, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (31, "Penyacah-HiD-7-A031.flac")
+                        , (42, "Penyacah-HiD-7-A042.flac")
+                        , (58, "Penyacah-HiD-7-A058.flac")
+                        , (74, "Penyacah-HiD-7-A074.flac")
+                        , (85, "Penyacah-HiD-7-A085.flac")
+                        , (94, "Penyacah-HiD-7-A094.flac")
+                        , (103, "Penyacah-HiD-7-A103.flac")
+                        , (112, "Penyacah-HiD-7-A112.flac")
+                        , (120, "Penyacah-HiD-7-A120.flac")
+                        , (127, "Penyacah-HiD-7-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Penyacah-HiD-7-B023.flac")
+                        , (39, "Penyacah-HiD-7-B039.flac")
+                        , (54, "Penyacah-HiD-7-B054.flac")
+                        , (67, "Penyacah-HiD-7-B067.flac")
+                        , (80, "Penyacah-HiD-7-B080.flac")
+                        , (90, "Penyacah-HiD-7-B090.flac")
+                        , (100, "Penyacah-HiD-7-B100.flac")
+                        , (110, "Penyacah-HiD-7-B110.flac")
+                        , (120, "Penyacah-HiD-7-B120.flac")
+                        , (127, "Penyacah-HiD-7-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        ]
+    )
+    , (Pemade, Map.fromAscList
+        [ (Umbang, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (63.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Pemade-Lo-02-A014.flac")
+                        , (27, "Pemade-Lo-02-A027.flac")
+                        , (43, "Pemade-Lo-02-A043.flac")
+                        , (55, "Pemade-Lo-02-A055.flac")
+                        , (67, "Pemade-Lo-02-A067.flac")
+                        , (80, "Pemade-Lo-02-A080.flac")
+                        , (94, "Pemade-Lo-02-A094.flac")
+                        , (107, "Pemade-Lo-02-A107.flac")
+                        , (119, "Pemade-Lo-02-A119.flac")
+                        , (127, "Pemade-Lo-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (8, "Pemade-Lo-02-B008.flac")
+                        , (20, "Pemade-Lo-02-B020.flac")
+                        , (35, "Pemade-Lo-02-B035.flac")
+                        , (50, "Pemade-Lo-02-B050.flac")
+                        , (65, "Pemade-Lo-02-B065.flac")
+                        , (79, "Pemade-Lo-02-B079.flac")
+                        , (94, "Pemade-Lo-02-B094.flac")
+                        , (106, "Pemade-Lo-02-B106.flac")
+                        , (118, "Pemade-Lo-02-B118.flac")
+                        , (127, "Pemade-Lo-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (64.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Pemade-Lo-03-A013.flac")
+                        , (24, "Pemade-Lo-03-A024.flac")
+                        , (34, "Pemade-Lo-03-A034.flac")
+                        , (44, "Pemade-Lo-03-A044.flac")
+                        , (54, "Pemade-Lo-03-A054.flac")
+                        , (65, "Pemade-Lo-03-A065.flac")
+                        , (77, "Pemade-Lo-03-A077.flac")
+                        , (87, "Pemade-Lo-03-A087.flac")
+                        , (100, "Pemade-Lo-03-A100.flac")
+                        , (112, "Pemade-Lo-03-A112.flac")
+                        , (121, "Pemade-Lo-03-A121.flac")
+                        , (127, "Pemade-Lo-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Pemade-Lo-03-B022.flac")
+                        , (45, "Pemade-Lo-03-B045.flac")
+                        , (64, "Pemade-Lo-03-B064.flac")
+                        , (82, "Pemade-Lo-03-B082.flac")
+                        , (97, "Pemade-Lo-03-B097.flac")
+                        , (110, "Pemade-Lo-03-B110.flac")
+                        , (120, "Pemade-Lo-03-B120.flac")
+                        , (127, "Pemade-Lo-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (68.93, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-Lo-05-A019.flac")
+                        , (30, "Pemade-Lo-05-A030.flac")
+                        , (41, "Pemade-Lo-05-A041.flac")
+                        , (52, "Pemade-Lo-05-A052.flac")
+                        , (63, "Pemade-Lo-05-A063.flac")
+                        , (76, "Pemade-Lo-05-A076.flac")
+                        , (93, "Pemade-Lo-05-A093.flac")
+                        , (108, "Pemade-Lo-05-A108.flac")
+                        , (119, "Pemade-Lo-05-A119.flac")
+                        , (127, "Pemade-Lo-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Pemade-Lo-05-B019.flac")
+                        , (30, "Pemade-Lo-05-B030.flac")
+                        , (41, "Pemade-Lo-05-B041.flac")
+                        , (57, "Pemade-Lo-05-B057.flac")
+                        , (74, "Pemade-Lo-05-B074.flac")
+                        , (86, "Pemade-Lo-05-B086.flac")
+                        , (97, "Pemade-Lo-05-B097.flac")
+                        , (108, "Pemade-Lo-05-B108.flac")
+                        , (119, "Pemade-Lo-05-B119.flac")
+                        , (127, "Pemade-Lo-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-Lo-06-A019.flac")
+                        , (30, "Pemade-Lo-06-A030.flac")
+                        , (41, "Pemade-Lo-06-A041.flac")
+                        , (52, "Pemade-Lo-06-A052.flac")
+                        , (63, "Pemade-Lo-06-A063.flac")
+                        , (75, "Pemade-Lo-06-A075.flac")
+                        , (90, "Pemade-Lo-06-A090.flac")
+                        , (105, "Pemade-Lo-06-A105.flac")
+                        , (119, "Pemade-Lo-06-A119.flac")
+                        , (127, "Pemade-Lo-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Pemade-Lo-06-B019.flac")
+                        , (30, "Pemade-Lo-06-B030.flac")
+                        , (41, "Pemade-Lo-06-B041.flac")
+                        , (52, "Pemade-Lo-06-B052.flac")
+                        , (63, "Pemade-Lo-06-B063.flac")
+                        , (76, "Pemade-Lo-06-B076.flac")
+                        , (89, "Pemade-Lo-06-B089.flac")
+                        , (105, "Pemade-Lo-06-B105.flac")
+                        , (118, "Pemade-Lo-06-B118.flac")
+                        , (127, "Pemade-Lo-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Pemade-Lo-11-A025.flac")
+                        , (42, "Pemade-Lo-11-A042.flac")
+                        , (58, "Pemade-Lo-11-A058.flac")
+                        , (74, "Pemade-Lo-11-A074.flac")
+                        , (92, "Pemade-Lo-11-A092.flac")
+                        , (116, "Pemade-Lo-11-A116.flac")
+                        , (127, "Pemade-Lo-11-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Pemade-Lo-11-B027.flac")
+                        , (43, "Pemade-Lo-11-B043.flac")
+                        , (59, "Pemade-Lo-11-B059.flac")
+                        , (75, "Pemade-Lo-11-B075.flac")
+                        , (91, "Pemade-Lo-11-B091.flac")
+                        , (107, "Pemade-Lo-11-B107.flac")
+                        , (119, "Pemade-Lo-11-B119.flac")
+                        , (127, "Pemade-Lo-11-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.33, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Pemade-Lo-12-A013.flac")
+                        , (33, "Pemade-Lo-12-A033.flac")
+                        , (54, "Pemade-Lo-12-A054.flac")
+                        , (76, "Pemade-Lo-12-A076.flac")
+                        , (96, "Pemade-Lo-12-A096.flac")
+                        , (117, "Pemade-Lo-12-A117.flac")
+                        , (127, "Pemade-Lo-12-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-Lo-12-B023.flac")
+                        , (46, "Pemade-Lo-12-B046.flac")
+                        , (68, "Pemade-Lo-12-B068.flac")
+                        , (86, "Pemade-Lo-12-B086.flac")
+                        , (102, "Pemade-Lo-12-B102.flac")
+                        , (118, "Pemade-Lo-12-B118.flac")
+                        , (127, "Pemade-Lo-12-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.88, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-Lo-13-A019.flac")
+                        , (37, "Pemade-Lo-13-A037.flac")
+                        , (57, "Pemade-Lo-13-A057.flac")
+                        , (78, "Pemade-Lo-13-A078.flac")
+                        , (95, "Pemade-Lo-13-A095.flac")
+                        , (109, "Pemade-Lo-13-A109.flac")
+                        , (119, "Pemade-Lo-13-A119.flac")
+                        , (127, "Pemade-Lo-13-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (13, "Pemade-Lo-13-B013.flac")
+                        , (31, "Pemade-Lo-13-B031.flac")
+                        , (51, "Pemade-Lo-13-B051.flac")
+                        , (71, "Pemade-Lo-13-B071.flac")
+                        , (88, "Pemade-Lo-13-B088.flac")
+                        , (103, "Pemade-Lo-13-B103.flac")
+                        , (118, "Pemade-Lo-13-B118.flac")
+                        , (127, "Pemade-Lo-13-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.55, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-Lo-14-A016.flac")
+                        , (28, "Pemade-Lo-14-A028.flac")
+                        , (41, "Pemade-Lo-14-A041.flac")
+                        , (54, "Pemade-Lo-14-A054.flac")
+                        , (68, "Pemade-Lo-14-A068.flac")
+                        , (83, "Pemade-Lo-14-A083.flac")
+                        , (95, "Pemade-Lo-14-A095.flac")
+                        , (107, "Pemade-Lo-14-A107.flac")
+                        , (119, "Pemade-Lo-14-A119.flac")
+                        , (127, "Pemade-Lo-14-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Pemade-Lo-14-B022.flac")
+                        , (35, "Pemade-Lo-14-B035.flac")
+                        , (49, "Pemade-Lo-14-B049.flac")
+                        , (63, "Pemade-Lo-14-B063.flac")
+                        , (77, "Pemade-Lo-14-B077.flac")
+                        , (91, "Pemade-Lo-14-B091.flac")
+                        , (106, "Pemade-Lo-14-B106.flac")
+                        , (119, "Pemade-Lo-14-B119.flac")
+                        , (127, "Pemade-Lo-14-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (20, "Pemade-Lo-15-A020.flac")
+                        , (39, "Pemade-Lo-15-A039.flac")
+                        , (57, "Pemade-Lo-15-A057.flac")
+                        , (74, "Pemade-Lo-15-A074.flac")
+                        , (90, "Pemade-Lo-15-A090.flac")
+                        , (105, "Pemade-Lo-15-A105.flac")
+                        , (118, "Pemade-Lo-15-A118.flac")
+                        , (127, "Pemade-Lo-15-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Pemade-Lo-15-B024.flac")
+                        , (40, "Pemade-Lo-15-B040.flac")
+                        , (58, "Pemade-Lo-15-B058.flac")
+                        , (76, "Pemade-Lo-15-B076.flac")
+                        , (93, "Pemade-Lo-15-B093.flac")
+                        , (107, "Pemade-Lo-15-B107.flac")
+                        , (119, "Pemade-Lo-15-B119.flac")
+                        , (127, "Pemade-Lo-15-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.28, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-Lo-16-A016.flac")
+                        , (32, "Pemade-Lo-16-A032.flac")
+                        , (47, "Pemade-Lo-16-A047.flac")
+                        , (62, "Pemade-Lo-16-A062.flac")
+                        , (76, "Pemade-Lo-16-A076.flac")
+                        , (90, "Pemade-Lo-16-A090.flac")
+                        , (103, "Pemade-Lo-16-A103.flac")
+                        , (112, "Pemade-Lo-16-A112.flac")
+                        , (120, "Pemade-Lo-16-A120.flac")
+                        , (127, "Pemade-Lo-16-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (9, "Pemade-Lo-16-B009.flac")
+                        , (21, "Pemade-Lo-16-B021.flac")
+                        , (33, "Pemade-Lo-16-B033.flac")
+                        , (49, "Pemade-Lo-16-B049.flac")
+                        , (63, "Pemade-Lo-16-B063.flac")
+                        , (76, "Pemade-Lo-16-B076.flac")
+                        , (91, "Pemade-Lo-16-B091.flac")
+                        , (103, "Pemade-Lo-16-B103.flac")
+                        , (117, "Pemade-Lo-16-B117.flac")
+                        , (127, "Pemade-Lo-16-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Pemade-Lo-17-A015.flac")
+                        , (38, "Pemade-Lo-17-A038.flac")
+                        , (62, "Pemade-Lo-17-A062.flac")
+                        , (84, "Pemade-Lo-17-A084.flac")
+                        , (101, "Pemade-Lo-17-A101.flac")
+                        , (116, "Pemade-Lo-17-A116.flac")
+                        , (127, "Pemade-Lo-17-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (19, "Pemade-Lo-17-B019.flac")
+                        , (39, "Pemade-Lo-17-B039.flac")
+                        , (60, "Pemade-Lo-17-B060.flac")
+                        , (79, "Pemade-Lo-17-B079.flac")
+                        , (95, "Pemade-Lo-17-B095.flac")
+                        , (109, "Pemade-Lo-17-B109.flac")
+                        , (120, "Pemade-Lo-17-B120.flac")
+                        , (127, "Pemade-Lo-17-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Pemade-Lo-21-A017.flac")
+                        , (41, "Pemade-Lo-21-A041.flac")
+                        , (59, "Pemade-Lo-21-A059.flac")
+                        , (73, "Pemade-Lo-21-A073.flac")
+                        , (88, "Pemade-Lo-21-A088.flac")
+                        , (103, "Pemade-Lo-21-A103.flac")
+                        , (116, "Pemade-Lo-21-A116.flac")
+                        , (127, "Pemade-Lo-21-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Pemade-Lo-21-B022.flac")
+                        , (41, "Pemade-Lo-21-B041.flac")
+                        , (61, "Pemade-Lo-21-B061.flac")
+                        , (79, "Pemade-Lo-21-B079.flac")
+                        , (96, "Pemade-Lo-21-B096.flac")
+                        , (109, "Pemade-Lo-21-B109.flac")
+                        , (119, "Pemade-Lo-21-B119.flac")
+                        , (127, "Pemade-Lo-21-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (63.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Pemade-LoD-02-XA023.flac")
+                        , (50, "Pemade-LoD-02-XA050.flac")
+                        , (76, "Pemade-LoD-02-XA076.flac")
+                        , (100, "Pemade-LoD-02-XA100.flac")
+                        , (117, "Pemade-LoD-02-XA117.flac")
+                        , (127, "Pemade-LoD-02-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (37, "Pemade-LoD-02-XB037.flac")
+                        , (60, "Pemade-LoD-02-XB060.flac")
+                        , (80, "Pemade-LoD-02-XB080.flac")
+                        , (99, "Pemade-LoD-02-XB099.flac")
+                        , (115, "Pemade-LoD-02-XB115.flac")
+                        , (127, "Pemade-LoD-02-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (64.7, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-LoD-03-XA016.flac")
+                        , (38, "Pemade-LoD-03-XA038.flac")
+                        , (59, "Pemade-LoD-03-XA059.flac")
+                        , (83, "Pemade-LoD-03-XA083.flac")
+                        , (107, "Pemade-LoD-03-XA107.flac")
+                        , (127, "Pemade-LoD-03-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Pemade-LoD-03-XB024.flac")
+                        , (44, "Pemade-LoD-03-XB044.flac")
+                        , (63, "Pemade-LoD-03-XB063.flac")
+                        , (82, "Pemade-LoD-03-XB082.flac")
+                        , (101, "Pemade-LoD-03-XB101.flac")
+                        , (117, "Pemade-LoD-03-XB117.flac")
+                        , (127, "Pemade-LoD-03-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (68.93, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Pemade-LoD-05-XA014.flac")
+                        , (34, "Pemade-LoD-05-XA034.flac")
+                        , (53, "Pemade-LoD-05-XA053.flac")
+                        , (74, "Pemade-LoD-05-XA074.flac")
+                        , (95, "Pemade-LoD-05-XA095.flac")
+                        , (114, "Pemade-LoD-05-XA114.flac")
+                        , (127, "Pemade-LoD-05-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-LoD-05-XB023.flac")
+                        , (41, "Pemade-LoD-05-XB041.flac")
+                        , (59, "Pemade-LoD-05-XB059.flac")
+                        , (80, "Pemade-LoD-05-XB080.flac")
+                        , (104, "Pemade-LoD-05-XB104.flac")
+                        , (119, "Pemade-LoD-05-XB119.flac")
+                        , (127, "Pemade-LoD-05-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-LoD-06-XA016.flac")
+                        , (35, "Pemade-LoD-06-XA035.flac")
+                        , (56, "Pemade-LoD-06-XA056.flac")
+                        , (79, "Pemade-LoD-06-XA079.flac")
+                        , (102, "Pemade-LoD-06-XA102.flac")
+                        , (118, "Pemade-LoD-06-XA118.flac")
+                        , (127, "Pemade-LoD-06-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-LoD-06-XB023.flac")
+                        , (41, "Pemade-LoD-06-XB041.flac")
+                        , (59, "Pemade-LoD-06-XB059.flac")
+                        , (77, "Pemade-LoD-06-XB077.flac")
+                        , (95, "Pemade-LoD-06-XB095.flac")
+                        , (113, "Pemade-LoD-06-XB113.flac")
+                        , (127, "Pemade-LoD-06-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-LoD-11-XA019.flac")
+                        , (47, "Pemade-LoD-11-XA047.flac")
+                        , (72, "Pemade-LoD-11-XA072.flac")
+                        , (97, "Pemade-LoD-11-XA097.flac")
+                        , (116, "Pemade-LoD-11-XA116.flac")
+                        , (127, "Pemade-LoD-11-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (26, "Pemade-LoD-11-XB026.flac")
+                        , (47, "Pemade-LoD-11-XB047.flac")
+                        , (74, "Pemade-LoD-11-XB074.flac")
+                        , (99, "Pemade-LoD-11-XB099.flac")
+                        , (115, "Pemade-LoD-11-XB115.flac")
+                        , (127, "Pemade-LoD-11-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.33, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-LoD-12-XA019.flac")
+                        , (44, "Pemade-LoD-12-XA044.flac")
+                        , (67, "Pemade-LoD-12-XA067.flac")
+                        , (93, "Pemade-LoD-12-XA093.flac")
+                        , (113, "Pemade-LoD-12-XA113.flac")
+                        , (127, "Pemade-LoD-12-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Pemade-LoD-12-XB027.flac")
+                        , (49, "Pemade-LoD-12-XB049.flac")
+                        , (73, "Pemade-LoD-12-XB073.flac")
+                        , (95, "Pemade-LoD-12-XB095.flac")
+                        , (113, "Pemade-LoD-12-XB113.flac")
+                        , (127, "Pemade-LoD-12-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (76.88, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Pemade-LoD-13-XA013.flac")
+                        , (33, "Pemade-LoD-13-XA033.flac")
+                        , (48, "Pemade-LoD-13-XA048.flac")
+                        , (65, "Pemade-LoD-13-XA065.flac")
+                        , (84, "Pemade-LoD-13-XA084.flac")
+                        , (101, "Pemade-LoD-13-XA101.flac")
+                        , (116, "Pemade-LoD-13-XA116.flac")
+                        , (127, "Pemade-LoD-13-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Pemade-LoD-13-XB018.flac")
+                        , (40, "Pemade-LoD-13-XB040.flac")
+                        , (63, "Pemade-LoD-13-XB063.flac")
+                        , (82, "Pemade-LoD-13-XB082.flac")
+                        , (99, "Pemade-LoD-13-XB099.flac")
+                        , (114, "Pemade-LoD-13-XB114.flac")
+                        , (127, "Pemade-LoD-13-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.55, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Pemade-LoD-14-XA017.flac")
+                        , (30, "Pemade-LoD-14-XA030.flac")
+                        , (43, "Pemade-LoD-14-XA043.flac")
+                        , (57, "Pemade-LoD-14-XA057.flac")
+                        , (71, "Pemade-LoD-14-XA071.flac")
+                        , (85, "Pemade-LoD-14-XA085.flac")
+                        , (98, "Pemade-LoD-14-XA098.flac")
+                        , (110, "Pemade-LoD-14-XA110.flac")
+                        , (120, "Pemade-LoD-14-XA120.flac")
+                        , (127, "Pemade-LoD-14-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (11, "Pemade-LoD-14-XB011.flac")
+                        , (26, "Pemade-LoD-14-XB026.flac")
+                        , (42, "Pemade-LoD-14-XB042.flac")
+                        , (56, "Pemade-LoD-14-XB056.flac")
+                        , (72, "Pemade-LoD-14-XB072.flac")
+                        , (91, "Pemade-LoD-14-XB091.flac")
+                        , (109, "Pemade-LoD-14-XB109.flac")
+                        , (120, "Pemade-LoD-14-XB120.flac")
+                        , (127, "Pemade-LoD-14-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.09, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-LoD-15-XA016.flac")
+                        , (36, "Pemade-LoD-15-XA036.flac")
+                        , (52, "Pemade-LoD-15-XA052.flac")
+                        , (68, "Pemade-LoD-15-XA068.flac")
+                        , (84, "Pemade-LoD-15-XA084.flac")
+                        , (101, "Pemade-LoD-15-XA101.flac")
+                        , (116, "Pemade-LoD-15-XA116.flac")
+                        , (127, "Pemade-LoD-15-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Pemade-LoD-15-XB024.flac")
+                        , (45, "Pemade-LoD-15-XB045.flac")
+                        , (61, "Pemade-LoD-15-XB061.flac")
+                        , (77, "Pemade-LoD-15-XB077.flac")
+                        , (93, "Pemade-LoD-15-XB093.flac")
+                        , (108, "Pemade-LoD-15-XB108.flac")
+                        , (119, "Pemade-LoD-15-XB119.flac")
+                        , (127, "Pemade-LoD-15-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.28, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Pemade-LoD-16-XA014.flac")
+                        , (33, "Pemade-LoD-16-XA033.flac")
+                        , (53, "Pemade-LoD-16-XA053.flac")
+                        , (72, "Pemade-LoD-16-XA072.flac")
+                        , (89, "Pemade-LoD-16-XA089.flac")
+                        , (104, "Pemade-LoD-16-XA104.flac")
+                        , (116, "Pemade-LoD-16-XA116.flac")
+                        , (127, "Pemade-LoD-16-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (27, "Pemade-LoD-16-XB027.flac")
+                        , (51, "Pemade-LoD-16-XB051.flac")
+                        , (77, "Pemade-LoD-16-XB077.flac")
+                        , (98, "Pemade-LoD-16-XB098.flac")
+                        , (114, "Pemade-LoD-16-XB114.flac")
+                        , (127, "Pemade-LoD-16-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.1, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (31, "Pemade-LoD-17-XA031.flac")
+                        , (49, "Pemade-LoD-17-XA049.flac")
+                        , (68, "Pemade-LoD-17-XA068.flac")
+                        , (85, "Pemade-LoD-17-XA085.flac")
+                        , (102, "Pemade-LoD-17-XA102.flac")
+                        , (117, "Pemade-LoD-17-XA117.flac")
+                        , (127, "Pemade-LoD-17-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (43, "Pemade-LoD-17-XB043.flac")
+                        , (61, "Pemade-LoD-17-XB061.flac")
+                        , (81, "Pemade-LoD-17-XB081.flac")
+                        , (100, "Pemade-LoD-17-XB100.flac")
+                        , (116, "Pemade-LoD-17-XB116.flac")
+                        , (127, "Pemade-LoD-17-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.22, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Pemade-LoD-21-XA021.flac")
+                        , (39, "Pemade-LoD-21-XA039.flac")
+                        , (57, "Pemade-LoD-21-XA057.flac")
+                        , (74, "Pemade-LoD-21-XA074.flac")
+                        , (93, "Pemade-LoD-21-XA093.flac")
+                        , (109, "Pemade-LoD-21-XA109.flac")
+                        , (119, "Pemade-LoD-21-XA119.flac")
+                        , (127, "Pemade-LoD-21-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (12, "Pemade-LoD-21-XB012.flac")
+                        , (33, "Pemade-LoD-21-XB033.flac")
+                        , (52, "Pemade-LoD-21-XB052.flac")
+                        , (70, "Pemade-LoD-21-XB070.flac")
+                        , (90, "Pemade-LoD-21-XB090.flac")
+                        , (107, "Pemade-LoD-21-XB107.flac")
+                        , (118, "Pemade-LoD-21-XB118.flac")
+                        , (127, "Pemade-LoD-21-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            ]
+        )
+        , (Isep, Map.fromAscList
+            [ (Open, Map.fromAscList
+                [ (63.52, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Pemade-Hi-02-A013.flac")
+                        , (22, "Pemade-Hi-02-A022.flac")
+                        , (31, "Pemade-Hi-02-A031.flac")
+                        , (41, "Pemade-Hi-02-A041.flac")
+                        , (52, "Pemade-Hi-02-A052.flac")
+                        , (64, "Pemade-Hi-02-A064.flac")
+                        , (79, "Pemade-Hi-02-A079.flac")
+                        , (98, "Pemade-Hi-02-A098.flac")
+                        , (113, "Pemade-Hi-02-A113.flac")
+                        , (121, "Pemade-Hi-02-A121.flac")
+                        , (127, "Pemade-Hi-02-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Pemade-Hi-02-B018.flac")
+                        , (28, "Pemade-Hi-02-B028.flac")
+                        , (39, "Pemade-Hi-02-B039.flac")
+                        , (52, "Pemade-Hi-02-B052.flac")
+                        , (64, "Pemade-Hi-02-B064.flac")
+                        , (76, "Pemade-Hi-02-B076.flac")
+                        , (86, "Pemade-Hi-02-B086.flac")
+                        , (97, "Pemade-Hi-02-B097.flac")
+                        , (109, "Pemade-Hi-02-B109.flac")
+                        , (119, "Pemade-Hi-02-B119.flac")
+                        , (127, "Pemade-Hi-02-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.05, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Pemade-Hi-03-A021.flac")
+                        , (39, "Pemade-Hi-03-A039.flac")
+                        , (61, "Pemade-Hi-03-A061.flac")
+                        , (82, "Pemade-Hi-03-A082.flac")
+                        , (97, "Pemade-Hi-03-A097.flac")
+                        , (109, "Pemade-Hi-03-A109.flac")
+                        , (120, "Pemade-Hi-03-A120.flac")
+                        , (127, "Pemade-Hi-03-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (12, "Pemade-Hi-03-B012.flac")
+                        , (32, "Pemade-Hi-03-B032.flac")
+                        , (55, "Pemade-Hi-03-B055.flac")
+                        , (76, "Pemade-Hi-03-B076.flac")
+                        , (87, "Pemade-Hi-03-B087.flac")
+                        , (99, "Pemade-Hi-03-B099.flac")
+                        , (116, "Pemade-Hi-03-B116.flac")
+                        , (127, "Pemade-Hi-03-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-Hi-05-A019.flac")
+                        , (41, "Pemade-Hi-05-A041.flac")
+                        , (58, "Pemade-Hi-05-A058.flac")
+                        , (75, "Pemade-Hi-05-A075.flac")
+                        , (95, "Pemade-Hi-05-A095.flac")
+                        , (115, "Pemade-Hi-05-A115.flac")
+                        , (127, "Pemade-Hi-05-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (32, "Pemade-Hi-05-B032.flac")
+                        , (65, "Pemade-Hi-05-B065.flac")
+                        , (84, "Pemade-Hi-05-B084.flac")
+                        , (102, "Pemade-Hi-05-B102.flac")
+                        , (117, "Pemade-Hi-05-B117.flac")
+                        , (127, "Pemade-Hi-05-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Pemade-Hi-06-A025.flac")
+                        , (48, "Pemade-Hi-06-A048.flac")
+                        , (70, "Pemade-Hi-06-A070.flac")
+                        , (89, "Pemade-Hi-06-A089.flac")
+                        , (102, "Pemade-Hi-06-A102.flac")
+                        , (114, "Pemade-Hi-06-A114.flac")
+                        , (127, "Pemade-Hi-06-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (14, "Pemade-Hi-06-B014.flac")
+                        , (35, "Pemade-Hi-06-B035.flac")
+                        , (59, "Pemade-Hi-06-B059.flac")
+                        , (80, "Pemade-Hi-06-B080.flac")
+                        , (99, "Pemade-Hi-06-B099.flac")
+                        , (116, "Pemade-Hi-06-B116.flac")
+                        , (127, "Pemade-Hi-06-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (20, "Pemade-Hi-11-A020.flac")
+                        , (41, "Pemade-Hi-11-A041.flac")
+                        , (59, "Pemade-Hi-11-A059.flac")
+                        , (76, "Pemade-Hi-11-A076.flac")
+                        , (92, "Pemade-Hi-11-A092.flac")
+                        , (106, "Pemade-Hi-11-A106.flac")
+                        , (118, "Pemade-Hi-11-A118.flac")
+                        , (127, "Pemade-Hi-11-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (14, "Pemade-Hi-11-B014.flac")
+                        , (34, "Pemade-Hi-11-B034.flac")
+                        , (51, "Pemade-Hi-11-B051.flac")
+                        , (67, "Pemade-Hi-11-B067.flac")
+                        , (83, "Pemade-Hi-11-B083.flac")
+                        , (99, "Pemade-Hi-11-B099.flac")
+                        , (115, "Pemade-Hi-11-B115.flac")
+                        , (127, "Pemade-Hi-11-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (16, "Pemade-Hi-12-A016.flac")
+                        , (37, "Pemade-Hi-12-A037.flac")
+                        , (57, "Pemade-Hi-12-A057.flac")
+                        , (75, "Pemade-Hi-12-A075.flac")
+                        , (90, "Pemade-Hi-12-A090.flac")
+                        , (105, "Pemade-Hi-12-A105.flac")
+                        , (120, "Pemade-Hi-12-A120.flac")
+                        , (127, "Pemade-Hi-12-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (20, "Pemade-Hi-12-B020.flac")
+                        , (46, "Pemade-Hi-12-B046.flac")
+                        , (67, "Pemade-Hi-12-B067.flac")
+                        , (86, "Pemade-Hi-12-B086.flac")
+                        , (105, "Pemade-Hi-12-B105.flac")
+                        , (119, "Pemade-Hi-12-B119.flac")
+                        , (127, "Pemade-Hi-12-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (10, "Pemade-Hi-13-A010.flac")
+                        , (25, "Pemade-Hi-13-A025.flac")
+                        , (43, "Pemade-Hi-13-A043.flac")
+                        , (60, "Pemade-Hi-13-A060.flac")
+                        , (74, "Pemade-Hi-13-A074.flac")
+                        , (89, "Pemade-Hi-13-A089.flac")
+                        , (103, "Pemade-Hi-13-A103.flac")
+                        , (117, "Pemade-Hi-13-A117.flac")
+                        , (127, "Pemade-Hi-13-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (15, "Pemade-Hi-13-B015.flac")
+                        , (28, "Pemade-Hi-13-B028.flac")
+                        , (40, "Pemade-Hi-13-B040.flac")
+                        , (51, "Pemade-Hi-13-B051.flac")
+                        , (63, "Pemade-Hi-13-B063.flac")
+                        , (76, "Pemade-Hi-13-B076.flac")
+                        , (89, "Pemade-Hi-13-B089.flac")
+                        , (104, "Pemade-Hi-13-B104.flac")
+                        , (117, "Pemade-Hi-13-B117.flac")
+                        , (127, "Pemade-Hi-13-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.73, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (15, "Pemade-Hi-14-A015.flac")
+                        , (35, "Pemade-Hi-14-A035.flac")
+                        , (52, "Pemade-Hi-14-A052.flac")
+                        , (70, "Pemade-Hi-14-A070.flac")
+                        , (86, "Pemade-Hi-14-A086.flac")
+                        , (100, "Pemade-Hi-14-A100.flac")
+                        , (113, "Pemade-Hi-14-A113.flac")
+                        , (121, "Pemade-Hi-14-A121.flac")
+                        , (127, "Pemade-Hi-14-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (22, "Pemade-Hi-14-B022.flac")
+                        , (43, "Pemade-Hi-14-B043.flac")
+                        , (61, "Pemade-Hi-14-B061.flac")
+                        , (77, "Pemade-Hi-14-B077.flac")
+                        , (91, "Pemade-Hi-14-B091.flac")
+                        , (104, "Pemade-Hi-14-B104.flac")
+                        , (117, "Pemade-Hi-14-B117.flac")
+                        , (127, "Pemade-Hi-14-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-Hi-15-A019.flac")
+                        , (46, "Pemade-Hi-15-A046.flac")
+                        , (74, "Pemade-Hi-15-A074.flac")
+                        , (97, "Pemade-Hi-15-A097.flac")
+                        , (114, "Pemade-Hi-15-A114.flac")
+                        , (127, "Pemade-Hi-15-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (28, "Pemade-Hi-15-B028.flac")
+                        , (63, "Pemade-Hi-15-B063.flac")
+                        , (84, "Pemade-Hi-15-B084.flac")
+                        , (102, "Pemade-Hi-15-B102.flac")
+                        , (116, "Pemade-Hi-15-B116.flac")
+                        , (127, "Pemade-Hi-15-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Pemade-Hi-16-A017.flac")
+                        , (38, "Pemade-Hi-16-A038.flac")
+                        , (54, "Pemade-Hi-16-A054.flac")
+                        , (70, "Pemade-Hi-16-A070.flac")
+                        , (86, "Pemade-Hi-16-A086.flac")
+                        , (104, "Pemade-Hi-16-A104.flac")
+                        , (119, "Pemade-Hi-16-A119.flac")
+                        , (127, "Pemade-Hi-16-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Pemade-Hi-16-B024.flac")
+                        , (46, "Pemade-Hi-16-B046.flac")
+                        , (62, "Pemade-Hi-16-B062.flac")
+                        , (78, "Pemade-Hi-16-B078.flac")
+                        , (95, "Pemade-Hi-16-B095.flac")
+                        , (109, "Pemade-Hi-16-B109.flac")
+                        , (120, "Pemade-Hi-16-B120.flac")
+                        , (127, "Pemade-Hi-16-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.19, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (11, "Pemade-Hi-17-A011.flac")
+                        , (26, "Pemade-Hi-17-A026.flac")
+                        , (41, "Pemade-Hi-17-A041.flac")
+                        , (56, "Pemade-Hi-17-A056.flac")
+                        , (72, "Pemade-Hi-17-A072.flac")
+                        , (99, "Pemade-Hi-17-A099.flac")
+                        , (119, "Pemade-Hi-17-A119.flac")
+                        , (127, "Pemade-Hi-17-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (10, "Pemade-Hi-17-B010.flac")
+                        , (26, "Pemade-Hi-17-B026.flac")
+                        , (48, "Pemade-Hi-17-B048.flac")
+                        , (69, "Pemade-Hi-17-B069.flac")
+                        , (85, "Pemade-Hi-17-B085.flac")
+                        , (100, "Pemade-Hi-17-B100.flac")
+                        , (115, "Pemade-Hi-17-B115.flac")
+                        , (127, "Pemade-Hi-17-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (13, "Pemade-Hi-21-A013.flac")
+                        , (30, "Pemade-Hi-21-A030.flac")
+                        , (45, "Pemade-Hi-21-A045.flac")
+                        , (60, "Pemade-Hi-21-A060.flac")
+                        , (75, "Pemade-Hi-21-A075.flac")
+                        , (90, "Pemade-Hi-21-A090.flac")
+                        , (105, "Pemade-Hi-21-A105.flac")
+                        , (120, "Pemade-Hi-21-A120.flac")
+                        , (127, "Pemade-Hi-21-A127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (16, "Pemade-Hi-21-B016.flac")
+                        , (35, "Pemade-Hi-21-B035.flac")
+                        , (52, "Pemade-Hi-21-B052.flac")
+                        , (70, "Pemade-Hi-21-B070.flac")
+                        , (87, "Pemade-Hi-21-B087.flac")
+                        , (104, "Pemade-Hi-21-B104.flac")
+                        , (120, "Pemade-Hi-21-B120.flac")
+                        , (127, "Pemade-Hi-21-B127.flac")
+                        ]
+                    )
+                    ]
+                )
+                ]
+            )
+            , (Mute, Map.fromAscList
+                [ (63.52, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (35, "Pemade-HiD-02-XA035.flac")
+                        , (64, "Pemade-HiD-02-XA064.flac")
+                        , (87, "Pemade-HiD-02-XA087.flac")
+                        , (110, "Pemade-HiD-02-XA110.flac")
+                        , (127, "Pemade-HiD-02-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (35, "Pemade-HiD-02-XB035.flac")
+                        , (61, "Pemade-HiD-02-XB061.flac")
+                        , (79, "Pemade-HiD-02-XB079.flac")
+                        , (97, "Pemade-HiD-02-XB097.flac")
+                        , (114, "Pemade-HiD-02-XB114.flac")
+                        , (127, "Pemade-HiD-02-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (65.05, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-HiD-03-XA019.flac")
+                        , (36, "Pemade-HiD-03-XA036.flac")
+                        , (53, "Pemade-HiD-03-XA053.flac")
+                        , (70, "Pemade-HiD-03-XA070.flac")
+                        , (87, "Pemade-HiD-03-XA087.flac")
+                        , (104, "Pemade-HiD-03-XA104.flac")
+                        , (118, "Pemade-HiD-03-XA118.flac")
+                        , (127, "Pemade-HiD-03-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-HiD-03-XB023.flac")
+                        , (43, "Pemade-HiD-03-XB043.flac")
+                        , (61, "Pemade-HiD-03-XB061.flac")
+                        , (77, "Pemade-HiD-03-XB077.flac")
+                        , (95, "Pemade-HiD-03-XB095.flac")
+                        , (114, "Pemade-HiD-03-XB114.flac")
+                        , (127, "Pemade-HiD-03-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (69.21, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (25, "Pemade-HiD-05-XA025.flac")
+                        , (47, "Pemade-HiD-05-XA047.flac")
+                        , (64, "Pemade-HiD-05-XA064.flac")
+                        , (81, "Pemade-HiD-05-XA081.flac")
+                        , (98, "Pemade-HiD-05-XA098.flac")
+                        , (115, "Pemade-HiD-05-XA115.flac")
+                        , (127, "Pemade-HiD-05-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (12, "Pemade-HiD-05-XB012.flac")
+                        , (29, "Pemade-HiD-05-XB029.flac")
+                        , (46, "Pemade-HiD-05-XB046.flac")
+                        , (63, "Pemade-HiD-05-XB063.flac")
+                        , (80, "Pemade-HiD-05-XB080.flac")
+                        , (97, "Pemade-HiD-05-XB097.flac")
+                        , (114, "Pemade-HiD-05-XB114.flac")
+                        , (127, "Pemade-HiD-05-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (70.38, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (11, "Pemade-HiD-06-XA011.flac")
+                        , (33, "Pemade-HiD-06-XA033.flac")
+                        , (51, "Pemade-HiD-06-XA051.flac")
+                        , (67, "Pemade-HiD-06-XA067.flac")
+                        , (82, "Pemade-HiD-06-XA082.flac")
+                        , (97, "Pemade-HiD-06-XA097.flac")
+                        , (110, "Pemade-HiD-06-XA110.flac")
+                        , (121, "Pemade-HiD-06-XA121.flac")
+                        , (127, "Pemade-HiD-06-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (13, "Pemade-HiD-06-XB013.flac")
+                        , (28, "Pemade-HiD-06-XB028.flac")
+                        , (42, "Pemade-HiD-06-XB042.flac")
+                        , (54, "Pemade-HiD-06-XB054.flac")
+                        , (68, "Pemade-HiD-06-XB068.flac")
+                        , (83, "Pemade-HiD-06-XB083.flac")
+                        , (96, "Pemade-HiD-06-XB096.flac")
+                        , (109, "Pemade-HiD-06-XB109.flac")
+                        , (119, "Pemade-HiD-06-XB119.flac")
+                        , (127, "Pemade-HiD-06-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (74.34, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Pemade-HiD-11-XA023.flac")
+                        , (41, "Pemade-HiD-11-XA041.flac")
+                        , (55, "Pemade-HiD-11-XA055.flac")
+                        , (68, "Pemade-HiD-11-XA068.flac")
+                        , (87, "Pemade-HiD-11-XA087.flac")
+                        , (106, "Pemade-HiD-11-XA106.flac")
+                        , (119, "Pemade-HiD-11-XA119.flac")
+                        , (127, "Pemade-HiD-11-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (14, "Pemade-HiD-11-XB014.flac")
+                        , (32, "Pemade-HiD-11-XB032.flac")
+                        , (46, "Pemade-HiD-11-XB046.flac")
+                        , (62, "Pemade-HiD-11-XB062.flac")
+                        , (81, "Pemade-HiD-11-XB081.flac")
+                        , (101, "Pemade-HiD-11-XB101.flac")
+                        , (116, "Pemade-HiD-11-XB116.flac")
+                        , (127, "Pemade-HiD-11-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (75.5, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (21, "Pemade-HiD-12-XA021.flac")
+                        , (42, "Pemade-HiD-12-XA042.flac")
+                        , (60, "Pemade-HiD-12-XA060.flac")
+                        , (78, "Pemade-HiD-12-XA078.flac")
+                        , (96, "Pemade-HiD-12-XA096.flac")
+                        , (114, "Pemade-HiD-12-XA114.flac")
+                        , (127, "Pemade-HiD-12-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (18, "Pemade-HiD-12-XB018.flac")
+                        , (42, "Pemade-HiD-12-XB042.flac")
+                        , (61, "Pemade-HiD-12-XB061.flac")
+                        , (78, "Pemade-HiD-12-XB078.flac")
+                        , (95, "Pemade-HiD-12-XB095.flac")
+                        , (113, "Pemade-HiD-12-XB113.flac")
+                        , (127, "Pemade-HiD-12-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (77.08, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Pemade-HiD-13-XA023.flac")
+                        , (42, "Pemade-HiD-13-XA042.flac")
+                        , (61, "Pemade-HiD-13-XA061.flac")
+                        , (77, "Pemade-HiD-13-XA077.flac")
+                        , (88, "Pemade-HiD-13-XA088.flac")
+                        , (103, "Pemade-HiD-13-XA103.flac")
+                        , (117, "Pemade-HiD-13-XA117.flac")
+                        , (127, "Pemade-HiD-13-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (31, "Pemade-HiD-13-XB031.flac")
+                        , (46, "Pemade-HiD-13-XB046.flac")
+                        , (59, "Pemade-HiD-13-XB059.flac")
+                        , (81, "Pemade-HiD-13-XB081.flac")
+                        , (94, "Pemade-HiD-13-XB094.flac")
+                        , (107, "Pemade-HiD-13-XB107.flac")
+                        , (118, "Pemade-HiD-13-XB118.flac")
+                        , (127, "Pemade-HiD-13-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (79.73, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (30, "Pemade-HiD-14-XA030.flac")
+                        , (51, "Pemade-HiD-14-XA051.flac")
+                        , (70, "Pemade-HiD-14-XA070.flac")
+                        , (87, "Pemade-HiD-14-XA087.flac")
+                        , (104, "Pemade-HiD-14-XA104.flac")
+                        , (117, "Pemade-HiD-14-XA117.flac")
+                        , (127, "Pemade-HiD-14-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (17, "Pemade-HiD-14-XB017.flac")
+                        , (47, "Pemade-HiD-14-XB047.flac")
+                        , (79, "Pemade-HiD-14-XB079.flac")
+                        , (98, "Pemade-HiD-14-XB098.flac")
+                        , (116, "Pemade-HiD-14-XB116.flac")
+                        , (127, "Pemade-HiD-14-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (81.2, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (23, "Pemade-HiD-15-XA023.flac")
+                        , (55, "Pemade-HiD-15-XA055.flac")
+                        , (77, "Pemade-HiD-15-XA077.flac")
+                        , (96, "Pemade-HiD-15-XA096.flac")
+                        , (114, "Pemade-HiD-15-XA114.flac")
+                        , (127, "Pemade-HiD-15-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-HiD-15-XB023.flac")
+                        , (43, "Pemade-HiD-15-XB043.flac")
+                        , (62, "Pemade-HiD-15-XB062.flac")
+                        , (83, "Pemade-HiD-15-XB083.flac")
+                        , (102, "Pemade-HiD-15-XB102.flac")
+                        , (118, "Pemade-HiD-15-XB118.flac")
+                        , (127, "Pemade-HiD-15-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (82.41, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (17, "Pemade-HiD-16-XA017.flac")
+                        , (41, "Pemade-HiD-16-XA041.flac")
+                        , (62, "Pemade-HiD-16-XA062.flac")
+                        , (81, "Pemade-HiD-16-XA081.flac")
+                        , (99, "Pemade-HiD-16-XA099.flac")
+                        , (115, "Pemade-HiD-16-XA115.flac")
+                        , (127, "Pemade-HiD-16-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (25, "Pemade-HiD-16-XB025.flac")
+                        , (51, "Pemade-HiD-16-XB051.flac")
+                        , (71, "Pemade-HiD-16-XB071.flac")
+                        , (91, "Pemade-HiD-16-XB091.flac")
+                        , (112, "Pemade-HiD-16-XB112.flac")
+                        , (127, "Pemade-HiD-16-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (84.19, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (14, "Pemade-HiD-17-XA014.flac")
+                        , (34, "Pemade-HiD-17-XA034.flac")
+                        , (55, "Pemade-HiD-17-XA055.flac")
+                        , (75, "Pemade-HiD-17-XA075.flac")
+                        , (93, "Pemade-HiD-17-XA093.flac")
+                        , (113, "Pemade-HiD-17-XA113.flac")
+                        , (127, "Pemade-HiD-17-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (23, "Pemade-HiD-17-XB023.flac")
+                        , (48, "Pemade-HiD-17-XB048.flac")
+                        , (74, "Pemade-HiD-17-XB074.flac")
+                        , (98, "Pemade-HiD-17-XB098.flac")
+                        , (116, "Pemade-HiD-17-XB116.flac")
+                        , (127, "Pemade-HiD-17-XB127.flac")
+                        ]
+                    )
+                    ]
+                )
+                , (86.35, Map.fromAscList
+                    [ (0, Map.fromAscList
+                        [ (19, "Pemade-HiD-21-XA019.flac")
+                        , (35, "Pemade-HiD-21-XA035.flac")
+                        , (51, "Pemade-HiD-21-XA051.flac")
+                        , (67, "Pemade-HiD-21-XA067.flac")
+                        , (83, "Pemade-HiD-21-XA083.flac")
+                        , (99, "Pemade-HiD-21-XA099.flac")
+                        , (115, "Pemade-HiD-21-XA115.flac")
+                        , (127, "Pemade-HiD-21-XA127.flac")
+                        ]
+                    )
+                    , (1, Map.fromAscList
+                        [ (24, "Pemade-HiD-21-XB024.flac")
+                        , (42, "Pemade-HiD-21-XB042.flac")
+                        , (59, "Pemade-HiD-21-XB059.flac")
+                        , (75, "Pemade-HiD-21-XB075.flac")
+                        , (92, "Pemade-HiD-21-XB092.flac")
+                        , (107, "Pemade-HiD-21-XB107.flac")
+                        , (119, "Pemade-HiD-21-XB119.flac")
+                        , (127, "Pemade-HiD-21-XB127.flac")
                         ]
                     )
                     ]

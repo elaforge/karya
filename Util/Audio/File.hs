@@ -134,9 +134,8 @@ readHandle rate chan (Audio.Frames frame) fname hdl = do
                 else Audio.expandV chan block
             loop
     where
-    throw msg = liftIO $
-        Exception.throwIO $ IO.Error.mkIOError IO.Error.userErrorType
-            ("reading file: " <> msg) Nothing (Just fname)
+    throw msg = liftIO $ Exception.throwIO $
+        IO.Error.mkIOError IO.Error.userErrorType msg Nothing (Just fname)
 
 read44k :: FilePath -> Audio.AudioIO 44100 2
 read44k = read

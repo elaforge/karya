@@ -133,12 +133,6 @@ UNSORTED
       . But +loose seems better for normal reyongan.
   - bali: unison for pokok instruments is different than gangsa, it would
     set tuning, not polos/sangsih.
-  - bali: sampler:
-    - pemade - add tuning
-    - penyacah - add tuning
-    except calibration:
-      - dynamics across pitches?
-      . Is there a more automatic way to do this?
   - unify BaliScales / JavaScales
     old Scale.Definition:
       . In the old way, `scale` is a magic env var which looks up by ScaleId
@@ -2122,8 +2116,21 @@ gamakam:
 
 instruments:
   sampler-im:
+    sc-gamelan:
+      * pemade - add tuning
+        . these are 24 bit 96k!
+        . I should reformat these as a one-off.
+      * penyacah - add tuning
+      - kendang
+      - percussion - bebende, cengceng, gentorak, kajar, kempli
+      - reyong
+      - trompong
+    calibration:
+      - dynamics across pitches?
+      . Is there a more automatic way to do this?
     dynamics:
       - eliminate Util.Dyn, or rather make it only musical Dyn
+        . branch im-dbsignal
         . Do I want to use Db all the way through?
           . It seems good because I can get rid of the AbsoluteDyn as much as
             possible.
