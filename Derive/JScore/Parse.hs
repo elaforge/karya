@@ -39,8 +39,7 @@ unwrapScore = fmap block
 -- | We only have max 2 hands, so unwrap >2 into a single line.
 unwrapTracks :: T.Tracks -> T.Tracks
 unwrapTracks (T.Tracks tracks)
-    | length tracks > 2 && even (length tracks) =
-        T.Tracks [merge t1, merge t2]
+    | length tracks > 2 && even (length tracks) = T.Tracks [merge t1, merge t2]
     | otherwise = T.Tracks tracks
     where
     (t1, t2) = unzip (pairs tracks)

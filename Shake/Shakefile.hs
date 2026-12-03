@@ -349,6 +349,7 @@ hsBinaries =
     , plain "extract_korvais" "Solkattu/ExtractKorvais.hs"
     , plain "generate_run_tests" "Util/Test/GenerateRunTests.hs"
     , plain "im_gc" "Synth/ImGcMain.hs"
+    , plain "jscore" "Derive/JScore/JScoreMain.hs"
     , plain "linkify" "Util/Linkify.hs"
     , plain "logcat" "LogView/LogCat.hs"
     , gui "logview" "LogView/LogView.hs" ["LogView/logview_ui.cc.o"]

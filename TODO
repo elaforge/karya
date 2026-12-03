@@ -7797,6 +7797,20 @@ Derive:
 tscore:
   . doc/dev_notes/text-score.md
   java: jscore:
+    status:
+      I think there are 3 entry points:
+        . integrate to tracklang
+        . format and reprint with names expanded out
+          Also with optional transform, like pathet or scale transposition
+        . load into db and make queries
+    - document?
+    - doesn't validate existing examples, eg out of range for GenderPanerus: 15
+    - infer damping for gender?  I recall the main problem is inferring
+      pipilan vs normal?  Though it's clear to a human.
+    - merge into jscore: section, like with tscore:
+    - standalone executable to validate, format, etc?
+    - what's going on with StartBias and EndBias?
+    ? Where are my old scores?  Also many in Purwanto's book
     scores:
       - bondhet gender-panerus kebar
       + bondhet gender-panerus rangkep
