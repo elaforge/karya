@@ -130,7 +130,9 @@ type ParsedScore = Score ParsedBlock
 data Toplevel block = ToplevelMeta Meta | BlockDefinition block
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
-data Meta = Source Text | Piece Text | Section Text | Laras Laras
+data Meta
+    = Source Text | Piece Text | Bentuk Bentuk
+    | Section Text | Laras Laras
     | Irama Irama | Instrument Instrument
     deriving (Eq, Show)
 
@@ -163,7 +165,7 @@ instance Pretty Irama where pretty = showt
 instance Pretty Instrument where pretty = showt
 
 data Bentuk = Gendhing | Ketawang | Ladrang | Lancaran
-    deriving (Show, Eq)
+    deriving (Show, Eq, Ord, Enum, Bounded)
 
 type ParsedBlock = Block ParsedPitch (Maybe Tracks)
 

@@ -7,6 +7,7 @@ module Derive.JScore.Parse (
     , parseText
     , unparse
     , instrumentEnum
+    , bentukEnum
     , iramaEnum
     , larasEnum
 ) where
@@ -51,32 +52,37 @@ instance Parse.Element (T.Toplevel T.ParsedBlock) where
 instance Parse.Element T.Meta where
     parse _ = do
         TScore.T.Directive _pos key mbVal <- Parse.pDirective True
-        val <- maybe (fail $ "directive with no val: " <> untxt key) pure
-            mbVal
-        let unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
+        val <- maybe (fail $ "directive with no val: " <> untxt key) pure mbVal
         case key of
-            "source" -> pure $ T.Source val
+            "bentuk" -> parseEnum key T.Bentuk bentukEnum val
+            "instrument" -> parseEnum key T.Instrument instrumentEnum val
+            "irama" -> parseEnum key T.Irama iramaEnum val
+            "laras" -> parseEnum key T.Laras larasEnum val
             "piece" -> pure $ T.Piece val
             "section" -> pure $ T.Section val
-            "laras" -> maybe unknown (pure . T.Laras) $
-                parseEnum larasEnum val
-            "instrument" -> maybe unknown (pure . T.Instrument) $
-                parseEnum instrumentEnum val
-            "irama" -> maybe unknown (pure . T.Irama) $
-                parseEnum iramaEnum val
+            "source" -> pure $ T.Source val
             _ -> fail $ "unknown meta: " <> untxt key <> " = " <> untxt val
     unparse _ = \case
-        T.Source a -> un "source" a
+        T.Bentuk a -> un "bentuk" (bentukEnum a)
+        T.Instrument a -> un "instrument" (instrumentEnum a)
+        T.Irama a -> un "irama" (iramaEnum a)
+        T.Laras a -> un "laras" (larasEnum a)
         T.Piece a -> un "piece" a
         T.Section a -> un "section" a
-        T.Laras a -> un "laras" (larasEnum a)
-        T.Irama a -> un "irama" (iramaEnum a)
-        T.Instrument a -> un "instrument" (instrumentEnum a)
+        T.Source a -> un "source" a
         where un key val = mconcat ["%", key, " = ", val]
 
-parseEnum :: (Bounded a, Enum a) => (a -> Text) -> Text -> Maybe a
-parseEnum unparse t = Map.lookup t m
-    where m = Map.fromList $ Lists.keyOn unparse [minBound ..]
+parseEnum :: (Bounded a, Enum a, MonadFail m) => Text -> (a -> val)
+    -> (a -> Text) -> Text -> m val
+parseEnum key make unparse val =
+    maybe unknown (pure . make) $ Map.lookup val m
+    where
+    unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
+    m = Map.fromList $ Lists.keyOn unparse [minBound ..]
+
+-- parseEnum :: (Bounded a, Enum a) => (a -> Text) -> Text -> Maybe a
+-- parseEnum unparse t = Map.lookup t m
+--     where m = Map.fromList $ Lists.keyOn unparse [minBound ..]
 
 larasEnum :: T.Laras -> Text
 larasEnum = \case
@@ -86,6 +92,9 @@ larasEnum = \case
     T.SlendroNem -> "slendro-nem"
     T.SlendroSanga -> "slendro-sanga"
     T.SlendroManyura -> "slendro-manyura"
+
+bentukEnum :: T.Bentuk -> Text
+bentukEnum = Text.toLower . showt
 
 instrumentEnum :: T.Instrument -> Text
 instrumentEnum = \case

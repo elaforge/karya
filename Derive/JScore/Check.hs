@@ -397,6 +397,7 @@ standardNames = Map.fromList $ map (second Just)
     , ("tumurun", "tm")
     ] ++ map (, Nothing)
     [ "buko"
+    , "buka"
     , "duduk"
     , "gantung"
     , "rambatan"

@@ -21,7 +21,6 @@ import qualified Util.Thread as Thread
 
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Format as Format
-import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 
@@ -166,12 +165,13 @@ metaTags (Check.Meta { mLaras, mIrama, mInstrument }) = Map.fromList
 
 metaToTag :: T.Meta -> (Tag, Text)
 metaToTag = \case
-    T.Source a -> ("source", a)
+    T.Bentuk a -> ("bentuk", Parse.bentukEnum a)
+    T.Instrument a -> ("instrument", Parse.instrumentEnum a)
+    T.Irama a -> ("irama", Parse.iramaEnum a)
+    T.Laras a -> ("laras-orig", Parse.larasEnum a)
     T.Piece a -> ("piece", a)
     T.Section a -> ("section", a)
-    T.Laras a -> ("laras-orig", Parse.larasEnum a)
-    T.Irama a -> ("irama", Parse.iramaEnum a)
-    T.Instrument a -> ("instrument", Parse.instrumentEnum a)
+    T.Source a -> ("source", a)
 
 blockTags :: Block pos -> Tags
 blockTags block = Map.fromList $ concat
