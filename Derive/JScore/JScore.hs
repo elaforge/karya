@@ -1,6 +1,8 @@
 -- Copyright 2023 Evan Laforge
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
+
+{-# LANGUAGE OverloadedRecordDot #-}
 {- | Similar to "Derive.TScore.Parse", but specialized for javanese notation.
 
     - Use numbers for pitches instead of letters.  Infer octave based on
@@ -186,7 +188,9 @@ generateToplevel blocks = do
         , trackEvents =
             [ Event.event t 4 (toName (T.blockNames block))
             | (t, block) <- zip (Lists.range_ 0 4) blocks
-            , T.blockNames block `Set.notMember` specialNames
+            , case block.blockNames of
+                [name] -> name `Set.notMember` Check.specialNames
+                _ -> True
             ]
         }
 
@@ -258,7 +262,7 @@ checkEmptyNoMatch blocks = mapMaybe check blocks
                 <> " has no matches"
             , [T.blockPos block]
             )
-    names = specialNames <> Set.fromList
+    names = Set.map (:[]) Check.specialNames <> Set.fromList
         (map T.blockNames $ filter (not . null . T.blockTracks) blocks)
 
 normalizeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
@@ -271,7 +275,7 @@ normalizeNames = map set
 
 normalizeName :: Check.Meta -> T.Gatra T.Pitch -> [Text] -> [Text]
 normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
-    | names `Set.member` specialNames = names
+    | [name] <- names, name `Set.member` Check.specialNames = names
     | otherwise = prefix ++ case names of
         [] | Just c <- seleh -> ["seleh", c]
         ["gantung"] | Just c <- seleh -> ["gantung", c]
@@ -281,11 +285,6 @@ normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
     abbr n = fromMaybe n $ fromMaybe Nothing $
         Map.lookup n Check.standardNames
     seleh = Text.singleton . T.pcChar <$> T.seleh gatra
-
--- | Let these remain undefined.
--- TODO mbalung could copy from balungan, missing could omit the event.
-specialNames :: Set [Text]
-specialNames = Set.fromList $ map (:[]) ["mbalung", "missing"]
 
 -- | If two blocks have the same name, it's ok if they have the same notes.
 -- If they have different notes, then disambiguate with the gatra and then

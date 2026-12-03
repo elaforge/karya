@@ -16,6 +16,7 @@ module Derive.JScore.Check (
     , instrumentMultiplier
     , instrumentOctave
     , standardNames
+    , specialNames
     -- * Meta
     , Meta(..)
     , collectMetas
@@ -303,7 +304,7 @@ isValidName name =
     Set.member name names
         || Text.all Char.isDigit post && Set.member (Text.dropEnd 1 pre) names
     where
-    names = Map.keysSet standardNames
+    names = Map.keysSet standardNames <> specialNames
     (pre, post) = Text.breakOnEnd "-" name
 
 standardNames :: Map Text (Maybe Text)
@@ -336,6 +337,11 @@ standardNames = Map.fromList $ map (second Just)
     , "rujak", "rujakan"
     , "ora", "butuh"
     ]
+
+-- | Let these remain undefined.
+-- TODO mbalung could copy from balungan, missing could omit the event.
+specialNames :: Set Text
+specialNames = Set.fromList ["mbalung", "missing"]
 
 -- * resolvePitch
 
