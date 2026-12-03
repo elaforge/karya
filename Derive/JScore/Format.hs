@@ -94,14 +94,7 @@ formatBlock :: (pos -> Text -> Text) -> Maybe T.Irama -> Maybe T.Instrument
 formatBlock fmtPos irama inst block =
     map (("    "<>) . formatTokens fmtPos bias) (T.blockTracks block)
     where
-    -- This actually corresponds to parts which are written with every beat
-    -- and which ones use overbars.  Or could say that the basic speed for
-    -- GenderBarung < Wiled is 4 per bar, while the rest are 8.
-    -- TODO maybe there's a more direct way?
-    bias
-        | inst == Just T.GenderBarung && irama >= Just T.Wiled = Check.BiasEnd
-        | inst == Just T.GenderPanerus && irama >= Just T.Dadi = Check.BiasEnd
-        | otherwise = Check.BiasStart
+    bias = fromMaybe Check.BiasStart $ Check.instrumentBias <$> inst <*> irama
 
 formatTitle :: Block tracks -> Text
 formatTitle block =

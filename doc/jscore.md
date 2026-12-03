@@ -88,13 +88,27 @@ The octave is relative to the instrument's base octave.
 
 There are no explicit durations.  Each bar is divided equally among its notes
 and rests, so the number of notes in a bar must be a power of 2.  If it's not,
-rests are inferred: each space-separated group of notes with an odd length
-gets an extra sustaining rest, so `.6.56 1` is `.6.56.1.`.  This is why spaces
-are significant within a track.
+rests are inferred: a space stands for an off-beat rest, so each
+space-separated group of notes with an odd length gets an extra sustaining
+rest on its off-beat side, where the bar's edges count as spaces.  This is why
+spaces are significant within a track.
 
-Rhythm is currently start-biased: a note sounds at the start of its slot and
-sustains through following `.`s.  There is also an end-biased mode, where
-notes land at the end of their slot, but it's not used yet.
+Rhythm is end-biased: a beat falls at the end of its span, so a bar has
+nothing at its start and its last beat lands on its end.  How a bar is written
+depends on the instrument and irama:
+
+- Gender barung up to dadi and gender panerus up to tanggung are written
+start-biased: in a bar of 8 or more slots, the even slots are on the beat, so
+inferred rests go after a group.  `1 235 56` is `1.235.56`, with beats on
+1 2 5 5, and the final 6 falls past the end of the block.
+- Gender barung from wiled and gender panerus from dadi are written
+end-biased: the odd slots are on the beat, so inferred rests go before a
+group.  ` .21612.` is `..21612.`, and `1 235 56` is `.1.23556`, with beats on
+1 2 5 6.
+
+In bars with fewer than 8 slots, every slot is a beat.  A note sustains until
+the next note or `_`.  Format writes off-beat rests as spaces and on-beat rests
+as `.`, so its output parses back to the same rhythm.
 
 ## checks
 
@@ -122,8 +136,7 @@ works from ghci, and has the `Example/jscore` path hardcoded.
 its buko comes before `%irama`.
 - Some existing examples don't pass the checks, e.g. out of range notes for
 gender panerus.
-- Rhythm: start vs. end bias is unresolved, and integrate hardcodes start
-bias, which doesn't match how wiled and rangkep are written.
+- Integrated blocks don't extend their ruler for notes past the end.
 - Integrate: the toplevel block doesn't set up instrument allocation or scale,
 the balungan track gets no instrument, `mbalung` blocks have no notes, irama
 isn't checked for consistency, kenong positions are hardcoded to 2 gatra,

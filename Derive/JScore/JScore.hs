@@ -152,11 +152,7 @@ convertSource :: FilePath -> Text
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertSource fname code = do
     score <- first (:[]) $ Parse.parseScore code
-    let (blocks, errors) = Logger.runId $
-            -- TODO gender barung <= tanggung uses BiasStart.
-            -- >= Wiled uses BiasEnd, but also spells out every note, so not
-            -- needed.
-            Check.forIntegrate Check.BiasStart score
+    let (blocks, errors) = Logger.runId $ Check.forIntegrate score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     blocks <- first (map mkError) $ resolveBlocks blocks
     toplevel <- first ((:[]) . mkError) $ generateToplevel blocks

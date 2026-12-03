@@ -27,6 +27,15 @@ test_format_score = do
     -- normalizeHands
     rightEqual (f (map eNotes . T.blockTracks) "1235 [ > 1235 > .5.3.2.1 ]")
         [["01.02.03.05.", ".05.03.02.01"]]
+    -- 4x difference needs 3 rests after each note.
+    rightEqual
+        (f (map eNotes . T.blockTracks)
+            "1235 [ > 2222 > 1111111111111111 ]")
+        [["02...02...02...02...", Text.replicate 16 "01"]]
+    rightEqual
+        (f (map eNotes . T.blockTracks)
+            "1235 [ > 2222222222222222 > 1111 ]")
+        [[Text.replicate 16 "02", "01...01...01...01..."]]
     leftLike (f id "1235 [ > 3333 > 1111 | 2222 ]")
         "left hand with no right hand"
     leftLike (f id "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
@@ -90,16 +99,18 @@ test_resolve_duration_bias_start :: Test
 test_resolve_duration_bias_start = do
     let f = fmap (map extract) . resolveTokens Check.BiasStart
         extract (t, n) = (t, T.noteDuration n)
-    rightEqual (f "1234") [(0, 1/4), (1/4, 1/4), (2/4, 1/4), (3/4, 1/4)]
+    -- With < 8 slots, every slot is a beat, so it's the same as BiasEnd.
+    rightEqual (f "1234") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
+    -- Otherwise even slots are beats, and are placed on the end of the beat.
     rightEqual (f ".1.2.3.4")
-        [(1/8, 1/4), (3/8, 1/4), (5/8, 1/4), (7/8, 1/8)]
+        [(3/8, 1/4), (5/8, 1/4), (7/8, 1/4), (9/8, 0)]
     rightEqual (f "1.2.3.4.")
-        [(0, 1/4), (1/4, 1/4), (2/4, 1/4), (3/4, 1/4)]
-    rightEqual (f "1") [(0, 1)]
-    rightEqual (f "1 | 23") [(0, 1), (1, 1/2), (1+1/2, 1/2)]
-    rightEqual (f "12..") [(0/4, 1/4), (1/4, 3/4)]
-    rightEqual (f "12_.") [(0/4, 1/4), (1/4, 1/4)]
-    rightEqual (f "1_.2") [(0/4, 1/4), (3/4, 1/4)]
+        [(2/8, 1/4), (4/8, 1/4), (6/8, 1/4), (8/8, 1/8)]
+    rightEqual (f "1") [(1, 0)]
+    rightEqual (f "1 | 23") [(1, 1/2), (1+1/2, 1/2), (2, 0)]
+    rightEqual (f "12..") [(1/4, 1/4), (2/4, 2/4)]
+    rightEqual (f "12_.") [(1/4, 1/4), (2/4, 1/4)]
+    rightEqual (f "1_.2") [(1/4, 1/4), (4/4, 0)]
 
 test_resolve_duration_bias_end :: Test
 test_resolve_duration_bias_end = do
@@ -119,34 +130,35 @@ test_infer_rests :: Test
 test_infer_rests = do
     let f bias = fmap (map extract) . resolveTokens bias
         extract (t, n) = (t * 8, T.noteDuration n * 8)
-    -- Last 6 is actually after the 4/4, it belongs to the next measure.
-    -- 1st 2 should be at 1/4 though.
-    -- This means the beats still have to be aligned at the ends?
-    let expected end =
-            [ (2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 1)
-            , (10, 2), (12, 2), (14, 2), (16, end)
-            ]
-    let expectedS = map (first (subtract 2)) (expected 2)
-        expectedE = expected 0
     {-
-        should be 4 beats:
-        1 2 3 4
-        2 126 56
-
-        Can't have notes before 2 because it has to be from previous measure.
-
-        0  1  2  3  4
-           2. 12 6. 56 | 1
-           2  12 6  56 | 1
+        Beats are on 2 4 6 8.  BiasStart puts beats on the even slots:
 
         0  1  2  3  4    1
-          .2 .1 26 .5 | 61
-    -}
-    rightEqual (f Check.BiasStart "2 126 56 | 3 5 3 5") expectedS
-    rightEqual (f Check.BiasStart "2. 12 6. 56 | 3 5 3 5") expectedS
+           2. 12 6. 56 | 3 5 3 5
 
-    rightEqual (f Check.BiasEnd ".2 .1 26 .5 | 63 5 3 5") expectedE
-    rightEqual (f Check.BiasEnd "2 126 5 | 63 5 3 5") expectedE
+        BiasEnd puts them on the odd ones:
+
+        0  1  2  3  4    1
+          .2 .1 26 .5 | 63.5.3.5
+    -}
+    let expected =
+            [ (2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 1)
+            , (10, 2), (12, 2), (14, 2), (16, 0)
+            ]
+    rightEqual (f Check.BiasStart "2 126 56 | 3 5 3 5") expected
+    rightEqual (f Check.BiasStart "2. 12 6. 56 | 3 5 3 5") expected
+    rightEqual (f Check.BiasEnd   ".2 .1 26 .5 | 63.5.3.5") expected
+    rightEqual (f Check.BiasEnd   "2 126 5 | 63 5 3 5") expected
+
+    -- Inferred rests go after odd groups for BiasStart.
+    -- BiasStart beats are 1 2 5 5, and the 6 is past the end of the bar.
+    rightEqual (f Check.BiasStart "1 235 56")
+        [(2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 0)]
+    equal (f Check.BiasStart "1 235 56") (f Check.BiasStart "1.235.56")
+    -- And before them for BiasEnd, so the format output parses back.
+    equal (f Check.BiasEnd " .21612.") (f Check.BiasEnd "..21612.")
+    equal (f Check.BiasEnd "6. 53.3.") (f Check.BiasEnd "6..53.3.")
+    equal (f Check.BiasEnd "1 235 56") (f Check.BiasEnd ".1.23556")
 
     -- This is .235, even though it looks misleading.
     -- The problem is rests are only inferred when it's not already a power of

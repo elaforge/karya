@@ -7810,12 +7810,22 @@ tscore:
     - merge into jscore: section, like with tscore:
     * standalone executable to validate, format, etc?
     - what's going on with StartBias and EndBias?
-      . Gender barung in tanggung and dadi has fast notes, and those are
-        StartBias.  They are notated with an overline because they exceed the
-        tempo.  This is just a special case, everything else is EndBias.
-        Purwanto notates with .s but I can omit off beat ones.
-      . But if I format, it might be nice to put overlines back in.
-      . These can indeed go beyond the end of the gatra!  Though rare.
+      . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed
+        of the instrumentMultiplier for the irama, and those are notated
+        StartBias, e.g. in `1 235 56`, beats fall on 1 2 5, and 6 actually
+        falls beyond the end of the gatra.
+      . Gendar barung in Wiled and and Rangkep are EndBias, e.g. in
+        `1 235 56` beats are on ' ' (rest), 3, ' ', 6.
+      . So we should infer beats and rests accordingly.  It's also valid to
+        write explicitly in Wiled like `1.235.56`, but as usual we should
+        infer a rest from whitespace when given.
+      . When formatting these 2x speed notes in <=Dadi iramas, it would be
+        nice to optionally write them with an overbar.  I think there's
+        unicode magic, for it, but it should be optional in case it's less
+        readable.
+      . Notes past the gatra should be rare, but do happen.  For format, we
+        can just print them out.  For integrate we can just make the extra note
+        just make the block longer, later could use Ruler.setBounds for it.
     ? Where are my old scores?  Also many in Purwanto's book
     scores:
       - bondhet gender-panerus kebar
