@@ -200,10 +200,19 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 -- durations.  Also I have to 'normalizeHands' to make sure they are at the
 -- same "zoom", but it's only since I don't want to convert from times back to
 -- notes.
+--
+-- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
+-- 'Derive.JScore.Db' use them.
 formatScore :: T.ParsedScore -> CheckM (T.Score Block)
-formatScore score = T.Score <$> mapM format (collectMetas score)
+formatScore (T.Score toplevels) = T.Score <$> go [] toplevels
     where
-    format (pos, (mbMeta, block)) = do
+    go _ [] = pure []
+    go metas ((pos, T.ToplevelMeta meta) : toplevels) =
+        ((pos, T.ToplevelMeta meta) :) <$> go (meta : metas) toplevels
+    go metas ((pos, T.BlockDefinition block) : toplevels) = (:)
+        <$> ((pos,) . T.BlockDefinition <$> format pos (makeMeta metas) block)
+        <*> go metas toplevels
+    format pos mbMeta block = do
         -- Must 'resolvePitch' before 'inferChord'.
         block <- formatBlock block
         block <- normalizeName mbMeta pos block
@@ -212,7 +221,7 @@ formatScore score = T.Score <$> mapM format (collectMetas score)
         whenJust mbInst $ \inst -> checkRange inst block
         whenJust ((,) <$> mbInst <*> mbLaras) $ \(inst, laras) ->
             checkPitch inst laras block
-        pure (pos, T.BlockDefinition block)
+        pure block
 
 formatBlock :: T.ParsedBlock -> CheckM Block
 formatBlock block = do

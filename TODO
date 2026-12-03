@@ -7810,6 +7810,12 @@ tscore:
     - merge into jscore: section, like with tscore:
     * standalone executable to validate, format, etc?
     - what's going on with StartBias and EndBias?
+      . Gender barung in tanggung and dadi has fast notes, and those are
+        StartBias.  They are notated with an overline because they exceed the
+        tempo.  This is just a special case, everything else is EndBias.
+        Purwanto notates with .s but I can omit off beat ones.
+      . But if I format, it might be nice to put overlines back in.
+      . These can indeed go beyond the end of the gatra!  Though rare.
     ? Where are my old scores?  Also many in Purwanto's book
     scores:
       - bondhet gender-panerus kebar

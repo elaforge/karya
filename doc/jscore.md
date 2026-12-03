@@ -17,22 +17,17 @@ There are three ways to use a jscore, all of which first go through
 
 - Integrate into tracklang: `LJScore.integrateFile "Example/jscore/x.jscore"`
 from the REPL.  This creates a block per gatra pattern, plus a toplevel block
-that sequences them along with a balungan track.  Implemented in
-"Derive.JScore.JScore".  `build/opt/jscore --dump x.jscore` does the same
-integration into an empty score and prints the resulting blocks.
+that sequences them along with a balungan track.
 
 - Format: reprint a score in normalized form, with abbreviated names expanded
 and inferred names (like the chord and seleh for gender barung) added, and
-optionally transposed to another laras with 'Check.convertLaras':
-`build/opt/jscore --format '--transform=pelog-lima->pelog-barang' x.jscore`.
-The quotes are needed, otherwise the shell takes `>` as a redirect.
-`--check` runs the same checks, but only prints errors.
+optionally transposed to another laras.
 
 - Database: load all of `Example/jscore` as a set of patterns tagged by
 source, piece, laras, irama, instrument, names, and seleh, and search it,
 e.g. `Db.search T.PelogLima "instrument=gender-panerus irama=dadi seleh=1"`.
 Entries are converted to the requested laras where possible, and there's
-support for diffing similar entries (`Db.findClosest`).  Also only from ghci.
+support for diffing similar entries (`Db.findClosest`).
 
 ## toplevel
 
@@ -123,11 +118,10 @@ pass, but none of them is complete:
 instrument parts attached, rather than by named pattern.
 - Not integrated into ky files as a `jscore:` section like tscore.  Db only
 works from ghci, and has the `Example/jscore` path hardcoded.
-- `--check` and integrate disagree: integrate accepts `missing` as a name,
-but check warns about it.  Integrate also fails on any check warning, e.g.
-`pangkur.jscore` fails because its buko comes before `%irama`.
-- `--transform` doesn't transform the gatra or the inferred names, only the
-notes.
+- Integrate fails on any check warning, e.g. `pangkur.jscore` fails because
+its buko comes before `%irama`.
+- `--transform` doesn't transform the block title, so the gatra and inferred
+names stay in the original laras, only the notes are transformed.
 - Some existing examples don't pass the checks, e.g. out of range notes for
 gender panerus.
 - Rhythm: start vs. end bias is unresolved, and integrate hardcodes start

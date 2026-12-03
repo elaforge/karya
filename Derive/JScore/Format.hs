@@ -44,7 +44,7 @@ printScore fname transform source = case Parse.parseScore source of
 
 data FormatState = FormatState
     { stateMetas :: [T.Meta]
-    , statePrevIsBlock :: Bool
+    , statePrevIsBlock :: Bool -- ^ if I just printed a Block, for whitespace
     , stateTransform :: Check.Transform
     }
 
