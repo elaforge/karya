@@ -81,17 +81,32 @@ pitchDiff (Pitch oct1 pc1) (Pitch oct2 pc2) =
     where
     perOct = fromEnum (maxBound :: PitchClass) + 1
 
+-- | A gatra is 4 balungan notes.  Gatra2 is a half gatra, which instruments
+-- with 'Derive.JScore.Check.instrumentMultiplier' of 2 write in 'Wiled' and
+-- 'Rangkep'.  It's written as a full gatra with . for the 1st and 3rd notes,
+-- and only has the 2nd and 4th.
 data Gatra pitch =
     Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
+    | Gatra2 (Balungan pitch) (Balungan pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty pitch => Pretty (Gatra pitch) where
-    pretty = Text.intercalate "," . map pretty . gatraNotes
+    pretty = Text.intercalate "," . map pretty . gatraWritten
 instance Pretty pitch => Pretty (Balungan pitch) where
     pretty (Balungan mp _) = maybe "." pretty mp
 
+-- | The notes, each of which is 1 beat.
 gatraNotes :: Gatra pitch -> [Balungan pitch]
-gatraNotes (Gatra n1 n2 n3 n4) = [n1, n2, n3, n4]
+gatraNotes = \case
+    Gatra n1 n2 n3 n4 -> [n1, n2, n3, n4]
+    Gatra2 n2 n4 -> [n2, n4]
+
+-- | The notes as written, which puts back Gatra2's rests.
+gatraWritten :: Gatra pitch -> [Balungan pitch]
+gatraWritten = \case
+    Gatra2 n2 n4 -> [rest, n2, rest, n4]
+    gatra -> gatraNotes gatra
+    where rest = Balungan Nothing Nothing
 
 data Balungan pitch = Balungan (Maybe pitch) (Maybe BalunganAnnotation)
     deriving (Eq, Show, Functor, Foldable, Traversable)
@@ -100,7 +115,7 @@ data BalunganAnnotation = Gong | Kenong
     deriving (Eq, Show)
 
 seleh :: Gatra Pitch -> Maybe PitchClass
-seleh (Gatra n1 n2 n3 n4) = msum $ map pcOf [n4, n3, n2, n1]
+seleh = msum . map pcOf . reverse . gatraNotes
     where
     pcOf (Balungan (Just (Pitch _ pc)) _) = Just pc
     pcOf _ = Nothing
@@ -126,7 +141,20 @@ data Laras
     deriving (Eq, Show, Bounded, Enum)
 
 -- | Along with Instrument, affects expected number of notes per barline.
-data Irama = Lancar | Tanggung | Dadi | Wiled | Rangkep
+--
+-- Wiled and rangkep are split by how many bars instruments with
+-- 'Derive.JScore.Check.instrumentMultiplier' of 2 write for a gatra.
+-- Wiled4 and Rangkep8 have the same density as the irama below, and
+-- Wiled and Rangkep are written as half gatras.  This doesn't affect
+-- instruments with multiplier 1.
+data Irama
+    = Lancar | Tanggung | Dadi
+    -- Theoretically, Wiled is laku 8, twice dadi.  In practice though,
+    -- Pangkur's wiled plays like dadi, and its rangkep like wiled.
+    -- I could just change their irama, but the patterns are wiled and rangkep,
+    -- just relationship with gatra is like dadi.
+    | Wiled4 | Wiled
+    | Rangkep8 | Rangkep
     deriving (Eq, Ord, Enum, Bounded, Show)
 data Instrument = GenderBarung | GenderPanerus | Siter
     deriving (Eq, Ord, Show, Bounded, Enum)

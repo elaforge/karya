@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 module Derive.JScore.JScore_test where
-import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -172,12 +171,26 @@ convertSource =
         (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
     eEvent e = (Event.start e, Event.duration e, Event.text e)
 
-test_collect_columns :: Test
-test_collect_columns = do
-    let f = Map.toList . fmap (map snd) . JScore.collectColumns fst
-    equal (f
-        [ [(1, 'a'), (2, 'b')]
-        , [(2, 'c')]
-        , [(1, 'd')]
-        ])
-        [(1, "ad"), (2, "bc")]
+test_convertSource_half_gatra :: Test
+test_convertSource_half_gatra = do
+    let header =
+            "%laras = slendro-manyura\n\
+            \%instrument = gender-panerus\n\
+            \%irama = wiled\n"
+    let f = fmap (second (map (map snd))) . convertSource . (header <>)
+        block = [(0.5, 0.5, ""), (1, 0.5, ""), (1.5, 0.5, ""), (2, 0, "")]
+    -- Half gatras are 2t, and their balungan has only the 2nd and 4th notes.
+    rightEqual (f
+        ".3.2 [\n\
+        \    > 5 | 5 | 5 | 5\n\
+        \]\n\
+        \...5 [\n\
+        \    > 6 | 6 | 6 | 6\n\
+        \]\n"
+        )
+        ( [ (">", [(1, -0, "-- 3"), (2, -0, "-- 2"), (4, -0, "-- 5")])
+          , (">gp", [(0, 2, "gp-w-seleh-2"), (2, 2, "gp-w-seleh-5")])
+          ]
+        , [[block], [block]]
+        )
+    leftLike (f "6532 [\n    > 5\n]\n") "half gatra should have"

@@ -10,7 +10,6 @@ module Derive.JScore.Parse (
     , iramaEnum
     , larasEnum
 ) where
-import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 
@@ -27,33 +26,10 @@ import           Global
 type Error = Text
 
 parseScore :: Text -> Either Error T.ParsedScore
-parseScore = second unwrapScore . parseText
+parseScore = parseText
 
 parseText :: Element a => Text -> Either Error a
 parseText = first txt . Parse.parseText (Parse.parse Parse.defaultConfig)
-
-unwrapScore :: T.ParsedScore -> T.ParsedScore
-unwrapScore = fmap block
-    where block b = b { T.blockTracks = unwrapTracks <$> T.blockTracks b }
-
--- | We only have max 2 hands, so unwrap >2 into a single line.
-unwrapTracks :: T.Tracks -> T.Tracks
-unwrapTracks (T.Tracks tracks)
-    | length tracks > 2 && even (length tracks) = T.Tracks [merge t1, merge t2]
-    | otherwise = T.Tracks tracks
-    where
-    (t1, t2) = unzip (pairs tracks)
-    pairs (x:y:zs) = (x, y) : pairs zs
-    pairs _ = []
-    merge (t:ts) = T.Track
-        { trackPos = T.trackPos t
-        -- Add a barline to unwrapped sections, because I don't end tracks
-        -- with a final barline.  Or, I could add one only if there isn't
-        -- already one.
-        , trackTokens = List.intercalate [T.TBarline T.fakePos] $
-            map T.trackTokens (t:ts)
-        }
-    merge [] = error "broken invariant length tracks > 2"
 
 unparse :: Parse.Element a => a -> Text
 unparse = Parse.unparse Parse.defaultConfig
@@ -122,7 +98,9 @@ iramaEnum = \case
     T.Lancar -> "lancar"
     T.Tanggung -> "tanggung"
     T.Dadi -> "dadi"
+    T.Wiled4 -> "wiled4"
     T.Wiled -> "wiled"
+    T.Rangkep8 -> "rangkep8"
     T.Rangkep -> "rangkep"
 
 -- | 1234 name [ tracks ]
@@ -179,7 +157,7 @@ pHasSpace = Parse.pWhitespace_ >>= pure . \case
 
 instance Parse.Element T.ParsedToken where
     parse config =
-        Parse.lexeme (P.char '|' *> (T.TBarline <$> Parse.getPos))
+        Parse.lexeme (T.TBarline <$> Parse.getPos <* P.char '|')
         <|> T.TRest <$> Parse.getPos <*> Parse.parse config
         <|> T.TNote <$> Parse.getPos <*> Parse.parse config
     unparse _ (T.TBarline _) = "| "
@@ -234,11 +212,12 @@ instance Parse.Element T.ParsedPitch where
             LT -> Text.replicate (- octHint) ","
             GT -> Text.replicate octHint "'"
 
+-- | This always parses a full gatra, since whether it's a half gatra depends
+-- on the instrument and irama, see 'Derive.JScore.Check.halfGatra'.
 instance Parse.Element (T.Gatra T.ParsedPitch) where
     parse config = T.Gatra <$> p <*> p <*> p <*> p
         where p = Parse.parse config
-    unparse config (T.Gatra n1 n2 n3 n4) =
-        mconcatMap (Parse.unparse config) [n1, n2, n3, n4]
+    unparse config = mconcatMap (Parse.unparse config) . T.gatraWritten
 
 instance Parse.Element (T.Balungan T.ParsedPitch) where
     parse config = T.Balungan

@@ -55,6 +55,22 @@ test_format_score = do
     -- checkHands
     rightEqual (f (const ()) "1235 [ > 2222 > .1.1.1.1 ]") ([()])
     leftLike (f (const ()) "1235 [ > 2212 > 1.1.1.1. ]") "left hand >= right"
+    -- unwrapTracks
+    rightEqual (f (length . T.blockTracks)
+            "1235 [\n    > 5555\n    > 1111\n    > 5555\n    > 1111\n]")
+        [2]
+    leftLike (f id "1235 [\n    > 55 | 55\n    > 11  | 11\n]")
+        "barlines don't line up"
+    leftLike
+        (f id "1235 [\n    > 12 | 35\n    > 12 | 35\n\
+            \    > 12 | 35\n    > 12  | 35\n]")
+        "barlines don't line up"
+    -- resolveGatra
+    let half = "%instrument = gender-panerus\n%irama = wiled\n"
+        b pc = T.Balungan (Just (Pitch 0 pc)) Nothing
+    rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]"))
+        [T.Gatra2 (b P3) (b P2)]
+    leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
 
 eBlock :: (block -> a) -> [T.Toplevel block] -> [a]
 eBlock f = mapMaybe $ \case

@@ -32,17 +32,3 @@ test_roundtrip = do
     rightEqual (const () <$> normalized) ()
     equal normalized (trip =<< normalized)
     Text.IO.putStrLn $ either id id normalized
-
-test_unwrap :: Test
-test_unwrap = do
-    let trip = fmap Parse.unparse . Parse.parseScore
-    let score =
-            "1235 [\n\
-            \    > 1235\n\
-            \    > 2356\n\
-            \    > 1235\n\
-            \    > 2356\n\
-            \]\n"
-    rightEqual (trip score) "1235 [ > 1235 | 1235 > 2356 | 2356 ]\n"
-    rightEqual (trip "1235 [ > 1235 > 2356 > 3567 ]")
-        "1235 [ > 1235 > 2356 > 3567 ]\n"

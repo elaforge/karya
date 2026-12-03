@@ -111,7 +111,7 @@ formatMeta = Text.drop 1 . Parse.unparse
     -- Input syntax uses a leading %.
 
 formatGatra :: T.Gatra T.Pitch -> Text
-formatGatra = mconcatMap formatBalungan . T.gatraNotes
+formatGatra = mconcatMap formatBalungan . T.gatraWritten
 
 formatBalungan :: T.Balungan T.Pitch -> Text
 formatBalungan (T.Balungan (Just (T.Pitch oct pc)) (Just T.Gong))

@@ -37,7 +37,6 @@ module Derive.JScore.JScore (
     , integrate
     -- TESTING
     , ConvertedBlock(..)
-    , collectColumns
     , convertSource
 ) where
 import qualified Data.List as List
@@ -77,6 +76,9 @@ import           Types
 data ConvertedBlock = ConvertedBlock
     { blockName :: Text
     , blockTracks :: Convert.Tracks
+    -- | Duration of the block, for its ruler.  A gatra is 4t, see
+    -- 'gatraDuration'.
+    , blockDuration :: T.Time
     } deriving (Show, Eq)
 
 type Error = Text
@@ -95,11 +97,15 @@ integrate fname source = case convertSource fname source of
     Right (toplevel, blocks) -> do
         ns <- Ui.getNamespace
         let toplevelId = Id.makeUnchecked $ Id.id ns toplevelName
-        toplevelRid <- toplevelRuler toplevelId (length blocks)
+        toplevelRid <- toplevelRuler toplevelId $
+            ceiling (blockDuration toplevel / 4)
         toplevelBid <- integrateBlock toplevelRid toplevel
-        -- These blocks should all be 1 gatra.
         gatraRuler <- getRuler (Id.id ns "gatra") Gong.gatra
-        gatraBids <- mapMaybeM (integrateBlock gatraRuler) blocks
+        halfGatraRuler <- getRuler (Id.id ns "half-gatra") Gong.halfGatra
+        let ruler block
+                | blockDuration block < 4 = halfGatraRuler
+                | otherwise = gatraRuler
+        gatraBids <- mapMaybeM (\b -> integrateBlock (ruler b) b) blocks
         pure $ Right (toplevelBid, gatraBids)
 
 getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
@@ -137,7 +143,7 @@ _printIntegrate fname = do
             mapM_ Text.IO.putStrLn $ List.intercalate [""] $ map ppBlock blocks
             mapM_ Text.IO.putStrLn $ ppBlock toplevel
     where
-    ppBlock (ConvertedBlock name tracks) =
+    ppBlock (ConvertedBlock name tracks _) =
         name <> ":" : concatMap ppTracks tracks
     ppTracks (note, controls) = ppTrack note : map ppTrack controls
     ppTrack (Convert.Track title events) = title <> ": "
@@ -167,23 +173,29 @@ convertSource fname code = do
 generateToplevel :: [(Check.Meta, Block)]
     -> Either (Error, [T.Pos]) ConvertedBlock
 generateToplevel blocks = do
-    (gatras, blocks) <- unzip <$> collectBalungan blocks
-    -- Blocks are in rows, must rotate back to per-instrument columns.
-    let byInst = map snd <$> collectColumns (Check.mInstrument . fst) blocks
+    gatras <- collectBalungan byInst
     pure $ ConvertedBlock
         { blockName = toplevelName
         , blockTracks =
             (balunganTrack gatras, []) :
-            [ (instTrack inst blocks, [])
-            | (inst, blocks) <- Map.toList byInst
+            [ (instTrack inst timed, [])
+            | (inst, timed) <- byInst
             ]
+        , blockDuration = maybe 0 (\(t, g) -> t + gatraDuration g)
+            (Lists.last gatras)
         }
     where
-    instTrack inst blocks = Convert.Track
+    byInst = map (second (place . map snd)) $
+        Lists.keyedGroupSort (Check.mInstrument . fst) blocks
+    -- Each instrument's blocks follow each other, but a half gatra is half
+    -- as long.
+    place blocks = zip (scanl (+) 0 (map blockGatraDuration blocks)) blocks
+    instTrack inst timed = Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =
-            [ Event.event t 4 (toName (T.blockNames block))
-            | (t, block) <- zip (Lists.range_ 0 4) blocks
+            [ Event.event (trackTime t) (trackTime (blockGatraDuration block))
+                (toName (T.blockNames block))
+            | (t, block) <- timed
             , case block.blockNames of
                 [name] -> name `Set.notMember` Check.specialNames
                 _ -> True
@@ -193,36 +205,54 @@ generateToplevel blocks = do
 toplevelName :: Text
 toplevelName = "score"
 
-balunganTrack :: [T.Gatra T.Pitch] -> Convert.Track
+-- | Each balungan note is 1t, so a gatra is 4t and a half gatra 2t.
+gatraDuration :: T.Gatra pitch -> T.Time
+gatraDuration = fromIntegral . length . T.gatraNotes
+
+blockGatraDuration :: T.Block pitch tracks -> T.Time
+blockGatraDuration = gatraDuration . T.blockGatra
+
+balunganTrack :: [(T.Time, T.Gatra T.Pitch)] -> Convert.Track
 balunganTrack gatras = Convert.Track
     { trackTitle = ">"
     , trackEvents =
-        [ Event.event t (-0) ("-- " <> Format.formatBalungan n)
-        | (t, n) <- zip (drop 1 (Lists.range_ 0 1))
-            [n | g <- gatras, n <- T.gatraNotes g]
+        [ Event.event (trackTime t) (-0) ("-- " <> Format.formatBalungan n)
+        | (start, gatra) <- gatras
+        , (t, n) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
         , hasPitch n
         ]
     }
     where hasPitch (T.Balungan n _) = Maybe.isJust n
 
--- | Extract balungan from each instrument, and match it up vertically to put
--- the instruments together.
-collectBalungan :: [(Check.Meta, Block)]
-    -> Either (Error, [T.Pos]) [(T.Gatra T.Pitch, [(Check.Meta, Block)])]
-collectBalungan blocks = mapM checkGatra $ List.transpose byInst
+-- | Merge the balungan of each instrument by time.  Gatras that start at the
+-- same time and have the same duration must be the same.  A gatra that
+-- starts within a longer one, e.g. the 2nd half of a 'T.Gatra2' with a
+-- 'T.Gatra', is covered by it.
+collectBalungan :: [(T.Instrument, [(T.Time, Block)])]
+    -> Either (Error, [T.Pos]) [(T.Time, T.Gatra T.Pitch)]
+collectBalungan byInst =
+    dropCovered <$> mapM check (Map.toAscList byStart)
     where
-    byInst :: [[(Check.Meta, Block)]]
-    byInst = Lists.groupSort (Check.mInstrument . fst) blocks
-    checkGatra blocks = case map (T.blockGatra . snd) blocks of
-        gatra : gatras
-            | not $ all (==gatra) gatras -> Left
-                ( "same position in score for different instruments has\
-                    \ inconsistent gatra:\n"
-                    <> Text.unwords (map Format.formatGatra (gatra : gatras))
-                , map (T.blockPos . snd) blocks
-                )
-            | otherwise -> Right (gatra, blocks)
-        [] -> Left ("unreached", []) -- TODO why?
+    byStart = Map.fromListWith (flip (++))
+        [(t, [block]) | (_, timed) <- byInst, (t, block) <- timed]
+    check (start, blocks)
+        | all ((== gatra) . T.blockGatra) same = Right (start, gatra)
+        | otherwise = Left
+            ( "same position in score for different instruments has\
+                \ inconsistent gatra:\n"
+                <> Text.unwords (map (Format.formatGatra . T.blockGatra) same)
+            , map T.blockPos same
+            )
+        where
+        gatra = maybe (error "groups are non-empty") T.blockGatra $
+            Lists.maximumOn blockGatraDuration blocks
+        same = filter ((== gatraDuration gatra) . blockGatraDuration) blocks
+    dropCovered = go 0
+        where
+        go _ [] = []
+        go end ((t, gatra) : gatras)
+            | t < end = go end gatras
+            | otherwise = (t, gatra) : go (t + gatraDuration gatra) gatras
 
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
@@ -320,7 +350,7 @@ disambiguateNames blocks = map get $ zip [0..] blocks
     strip block = block { T.blockTracks = [] }
 
 simpleGatra :: T.Gatra T.Pitch -> Text
-simpleGatra (T.Gatra n1 n2 n3 n4) = mconcatMap fmt [n1, n2, n3, n4]
+simpleGatra = mconcatMap fmt . T.gatraWritten
     where
     fmt (T.Balungan p _) = case p of
         Just (T.Pitch _ pc) -> Text.singleton (T.pcChar pc)
@@ -334,6 +364,7 @@ convertBlock (meta, block) = ConvertedBlock
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
         -- to the right.
+    , blockDuration = blockGatraDuration block
     }
     where
     hands
@@ -371,12 +402,16 @@ convertPitch (T.Pitch oct pc) = showt oct <> Text.singleton (T.pcChar pc)
 trackTime :: T.Time -> TrackTime
 trackTime = realToFrac
 
+-- | Wiled and rangkep variants differ only in density, so they can share a
+-- prefix, and blocks with differing notes are disambiguated anyway.
 iramaPrefix :: T.Irama -> Text
 iramaPrefix = \case
     T.Lancar -> "l"
     T.Tanggung -> "t"
     T.Dadi -> "d"
+    T.Wiled4 -> "w"
     T.Wiled -> "w"
+    T.Rangkep8 -> "r"
     T.Rangkep -> "r"
 
 instrumentName :: T.Instrument -> Text
@@ -384,26 +419,3 @@ instrumentName = \case
     T.GenderBarung -> "gb"
     T.GenderPanerus -> "gp"
     T.Siter -> "si"
-
--- * util
-
-collectColumns :: Ord k => (a -> k) -> [[a]] -> Map k [a]
-collectColumns key = fmap reverse . List.foldl' go Map.empty
-    where go cols row = Map.unionWith (++) (keyedGroupMap key row) cols
-    -- If there is one column value per row, then I'm prepending singleton [x]
-    -- on the map values, which is efficient, but meant I have to reverse
-    -- later.  TODO didn't I have a partitionMany or something that would
-    -- collect by key without reversing?
-
--- Lists.keyedGroupSort but leaves it as Map
-keyedGroupMap :: Ord key => (a -> key) -> [a] -> Map key [a]
-keyedGroupMap key = foldr go Map.empty
-    where go x = Map.alter (Just . maybe [x] (x:)) (key x)
-
--- insertCons :: Ord k => k -> a -> Map k [a] -> Map k [a]
--- insertCons k a = Map.alter (Just . maybe [a] (a:)) k
-
--- insertCons :: Ord k => k -> a -> Map k [a] -> Map k [a]
--- insertCons k v m = case Map.lookup k m of
---     Nothing -> Map.insert k [v] m
---     Just vs -> Map.insert k (v:vs) m

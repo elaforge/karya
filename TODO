@@ -7826,6 +7826,26 @@ tscore:
       . Notes past the gatra should be rare, but do happen.  For format, we
         can just print them out.  For integrate we can just make the extra note
         just make the block longer, later could use Ruler.setBounds for it.
+      . It seems like this space based inferring is error prone, e.g.
+        `1 232 21` is inferred as `1 23221` when it's clearly intended to
+        be `1.232.21`.  It would be nicer to simply parse a space as a rest,
+        but I can't make notes totally fixed width because I want room for
+        , and ' and trailing /, which in turn forces a space in the other
+        hand to line up, which in turn means I have to ignore some spaces,
+        which in turn means I need clever error prone inferring about if they
+        mean rests or not.
+      . One way out is to explicitly notate 2x tempos e.g. -12 parses as
+        double speed (1, 2) and become an overbar.  This would also eliminate
+        StartBias.  But it's too noisy.
+      . Another way would be to explicitly use the vertical placement, e.g.
+        that if two notes are lined up vertically, they are intended to sound
+        together.  It seems complicated, but I think it could also eliminate
+        StartBias and EndBias.
+      . Is vertical line up really so complicated?  I already store token
+        positions, I could store columns, and insist on bars lining up too.
+        In practice I always want to write that.
+      . Are there any other clever ways?  Any hidden caveats with the vertical
+        line up idea?
     ? Where are my old scores?  Also many in Purwanto's book
     scores:
       - bondhet gender-panerus kebar

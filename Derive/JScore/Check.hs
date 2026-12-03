@@ -13,9 +13,6 @@ module Derive.JScore.Check (
     -- * integrate
     , Event
     , forIntegrate
-    , iramaDivisor
-    , instrumentMultiplier
-    , instrumentOctave
     , standardNames
     , specialNames
     -- * Meta
@@ -92,7 +89,7 @@ data Bias = BiasStart | BiasEnd
 -- TODO maybe there's a more direct way?
 instrumentBias :: T.Instrument -> T.Irama -> Bias
 instrumentBias inst irama
-    | inst == T.GenderBarung && irama >= T.Wiled = BiasEnd
+    | inst == T.GenderBarung && irama >= T.Wiled4 = BiasEnd
     | inst == T.GenderPanerus && irama >= T.Dadi = BiasEnd
     | otherwise = BiasStart
 
@@ -110,23 +107,24 @@ forIntegrate score = mapMaybeM block (collectMetas score)
         warn pos "skipping, incomplete meta"
         pure Nothing
     block (_, (Just meta, block)) = do
-        tracks <- mapM (resolveTokens meta (metaBias meta) . T.trackTokens) $
-            case T.blockTracks block of
-                Nothing -> []
-                Just (T.Tracks tracks) -> tracks
-        let blockGatra = resolveGatraPitch (T.blockGatra block)
+        hands <- unwrapTracks (parsedTracks block)
+        tracks <- mapM (resolveTokens meta (metaBias meta)) hands
+        blockGatra <- resolveGatra (Just meta) block
         pure $ Just (meta, block { T.blockGatra, T.blockTracks = tracks })
 
+parsedTracks :: T.ParsedBlock -> [T.Track T.ParsedToken]
+parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
+
 resolveTokens :: Meta -> Bias -> [T.ParsedToken] -> CheckM [Event]
-resolveTokens (Meta { mIrama, mInstrument }) bias =
+resolveTokens meta@(Meta { mInstrument }) bias =
     fmap (adjust . resolveDurations bias) . normalizeBarlines bias
         . resolvePitch
     where
     adjust = map (second addOct . stretchEvent stretch)
     addOct n = n { T.notePitch = T.addOct oct (T.notePitch n) }
-    -- 1 bar is normalized to 1t.  iramaBars is how many of them per gatra.
-    -- Then *4 so 1 gatra is 4t.
-    stretch = 4 * recip (fromIntegral (iramaBars mIrama))
+    -- 1 bar is normalized to 1t.  gatraBars is how many of them per gatra.
+    -- Then *4 so 1 gatra is 4t, and a half gatra is 2t.
+    stretch = 4 * recip (fromIntegral (gatraBars meta))
     oct = instrumentOctave mInstrument
 
 stretchEvent :: T.Time -> Event -> Event
@@ -136,26 +134,38 @@ stretchEvent stretch (start, note) =
     )
 
 -- | How many bars are conventionally written for 1 gatra in the given irama.
+-- Half gatras are this many for half of the gatra, see 'gatraBars'.
 iramaBars :: T.Irama -> Int
 iramaBars = \case
     T.Lancar -> 2
     T.Tanggung -> 2
     T.Dadi -> 4
+    T.Wiled4 -> 4
     T.Wiled -> 4
+    T.Rangkep8 -> 8
     T.Rangkep -> 8
 
--- | How many notes per gatra for peking in the given irama.
-iramaDivisor :: T.Irama -> Int
-iramaDivisor = \case
-    T.Lancar -> 4
-    T.Tanggung -> 8
-    T.Dadi -> 16
-    T.Wiled -> 32
-    T.Rangkep -> 64
+-- | How many bars are written for a whole gatra.
+gatraBars :: Meta -> Int
+gatraBars meta = iramaBars (mIrama meta) * if halfGatra meta then 2 else 1
 
--- TODO
--- .3.2 puthut-semedi, barung has 4*8 = 32, but basic rhythm may be 4*4 = 16
--- panerus has 4*8 = 32 which is half.
+-- | Instruments with 'instrumentMultiplier' 2 write half gatras in Wiled and
+-- Rangkep, see 'T.Gatra2'.
+halfGatra :: Meta -> Bool
+halfGatra (Meta { mInstrument, mIrama }) =
+    instrumentMultiplier mInstrument == 2
+        && mIrama `elem` [T.Wiled, T.Rangkep]
+
+-- | How many notes per gatra for peking in the given irama.
+iramaMultiplier :: T.Irama -> Int
+iramaMultiplier = \case
+    T.Lancar -> 4   -- laku 1
+    T.Tanggung -> 8 -- laku 2
+    T.Dadi -> 16    -- laku 4
+    T.Wiled4 -> 32  -- laku 4
+    T.Wiled -> 32    -- laku 8
+    T.Rangkep8 -> 64 -- laku 8
+    T.Rangkep -> 64 -- laku 16
 
 -- | How many notes for the instrument relative to peking.
 instrumentMultiplier :: T.Instrument -> Int
@@ -227,7 +237,7 @@ formatScore (T.Score toplevels) = T.Score <$> go [] toplevels
         <*> go metas toplevels
     format pos mbMeta block = do
         -- Must 'resolvePitch' before 'inferChord'.
-        block <- formatBlock (maybe BiasStart metaBias mbMeta) block
+        block <- formatBlock mbMeta block
         block <- normalizeName mbMeta pos block
         let mbInst = mInstrument <$> mbMeta
         let mbLaras = mLaras <$> mbMeta
@@ -236,17 +246,30 @@ formatScore (T.Score toplevels) = T.Score <$> go [] toplevels
             checkPitch inst laras block
         pure block
 
-formatBlock :: Bias -> T.ParsedBlock -> CheckM Block
-formatBlock bias block = do
-    blockTracks <- case T.blockTracks block of
-        -- TODO or I could do resolveNames first?  Still may fail to resolve.
-        Nothing -> pure []
-        Just tracks -> formatTracks bias tracks
-    let blockGatra = resolveGatraPitch (T.blockGatra block)
+formatBlock :: Maybe Meta -> T.ParsedBlock -> CheckM Block
+formatBlock mbMeta block = do
+    blockTracks <- formatTracks (maybe BiasStart metaBias mbMeta)
+        =<< unwrapTracks (parsedTracks block)
+    blockGatra <- resolveGatra mbMeta block
     pure $ block { T.blockGatra, T.blockTracks }
 
-formatTracks :: Bias -> T.Tracks -> CheckM [[Token]]
-formatTracks bias (T.Tracks tracks) = case map T.trackTokens tracks of
+-- | Resolve pitches, and make it a 'T.Gatra2' if it's a 'halfGatra'.
+resolveGatra :: Maybe Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
+resolveGatra mbMeta block
+    | maybe False halfGatra mbMeta = case gatra of
+        T.Gatra n1 n2 n3 n4 | isRest n1 && isRest n3 -> pure $ T.Gatra2 n2 n4
+        _ -> do
+            warn (T.blockPos block)
+                "half gatra should have . for the 1st and 3rd notes"
+            pure gatra
+    | otherwise = pure gatra
+    where
+    gatra = resolveGatraPitch (T.blockGatra block)
+    isRest (T.Balungan Nothing Nothing) = True
+    isRest _ = False
+
+formatTracks :: Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
+formatTracks bias = \case
     [rights, lefts] -> do
         lefts <- formatTokens bias lefts
         rights <- formatTokens bias rights
@@ -260,6 +283,45 @@ formatTokens :: Bias -> [T.ParsedToken]
     -> CheckM [T.Token T.Pos (T.Note T.Pitch ()) T.Rest]
 formatTokens bias = normalizeBarlines bias . resolvePitch
     -- This doesn't do 'resolveDurations', because I want the original rests.
+
+-- | We only have max 2 hands, so >2 tracks are the hands wrapped onto more
+-- lines.  Unwrap them into a single line per hand.  The barlines of each
+-- line have to line up across the hands.
+unwrapTracks :: [T.Track T.ParsedToken] -> CheckM [[T.ParsedToken]]
+unwrapTracks tracks
+    | length tracks > 2 && even (length tracks) = do
+        let lines = Lists.chunked 2 tracks
+        mapM_ checkBarlines lines
+        -- Add a barline to unwrapped sections, because I don't end tracks
+        -- with a final barline.
+        pure $ map (List.intercalate [T.TBarline T.fakePos] . map T.trackTokens)
+            (List.transpose lines)
+    | otherwise = do
+        checkBarlines tracks
+        pure $ map T.trackTokens tracks
+
+checkBarlines :: [T.Track T.ParsedToken] -> CheckM ()
+checkBarlines [] = pure ()
+checkBarlines (track0 : tracks) = mapM_ check tracks
+    where
+    check track = whenJust (misaligned track) $ \pos ->
+        warn pos "barlines don't line up"
+    -- Position of the first barline that doesn't line up with track0's, or
+    -- track0's barline that has no match.
+    misaligned track = Lists.head
+        [ pos
+        | pair <- Lists.zipPadded (barlines track0) (barlines track)
+        , pos <- case pair of
+            Lists.Both (col0, _) (col, pos) -> [pos | col /= col0]
+            Lists.First (_, pos) -> [pos]
+            Lists.Second (_, pos) -> [pos]
+        ]
+    -- Columns relative to the track's >.
+    barlines track =
+        [ (pos - start, T.Pos pos)
+        | T.TBarline (T.Pos pos) <- T.trackTokens track
+        ]
+        where T.Pos start = T.trackPos track
 
 -- * normalize names
 
@@ -375,22 +437,12 @@ resolvePitch = snd . List.mapAccumL resolve (0, Nothing)
 -- useful for balungan, which more often stays within the central register?  Or
 -- not?
 resolveGatraPitchSimple :: T.Gatra T.ParsedPitch -> T.Gatra T.Pitch
-resolveGatraPitchSimple (T.Gatra p1 p2 p3 p4) =
-    T.Gatra (r p1) (r p2) (r p3) (r p4)
-    where
-    r (T.Balungan p annot) = T.Balungan (convert <$> p) annot
-    convert (T.ParsedPitch oct pc) = T.Pitch oct pc
+resolveGatraPitchSimple = fmap $ \(T.ParsedPitch oct pc) -> T.Pitch oct pc
 
 resolveGatraPitch :: T.Gatra T.ParsedPitch -> T.Gatra T.Pitch
-resolveGatraPitch (T.Gatra p1 p2 p3 p4) =
-    case snd $ List.mapAccumL resolve (0, Nothing) [p1, p2, p3, p4] of
-        [p1, p2, p3, p4] -> T.Gatra p1 p2 p3 p4
-        -- TODO use Traversable StateT instead of mapAccumL?
-        _ -> error "expected exactly 4"
+resolveGatraPitch = snd . List.mapAccumL resolve (0, Nothing)
     where
-    resolve prev (T.Balungan Nothing annot) = (prev, T.Balungan Nothing annot)
-    resolve prev (T.Balungan (Just p) annot) =
-        ((oct, Just pc), T.Balungan (Just pitch) annot)
+    resolve prev p = ((oct, Just pc), pitch)
         where pitch@(T.Pitch oct pc) = inferOctave prev p
 
 -- Initial prevOct is based on the instrument.
