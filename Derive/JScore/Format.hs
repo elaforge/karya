@@ -74,9 +74,9 @@ formatToplevel state = \case
 
 formatTitleBlock :: FormatState -> Check.Block -> [Text]
 formatTitleBlock state block =
-    formatTitle block : formatBlock (const id) irama inst
-        (transformBlock (stateTransform state) block)
+    formatTitle transformed : formatBlock (const id) irama inst transformed
     where
+    transformed = transformBlock (stateTransform state) block
     irama = Lists.head [i | T.Irama i <- metas]
     inst = Lists.head [i | T.Instrument i <- metas]
     metas = stateMetas state
