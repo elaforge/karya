@@ -140,7 +140,7 @@ instance Parse.Element T.ParsedBlock where
         blockTracks <- P.optional $ Parse.parse config
         pure $ T.Block
             { blockGatra, blockNames, blockTracks, blockPos
-            , blockInferred = []
+            , blockInferred = Nothing
             }
     unparse config (T.Block { blockGatra, blockNames, blockTracks }) =
         Text.unwords $ Parse.unparse config blockGatra : blockNames

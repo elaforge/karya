@@ -120,8 +120,6 @@ instrument parts attached, rather than by named pattern.
 works from ghci, and has the `Example/jscore` path hardcoded.
 - Integrate fails on any check warning, e.g. `pangkur.jscore` fails because
 its buko comes before `%irama`.
-- `--transform` doesn't transform inferred names like `[gembyang 1]`, since
-they're inferred as text before the transform.
 - Some existing examples don't pass the checks, e.g. out of range notes for
 gender panerus.
 - Rhythm: start vs. end bias is unresolved, and integrate hardcodes start

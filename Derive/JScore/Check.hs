@@ -268,14 +268,8 @@ normalizeName mbMeta pos block = do
     pure $ block { T.blockNames = names, T.blockInferred = inferred }
     where
     inferred
-        | inst == Just T.GenderBarung =
-            case inferChord laras (T.blockTracks block) of
-                Nothing -> []
-                Just (chord, pc) ->
-                    [ Text.toLower $ showt chord
-                    , Text.singleton (T.pcChar pc)
-                    ]
-        | otherwise = []
+        | inst == Just T.GenderBarung = inferChord laras (T.blockTracks block)
+        | otherwise = Nothing
     laras = maybe T.PelogLima mLaras mbMeta
     inst = mInstrument <$> mbMeta
     fromAbbr = Map.fromList
@@ -283,17 +277,14 @@ normalizeName mbMeta pos block = do
         | (name, Just abbr) <- Map.toList standardNames
         ]
 
-data Chord = Kempyung | Gembyang
-    deriving (Eq, Show)
-
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
-    -> Maybe (Chord, T.PitchClass)
+    -> Maybe (T.Chord, T.Pitch)
 inferChord laras tracks = case map finalPitch tracks of
     [Just high, Just low]
         | T.pitchPc high == T.pitchPc low
         && T.pitchOctave high == T.pitchOctave low + 1 ->
-            Just (Gembyang, T.pitchPc low)
-        | T.addPc laras 3 low == high -> Just (Kempyung, T.pitchPc low)
+            Just (T.Gembyang, low)
+        | T.addPc laras 3 low == high -> Just (T.Kempyung, low)
     _ -> Nothing
 
 finalPitch :: [T.Token pos (T.Note pitch dur) rest] -> Maybe pitch

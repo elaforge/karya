@@ -144,11 +144,15 @@ data Block pitch tracks = Block
     -- | Usually zero or one name, possibly with a modifier such as gede or
     -- cilik.
     , blockNames :: [Text]
-    -- | Like blockNames, but inferred automatically.
-    , blockInferred :: [Text]
+    -- | The final chord, inferred from the tracks.  The Pitch is the lower
+    -- note.
+    , blockInferred :: Maybe (Chord, Pitch)
     , blockTracks :: tracks
     , blockPos :: Pos
     } deriving (Eq, Show, Functor)
+
+data Chord = Kempyung | Gembyang
+    deriving (Eq, Show)
 
 instance Pretty tracks => Pretty (Block Pitch tracks) where
     pretty b = "Block " <> Text.intercalate "-" (blockNames b)

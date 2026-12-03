@@ -85,6 +85,7 @@ transformBlock :: Check.Transform -> Block [[Token pos dur rest]]
     -> Block [[Token pos dur rest]]
 transformBlock trans block = block
     { T.blockGatra = trans <$> T.blockGatra block
+    , T.blockInferred = second trans <$> T.blockInferred block
     , T.blockTracks = map (T.mapPitch trans) (T.blockTracks block)
     }
 
@@ -105,8 +106,10 @@ formatBlock fmtPos irama inst block =
 formatTitle :: Block tracks -> Text
 formatTitle block =
     Texts.join2 " " (formatGatra blockGatra) (Text.unwords blockNames)
-    <> if null blockInferred then ""
-        else " [" <> Text.unwords blockInferred <> "]"
+    <> case blockInferred of
+        Nothing -> ""
+        Just (chord, pitch) -> " [" <> Text.toLower (showt chord) <> " "
+            <> Text.singleton (T.pcChar (T.pitchPc pitch)) <> "]"
     where
     T.Block { blockGatra, blockNames, blockInferred } = block
 
