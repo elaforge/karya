@@ -1409,8 +1409,8 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
-  - ViewConfig.swapNeighbor seems to get unreliable when there are overlapping
-    windows
+  - ViewConfig.swapNeighbor unreliable when there are overlapping windows
+    . Can't reproduce now.
   - I can no longer drag the rightmost track.
     Not sure if this is necessary, especially if I use keybindings instead of
     drags.
@@ -7764,6 +7764,7 @@ tscore:
       . I need this for instruments for standalone
       . Could have a standard declaration
       . Also standard scale
+      . Sort of a hassle though,
     * standalone executable to validate, format, etc?
     * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed

@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Standalone driver for tscore.
 module Derive.TScore.TScoreMain (main) where
 import qualified Control.Concurrent.MVar as MVar
@@ -390,18 +391,18 @@ loadCmdConfig midiInterface = do
 loadScore :: FilePath -> Cmd.Config -> IO (Either Error (Ui.State, Cmd.State))
 loadScore fname cmdConfig = Except.runExceptT $ do
     ky <- tryRight . first ParseM.showError =<< liftIO (Ky.loadKy paths fname)
-    tscore@(_, _, _, score) <- case Ky.kyTscores ky of
+    tscore <- case Ky.kyTscores ky of
         [tscore] -> pure tscore
         [] -> Except.throwError $ txt fname <> ": no tscore: section"
         tscores -> Except.throwError $ txt fname
             <> ": only one tscore: section allowed, got: "
-            <> Text.unwords [txt fn | (fn, _, _, _) <- tscores]
+            <> Text.unwords (map (txt . (.tsFile)) tscores)
     let (builtins, aliases, allocs) = Cmd.Ky.compile ky
         cmdState = DeriveSaved.addLibrary builtins aliases $
             Cmd.initialState cmdConfig
     uiState <- tryRight $ first (Cmd.Ky.showTscoreErrors tscore) $ do
-        getExtDur <- standaloneDuration cmdState allocs score
-        TScore.scoreToUi getExtDur score
+        getExtDur <- standaloneDuration cmdState allocs tscore.tsScore
+        TScore.scoreToUi getExtDur tscore.tsScore
     pure (Ui.config#UiConfig.allocations #= allocs $ uiState, cmdState)
     where
     -- Imports are relative to the file, then the usual ky paths.

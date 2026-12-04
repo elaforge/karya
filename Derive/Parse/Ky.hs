@@ -7,7 +7,8 @@ module Derive.Parse.Ky (
     Code
     , Line
     , Ky(..), Loaded(..)
-    , TScore
+    , TScore(..)
+    , emptyTScore
     , Definitions(..), Definition
     , loadKyCode
     , loadKy
@@ -68,7 +69,15 @@ data Ky a = Ky
     , kyTscores :: [TScore]
     } deriving (Show)
 
-type TScore = (FilePath, Line, TScore.T.Code, TScore.T.Score)
+data TScore = TScore
+    { tsFile :: FilePath
+    , tsLine :: Line
+    , tsCode :: TScore.T.Code
+    , tsScore :: TScore.T.Score
+    } deriving (Show)
+
+emptyTScore :: TScore
+emptyTScore = TScore "" 0 "" mempty
 
 instance Semigroup (Ky a) where
     Ky a1 b1 c1 d1 <> Ky a2 b2 c2 d2 =
@@ -216,10 +225,10 @@ parseKy fname text = first (ParseM.setFilename fname) $ do
     let addFname = map (fname,)
         addFname2 = bimap addFname addFname
     kyTscores <- case mbTscores of
-        Just lines@((lineno, _) : _) -> do
-            tscore <- parseTscore fname lineno code
-            pure [(fname, lineno, code, tscore)]
-            where code = Text.unlines (map snd lines)
+        Just lines@((tsLine, _) : _) -> do
+            tsScore <- parseTscore fname tsLine tsCode
+            pure $ (:[]) $ TScore { tsFile = fname, tsLine, tsCode, tsScore }
+            where tsCode = Text.unlines (map snd lines)
         _ -> pure []
     pure $ Ky
         { kyDefinitions = Definitions

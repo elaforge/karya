@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Load ky files, which are separate files containing call definitions.
 -- The syntax is defined by 'Ky.parseKy'.
 module Cmd.Ky (
@@ -15,7 +16,6 @@ module Cmd.Ky (
 #endif
 ) where
 import qualified Data.Hashable as Hashable
-import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
 import qualified Data.Text as Text
@@ -80,18 +80,18 @@ reload integrate mbKyCode = do
     when integrate $ whenJust mbTscore integrateTscore
 
 integrateTscore :: Cmd.M m => Ky.TScore -> m ()
-integrateTscore tscore@(_, _, _, score) = do
+integrateTscore tscore = do
     cmdState <- Cmd.get
-    TScore.cmdIntegrate cmdState score >>= \case
+    TScore.cmdIntegrate cmdState tscore.tsScore >>= \case
         Right newBlocks -> mapM_ Create.view newBlocks
         Left errs -> Cmd.throw_ $ showTscoreErrors tscore errs
 
 -- | Show errors with positions in the ky file, rather than in the tscore
 -- section.
 showTscoreErrors :: Ky.TScore -> [TScore.T.Error] -> Text
-showTscoreErrors (fname, row, code, _) = Text.intercalate "\n"
-    . map (ParseM.showError . ParseM.addRow row
-        . TScore.T.convertError fname code)
+showTscoreErrors tscore = Text.intercalate "\n"
+    . map (ParseM.showError . ParseM.addRow tscore.tsLine
+        . TScore.T.convertError tscore.tsFile tscore.tsCode)
 
 checkLoadKy :: Cmd.State -> Maybe Ky.Code
     -> IO (Maybe (Either Error (Ky.Ky Ky.Loaded)))
@@ -104,32 +104,31 @@ checkLoadKy cmdState mbKyCode
 checkKy :: Ui.State -> Cmd.State -> Ky.Ky Ky.Loaded
     -> Either Error (Ui.State, Cmd.State, [Log.Msg], Maybe Ky.TScore)
 checkKy uiState cmdState ky = do
-    let (kyBuiltins, logs) = compileLibrary (compileDefinitions defs)
-    let errs = UiConfig.verifyAllocations lookupBackend allocs
+    let (kyBuiltins, logs) = compileLibrary (compileDefinitions kyDefinitions)
+    let errs = UiConfig.verifyAllocations lookupBackend kyInstruments
     unless (null errs) $ Left $ Text.intercalate "\n" errs
-    tscore <- case tscores of
+    tscore <- case kyTscores of
         [tscore] -> pure tscore
         -- This happens if tscore section is removed.
-        [] -> pure ("", 0, "", mempty)
+        [] -> pure Ky.emptyTScore
         _ -> Left $ "imported tscores not supported yet: "
-            <> Text.unwords [txt fname | (fname, _, _, _) <- tscores]
-    let kyTscoreFingerprint = tscoreFingerprint tscores
+            <> Text.unwords (map (txt . (.tsFile)) kyTscores)
+    let kyTscoreFingerprint = tscoreFingerprint kyTscores
     pure
-        ( Ui.config#UiConfig.allocations #= allocs $ uiState
+        ( Ui.config#UiConfig.allocations #= kyInstruments $ uiState
         , cmdState
             { Cmd.stateKyCache = Just $ Cmd.KyCache $ Cmd.KyCached
                 { kyBuiltins
-                , kyAliases = Map.fromList (Ky.defAliases defs)
+                , kyAliases = Map.fromList (Ky.defAliases kyDefinitions)
                 , kyTscoreFingerprint
                 }
             }
         , logs
         , if kyTscoreFingerprint == oldTscoreFingerprint
-            then Nothing
-            else Just tscore
+            then Nothing else Just tscore
         )
     where
-    Ky.Ky defs _imported allocs tscores = ky
+    Ky.Ky { kyDefinitions, kyInstruments, kyTscores } = ky
     lookupBackend = fmap Inst.instBackend . Cmd.getLookupInst cmdState
     oldTscoreFingerprint = case Cmd.stateKyCache cmdState of
         Just (Cmd.KyCache cache) -> Cmd.kyTscoreFingerprint cache
@@ -141,7 +140,9 @@ checkKy uiState cmdState ky = do
 tscoreFingerprint :: [Ky.TScore] -> Cmd.Fingerprint
 tscoreFingerprint tscores =
     Cmd.Fingerprint fnames (foldl' Hashable.hashWithSalt 0 codes)
-    where (fnames, _, codes, _) = List.unzip4 tscores
+    where
+    fnames = map (.tsFile) tscores
+    codes = map (.tsCode) tscores
 
 -- | If $base.ky exists, always prefer it.  Otherwise, use explicitly given
 -- ky code, for old scores.  If none, then return Nothing.
@@ -158,11 +159,11 @@ load mbKyPath paths mbKyCode = do
 
 compile :: Ky.Ky Ky.Loaded
     -> (Derive.Builtins, Derive.InstrumentAliases, UiConfig.Allocations)
-compile (Ky.Ky defs _imported allocs _tscores) =
-    (builtins, Map.fromList (Ky.defAliases defs), allocs)
+compile (Ky.Ky { kyDefinitions, kyInstruments }) =
+    (builtins, Map.fromList (Ky.defAliases kyDefinitions), kyInstruments)
     where
     -- Logs will be about name collisions.
-    (builtins, _logs) = compileLibrary (compileDefinitions defs)
+    (builtins, _logs) = compileLibrary (compileDefinitions kyDefinitions)
 
 stateKyPaths :: Cmd.State -> (Maybe FilePath, [FilePath])
 stateKyPaths cmdState =
