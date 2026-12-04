@@ -7738,6 +7738,9 @@ tscore:
         . load into db and make queries
     integrate:
       - mbalung can simply copy the balungan
+      - I could infer positive durations, or use negative?
+        . Still need infer for end of blocks.
+      - generate toplevel doesn't enforce consistent irama
       * kutuk-kuning on 2123 doesn't find an earlier exact match
         . Problem is withIndex which wants to unique based on notes inside.
         . Seems I should resolve lookups first, for each one with no notes,
@@ -7757,7 +7760,6 @@ tscore:
     - what to do about context dependent cengkok?
       ie 6532 when coming from seleh 6 gb (tanggung transition) vs
       gelut from puthut ..33
-    - doesn't validate existing examples, eg out of range for GenderPanerus: 15
     - infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
@@ -7805,6 +7807,8 @@ tscore:
         line up idea?
     scores:
       ? Where are my old scores?  Also many in Purwanto's book
+      - bondhet has: out of range for GenderPanerus: 15
+        . I think this is just my bondhet transcription is wrong.
       - bondhet gender-panerus kebar
       + bondhet gender-panerus rangkep
       - bondhet siter
@@ -7818,10 +7822,6 @@ tscore:
         So gb is missing dadi part of ompak.
       missing scores:
         . pangkur rangkep gender barung
-    integrate
-      + create toplevel block to sequence
-        - generate toplevel doesn't enforce consistent irama
-      - handle buko specially
     db:
       - query for without tag value, e.g. omit a source or laras-orig
       - diff all with the same seleh

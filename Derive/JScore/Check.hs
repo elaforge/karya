@@ -110,6 +110,7 @@ forIntegrate score = mapMaybeM checkBlock (collectMetas score)
         pure Nothing
     checkBlock (_, Right (Right meta, block)) = do
         hands <- unwrapTracks (parsedTracks block)
+        checkNotes meta (map resolvePitch hands)
         tracks <- mapM (resolveTokens meta (metaBias meta)) hands
         blockGatra <- resolveGatra meta block
         pure $ Just (meta, block { T.blockGatra, T.blockTracks = tracks })
@@ -239,8 +240,7 @@ forFormat = fmap T.Score . mapMaybeM block . collectMetas
     block (pos, (Right (Right meta, block))) = do
         block <- formatBlock meta block
         block <- normalizeName meta pos block
-        checkRange meta.mInstrument block
-        checkPitch meta.mInstrument meta.mLaras block
+        checkNotes meta (T.blockTracks block)
         pure  $ Just (pos, T.BlockDefinition block)
 
 formatBlock :: Meta -> T.ParsedBlock -> CheckM Block
@@ -654,8 +654,15 @@ has4 = \case
 has7 :: T.Laras -> Bool
 has7 = (== T.PelogBarang)
 
-checkRange :: T.Instrument -> T.Block pitch [[Token]] -> CheckM ()
-checkRange inst = mapM_ (mapM_ check) . T.blockTracks
+-- | Checks that depend on the instrument and laras.
+checkNotes :: Meta -> [[T.Token T.Pos (T.Note T.Pitch dur) rest]] -> CheckM ()
+checkNotes meta tracks = do
+    checkRange meta.mInstrument tracks
+    checkPitch meta.mInstrument meta.mLaras tracks
+
+checkRange :: T.Instrument -> [[T.Token T.Pos (T.Note T.Pitch dur) rest]]
+    -> CheckM ()
+checkRange inst = mapM_ (mapM_ check)
     where
     check = \case
         T.TNote pos note ->
@@ -666,8 +673,9 @@ checkRange inst = mapM_ (mapM_ check) . T.blockTracks
         _ -> pure ()
     (low, high) = instrumentRange inst
 
-checkPitch :: T.Instrument -> T.Laras -> T.Block pitch [[Token]] -> CheckM ()
-checkPitch inst laras = mapM_ (mapM_ check) . T.blockTracks
+checkPitch :: T.Instrument -> T.Laras
+    -> [[T.Token T.Pos (T.Note T.Pitch dur) rest]] -> CheckM ()
+checkPitch inst laras = mapM_ (mapM_ check)
     where
     check = \case
         T.TNote pos note -> do
