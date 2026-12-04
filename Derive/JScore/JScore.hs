@@ -40,6 +40,7 @@ module Derive.JScore.JScore (
     , convertSource
 ) where
 import qualified Data.List as List
+import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
@@ -153,11 +154,8 @@ generateToplevel blocks = do
     gatras <- collectBalungan byInst
     pure $ ConvertedBlock
         { blockName = toplevelName
-        , blockTracks =
-            (balunganTrack gatras, []) :
-            [ (instTrack inst timed, [])
-            | (inst, timed) <- byInst
-            ]
+        , blockTracks = (balunganTrack gatras, [])
+            : [(instTrack inst timed, []) | (inst, timed) <- byInst]
         , blockDuration = maybe 0 (\(t, g) -> t + gatraDuration g)
             (Lists.last gatras)
         }
@@ -170,7 +168,8 @@ generateToplevel blocks = do
     instTrack inst timed = Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =
-            [ Event.event (trackTime t) (trackTime (blockGatraDuration block))
+            [ Event.event
+                (trackTime t) (trackTime (blockGatraDuration block))
                 (toName (T.blockNames block))
             | (t, block) <- timed
             , case block.blockNames of
@@ -241,10 +240,6 @@ resolveBlocks blocks = do
     unless (null errs) $ Left errs
     pure blocks
     where
-    -- where
-    -- resolved = disambiguateNames $ normalizeNames blocks
-    -- errors = checkEmptyNoMatch (map snd resolved)
-    --     ++ checkDuplicates (map snd resolved)
 
 -- | Check for blocks given the same name but have different tracks.
 -- 'disambiguateNames' should have prevented this!
@@ -287,7 +282,9 @@ resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
         Nothing -> Left [("no match", [block.blockPos])]
         Just other -> pure $ block { T.blockTracks = other.blockTracks }
         where
-        exact = List.find (\b -> b.blockNames == block.blockNames) blocks
+        exact = List.find
+            (\b -> not (null b.blockTracks) && b.blockNames == block.blockNames)
+            blocks
     blocks = map snd metaBlocks
 
 normalizeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
@@ -313,42 +310,45 @@ normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
         Map.lookup n Check.standardNames
     seleh = Text.singleton . T.pcChar <$> T.seleh gatra
 
--- | If two blocks have the same name, it's ok if they have the same notes.
--- If they have different notes, then disambiguate with the balungan and then
--- with an index number.
+{- | If two blocks have the same name, it's ok if they have the same notes.
+    If they have different notes, then disambiguate with the balungan and then
+    with an index number.
+
+    Blocks with identical notes are grouped first, and each group gets one
+    name, so they always wind up with the same name.  All but the first of
+    each group are stripped of their notes, so they call the same block.
+-}
 disambiguateNames :: [(meta, Block)] -> [(meta, Block)]
-disambiguateNames blocks = map get $ zip [0..] blocks
+disambiguateNames blocks = zipWith get [0..] blocks
     where
-    get (i, (meta, block)) = (meta, Map.findWithDefault block i byIndex)
+    get i (meta, block) = (meta, Map.findWithDefault block i byIndex)
     -- I have to keep the Block order the same, so do imperative update by
     -- index.
     byIndex :: Map Int Block
-    byIndex = Map.fromList $
-        disambiguateWith withIndex $ disambiguateWith (map withGatra) $
-        zip [0..] $ map snd blocks
-    -- Disambiguate a group of blocks that all have the same name, if there
-    -- is >1 with different tracks.
-    disambiguateWith with blocks =
-        -- Empty blocks have either already been resolved, or were empty to
-        -- begin with.
-        (empty ++) $ concatMap (disambiguate with) $
-            Lists.groupSort (T.blockNames . snd) nonempty
+    byIndex = Map.fromList $ concatMap disambiguate $
+        Lists.groupSort (T.blockNames . snd) $
+        -- Empty blocks have been resolved, or are 'Check.specialNames'.
+        filter (not . null . T.blockTracks . snd) $
+        zip [0 :: Int ..] (map snd blocks)
+    disambiguate named = concatMap commonize $ case groups of
+        [_] -> map NonEmpty.toList groups
+        _ -> zipWith (\s -> map (second (append s)) . NonEmpty.toList)
+            (suffixes groups) groups
+        where groups = Lists.groupStable (T.blockTracks . snd) named
+    commonize = Lists.mapTail (second strip)
+    -- Suffix with the balungan, and if that's not unique, also an index.
+    suffixes groups = snd $ List.mapAccumL next Map.empty gatras
         where
-        (empty, nonempty) = List.partition (null . T.blockTracks . snd) blocks
-    -- All blocks with matching tracks get the same name, and all but the first
-    -- are stripped of their notes, so they wind up calling the same block.
-    disambiguate with blocks =
-        concatMap (Lists.mapTail (second strip)) $
-            if length groups <= 1 then groups else with groups
-        where
-        groups = Lists.groupSort (T.blockTracks . snd) blocks
-    withIndex = zipWith (\i -> map (second (append (showt i)))) [1 :: Int ..]
-    -- Each group of blocks with the same
-    withGatra blocks@(block : _) = map (second (append gatra)) blocks
-        where gatra = simpleGatra $ T.blockGatra (snd block)
-    withGatra blocks = blocks
-    append p block = block { T.blockNames = T.blockNames block ++ [p] }
+        gatras = map (simpleGatra . T.blockGatra . snd . NonEmpty.head) groups
+        counts = Map.fromListWith (+) [(g, 1 :: Int) | g <- gatras]
+        next seen g =
+            ( Map.insert g n seen
+            , g : [indexSuffix n | Map.findWithDefault 0 g counts > 1]
+            )
+            where n = Map.findWithDefault 0 g seen + 1
+    append suffix block = block { T.blockNames = T.blockNames block ++ suffix }
     strip block = block { T.blockTracks = [] }
+    indexSuffix n = Text.singleton $ toEnum $ fromEnum 'a' + n - 1
 
 simpleGatra :: T.Gatra T.Pitch -> Text
 simpleGatra = mconcatMap fmt . T.gatraWritten
