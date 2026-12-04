@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE OverloadedRecordDot #-}
 module Derive.JScore.Check (
     -- * transform
     Transform
@@ -21,7 +22,7 @@ module Derive.JScore.Check (
     , makeMeta
     -- * format
     , Block
-    , formatScore
+    , forFormat
 #ifdef TESTING
     , inferOctave
     , resolveTokens
@@ -103,13 +104,14 @@ type Event = (T.Time, T.Note T.Pitch T.Time)
 forIntegrate :: T.ParsedScore -> CheckM [(Meta, T.Block T.Pitch [[Event]])]
 forIntegrate score = mapMaybeM block (collectMetas score)
     where
-    block (pos, (Nothing, _)) = do
-        warn pos "skipping, incomplete meta"
+    block (_, Left _) = pure Nothing
+    block (pos, Right (Left err, _)) = do
+        warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    block (_, (Just meta, block)) = do
+    block (_, Right (Right meta, block)) = do
         hands <- unwrapTracks (parsedTracks block)
         tracks <- mapM (resolveTokens meta (metaBias meta)) hands
-        blockGatra <- resolveGatra (Just meta) block
+        blockGatra <- resolveGatra meta block
         pure $ Just (meta, block { T.blockGatra, T.blockTracks = tracks })
 
 parsedTracks :: T.ParsedBlock -> [T.Track T.ParsedToken]
@@ -194,29 +196,28 @@ instance Pretty Meta where
         "Meta:" <> Text.intercalate ","
             [showt laras, showt irama, showt instrument]
 
-collectMetas :: T.Score (T.Block pitch tracks)
-    -> [(T.Pos, (Maybe Meta, T.Block pitch tracks))]
+collectMetas :: T.Score a -> [(T.Pos, Either T.Meta (Either Text Meta, a))]
 collectMetas (T.Score tops) = go [] tops
     where
     go metas = \case
         [] -> []
-        (_, T.ToplevelMeta meta) : toplevels -> go (meta : metas) toplevels
+        (pos, T.ToplevelMeta meta) : toplevels ->
+            (pos, Left meta) : go (meta : metas) toplevels
         (pos, T.BlockDefinition block) : toplevels ->
-            (pos, (makeMeta metas, block)) : go metas toplevels
+            (pos, Right (makeMeta metas, block)) : go metas toplevels
 
-makeMeta :: [T.Meta] -> Maybe Meta
-makeMeta metas = Meta
-    <$> Lists.head [a | T.Laras a <- metas]
-    <*> Lists.head [a | T.Irama a <- metas]
-    <*> Lists.head [a | T.Instrument a <- metas]
+makeMeta :: [T.Meta] -> Either Text Meta
+makeMeta metas = do
+    mLaras <- justErr "no laras" $ Lists.head [a | T.Laras a <- metas]
+    mIrama <- justErr "no irama" $ Lists.head [a | T.Irama a <- metas]
+    mInstrument <- justErr "no instrument" $
+        Lists.head [a | T.Instrument a <- metas]
+    pure $ Meta { mLaras, mIrama, mInstrument }
 
 -- * format
 
 type Block = T.Block T.Pitch [[Token]]
 type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
-
--- TODO: formatXyz is "check for formatting", not actually format.  Find
--- less confusing name.
 
 -- | This takes the parsed score to a somewhat more normalized version.  So not
 -- the same as converting to tracklang, because I don't need actual times and
@@ -226,37 +227,33 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 --
 -- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
 -- 'Derive.JScore.Db' use them.
-formatScore :: T.ParsedScore -> CheckM (T.Score Block)
-formatScore (T.Score toplevels) = T.Score <$> go [] toplevels
+forFormat :: T.ParsedScore -> CheckM (T.Score Block)
+forFormat = fmap T.Score . mapMaybeM block . collectMetas
     where
-    go _ [] = pure []
-    go metas ((pos, T.ToplevelMeta meta) : toplevels) =
-        ((pos, T.ToplevelMeta meta) :) <$> go (meta : metas) toplevels
-    go metas ((pos, T.BlockDefinition block) : toplevels) = (:)
-        <$> ((pos,) . T.BlockDefinition <$> format pos (makeMeta metas) block)
-        <*> go metas toplevels
-    format pos mbMeta block = do
-        -- Must 'resolvePitch' before 'inferChord'.
-        block <- formatBlock mbMeta block
-        block <- normalizeName mbMeta pos block
-        let mbInst = mInstrument <$> mbMeta
-        let mbLaras = mLaras <$> mbMeta
-        whenJust mbInst $ \inst -> checkRange inst block
-        whenJust ((,) <$> mbInst <*> mbLaras) $ \(inst, laras) ->
-            checkPitch inst laras block
-        pure block
+    -- TODO same loop as forIntegrate
+    block (pos, Left meta) =
+        pure $ Just (pos, T.ToplevelMeta meta)
+    block (pos, (Right (Left err, _))) = do
+        warn pos $ "skipping, incomplete meta: " <> err
+        pure Nothing
+    block (pos, (Right (Right meta, block))) = do
+        block <- formatBlock meta block
+        block <- normalizeName meta pos block
+        checkRange meta.mInstrument block
+        checkPitch meta.mInstrument meta.mLaras block
+        pure  $ Just (pos, T.BlockDefinition block)
 
-formatBlock :: Maybe Meta -> T.ParsedBlock -> CheckM Block
-formatBlock mbMeta block = do
-    blockTracks <- formatTracks (maybe BiasStart metaBias mbMeta)
+formatBlock :: Meta -> T.ParsedBlock -> CheckM Block
+formatBlock meta block = do
+    blockTracks <- formatTracks (metaBias meta)
         =<< unwrapTracks (parsedTracks block)
-    blockGatra <- resolveGatra mbMeta block
+    blockGatra <- resolveGatra meta block
     pure $ block { T.blockGatra, T.blockTracks }
 
 -- | Resolve pitches, and make it a 'T.Gatra2' if it's a 'halfGatra'.
-resolveGatra :: Maybe Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
-resolveGatra mbMeta block
-    | maybe False halfGatra mbMeta = case gatra of
+resolveGatra :: Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
+resolveGatra meta block
+    | halfGatra meta = case gatra of
         T.Gatra n1 n2 n3 n4 | isRest n1 && isRest n3 -> pure $ T.Gatra2 n2 n4
         _ -> do
             warn (T.blockPos block)
@@ -326,10 +323,10 @@ checkBarlines (track0 : tracks) = mapM_ check tracks
 -- * normalize names
 
 -- | Un-abbreviate standard cengkok names.
-normalizeName :: Maybe Meta -> T.Pos
+normalizeName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
-normalizeName mbMeta pos block = do
+normalizeName meta pos block = do
     names <- case T.blockNames block of
         [] -> pure ["seleh"]
         name : names -> case Map.lookup name fromAbbr of
@@ -341,10 +338,9 @@ normalizeName mbMeta pos block = do
     pure $ block { T.blockNames = names, T.blockInferred = inferred }
     where
     inferred
-        | inst == Just T.GenderBarung = inferChord laras (T.blockTracks block)
+        | meta.mInstrument == T.GenderBarung =
+            inferChord meta.mLaras (T.blockTracks block)
         | otherwise = Nothing
-    laras = maybe T.PelogLima mLaras mbMeta
-    inst = mInstrument <$> mbMeta
     fromAbbr = Map.fromList
         [ (abbr, name)
         | (name, Just abbr) <- Map.toList standardNames

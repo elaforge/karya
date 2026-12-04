@@ -7804,12 +7804,15 @@ tscore:
           Also with optional transform, like pathet or scale transposition
         . load into db and make queries
     + document?
+    - what to do about context dependent cengkok?
+      ie 6532 when coming from seleh 6 gb (tanggung transition) vs
+      gelut from puthut ..33
     - doesn't validate existing examples, eg out of range for GenderPanerus: 15
     - infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
     * standalone executable to validate, format, etc?
-    - what's going on with StartBias and EndBias?
+    * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed
         of the instrumentMultiplier for the irama, and those are notated
         StartBias, e.g. in `1 235 56`, beats fall on 1 2 5, and 6 actually

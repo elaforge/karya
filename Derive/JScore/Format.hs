@@ -57,7 +57,7 @@ formatScore transform score =
     )
     where
     state = FormatState [] False transform
-    (T.Score toplevels, errs) = Logger.runId $ Check.formatScore score
+    (T.Score toplevels, errs) = Logger.runId $ Check.forFormat score
 
 formatToplevel :: FormatState -> T.Toplevel Check.Block
     -> (FormatState, [Text])

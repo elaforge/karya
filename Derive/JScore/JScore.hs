@@ -129,29 +129,6 @@ integrateBlock rulerId (ConvertedBlock { blockName, blockTracks }) = do
     where
     blockTitle = ""
 
-t0 = _printIntegrate "short.jscore"
-t1 = _printIntegrate "Example/jscore/pangkur-ngrenas.jscore"
-t2 = _printIntegrate "Example/jscore/pangkur.jscore"
-
--- | Show results of integration from ghci.
-_printIntegrate :: FilePath -> IO ()
-_printIntegrate fname = do
-    source <- Text.IO.readFile fname
-    case convertSource fname source of
-        Left errors -> mapM_ Text.IO.putStrLn errors
-        Right (toplevel, blocks) -> do
-            mapM_ Text.IO.putStrLn $ List.intercalate [""] $ map ppBlock blocks
-            mapM_ Text.IO.putStrLn $ ppBlock toplevel
-    where
-    ppBlock (ConvertedBlock name tracks _) =
-        name <> ":" : concatMap ppTracks tracks
-    ppTracks (note, controls) = ppTrack note : map ppTrack controls
-    ppTrack (Convert.Track title events) = title <> ": "
-        <> Text.unwords (map ppEvent events)
-    ppEvent e = pretty (Event.start e)
-        <> (if Event.duration e == 0 then "" else "~" <> pretty (Event.end e))
-        <> (if Event.text e == "" then "" else "(" <> Event.text e <> ")")
-
 type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
 convertSource :: FilePath -> Text

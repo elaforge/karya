@@ -15,10 +15,13 @@ import           Global
 import           Util.Test.Global
 
 
-test_format_score :: Test
-test_format_score = do
-    let f extract = fmap (eBlock extract) . formatScore
-            . ("%irama=lancar\n%laras=slendro-manyura\n"<>)
+test_formatScore :: Test
+test_formatScore = do
+    let f extract score = fmap (eBlock extract) $ formatScore $
+            "%irama = lancar\n\
+            \%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n"
+            <> score
             -- Make sure there is a valid Meta.
     let eNotes = mconcatMap (pretty . T.mapNote T.notePitch)
     -- normalizeName
@@ -84,7 +87,7 @@ formatScore source = case Parse.parseScore source of
         | null errs -> Right $ map snd toplevels
         | otherwise -> Left $ Text.unwords $ map (T.showError "fn" source) errs
         where
-        (T.Score toplevels, errs) = Logger.runId $ Check.formatScore score
+        (T.Score toplevels, errs) = Logger.runId $ Check.forFormat score
 
 test_infer_octave :: Test
 test_infer_octave = do

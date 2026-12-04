@@ -125,7 +125,7 @@ load fname = parse fname <$> Text.IO.readFile fname
 parse :: FilePath -> Text -> Either Error [Entry]
 parse fname source = first ((txt fname <> ": ") <>) $ do
     score <- Parse.parseScore source
-    let (checked, errs) = Logger.runId $ Check.formatScore score
+    let (checked, errs) = Logger.runId $ Check.forFormat score
     unless (null errs) $
         Left $ Text.unlines $ map (T.showError fname source) errs
     pure $ scoreEntries fname source checked
@@ -146,7 +146,7 @@ scoreEntries fname source (T.Score toplevels) = go [] (map snd toplevels)
         , eBlock = map (map (T.setTokenPos ())) <$> eBlock
         }
         where
-        eMeta = Check.makeMeta eMetas
+        eMeta = either (const Nothing) Just $ Check.makeMeta eMetas
         Just (_, (line, _)) = T.findPos source  (T.blockPos eBlock)
 
 makeTags :: FilePath -> [T.Meta] -> Check.Block -> Tags

@@ -15,12 +15,14 @@ import qualified System.IO as IO
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Pretty as Pretty
+
 import qualified Cmd.Simple as Simple
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Format as Format
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+
 import qualified Ui.Ui as Ui
 
 import           Global
@@ -89,7 +91,7 @@ checkScore fname = do
     case Parse.parseScore source of
         Left err -> Text.IO.putStrLn err >> pure False
         Right score -> do
-            let errs = snd $ Logger.runId $ Check.formatScore score
+            let errs = snd $ Logger.runId $ Check.forFormat score
             mapM_ (Text.IO.putStrLn . T.showError fname source) errs
             pure $ null errs
 
@@ -101,6 +103,7 @@ formatScore transform fname = do
         Right score -> do
             let (lines, errs) = Format.formatScore transform score
             mapM_ Text.IO.putStrLn lines
+            unless (null errs) $ putStrLn ""
             mapM_ (Text.IO.putStrLn . T.showError fname source) errs
             pure $ null errs
 
@@ -114,3 +117,24 @@ dumpScore fname = do
         Right (Right _, uiState, _) -> case Ui.eval uiState Simple.dumpState of
             Left err -> Text.IO.putStrLn (pretty err) >> pure False
             Right dump -> Pretty.pprint dump >> pure True
+
+-- TODO better dump format?
+
+-- -- | Show results of integration from ghci.
+-- _printIntegrate :: FilePath -> IO ()
+-- _printIntegrate fname = do
+--     source <- Text.IO.readFile fname
+--     case convertSource fname source of
+--         Left errors -> mapM_ Text.IO.putStrLn errors
+--         Right (toplevel, blocks) -> do
+--             mapM_ Text.IO.putStrLn $ List.intercalate [""] $ map ppBlock blocks
+--             mapM_ Text.IO.putStrLn $ ppBlock toplevel
+--     where
+--     ppBlock (ConvertedBlock name tracks _) =
+--         name <> ":" : concatMap ppTracks tracks
+--     ppTracks (note, controls) = ppTrack note : map ppTrack controls
+--     ppTrack (Convert.Track title events) = title <> ": "
+--         <> Text.unwords (map ppEvent events)
+--     ppEvent e = pretty (Event.start e)
+--         <> (if Event.duration e == 0 then "" else "~" <> pretty (Event.end e))
+--         <> (if Event.text e == "" then "" else "(" <> Event.text e <> ")")
