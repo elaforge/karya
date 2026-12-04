@@ -58,17 +58,12 @@ A block is a gatra of balungan, optional names, and optional tracks in `[]`:
 `)` for gong or `^` for kenong.  A half gatra is written with `.` for the 1st
 and 3rd notes, e.g. `.3.2`, and is half as long when integrated.
 
-- Names: the name of the pattern (cengkok), e.g. `dualolo` or `gantung-3`.
-Standard names are in 'Check.standardNames', and can be abbreviated, e.g.
-`dll` for `dualolo`.  Unknown names get a warning.  If there's no name, it's
-called `seleh` plus the final balungan note.  Names have to be on the same
-line as the gatra.
+- Names: the name of the pattern (cengkok), e.g. `dualolo` or `gantung-3`, and
+can be abbreviated, e.g. `dll` for `dualolo`.  If there's no name, it's called
+`seleh` plus the final balungan note.
 
-- Tracks: each starts with `>`.  For two-handed instruments, the first is the
-right hand and the second the left.  If there are no tracks, the block refers
-to a previous block with the same name.  When integrating, blocks with the
-same name and different notes are disambiguated, and a name with no
-definition is an error, except for the special names `mbalung` and `missing`.
+- Tracks: each starts with `>`.  Two tracks means right hand, left hand.  If
+there are no tracks, the block refers to a previous block with the same name.
 
 ## notes
 
@@ -99,44 +94,3 @@ inferred rests go after a group.  `1 235 56` is `1.235.56`, with beats on
 end-biased: the odd slots are on the beat, so inferred rests go before a
 group.  ` .21612.` is `..21612.`, and `1 235 56` is `.1.23556`, with beats on
 1 2 5 6.
-
-In bars with fewer than 8 slots, every slot is a beat.  A note sustains until
-the next note or `_`.  Format writes off-beat rests as spaces and on-beat rests
-as `.`, so its output parses back to the same rhythm.
-
-## checks
-
-Format and db check:
-
-- Within the instrument's range.
-- Pitches exist in the laras, e.g. no 1 in pelog barang, and no 4 on gender.
-- For two-handed instruments, the hands have the same number of bars, the left
-hand is always below the right, and hands with different resolutions are
-expanded to match.
-
-Integrate doesn't do those, but checks that the same position in each
-instrument's part has the same gatra, and that named blocks are defined.
-
-# Status
-
-Partial.  All three uses are implemented and each module has tests, which
-pass, but none of them is complete:
-
-- The format is still in flux, e.g. whether to notate by balungan with
-instrument parts attached, rather than by named pattern.
-- Not integrated into ky files as a `jscore:` section like tscore.  Db only
-works from ghci, and has the `Example/jscore` path hardcoded.
-- Integrate fails on any check warning, e.g. `pangkur.jscore` fails because
-its buko comes before `%irama`.
-- Some existing examples don't pass the checks, e.g. out of range notes for
-gender panerus.
-- Integrated blocks don't extend their ruler for notes past the end.
-- Integrate: the toplevel block doesn't set up instrument allocation or scale,
-the balungan track gets no instrument, `mbalung` blocks have no notes, irama
-isn't checked for consistency, kenong positions are hardcoded to 2 gatra,
-buko isn't handled specially, and damping isn't inferred.
-- Laras conversion only has a few hardcoded rules.
-- Only gender barung infers names from the final chord.  It's not clear that
-the named pattern structure applies well to other instruments.
-
-More detailed notes are in `TODO`, under `tscore: java: jscore:`.

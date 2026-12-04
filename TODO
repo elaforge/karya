@@ -1295,6 +1295,7 @@ IN PROGRESS / branch: branches:
     their dependencies for tests, haddock, etc.
     . I'd like to generalize this to a shake haskell build system, so I can
       use it with other projects.
+    . Alternately, use buck2.
 
 TASKS:
   Performance
@@ -2278,6 +2279,151 @@ instruments:
           . If I record strings individually could I adjust tuning that way?
             Just hard to play naturally that way.
         - record +mute
+    break:
+      * make a 'bd' or 'sn' than randomly picks one
+      . reason "recycle" looks like a commercial product that does something
+        like this.
+        . It seems more basic, except the gui and finding attacks
+          automatically.  Not sure if that's any different from reaper's
+          "dynamic splits".
+      . what about tabla and mridangam?
+        Can I find some recordings of a plain sarvalaghu / tekha sequence?
+    rambat:
+      * No thru for >ra.  I guess this is the same problem that caused me to
+        want to refactor how thru is handled.  refactor thru:
+        . Alternately as a short term fix, I could make a sampler/rambat dummy
+          with the env vars and a thru that dispatches to one or both.
+        . What about add a Common.Config thru that dispatches to some other
+          instrument?
+        . I guess that's what the MidiThru with evaluation does, but in a more
+          general way, so I still want that, because it'll make kendang-legong
+          work too.
+    kendang-legong:
+      * Thru doesn't work with pasang, see refactor thru:
+    reyong:
+      kilitan:
+        . there are natural light accents, e.g. on beats
+        - Compare automatic version to tabuh telu version.
+      dynamic calibration:
+        - I need a tool to quickly generate and play a sequence of notes.
+          . It's too slow to recompile and rerun seq.  I should be able to
+            set knobs without recompiling (e.g. volume tweaks for samples).
+            Then rerender and play the audio.
+          . Can I do the rerender from ghci?
+          ? Is there a lightweight sample player that I can invoke from the
+            commandline, and see the waveform and playback position, and
+            click to play from a position?  Basically any sample editor,
+            except start instantly and from the commandline, or be able to
+            load the sample automatically.
+            . Can I get reaper to refresh the sample from disk?
+        . Alternate reference sample with the testee, adjust testee until they
+          sound the same.  Record the negated number as the offset.  Reaktor
+          should have a dB scale fader.
+        . Consistency is most important across samples that will alternate:
+          . Calibrate variations against v1.  They should already be close.
+            (pitch, dyn, articulation), variation
+          . Calibrate similar articulations: [open, mute+*], [cek+*]
+            It's probably hard to calibrate dissimilar ones, but they should
+            represent the same logical dynamic.
+            variation=1, (pitch, dyn), articulation
+          . Calibrate across pitches by articulation:
+            variation=1, (dyn, articulation), pitch
+        . The dynamic scale should be smooth.  Per (pitch, articulation) I
+          play short clips from pp to ff and listen for jumps.  Then adjust
+          the sensitivity to dyn, which is the slope of the scaling curve, or
+          dB multiplier from the distance from the center point.
+        . I'm assuming I divide the dyn signal into uniform sections where
+          each dyn level is nominally at the center.  I could just do
+          1/dynCount, or I could bias towards mp and mf, under the assumption
+          that extreme dynamics are rarer and I want to save the timbral
+          changes for that.
+        . I still want to avoid sudden timbral transitions at regular
+          dynamics.  I can ameliorate some of that by randomizing dyn, but
+          that also should change perceptual dynamic.  So I can also have
+          overlap between each dynamic range, and include them in the sample
+          choice set with a weight according to the depth of overlap.
+
+        Try absolute measurement?
+          . The above is a complicated multi-step process, and since it's all
+            relative I worry things could get off from each other depending on
+            (arbitrary) choice of initial reference.
+          . I still don't really trust automatic normalization, but maybe
+            I could do perceptual normalization manually by picking a midrange
+            sample and then adjust everything to that.
+          . Or maybe automatic normalization was ok after all, just the
+            instrument I put together had a mis-adjusted dynamic response
+            curve.  The problem was that quiet samples were made too loud.
+          . Or it could be that normalization linearizes the dynamic, when
+            they're actually not.  Since I lose the original level, I could
+            wind up with samples not ever overlapping their original level.
+          . At least with the manual but absolute approach I can retain the
+            original dynamic, and thus have a rule like only attenuate, never
+            amplify samples.
+          . Actually, that might be hard.  I'd have to pick the softest within
+            each group and adjust everyone down to match.
+      reyong dynamics:
+        . Or normalize, it still seems like it shouldn't inherently cause any
+          more hiss than not, if I have the scaling adjusted right.
+        . Try normalizing first, then cycle variations to make sure they are
+          self-consistent.
+        . I need to be able to explicitly assign variations to do it from
+          karya.
+        . I can do it by just setting %variation.
+    zheng:
+      - harmonics are much softer
+        . 67nn louder
+      - Do bends per-string.  This means merge together the pitch curves.
+        . I should do this post duration calculation, and only collect signal
+          over the note duration.
+        . Like pedal, this is less efficient than the traditional imperative
+          way because I duplicate that work.  I could recover that by doing
+          a single per-string merge up front, but I'd need to make the signal
+          lazy.  Same goes with damp actually.
+        . I would have to go through and assign strings, to come up with
+          a single pitch curve per string.  This is the same as ness guitar,
+          and I guess I'd want to do it the same way, by assigning the string
+          at the score level.
+        . MIDI could get this "for free" by putting each string on its own
+          channel.  Of course if there are 21 or 200 then you run out.
+        . So only do the pitch curve merge if Note.element is set, and look
+          for equal Note.elements.
+    gong bali:
+      / Smooth out dynamics.
+        . Kontakt version is smooth, but mine isn't.
+        . I think dynRange just exacerbates jumps instead of smoothing them,
+          because it's global across the whole range.  Instead, it should be
+          for each sample.
+        . How does kontakt do it?  Naturally it's not really documented, but
+          I'd guess velocity -> volume response is per-group.
+        . I need to know the dynamic bounds for each sample, so I can tell
+          where I am in them.
+        . Still a big jump from 9 to 10, and then 11 to 12
+        . Maybe the problem is different vel ranges have different widths, so
+          narrow ones get scaled too much.
+        . How about if I do a constant dyn amount per vel?
+        . It's still bumpy, I think I just need ad-hoc adjustments.  I don't
+          know how kontakt does without.
+        . Oh I see, each group also has a hand-tuned volume.  Ok, I guess this
+          means it's all hand-adjusted.
+        . I need a framework, see dynamic calibration:
+    mridangam:
+      - o is too high pitched, I need to re-record
+        . It would be nice to get a really low pitch long thom like pakhawaj.
+      - sampler levels too sensitive, only the a0-ff range is really usable.
+        . But the example ranges in save/test/sampler/mridangam seem ok, what
+          gives?
+      render from solkattu:
+        . Convert to a score first, so I can apply ky transforms.
+        . Then perform via im, and invoke sampler-im.
+        . This way I can make use of the cache.
+        . This non-interactive pipeline would be the same basis for all text
+          score.
+        - p is now too soft!  Where did I adjust that?
+      - record mridangam sequences like kita and dikutarikitataka and use
+        rubberband to fit them into shape
+        . Compare with rendering via samples and see what's different.
+        . Rubberband actually is pretty bad for percussion, maybe I have to use
+          a 'break' approach.
   new free vsts:
     - monique: https://github.com/surge-synthesizer/monique-monosynth
     - samples: https://librewave.com/about/
@@ -2464,7 +2610,7 @@ instruments:
     . https://rust-audio.discourse.group/t/useful-resources-for-learning-about-audio-development/33
 
 synth: im:
-  - deleting all notes on a track doesn't clear the waveform
+  * deleting all notes on a track doesn't clear the waveform
   - im: saveStateAs should do im rerender
   - im: unison thru for wayang-pasang, rambat-pasang
   performance:
@@ -2648,16 +2794,6 @@ synth: im:
           0.25t, it will be too low if a note is shorter than that.  RealTime
           determines where I'm likely to have zoom set.
         . Can I detect constant tempo and only emit one point?
-  cleanup:
-    / put ScoreTypes.Instrument and ScoreTypes.Control in a Shared.Types so
-      im and seq can use the same types.
-      . On the other hand, maybe they should remain different.  Synth Control
-        at least is different in that also includes pitch.  Also Instrument
-        is a score-only.  Even though it winds up in Note.instrument, it's not
-        really in its original context any more.
-    / I can maybe also just replace unchecked_control with Control, and
-      make both Instrument and Control have checked_* constructors.  I can't
-      really enforce Id.valid rules, except at score parsing time.
   overview:
     . Overview: Karya has to emit damage ranges, and the synth has to
       rerender just those sections.  The cache becomes a sequence of wav
@@ -3245,151 +3381,6 @@ synth: im:
           Mridangam_test and trust that if you're using the usual combinators
           then it works.
       - Also have it do a sampler dump to verify sampler convert.
-    break:
-      * make a 'bd' or 'sn' than randomly picks one
-      . reason "recycle" looks like a commercial product that does something
-        like this.
-        . It seems more basic, except the gui and finding attacks
-          automatically.  Not sure if that's any different from reaper's
-          "dynamic splits".
-      . what about tabla and mridangam?
-        Can I find some recordings of a plain sarvalaghu / tekha sequence?
-    rambat:
-      * No thru for >ra.  I guess this is the same problem that caused me to
-        want to refactor how thru is handled.  refactor thru:
-        . Alternately as a short term fix, I could make a sampler/rambat dummy
-          with the env vars and a thru that dispatches to one or both.
-        . What about add a Common.Config thru that dispatches to some other
-          instrument?
-        . I guess that's what the MidiThru with evaluation does, but in a more
-          general way, so I still want that, because it'll make kendang-legong
-          work too.
-    kendang-legong:
-      * Thru doesn't work with pasang, see refactor thru:
-    reyong:
-      kilitan:
-        . there are natural light accents, e.g. on beats
-        - Compare automatic version to tabuh telu version.
-      dynamic calibration:
-        - I need a tool to quickly generate and play a sequence of notes.
-          . It's too slow to recompile and rerun seq.  I should be able to
-            set knobs without recompiling (e.g. volume tweaks for samples).
-            Then rerender and play the audio.
-          . Can I do the rerender from ghci?
-          ? Is there a lightweight sample player that I can invoke from the
-            commandline, and see the waveform and playback position, and
-            click to play from a position?  Basically any sample editor,
-            except start instantly and from the commandline, or be able to
-            load the sample automatically.
-            . Can I get reaper to refresh the sample from disk?
-        . Alternate reference sample with the testee, adjust testee until they
-          sound the same.  Record the negated number as the offset.  Reaktor
-          should have a dB scale fader.
-        . Consistency is most important across samples that will alternate:
-          . Calibrate variations against v1.  They should already be close.
-            (pitch, dyn, articulation), variation
-          . Calibrate similar articulations: [open, mute+*], [cek+*]
-            It's probably hard to calibrate dissimilar ones, but they should
-            represent the same logical dynamic.
-            variation=1, (pitch, dyn), articulation
-          . Calibrate across pitches by articulation:
-            variation=1, (dyn, articulation), pitch
-        . The dynamic scale should be smooth.  Per (pitch, articulation) I
-          play short clips from pp to ff and listen for jumps.  Then adjust
-          the sensitivity to dyn, which is the slope of the scaling curve, or
-          dB multiplier from the distance from the center point.
-        . I'm assuming I divide the dyn signal into uniform sections where
-          each dyn level is nominally at the center.  I could just do
-          1/dynCount, or I could bias towards mp and mf, under the assumption
-          that extreme dynamics are rarer and I want to save the timbral
-          changes for that.
-        . I still want to avoid sudden timbral transitions at regular
-          dynamics.  I can ameliorate some of that by randomizing dyn, but
-          that also should change perceptual dynamic.  So I can also have
-          overlap between each dynamic range, and include them in the sample
-          choice set with a weight according to the depth of overlap.
-
-        Try absolute measurement?
-          . The above is a complicated multi-step process, and since it's all
-            relative I worry things could get off from each other depending on
-            (arbitrary) choice of initial reference.
-          . I still don't really trust automatic normalization, but maybe
-            I could do perceptual normalization manually by picking a midrange
-            sample and then adjust everything to that.
-          . Or maybe automatic normalization was ok after all, just the
-            instrument I put together had a mis-adjusted dynamic response
-            curve.  The problem was that quiet samples were made too loud.
-          . Or it could be that normalization linearizes the dynamic, when
-            they're actually not.  Since I lose the original level, I could
-            wind up with samples not ever overlapping their original level.
-          . At least with the manual but absolute approach I can retain the
-            original dynamic, and thus have a rule like only attenuate, never
-            amplify samples.
-          . Actually, that might be hard.  I'd have to pick the softest within
-            each group and adjust everyone down to match.
-      reyong dynamics:
-        . Or normalize, it still seems like it shouldn't inherently cause any
-          more hiss than not, if I have the scaling adjusted right.
-        . Try normalizing first, then cycle variations to make sure they are
-          self-consistent.
-        . I need to be able to explicitly assign variations to do it from
-          karya.
-        . I can do it by just setting %variation.
-    zheng:
-      - harmonics are much softer
-        . 67nn louder
-      - Do bends per-string.  This means merge together the pitch curves.
-        . I should do this post duration calculation, and only collect signal
-          over the note duration.
-        . Like pedal, this is less efficient than the traditional imperative
-          way because I duplicate that work.  I could recover that by doing
-          a single per-string merge up front, but I'd need to make the signal
-          lazy.  Same goes with damp actually.
-        . I would have to go through and assign strings, to come up with
-          a single pitch curve per string.  This is the same as ness guitar,
-          and I guess I'd want to do it the same way, by assigning the string
-          at the score level.
-        . MIDI could get this "for free" by putting each string on its own
-          channel.  Of course if there are 21 or 200 then you run out.
-        . So only do the pitch curve merge if Note.element is set, and look
-          for equal Note.elements.
-    gong bali:
-      / Smooth out dynamics.
-        . Kontakt version is smooth, but mine isn't.
-        . I think dynRange just exacerbates jumps instead of smoothing them,
-          because it's global across the whole range.  Instead, it should be
-          for each sample.
-        . How does kontakt do it?  Naturally it's not really documented, but
-          I'd guess velocity -> volume response is per-group.
-        . I need to know the dynamic bounds for each sample, so I can tell
-          where I am in them.
-        . Still a big jump from 9 to 10, and then 11 to 12
-        . Maybe the problem is different vel ranges have different widths, so
-          narrow ones get scaled too much.
-        . How about if I do a constant dyn amount per vel?
-        . It's still bumpy, I think I just need ad-hoc adjustments.  I don't
-          know how kontakt does without.
-        . Oh I see, each group also has a hand-tuned volume.  Ok, I guess this
-          means it's all hand-adjusted.
-        . I need a framework, see dynamic calibration:
-    mridangam:
-      - o is too high pitched, I need to re-record
-        . It would be nice to get a really low pitch long thom like pakhawaj.
-      - sampler levels too sensitive, only the a0-ff range is really usable.
-        . But the example ranges in save/test/sampler/mridangam seem ok, what
-          gives?
-      render from solkattu:
-        . Convert to a score first, so I can apply ky transforms.
-        . Then perform via im, and invoke sampler-im.
-        . This way I can make use of the cache.
-        . This non-interactive pipeline would be the same basis for all text
-          score.
-        - p is now too soft!  Where did I adjust that?
-    - record mridangam sequences like kita and dikutarikitataka and use
-      rubberband to fit them into shape
-      . Compare with rendering via samples and see what's different.
-      . Rubberband actually is pretty bad for percussion, maybe I have to use
-        a 'break' approach.
     rubberband:
       - support set_key_frame_map(), for offline only
       - write streaming binding
@@ -7003,60 +6994,6 @@ Cmd:
 
 Derive:
   java: javanese notation:
-    - for negative, does the duration really matter?
-      . Yes for patterns.  But for individual notes there is nothing
-        unless I can get final duration out of it.
-      . I can use the negative duration but maybe it only works because
-        all notes are the same duration.  What if I wanted to set the
-        duration?  Negative duration would be confusing but could not
-        have enough space.
-      . So it seems like it should be -0 but then have optional
-        explicit damp marks.
-      . This will be inconvenient for parts like gender, but maybe I need
-        damp inferring anyway.
-    negative durations:
-      . Factored out blocks don't really need to be negative, they only need
-        to have a note at the end.
-      . In turn, notes don't need to be negative either, I just need a final
-        one, and to be able to infer a duration for it.
-    harder to read than traditional:
-      . Vertical not very compact.  Screens are wider than tall.
-      . Can fit 6*8 notes at once.  Paper can fit 4*8 but in less space
-        and is then taller.
-      . Window and block title overhead is repeated.
-      . Track titles squished.
-      . It's already right, but I could number sections.
-      . Scores have a notion of wrapping.  I could do that vertically.
-        However, this is in the direction of one big block, while the
-        hierarchical block idea is that they don't get too big.
-      . But, fiddling with hierarchical blocks is still too much work.
-      . What about writing tscore?  It's an extra layer of indirection, I'd
-        rather do tracklang directly.
-    wrapped block:
-      . I can imitate this with ViewConfig.views_covering.  But, any scrolling
-        or zooming will mess it up.  But, maybe that's reasonable, if this is
-        purely for reading.  It's like page view vs. scrolling view in staff
-        editors.
-      . I could make it try to split on section ruler markings.
-      . Also have another command to close the extra views.
-      . Block and track titles are repeated, but track titles are useful to
-        keep track.  It's just annoying how they get so squished.
-      . The logical end of this is a render to pdf type thing, e.g. like with
-        lilypond but for tracklang.  Not worth it unless it's going to be
-        easy to do, or I actually want to print a score.
-    render score:
-      . Choose sequence of blocks.  Go top to bottom, left to right?
-        Alternately, I could rotate to horizontal, but it would make it
-        harder to transfer the skill.
-      . Segment to a page height based on ruler (as with a fancier
-        ViewConfig.views_covering).
-      . How about rhythm?  Easiest is proportional, if I want to do binary
-        like overbar now I need rhythm spelling as lilypond does it, and ties.
-      . How about duration?  Direct way would be shaded just like tracklang.
-        Alternately, have explicit note-offs, suitable if most notes are
-        legato.  Or just omit it, for implicit duration.
-      . Notate rests explicitly as dots?  I need a basic pulse then.
-  priorities for javanese:
     better ruler
       . line = 4 gatra, gatra = 4 notes (q)
       . I want cmd-; to add a gatra.  Then sections is, gongs? or lines?
@@ -7096,10 +7033,6 @@ Derive:
                peking 1      2        4    8     16
       . cengkok: aj aja ngono, ak ayu kuning, dl dualolo
       . O gong ( ) gong suwukan, ^ kenong, ˇ (caron) kempul
-    ruler:
-      4t = 1 gatra = w
-      1t = 1 note = q
-
   - make note call show up on the stack
     . It's transformed_note which uses "note" name, but if I put in
       a name I get it in the stack but last thing is still note-track.
@@ -7804,6 +7737,7 @@ tscore:
           Also with optional transform, like pathet or scale transposition
         . load into db and make queries
     integrate:
+      - mbalung can simply copy the balungan
       * kutuk-kuning on 2123 doesn't find an earlier exact match
         . Problem is withIndex which wants to unique based on notes inside.
         . Seems I should resolve lookups first, for each one with no notes,
@@ -7815,9 +7749,11 @@ tscore:
       - Example/jscore/wilujeng-sharon.jscore
         ? matches ..6. with 66.., is that on purpose?
       / balungan event timing misaligned?  No just -0.
-      - allow an initial balungan score, to check against
-    + document?
+      - if a note falls after the gatra, it could use Ruler.setBounds
+    - allow an initial balungan score, to check against
+    * document?
       . but slop, need to clean up
+    - check expected bars and density by irama + instrument
     - what to do about context dependent cengkok?
       ie 6532 when coming from seleh 6 gb (tanggung transition) vs
       gelut from puthut ..33
@@ -7825,6 +7761,9 @@ tscore:
     - infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
+      . I need this for instruments for standalone
+      . Could have a standard declaration
+      . Also standard scale
     * standalone executable to validate, format, etc?
     * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed
@@ -7863,8 +7802,8 @@ tscore:
         In practice I always want to write that.
       . Are there any other clever ways?  Any hidden caveats with the vertical
         line up idea?
-    ? Where are my old scores?  Also many in Purwanto's book
     scores:
+      ? Where are my old scores?  Also many in Purwanto's book
       - bondhet gender-panerus kebar
       + bondhet gender-panerus rangkep
       - bondhet siter
@@ -7872,192 +7811,25 @@ tscore:
       + pangkur siter
       - youtube gender barung wilujeng:
         https://www.youtube.com/watch?v=U9aI6hY88Q0
-    missing scores:
-      . pangkur rangkep gender barung
-    ideas:
-      * Dots are nice to read as off-beat markers.  I could use space as
-        a rest, and print rest as a space if it's on a beat.
-        . This conflicts with spaces for alignment if there's a ',/
-          So I can definitely do for format, but what about parse?
-        . I think I have to remember spaces and use them as separators, that
-          way multiple spaces is the same as one.
-        . If the count is < power of 2, this is a way to expand it?
-          6 .56 1 | 5 6 1 6 | 1 2 .3 .2 | 3 2 1 6
-          . 216 3 | . 1 216 | . 1 6  1  | 2 3 532
-        . [6, .56, 1]: 5 < 8, but can be 8 by appending rest to each group.
-        . [6, .56., 1]: 6 < 8 but group 1 already 4.
-        . So if a group is odd, add a rest to the end?
-        . Ideally I'd want to reverse the print heuristic:
-          '.' for rest on a beat, ' ' for rest off beats.
-        . First have to know about groups.  I can do it by having lexeme
-          show if there was space or not.
-      / , and . look pretty similar.  Guess I could use v or something, but
-        it's nice to be the same as tscore.  Something else for rest? -? _?
-      . If I go line-based then I have to use indentation, but less clutter.
-        Otherwise, I need []s for tracks.
-      . Alternately, I could go the solkattu route and make this a haskell
-        DSL.  Benefits are haskell tools and ghci, downsides are no dedicated
-        syntax.  Notes would have to be in a FromString, at which point I'm
-        back to having to parse again.  But the declarations would be in a big
-        list or Map, given the All.hs generation thing like solkattu.
-    - compare different irama versions of the same
+      - pangkur-ngrenas is inconsistent:
+        gb starts ompak, dadi ..15
+        gp starts ompak, tanggung ..15 6121 2353 2121)
+        So gb is missing dadi part of ompak.
+      missing scores:
+        . pangkur rangkep gender barung
     integrate
-      ? This is becoming a lot of work for something which I'm not sure is
-        actually useful.  Especially, I'm not convinced the name structure
-        actually applies to instruments other than gender-barung.  What
-        motivation is there to further develop this?
-      * disambiguate block names if tracks differ
-        Naming blocks:
-        . irama prefix: l, t, d, w, r, or maybe i0 i1 i2 i3 i4?
-        . group by name, merge same tracks, then disambiguate by gatra if
-          necessary.
-        . use inferred names for seleh and gantung
       + create toplevel block to sequence
-        - instrument allocation, set scale
-        - balungan track gets "instrument not found: ''"
-        - mbalung blocks have no score
-          . I suppose ideally I'd generate the score from gatra.
         - generate toplevel doesn't enforce consistent irama
-        - pangkur-ngrenas is inconsistent:
-          gb starts ompak, dadi ..15
-          gp starts ompak, tanggung ..15 6121 2353 2121)
-          So gb is missing dadi part of ompak.
       - handle buko specially
-      * basic reduction to events
-      * create BlockId, based on name and inferred_names
-      * use standard ruler
-      * Split into note and pitch tracks: Convert.Track title events
-      * Then call Manual.block on it
-      end bias:
-        . As with negative durations, I wind up with final notes.
-        . I have to rely on damp inferring for that, but I also need to
-          know if it's damped or not.  I get around that by using / for
-          damping, not duration=0.
-        . Trailing notes after seleh are awkward, they don't fit into end
-          bias, but actually do represent a transition between gatras.
-        . Alternately, use -0 as a marker to infer, and positive durations
-          to explicitly set.
-      notes:
-        . I'll want absolute pitch?  Or wait, why would I?  If I put octave
-          into the scale.
-        . Well if I want to realize to other instruments.
-        . Would it be simpler to have only absolute octave, and subtract
-          instrument base off again for display?
     db:
       - query for without tag value, e.g. omit a source or laras-orig
-      * suppress duplicates, or at least group them
-      * function to diff tracks
-        . Also get diff distance.
-        . Diffs is not right, I want pairwise equal or not.
-        . Doing on the rendered output means I count dotted notes as 2,
-          unless I slice out the text and count printable characters.
-        . If I make note_pos a parameter of Note, I can strip it out
-          after verification, then (==) works, and could also repurpose it
-          for highlight, and do the diff on Notes.
-        . At the note level could also do fancier diffs like pitch distance,
-          or rest<->note is less different, or treat a whole barline different
-          as 1.  It doesn't seem that useful though.
-        . Wait I have to, because character level diff is also messed up by
-          dots.
-        Plan:
-          * Note pos becomes a highlight Bool
-          * Check strips pos to ()
-          * Diff zips tracks, sets True when different, unzips
-          * format highlights when note_pos = True.
-          . note_pos is now a bad name, maybe note_meta?
-          . Turns out I'd have to put a pos param on Token too and maybe
-            Track.  Too much bother.  Maybe just use a magic pos?
-          * Or just remove note_pos, it's rendundant and maybe the original
-            rationale no longer applies?
-          * Ok now format_token has to know to format special pos.
       - diff all with the same seleh
         . To find interchangeable patterns.
         . Also with the same name.
-      * normalize by pathet if possible
-        . E.g. slendro-manyura <-> pelog-barang, so if searching for
-          pelog-barang, also find slendro-manyura.
       - make pattern histogram and which bar has them for gender-panerus
-    * try multiple steps for convert_laras
-      . Nah just hardcode them, not that many combinations.
-    - get a more complete set of rules for convert_laras
-    * names should take numbers so I can say gantung 3 seleh 5
-    / for pitch, maybe it would be easier if ' and , were absolute upper
-      and lower octave, not movement direction.
-      . That doesn't work though, if I have 71, how do I tell it to move down?
-    notate by balungan:
-      The use:
-        . Generate a whole tracklang score to practice to.
-        . Find similarities between parts.
-      notes:
-        . I should notate balungan, and then attach instrument parts with
-          optional names, instead of making the name primary.  Reason is that
-          not all instruments have named parts.  Also I want to represent
-          octave in balungan.  Also want to be able to write balungan
-          plus gender part by just name.
-        . Also want gong) and kenong^ for balungan.
-        . But if I expand to wanting to notate whole pieces, then I wind up
-          needing branching paths and alternate parts, e.g. alternate path
-          if going to ngelik.
-        . Also if I divide by instrument, I'd have to duplicate balungan
-          and assert equal.
-        . Don't have to worry about keeping toplevel block=[tracks] syntax,
-          I have different parsers for Score down to Block anyway.
-    * Chord and seleh infer is probably only relevant to gender barung
+    - get a more complete set of rules for convertLaras
     - diff matching names
-
-    rhythm, end bias or not?
-      . Indeed end is more consistent, but no one seems to do it that way.
-      . But taking time from the end of the note seems better, for when I
-        convert to tracklang.
-      . That means I still need 0 dur end.
-      . With end bias these are equivalent, and have correct timings:
-         1  2  3  4    1 2 3 4
-         2  126   5 | 63 5 3 5
-        .2 .1 26 .5 | 63 5 3 5
-      . But with start bias
-        1  2 3  4    1 2 3 4
-        2  126  56 | 3 5 3 5
-        2. 126. 56 | 3 5 3 5
-      . The problem is if I do end bias duration, then 2 should be at 1/4 time
-        but will be 1/8 instead.  If I do start-bias duration then it's
-        correct, but it starts at 0..4.
-      . So I need both either start or end bias.
-      . If I do start, then don't I wind up with wrong block boundaries?
-      . If I want to mix end durs and start rests, then it's a question of
-        the measure boundary, it's actually not on downbeats.
-      . Alternately, all the measures have 4 or 8 beats.  Just hardcode that.
-        If notes == 8, then do literally.  If <8, then each one marks a beat
-        on its even indices.
-        2  126  56 | 3 5 3 5
-        1 2 3 4
-        2.126.56 | 3.5.3.5.
-      . What if I just do bias=start and then +1/4?
-      . BUT STILL the original problem remains, tanggung should omit odd dots,
-        wiled should omit even ones.  Maybe I just need to hardcode that.
-      . I still want to convert to tracklang, so eventually I do need to get
-        the rhythms right.  But, that's not what I'm doing, I'm just
-        normalizing and printing.  So let's keep doing that, until I have
-        a reason to specifically care.
-    check:
-      * within instrument range
-      * left hand below right hand
-      * pitches in pathet (no 4 for gender, no 1 or 7)
-        . Only 4 is actually forbidden on instruments without it.
-      - Gatra to notes ratio ok for irama.  Complicated by faster gender
-        notes.
-        For non-gender-barung, can even infer irama.
-    db:
-      * collect names and tags into a db
-      . Then I can write down by names and balungan, and it matches in the
-        same piece.  Later if not found, I could try to snag from other
-        pieces, adapt from other pathet, adjust seleh 2 to seleh 1, etc.
-      . Use name abbrevations
-      . Seems I should eventually be able to do use it to generate lots of
-        material, and also create my own fragments.
-    format:
-      - instead of vertical bars, I could do the horizontal bar for lh/rh
-        . Should I render to HTML?
-  . observations about tscore:
+  observations about tscore:
     . I really have to be able to read and hear the notation in my head, which
       means I really have to internalize the the solfege, whether it be sa ri
       ga or nding ndong ndeng.  It's probably a good way to force me to get
@@ -8085,9 +7857,6 @@ tscore:
       Even with sync-to-tracklang on save, it's still an extra step.
     . The automatic block length stuff is really nice.  I want this for
       tracklang.
-    * I want to integrate ky and tscore so I can edit them together.  Maybe
-      make tscore into a section of the ky file?  This will make syntax
-      highlighting more complicated if tscore further diverges from ky.
   mascii has some nice ideas
     . https://github.com/arikast/mascii-source
     . automatic durations, calculated from required barlines
