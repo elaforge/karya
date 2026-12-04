@@ -1,14 +1,9 @@
 # jscore
 
-jscore (javanese text score) is a text notation for Javanese garap parts,
-currently gender barung, gender panerus, and siter.  It's like
-[tscore](tscore.md), but specialized for cipher notation: pitches are digits,
-durations are inferred from how many notes are in a bar, and each block is
-tied to a gatra of balungan.
-
-Unlike tscore, it's not a section in a ky file, but a separate `.jscore` file.
-Examples are in `Example/jscore/`.  The implementation is in
-`Derive/JScore/`.
+jscore is a text notation for Javanese garap parts, currently gender barung,
+gender panerus, and siter.  It's like [tscore](tscore.md), but specialized for
+cipher notation: pitches are digits, durations are inferred from how many notes
+are in a bar, and each block is tied to a gatra of balungan.
 
 ## Usage
 
@@ -34,22 +29,13 @@ support for diffing similar entries (`Db.findClosest`).
 Toplevel declarations are `%meta = value` lines or blocks.  A meta applies to
 all the blocks after it, until it's set again.
 
-- `%laras = slendro-manyura` - Actually laras plus pathet: `slendro-nem`,
-`slendro-sanga`, `slendro-manyura`, `pelog-nem`, `pelog-lima`,
-`pelog-barang`.
-- `%irama = dadi` - `lancar`, `tanggung`, `dadi`, `wiled4`, `wiled8`,
-`rangkep8`, `rangkep16`.  This determines how many bars make up a gatra: 2 for
-lancar and tanggung, 4 for dadi and wiled, 8 for rangkep.  The wiled and
-rangkep variants only matter for gender panerus and siter.  In `wiled4` and
-`rangkep8` they have the same density as the irama below, so a gatra is 4 or
-8 bars.  In `wiled8` and `rangkep16` they write half gatras of 4 or 8 bars, so
-a whole gatra is 8 or 16 bars.
-- `%instrument = gender-barung` - `gender-barung`, `gender-panerus`, `siter`.
-This determines the base octave and range.
+- `%laras = slendro-manyura` - laras-pathet
+- `%irama = dadi` - Expected density.
+- `%instrument = gender-barung` - This determines the base octave and range.
+- `%bentuk = ladrang` - Optional
 - `%piece`, `%section`, `%source` - Free text, used as tags for the db.
 
-`laras`, `irama`, and `instrument` are required, a block before all three are
-set is skipped with a warning.
+`laras`, `irama`, and `instrument` are required.
 
 ## blocks
 
@@ -71,11 +57,13 @@ A block is a gatra of balungan, optional names, and optional tracks in `[]`:
 - Gatra: four balungan notes, where `.` is a rest.  A note can be followed by
 `)` for gong or `^` for kenong.  A half gatra is written with `.` for the 1st
 and 3rd notes, e.g. `.3.2`, and is half as long when integrated.
+
 - Names: the name of the pattern (cengkok), e.g. `dualolo` or `gantung-3`.
 Standard names are in 'Check.standardNames', and can be abbreviated, e.g.
 `dll` for `dualolo`.  Unknown names get a warning.  If there's no name, it's
 called `seleh` plus the final balungan note.  Names have to be on the same
 line as the gatra.
+
 - Tracks: each starts with `>`.  For two-handed instruments, the first is the
 right hand and the second the left.  If there are no tracks, the block refers
 to a previous block with the same name.  When integrating, blocks with the

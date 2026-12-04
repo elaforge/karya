@@ -7,7 +7,7 @@ module Util.Debug (
     full, fullM
     -- * forced by evaluation
     , trace, tracep, traces, tracesp
-    , tracef, tracefp, traceRet, traceRetp
+    , tracef, tracefp, traceRet, traceRetP
     , traceStr
     -- * forced by monad
     , traceM, tracepM, tracesM
@@ -87,9 +87,9 @@ traceRet function a ret = traceStr text ret
     pa = pshow a
     pret = pshow ret
 
-traceRetp :: (HasCallStack, Pretty a, Pretty b) =>
+traceRetP :: (HasCallStack, Pretty a, Pretty b) =>
     Text -> a -> b -> b
-traceRetp function a ret = traceStr text ret
+traceRetP function a ret = traceStr text ret
     where
     text = mconcat
         [ function

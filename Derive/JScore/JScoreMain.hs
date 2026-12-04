@@ -4,8 +4,11 @@
 
 -- | Standalone driver for jscore.
 module Derive.JScore.JScoreMain (main) where
+import qualified Data.List as List
+import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
+
 import qualified GHC.IO.Encoding as Encoding
 import qualified System.Console.GetOpt as GetOpt
 import qualified System.Environment as Environment
@@ -15,6 +18,7 @@ import qualified System.IO as IO
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Pretty as Pretty
+import qualified Util.Texts as Texts
 
 import qualified Cmd.Simple as Simple
 import qualified Derive.JScore.Check as Check
@@ -23,9 +27,11 @@ import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 
+import qualified Ui.ScoreTime as ScoreTime
 import qualified Ui.Ui as Ui
 
 import           Global
+import           Types
 
 
 main :: IO ()
@@ -40,7 +46,8 @@ main = do
     ok <- if
         | Check `elem` flags -> and <$> mapM checkScore args
         | Format `elem` flags -> and <$> mapM (formatScore transform) args
-        | Dump `elem` flags -> and <$> mapM dumpScore args
+        | Dump `elem` flags ->
+            and <$> mapM (dumpScore (Pretty `elem` flags)) args
         | otherwise -> usage []
     unless ok Exit.exitFailure
     where
@@ -49,7 +56,7 @@ main = do
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
 
-data Flag = Check | Format | Dump | Transform String
+data Flag = Check | Format | Dump | Transform String | Pretty
     deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]
@@ -62,6 +69,8 @@ options =
         "integrate and dump the resulting blocks"
     , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "from:to")
         "with --format, convert laras, e.g. pelog-lima:pelog-barang"
+    , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
+        "pretty print output"
     ]
 
 die :: Text -> IO a
@@ -69,7 +78,6 @@ die msg = do
     Text.IO.hPutStrLn IO.stderr msg
     Exit.exitFailure
 
--- | Parse e.g. pelog-lima->pelog-barang.
 parseTransform :: String -> IO Check.Transform
 parseTransform arg = case Text.splitOn ":" (txt arg) of
     [from, to] -> do
@@ -107,34 +115,39 @@ formatScore transform fname = do
             mapM_ (Text.IO.putStrLn . T.showError fname source) errs
             pure $ null errs
 
--- | Integrate into an empty Ui.State, and dump the blocks it creates.
-dumpScore :: FilePath -> IO Bool
-dumpScore fname = do
+-- | Integrate into an empty Ui.State, and print the blocks it creates.
+dumpScore :: Bool -> FilePath -> IO Bool
+dumpScore prettyScore fname = do
     source <- Text.IO.readFile fname
-    case Ui.runId Ui.empty (JScore.integrate fname source) of
-        Left err -> Text.IO.putStrLn (pretty err) >> pure False
-        Right (Left errs, _, _) -> mapM_ Text.IO.putStrLn errs >> pure False
-        Right (Right _, uiState, _) -> case Ui.eval uiState Simple.dumpState of
-            Left err -> Text.IO.putStrLn (pretty err) >> pure False
-            Right dump -> Pretty.pprint dump >> pure True
+    (_, _, blocks) <- either (errorIO . pretty) pure $ Ui.eval Ui.empty $ do
+        _ <- Ui.requireRight Text.unlines =<< JScore.integrate fname source
+        Simple.dumpState
+    blocks <- pure $ map simplify blocks
+    if prettyScore
+        then mapM_ Text.IO.putStrLn $ List.intercalate [""]
+            [ Simple.formatBlocks 16 (inferStepDur (map snd (snd block)))
+                [block]
+            | block <- blocks
+            ]
+        else Pretty.pprint blocks
+    pure True
+    where
+    simplify (idName, title, tracks, _skeleton) =
+        ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
+        , map simplifyTrack $ Maybe.catMaybes tracks
+        )
+    simplifyTrack (_, title, events) =
+        ( Text.strip $ Text.takeWhile (/='|') title
+        , events
+        )
 
--- TODO better dump format?
-
--- -- | Show results of integration from ghci.
--- _printIntegrate :: FilePath -> IO ()
--- _printIntegrate fname = do
---     source <- Text.IO.readFile fname
---     case convertSource fname source of
---         Left errors -> mapM_ Text.IO.putStrLn errors
---         Right (toplevel, blocks) -> do
---             mapM_ Text.IO.putStrLn $ List.intercalate [""] $ map ppBlock blocks
---             mapM_ Text.IO.putStrLn $ ppBlock toplevel
---     where
---     ppBlock (ConvertedBlock name tracks _) =
---         name <> ":" : concatMap ppTracks tracks
---     ppTracks (note, controls) = ppTrack note : map ppTrack controls
---     ppTrack (Convert.Track title events) = title <> ": "
---         <> Text.unwords (map ppEvent events)
---     ppEvent e = pretty (Event.start e)
---         <> (if Event.duration e == 0 then "" else "~" <> pretty (Event.end e))
---         <> (if Event.text e == "" then "" else "(" <> Event.text e <> ")")
+-- | Cell duration for a block: the smallest gap between event starts.  This
+-- assumes the starts are on a regular grid, which is true for integrated
+-- jscore, otherwise some events won't be shown.
+inferStepDur :: [[Simple.Event]] -> TrackTime
+inferStepDur tracks =
+    ScoreTime.fromDouble $ fromMaybe 1 $ Lists.minimum $ filter (>0.001) $
+    zipWith (-) (drop 1 starts) starts
+    where
+    starts = Lists.unique $ List.sort $
+        0 : [start | events <- tracks, (start, _, _) <- events]

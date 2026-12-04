@@ -22,7 +22,7 @@ test_convertSource = do
             \%irama = tanggung\n"
     let f = fmap fst . convertSource . (header <>)
     let events es =
-            [ (t, -0, "-- " <> Text.singleton e)
+            [ (t, -0, Text.singleton e)
             | (t, e) <- zip (Lists.range_ 1 1) es
             ]
     rightEqual (f
@@ -31,7 +31,7 @@ test_convertSource = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ (">", events "3231")
+        [ ("-- >", events "3231")
         , (">gb", [(0, 4, "gb-t-dll")])
         ]
     rightEqual (f
@@ -41,7 +41,7 @@ test_convertSource = do
         \]\n\
         \5321 dualolo\n"
         )
-        [ (">", events "32315321")
+        [ ("-- >", events "32315321")
         , (">gb", [(0, 4, "gb-t-dll"), (4, 4, "gb-t-dll")])
         ]
     leftLike (f
@@ -66,7 +66,7 @@ test_convertSource = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ (">", events "321152115311")
+        [ ("-- >", events "321152115311")
         , (">gb", [(0, 4, "gb-t-tm"), (4, 4, "gb-t-tm"), (8, 4, "gb-t-tm")])
         ]
     -- Same tracks get unified.
@@ -84,7 +84,7 @@ test_convertSource = do
         \    > 2222 | 2222\n\
         \]\n"
         )
-        [ (">", events "321152115311")
+        [ ("-- >", events "321152115311")
         , (">gb",
             [ (0, 4, "gb-t-tm-3211")
             , (4, 4, "gb-t-tm-3211")
@@ -105,7 +105,7 @@ test_convertSource = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ (">", events "111122221111")
+        [ ("-- >", events "111122221111")
         , (">gb",
             [ (0, 4, "gb-t-tm-1111")
             , (4, 4, "gb-t-tm-2222")
@@ -122,10 +122,10 @@ test_convertSource = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ (">", events "11111111")
+        [ ("-- >", events "11111111")
         , (">gb",
-            [ (0, 4, "gb-t-tm-1111-1")
-            , (4, 4, "gb-t-tm-1111-2")
+            [ (0, 4, "gb-t-tm-1111-a")
+            , (4, 4, "gb-t-tm-1111-b")
             ])
         ]
 
@@ -141,7 +141,7 @@ test_convertSource = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        [ (">", events "3231")
+        [ ("-- >", events "3231")
         , (">gb", [(0, 4, "gb-t-dll")])
         , (">gp", [(0, 4, "gp-t-seleh-1")])
         ]
@@ -188,7 +188,7 @@ test_convertSource_half_gatra = do
         \    > 6 | 6 | 6 | 6\n\
         \]\n"
         )
-        ( [ (">", [(1, -0, "-- 3"), (2, -0, "-- 2"), (4, -0, "-- 5")])
+        ( [ ("-- >", [(1, -0, "3"), (2, -0, "2"), (4, -0, "5")])
           , (">gp", [(0, 2, "gp-w-seleh-2"), (2, 2, "gp-w-seleh-5")])
           ]
         , [[block], [block]]

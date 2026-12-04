@@ -7803,7 +7803,21 @@ tscore:
         . format and reprint with names expanded out
           Also with optional transform, like pathet or scale transposition
         . load into db and make queries
+    integrate:
+      * kutuk-kuning on 2123 doesn't find an earlier exact match
+        . Problem is withIndex which wants to unique based on notes inside.
+        . Seems I should resolve lookups first, for each one with no notes,
+          find a match and copy its notes.
+        . This means comparing notes twice, but seems ok.
+        . How to lookup?
+      - same problem with index disambiguation:
+        Example/jscore/test-integrate-index-disambiguate.jscore
+      - Example/jscore/wilujeng-sharon.jscore
+        ? matches ..6. with 66.., is that on purpose?
+      - balungan event timing misaligned?
+      - allow an initial balungan score, to check against
     + document?
+      . but slop, need to clean up
     - what to do about context dependent cengkok?
       ie 6532 when coming from seleh 6 gb (tanggung transition) vs
       gelut from puthut ..33

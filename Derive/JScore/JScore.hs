@@ -191,9 +191,9 @@ blockGatraDuration = gatraDuration . T.blockGatra
 
 balunganTrack :: [(T.Time, T.Gatra T.Pitch)] -> Convert.Track
 balunganTrack gatras = Convert.Track
-    { trackTitle = ">"
+    { trackTitle = "-- >"
     , trackEvents =
-        [ Event.event (trackTime t) (-0) ("-- " <> Format.formatBalungan n)
+        [ Event.event (trackTime t) (-0) (Format.formatBalungan n)
         | (start, gatra) <- gatras
         , (t, n) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
         , hasPitch n
@@ -233,13 +233,18 @@ collectBalungan byInst =
 
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
-resolveBlocks blocks
-    | null errors = Right resolved
-    | otherwise = Left errors
+resolveBlocks blocks = do
+    blocks <- resolveEmptyBlocks $ normalizeNames blocks
+    blocks <- pure $ disambiguateNames blocks
+    let errs = checkEmptyNoMatch (map snd blocks)
+            ++ checkDuplicates (map snd blocks)
+    unless (null errs) $ Left errs
+    pure blocks
     where
-    resolved = disambiguateNames $ normalizeNames blocks
-    errors = checkEmptyNoMatch (map snd resolved)
-        ++ checkDuplicates (map snd resolved)
+    -- where
+    -- resolved = disambiguateNames $ normalizeNames blocks
+    -- errors = checkEmptyNoMatch (map snd resolved)
+    --     ++ checkDuplicates (map snd resolved)
 
 -- | Check for blocks given the same name but have different tracks.
 -- 'disambiguateNames' should have prevented this!
@@ -259,14 +264,31 @@ checkEmptyNoMatch :: [Block] -> [(Error, [T.Pos])]
 checkEmptyNoMatch blocks = mapMaybe check blocks
     where
     check block
-        | Set.member (T.blockNames block) names = Nothing
+        | Set.member (T.blockNames block) valid = Nothing
         | otherwise = Just
             ( "empty block " <> toName (T.blockNames block)
-                <> " has no matches"
+                <> " has no matches\n" <> "Known: "
+                    <> Text.unwords
+                        (map (Text.intercalate "-") others)
             , [T.blockPos block]
             )
-    names = Set.map (:[]) Check.specialNames <> Set.fromList
-        (map T.blockNames $ filter (not . null . T.blockTracks) blocks)
+    valid = specials <> Set.fromList others
+    others = map T.blockNames $ filter (not . null . T.blockTracks) blocks
+    specials = Set.map (:[]) Check.specialNames
+
+-- TODO this could be like Db.findClosest, except insist on exact matches only?
+-- Or is that what this already implements?
+resolveEmptyBlocks :: [(meta, Block)]
+    -> Either [(Error, [T.Pos])] [(meta, Block)]
+resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
+    where
+    resolve block | not (null block.blockTracks) = pure block
+    resolve block = case exact of
+        Nothing -> Left [("no match", [block.blockPos])]
+        Just other -> pure $ block { T.blockTracks = other.blockTracks }
+        where
+        exact = List.find (\b -> b.blockNames == block.blockNames) blocks
+    blocks = map snd metaBlocks
 
 normalizeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
 normalizeNames = map set
@@ -276,6 +298,8 @@ normalizeNames = map set
             (T.blockNames block)
         }
 
+-- | Block names must be unique and should be short.  Prefix instrument and
+-- irama, and abbreviate names.
 normalizeName :: Check.Meta -> T.Gatra T.Pitch -> [Text] -> [Text]
 normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
     | [name] <- names, name `Set.member` Check.specialNames = names
@@ -290,7 +314,7 @@ normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
     seleh = Text.singleton . T.pcChar <$> T.seleh gatra
 
 -- | If two blocks have the same name, it's ok if they have the same notes.
--- If they have different notes, then disambiguate with the gatra and then
+-- If they have different notes, then disambiguate with the balungan and then
 -- with an index number.
 disambiguateNames :: [(meta, Block)] -> [(meta, Block)]
 disambiguateNames blocks = map get $ zip [0..] blocks

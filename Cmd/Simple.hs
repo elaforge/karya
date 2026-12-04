@@ -7,10 +7,15 @@
     form, stashing converted simple blocks in the clipboard.
 -}
 module Cmd.Simple (module Cmd.Simple) where
+import qualified Data.List as List
 import qualified Data.Map as Map
+import qualified Data.Text as Text
 import qualified Data.Tree as Tree
 
+import qualified Util.Lists as Lists
 import qualified Util.Pretty as Pretty
+import qualified Util.Test.ApproxEq as ApproxEq
+import qualified Util.Texts as Texts
 import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Selection as Selection
@@ -145,6 +150,33 @@ dumpBlock blockId = do
             [(num track, num (Tree.rootLabel sub)) | sub <- subs]
             ++ toSkel subs
     num = Ui.trackTracknum
+
+-- | Format blocks horizontally.  Each track is a row of the track title
+-- followed by a cell for each multiple of the given duration, with the text of
+-- the event that starts there, or blank.  Events not on a multiple of the
+-- duration are omitted.
+formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [Event])])] -> [Text]
+formatBlocks width dur = List.intercalate [""] . map formatBlock
+    where
+    formatBlock (title, tracks) =
+        title : Texts.columns 1 (map formatTrack tracks)
+    formatTrack (title, events) = title : flattenEvents width dur
+        [(start, text) | (start, _, text) <- events]
+
+-- | Put each event at its index in multiples of dur, truncated to the width.
+-- An event with no text is "-", to tell it apart from no event.
+flattenEvents :: Int -> TrackTime -> [(Double, Text)] -> [Text]
+flattenEvents width dur = collect (Lists.range_ 0 (ScoreTime.toDouble dur))
+    where
+    collect (t:ts) events@((start, text) : es)
+        | ApproxEq.eq 0.001 t start = cell text : collect ts es
+        | t < start = "" : collect ts events
+        | otherwise = collect (t:ts) es
+    collect _ [] = []
+    collect [] _ = []
+    cell text
+        | Text.null text = "-"
+        | otherwise = Text.take width text
 
 loadBlock :: Cmd.M m => Block -> m Ui.State
 loadBlock block = Ui.execRethrow "convert block" Ui.empty $
