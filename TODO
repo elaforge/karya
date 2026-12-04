@@ -7810,11 +7810,11 @@ tscore:
           find a match and copy its notes.
         . This means comparing notes twice, but seems ok.
         . How to lookup?
-      - same problem with index disambiguation:
+      * same problem with index disambiguation:
         Example/jscore/test-integrate-index-disambiguate.jscore
       - Example/jscore/wilujeng-sharon.jscore
         ? matches ..6. with 66.., is that on purpose?
-      - balungan event timing misaligned?
+      / balungan event timing misaligned?  No just -0.
       - allow an initial balungan score, to check against
     + document?
       . but slop, need to clean up

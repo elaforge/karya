@@ -140,13 +140,20 @@ convertSource fname code = do
     unless (null errors) $ Left $ map (T.showError fname code) errors
     blocks <- first (map mkError) $ resolveBlocks blocks
     toplevel <- first ((:[]) . mkError) $ generateToplevel blocks
-    pure (toplevel, map convertBlock blocks)
+    pure (toplevel, map convertBlock (uniqueNames blocks))
     where
     mkError (msg, []) = T.showError fname code $ T.Error Nothing msg
     -- Yes this will format weird, and ParseM does support multiple positions,
     -- but not worth it right now.  Why do I have multiple positions?
     mkError (msg, p:ps) = T.showErrors fname code $
         T.Error (Just p) msg : [T.Error (Just p) "" | p <- ps]
+
+-- | Blocks to integrate.  'disambiguateNames' gives blocks with the same name
+-- the same notes, so only the first is needed.  Blocks with no notes are
+-- 'Check.specialNames', which aren't integrated.
+uniqueNames :: [(meta, Block)] -> [(meta, Block)]
+uniqueNames = Lists.uniqueOn (T.blockNames . snd)
+    . filter (not . null . T.blockTracks . snd)
 
 generateToplevel :: [(Check.Meta, Block)]
     -> Either (Error, [T.Pos]) ConvertedBlock
@@ -235,41 +242,24 @@ resolveBlocks :: [(Check.Meta, Block)]
 resolveBlocks blocks = do
     blocks <- resolveEmptyBlocks $ normalizeNames blocks
     blocks <- pure $ disambiguateNames blocks
-    let errs = checkEmptyNoMatch (map snd blocks)
-            ++ checkDuplicates (map snd blocks)
+    let errs = checkDuplicates (map snd blocks)
     unless (null errs) $ Left errs
     pure blocks
-    where
 
 -- | Check for blocks given the same name but have different tracks.
--- 'disambiguateNames' should have prevented this!
+-- 'disambiguateNames' should have prevented this, unless a disambiguated name
+-- collides with another one.
 checkDuplicates :: [Block] -> [(Error, [T.Pos])]
 checkDuplicates blocks =
     map make $ filter ((>1) . length . snd) $ Map.toList byName
     where
-    byName = Maps.multimap $ Lists.keyOn T.blockNames $
-        filter (not . null . T.blockTracks) blocks
+    byName = Lists.uniqueOn T.blockTracks <$>
+        Maps.multimap (Lists.keyOn T.blockNames blocks)
     make (name, blocks) =
         ( "multiple differing blocks with name " <> toName name
             <> ":\n" <> Text.unlines (map (pretty . T.blockTracks) blocks)
         , map T.blockPos blocks
         )
-
-checkEmptyNoMatch :: [Block] -> [(Error, [T.Pos])]
-checkEmptyNoMatch blocks = mapMaybe check blocks
-    where
-    check block
-        | Set.member (T.blockNames block) valid = Nothing
-        | otherwise = Just
-            ( "empty block " <> toName (T.blockNames block)
-                <> " has no matches\n" <> "Known: "
-                    <> Text.unwords
-                        (map (Text.intercalate "-") others)
-            , [T.blockPos block]
-            )
-    valid = specials <> Set.fromList others
-    others = map T.blockNames $ filter (not . null . T.blockTracks) blocks
-    specials = Set.map (:[]) Check.specialNames
 
 -- TODO this could be like Db.findClosest, except insist on exact matches only?
 -- Or is that what this already implements?
@@ -277,9 +267,16 @@ resolveEmptyBlocks :: [(meta, Block)]
     -> Either [(Error, [T.Pos])] [(meta, Block)]
 resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
     where
-    resolve block | not (null block.blockTracks) = pure block
+    resolve block
+        | not (null block.blockTracks) = pure block
+        | [name] <- block.blockNames, name `Set.member` Check.specialNames =
+            pure block
     resolve block = case exact of
-        Nothing -> Left [("no match", [block.blockPos])]
+        Nothing -> Left
+            [ ("empty block " <> toName block.blockNames <> " has no matches"
+              , [block.blockPos]
+              )
+            ]
         Just other -> pure $ block { T.blockTracks = other.blockTracks }
         where
         exact = List.find
@@ -315,8 +312,8 @@ normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
     with an index number.
 
     Blocks with identical notes are grouped first, and each group gets one
-    name, so they always wind up with the same name.  All but the first of
-    each group are stripped of their notes, so they call the same block.
+    name, so they always wind up with the same name, and refer to the same
+    block.  See 'definitions'.
 -}
 disambiguateNames :: [(meta, Block)] -> [(meta, Block)]
 disambiguateNames blocks = zipWith get [0..] blocks
@@ -330,12 +327,11 @@ disambiguateNames blocks = zipWith get [0..] blocks
         -- Empty blocks have been resolved, or are 'Check.specialNames'.
         filter (not . null . T.blockTracks . snd) $
         zip [0 :: Int ..] (map snd blocks)
-    disambiguate named = concatMap commonize $ case groups of
+    disambiguate named = concat $ case groups of
         [_] -> map NonEmpty.toList groups
         _ -> zipWith (\s -> map (second (append s)) . NonEmpty.toList)
             (suffixes groups) groups
         where groups = Lists.groupStable (T.blockTracks . snd) named
-    commonize = Lists.mapTail (second strip)
     -- Suffix with the balungan, and if that's not unique, also an index.
     suffixes groups = snd $ List.mapAccumL next Map.empty gatras
         where
@@ -347,7 +343,6 @@ disambiguateNames blocks = zipWith get [0..] blocks
             )
             where n = Map.findWithDefault 0 g seen + 1
     append suffix block = block { T.blockNames = T.blockNames block ++ suffix }
-    strip block = block { T.blockTracks = [] }
     indexSuffix n = Text.singleton $ toEnum $ fromEnum 'a' + n - 1
 
 simpleGatra :: T.Gatra T.Pitch -> Text

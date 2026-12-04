@@ -102,13 +102,13 @@ metaBias meta = instrumentBias (mInstrument meta) (mIrama meta)
 type Event = (T.Time, T.Note T.Pitch T.Time)
 
 forIntegrate :: T.ParsedScore -> CheckM [(Meta, T.Block T.Pitch [[Event]])]
-forIntegrate score = mapMaybeM block (collectMetas score)
+forIntegrate score = mapMaybeM checkBlock (collectMetas score)
     where
-    block (_, Left _) = pure Nothing
-    block (pos, Right (Left err, _)) = do
+    checkBlock (_, Left _) = pure Nothing
+    checkBlock (pos, Right (Left err, _)) = do
         warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    block (_, Right (Right meta, block)) = do
+    checkBlock (_, Right (Right meta, block)) = do
         hands <- unwrapTracks (parsedTracks block)
         tracks <- mapM (resolveTokens meta (metaBias meta)) hands
         blockGatra <- resolveGatra meta block
