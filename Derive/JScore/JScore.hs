@@ -51,6 +51,7 @@ import qualified Data.Text.IO as Text.IO
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Maps as Maps
+import qualified Util.Num as Num
 
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Cmd.Integrate.Manual as Manual
@@ -168,11 +169,20 @@ generateToplevel blocks = do
             (Lists.last gatras)
         }
     where
-    byInst = map (second (place . map snd)) $
+    byInst = map (second place) grouped
+    grouped = map (second (map snd)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) blocks
     -- Each instrument's blocks follow each other, but a half gatra is half
-    -- as long.
-    place blocks = zip (scanl (+) 0 (map blockGatraDuration blocks)) blocks
+    -- as long.  A buko is optional, so instruments without one start after
+    -- the longest buko.
+    place blocks = zip (scanl (+) (start - bukoDur blocks)
+        (map blockGatraDuration blocks)) blocks
+    start = maximum (0 : map (bukoDur . snd) grouped)
+    bukoDur = Num.sum . map blockGatraDuration
+        . takeWhile (isBuko . (.blockNames))
+    -- Names have been through 'encodeName', so they have an instrument and
+    -- irama prefix, and maybe an inferred chord suffix.
+    isBuko = any (`elem` ["buko", "buka"])
     instTrack inst timed = Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =

@@ -163,6 +163,26 @@ test_convertSource = do
         \]\n"
         )
         "*inconsistent gatra:\n3231 5231*"
+    -- A buko is optional, other instruments start after it.
+    rightEqual (f
+        ".... buko [\n\
+        \    > 5555 | 5555\n\
+        \    > 1111 | 1111\n\
+        \]\n\
+        \3231 dualolo [\n\
+        \    > 5653 | .6.56 1\n\
+        \    > .12_ | 6 2 321\n\
+        \]\n\
+        \%instrument = gender-panerus\n\
+        \3231 [\n\
+        \    > '161..616 | ..616.61\n\
+        \    >  ...35... | 35...5..\n\
+        \]\n"
+        )
+        [ ("-- >", [(t + 4, d, e) | (t, d, e) <- events "3231"])
+        , (">gb", [(0, 4, "gb-t-buko-kp-1"), (4, 4, "gb-t-dll-gb-1")])
+        , (">gp", [(4, 4, "gp-t-seleh-1")])
+        ]
 
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)

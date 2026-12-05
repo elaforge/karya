@@ -7761,7 +7761,7 @@ tscore:
       . Empty blocks can only ever have chord-seleh manually.
       . So always encode with it, it makes it more unique.
         But when searching, search without chord-seleh.
-    - shouldn't need to line up buko gatras
+    * shouldn't need to line up buko gatras
     integrate:
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?
