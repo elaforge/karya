@@ -44,97 +44,6 @@ test_convertSource = do
         [ ("-- >", events "32315321")
         , (">gb", [(0, 4, "gb-t-dll-kp-1"), (4, 4, "gb-t-dll-kp-1")])
         ]
-    leftLike (f
-        "3231 dualolo [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5321 tumurun\n"
-        )
-        "empty block gb-t-tm has no matches"
-    rightEqual (f
-        "3211 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5211 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5311 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n"
-        )
-        [ ("-- >", events "321152115311")
-        , (">gb",
-            [ (0, 4, "gb-t-tm-kp-1")
-            , (4, 4, "gb-t-tm-kp-1")
-            , (8, 4, "gb-t-tm-kp-1")
-            ])
-        ]
-    -- Same tracks get unified, and different final chords don't need
-    -- disambiguation.
-    rightEqual (f
-        "3211 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5211 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5311 tumurun [\n\
-        \    > 6666 | 6666\n\
-        \    > 2222 | 2222\n\
-        \]\n"
-        )
-        [ ("-- >", events "321152115311")
-        , (">gb",
-            [ (0, 4, "gb-t-tm-kp-1")
-            , (4, 4, "gb-t-tm-kp-1")
-            , (8, 4, "gb-t-tm-kp-2")
-            ])
-        ]
-    rightEqual (f
-        "1111 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \2222 tumurun [\n\
-        \    > 6666 | 6666\n\
-        \    > 2222 | 2222\n\
-        \]\n\
-        \1111 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n"
-        )
-        [ ("-- >", events "111122221111")
-        , (">gb",
-            [ (0, 4, "gb-t-tm-kp-1")
-            , (4, 4, "gb-t-tm-kp-2")
-            , (8, 4, "gb-t-tm-kp-1")
-            ])
-        ]
-    -- Same name, chord, and gatra, but different tracks, needs an index.
-    rightEqual (f
-        "1111 tumurun [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \1111 tumurun [\n\
-        \    > 5555 | 5355\n\
-        \    > 1111 | 1111\n\
-        \]\n"
-        )
-        [ ("-- >", events "11111111")
-        , (">gb",
-            [ (0, 4, "gb-t-tm-kp-1-1111-a")
-            , (4, 4, "gb-t-tm-kp-1-1111-b")
-            ])
-        ]
-
     -- Different instruments.
     rightEqual (f
         "3231 dualolo [\n\
@@ -183,6 +92,81 @@ test_convertSource = do
         , (">gb", [(0, 4, "gb-t-buko-kp-1"), (4, 4, "gb-t-dll-gb-1")])
         , (">gp", [(4, 4, "gp-t-seleh-1")])
         ]
+
+test_resolveEmpty :: Test
+test_resolveEmpty = do
+    let header =
+            "%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n\
+            \%irama = tanggung\n"
+    let f = fmap (extract . fst) . convertSource . (header <>)
+            . makeLines
+        extract = map (map (\(_, _, e) -> e) . snd) . drop 1
+    leftLike (f
+        [ ("3231", "dualolo", Just (5, 1))
+        , ("5321", "tumurun", Nothing)
+        ])
+        "gb-t-tm: no matches"
+
+test_encodeNames :: Test
+test_encodeNames = do
+    let header =
+            "%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n\
+            \%irama = tanggung\n"
+    let f = fmap (extract . fst) . convertSource . (header <>)
+        extract = map (map (\(_, _, e) -> e) . snd) . drop 1
+    rightEqual (f $ makeLines
+        [ ("3211", "tumurun", Just (5, 1))
+        , ("5211", "tumurun", Just (5, 1))
+        , ("5311", "tumurun", Just (5, 1))
+        ])
+        [[ "gb-t-tm-kp-1"
+        , "gb-t-tm-kp-1"
+        , "gb-t-tm-kp-1"
+        ]]
+    -- Same tracks get unified, and different final chords don't need
+    -- disambiguation.
+    rightEqual (f $ makeLines
+        [ ("3211", "tumurun", Just (5, 1))
+        , ("5211", "tumurun", Just (5, 1))
+        , ("5311", "tumurun", Just (6, 2))
+        ])
+        [[ "gb-t-tm-kp-1"
+        , "gb-t-tm-kp-1"
+        , "gb-t-tm-kp-2"
+        ]]
+    rightEqual (f $ makeLines
+        [ ("1111", "tumurun", Just (5, 1))
+        , ("2222", "tumurun", Just (6, 2))
+        , ("1111", "tumurun", Just (5, 1))
+        ])
+        [[ "gb-t-tm-kp-1"
+        , "gb-t-tm-kp-2"
+        , "gb-t-tm-kp-1"
+        ]]
+    -- Same name, chord, and gatra, but different tracks, needs an index.
+    rightEqual (f $ makeLines [("1111", "tumurun", Just (5, 1))]
+        <> "\n 1111 tumurun [ > 3555 | 5555 > 1111 | 1111 ]"
+        )
+        [[ "gb-t-tm-kp-1-1111-a"
+        , "gb-t-tm-kp-1-1111-b"
+        ]]
+
+makeLine :: (Text, Text, Maybe (Int, Int)) -> Text
+makeLine (balungan, name, mbPitches) = Text.unwords $
+    balungan : name : case mbPitches of
+        Nothing -> []
+        Just (p1, p2) ->
+            [ "["
+            , ">", pitches p1, "|", pitches p1
+            , ">", pitches p2, "|", pitches p2
+            , "]"
+            ]
+    where pitches = mconcat . replicate 4 . showt
+
+makeLines :: [(Text, Text, Maybe (Int, Int))] -> Text
+makeLines = Text.unlines . map makeLine
 
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)

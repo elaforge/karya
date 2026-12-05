@@ -283,34 +283,37 @@ resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
         | [name] <- block.blockNames, name `Set.member` Check.specialNames =
             pure block
     resolve block = case find block.blockNames candidateNames of
-        Left err -> Left [(err, [block.blockPos])]
-        Right Nothing -> Left
-            [ ("empty block " <> toName block.blockNames <> " has no matches."
-                <> "\nCandidates: " <> Text.unwords close
-              , [block.blockPos]
-              )
-            ]
-        Right (Just other) -> pure $ block
+        [] -> Left $ (:[])
+            ( prefix <> "no matches, candidates: " <> Text.unwords close
+            , [block.blockPos]
+            )
+        [(_, other)] -> pure $ block
             { T.blockTracks = other.blockTracks
             , T.blockNames = other.blockNames
             }
+        nameBlocks -> Left $ (:[])
+            ( prefix <> "multiple candidates: "
+                <> Text.unwords (map (toName . fst) nameBlocks)
+            , block.blockPos : map ((.blockPos) . snd) nameBlocks
+            )
         where
         close = Lists.unique $ map toName $ samePrefix block.blockNames $
             map (.blockNames) candidates
+        prefix = toName block.blockNames <> ": "
     candidateNames = Lists.keyOn (.blockNames) candidates
     candidates = filter (not . null . (.blockTracks)) blocks
     blocks = map snd metaBlocks
 
 -- | Search for matching block names.  First by exact match, and then
--- try without pitch, and then without chord.  If more than one name matches
--- at the first stage that has matches, it's ambiguous.
-find :: [T.Name] -> [([T.Name], block)] -> Either Error (Maybe block)
+-- try without pitch, and then without chord.
+--
+-- TODO search by seleh from balungan.  Rather than encoding in the name,
+-- collect into meta, then use that to match and to encode.
+-- Later this should also do the DB thing and depend on irama also.
+find :: [T.Name] -> [([T.Name], block)] -> [([T.Name], block)]
 find names candidates = case filter (not . null) (map matching stages) of
-    [] -> Right Nothing
-    matches : _ -> case Lists.uniqueOn fst matches of
-        [(_, block)] -> Right (Just block)
-        ambiguous -> Left $ "ambiguous block " <> toName names <> ": "
-            <> Text.unwords (map (toName . fst) ambiguous)
+    [] -> []
+    matches : _ -> Lists.uniqueOn fst matches
     where
     matching key = filter ((== Just names) . key . fst) candidates
     stages =
