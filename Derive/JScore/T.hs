@@ -173,13 +173,15 @@ data Block pitch tracks = Block
     { blockGatra :: Gatra pitch
     -- | Usually zero or one name, possibly with a modifier such as gede or
     -- cilik.
-    , blockNames :: [Text]
+    , blockNames :: [Name]
     -- | The final chord, inferred from the tracks.  The Pitch is the lower
     -- note.
     , blockInferred :: Maybe (Chord, Pitch)
     , blockTracks :: tracks
     , blockPos :: Pos
     } deriving (Eq, Show, Functor)
+
+type Name = Text
 
 data Chord = Kempyung | Gembyang
     deriving (Eq, Show)

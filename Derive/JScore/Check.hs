@@ -24,7 +24,9 @@ module Derive.JScore.Check (
     , Block
     , forFormat
 #ifdef TESTING
+    , checkTokens
     , inferOctave
+    , metaBias
     , resolveTokens
     , stretchEvent
 #endif
@@ -102,33 +104,57 @@ metaBias meta = instrumentBias (mInstrument meta) (mIrama meta)
 type Event = (T.Time, T.Note T.Pitch T.Time)
 
 forIntegrate :: T.ParsedScore -> CheckM [(Meta, T.Block T.Pitch [[Event]])]
-forIntegrate score = mapMaybeM checkBlock (collectMetas score)
+forIntegrate score = mapMaybeM forBlock (collectMetas score)
     where
-    checkBlock (_, Left _) = pure Nothing
-    checkBlock (pos, Right (Left err, _)) = do
+    forBlock (_, Left _) = pure Nothing
+    forBlock (pos, Right (Left err, _)) = do
         warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    checkBlock (_, Right (Right meta, block)) = do
-        hands <- unwrapTracks (parsedTracks block)
-        checkNotes meta (map resolvePitch hands)
-        tracks <- mapM (resolveTokens meta (metaBias meta)) hands
-        blockGatra <- resolveGatra meta block
-        pure $ Just (meta, block { T.blockGatra, T.blockTracks = tracks })
+    forBlock (pos, Right (Right meta, block)) = do
+        block <- checkBlock pos meta block
+        let blockTracks = resolveTokens meta block.blockTracks
+        pure $ Just (meta, block { T.blockTracks })
 
-parsedTracks :: T.ParsedBlock -> [T.Track T.ParsedToken]
-parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
+checkBlock :: T.Pos -> Meta -> T.ParsedBlock -> CheckM Block
+checkBlock pos meta block = do
+    blockTracks <- checkTracks (metaBias meta)
+        =<< unwrapTracks (parsedTracks block)
+    blockGatra <- resolveGatra meta block
+    checkRange meta.mInstrument blockTracks
+    checkPitch meta.mInstrument meta.mLaras blockTracks
+    normalizeName meta pos $ block { T.blockGatra, T.blockTracks }
+    where
+    parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
-resolveTokens :: Meta -> Bias -> [T.ParsedToken] -> CheckM [Event]
-resolveTokens meta@(Meta { mInstrument }) bias =
-    fmap (adjust . resolveDurations bias) . normalizeBarlines bias
-        . resolvePitch
+checkTracks :: Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
+checkTracks bias = \case
+    [rights, lefts] -> do
+        lefts <- checkTokens bias lefts
+        rights <- checkTokens bias rights
+        (lefts, rights) <- normalizeHands bias lefts rights
+        checkHands lefts rights
+        pure [rights, lefts]
+    -- TODO error for two handed instruments?
+    tracks -> mapM (checkTokens bias) tracks
+
+-- | Resolve tokens down to a middle level where durations are still implicit.
+-- This is so I can format it as a high level score.  The final step is done by
+-- 'resolveTokens' to lower level absolute durations.
+checkTokens :: Bias -> [T.ParsedToken]
+    -> CheckM [T.Token T.Pos (T.Note T.Pitch ()) T.Rest]
+checkTokens bias = normalizeBarlines bias . resolvePitch
+
+-- | Resolve notes down to absolute pitches and durations.
+resolveTokens :: Meta -> [[T.Token pos (T.Note T.Pitch dur) T.Rest]]
+    -> [[Event]]
+resolveTokens meta = fmap (adjust . resolveDurations (metaBias meta))
     where
     adjust = map (second addOct . stretchEvent stretch)
     addOct n = n { T.notePitch = T.addOct oct (T.notePitch n) }
     -- 1 bar is normalized to 1t.  gatraBars is how many of them per gatra.
     -- Then *4 so 1 gatra is 4t, and a half gatra is 2t.
     stretch = 4 * recip (fromIntegral (gatraBars meta))
-    oct = instrumentOctave mInstrument
+    oct = instrumentOctave meta.mInstrument
 
 stretchEvent :: T.Time -> Event -> Event
 stretchEvent stretch (start, note) =
@@ -229,26 +255,16 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 -- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
 -- 'Derive.JScore.Db' use them.
 forFormat :: T.ParsedScore -> CheckM (T.Score Block)
-forFormat = fmap T.Score . mapMaybeM block . collectMetas
+forFormat = fmap T.Score . mapMaybeM forBlock . collectMetas
     where
-    -- TODO same loop as forIntegrate
-    block (pos, Left meta) =
-        pure $ Just (pos, T.ToplevelMeta meta)
-    block (pos, (Right (Left err, _))) = do
+    -- Similar to forIntegrate, except retain ToplevelMeta.
+    forBlock (pos, Left meta) = pure $ Just (pos, T.ToplevelMeta meta)
+    forBlock (pos, (Right (Left err, _))) = do
         warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    block (pos, (Right (Right meta, block))) = do
-        block <- formatBlock meta block
-        block <- normalizeName meta pos block
-        checkNotes meta (T.blockTracks block)
-        pure  $ Just (pos, T.BlockDefinition block)
-
-formatBlock :: Meta -> T.ParsedBlock -> CheckM Block
-formatBlock meta block = do
-    blockTracks <- formatTracks (metaBias meta)
-        =<< unwrapTracks (parsedTracks block)
-    blockGatra <- resolveGatra meta block
-    pure $ block { T.blockGatra, T.blockTracks }
+    forBlock (pos, (Right (Right meta, block))) = do
+        block <- checkBlock pos meta block
+        pure $ Just (pos, T.BlockDefinition block)
 
 -- | Resolve pitches, and make it a 'T.Gatra2' if it's a 'halfGatra'.
 resolveGatra :: Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
@@ -264,22 +280,6 @@ resolveGatra meta block
     gatra = resolveGatraPitch (T.blockGatra block)
     isRest (T.Balungan Nothing Nothing) = True
     isRest _ = False
-
-formatTracks :: Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
-formatTracks bias = \case
-    [rights, lefts] -> do
-        lefts <- formatTokens bias lefts
-        rights <- formatTokens bias rights
-        (lefts, rights) <- normalizeHands bias lefts rights
-        checkHands lefts rights
-        pure [rights, lefts]
-    -- TODO error for two handed instruments?
-    tracks -> mapM (formatTokens bias) tracks
-
-formatTokens :: Bias -> [T.ParsedToken]
-    -> CheckM [T.Token T.Pos (T.Note T.Pitch ()) T.Rest]
-formatTokens bias = normalizeBarlines bias . resolvePitch
-    -- This doesn't do 'resolveDurations', because I want the original rests.
 
 -- | We only have max 2 hands, so >2 tracks are the hands wrapped onto more
 -- lines.  Unwrap them into a single line per hand.  The barlines of each
@@ -327,24 +327,22 @@ normalizeName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
 normalizeName meta pos block = do
-    names <- case T.blockNames block of
-        [] -> pure ["seleh"]
+    blockNames <- case T.blockNames block of
+        [] -> pure []
         name : names -> case Map.lookup name fromAbbr of
             Just name -> pure $ name : names
             Nothing -> do
                 unless (isValidName name) $
                     warn pos $ "unknown name: " <> name
                 pure $ name : names
-    pure $ block { T.blockNames = names, T.blockInferred = inferred }
+    pure $ block { T.blockNames, T.blockInferred }
     where
-    inferred
+    blockInferred
         | meta.mInstrument == T.GenderBarung =
             inferChord meta.mLaras (T.blockTracks block)
         | otherwise = Nothing
     fromAbbr = Map.fromList
-        [ (abbr, name)
-        | (name, Just abbr) <- Map.toList standardNames
-        ]
+        [(abbr, name) | (name, Just abbr) <- Map.toList standardNames]
 
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> Maybe (T.Chord, T.Pitch)
@@ -376,7 +374,7 @@ isValidName name =
     names = Map.keysSet standardNames <> specialNames
     (pre, post) = Text.breakOnEnd "-" name
 
-standardNames :: Map Text (Maybe Text)
+standardNames :: Map T.Name (Maybe T.Name)
 standardNames = Map.fromList $ map (second Just)
     [ ("ayu-kuning", "ak")
 
@@ -410,7 +408,7 @@ standardNames = Map.fromList $ map (second Just)
 
 -- | Let these remain undefined.
 -- TODO mbalung could copy from balungan, missing could omit the event.
-specialNames :: Set Text
+specialNames :: Set T.Name
 specialNames = Set.fromList ["mbalung", "missing"]
 
 -- * resolvePitch
@@ -653,12 +651,6 @@ has4 = \case
 
 has7 :: T.Laras -> Bool
 has7 = (== T.PelogBarang)
-
--- | Checks that depend on the instrument and laras.
-checkNotes :: Meta -> [[T.Token T.Pos (T.Note T.Pitch dur) rest]] -> CheckM ()
-checkNotes meta tracks = do
-    checkRange meta.mInstrument tracks
-    checkPitch meta.mInstrument meta.mLaras tracks
 
 checkRange :: T.Instrument -> [[T.Token T.Pos (T.Note T.Pitch dur) rest]]
     -> CheckM ()

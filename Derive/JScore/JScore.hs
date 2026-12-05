@@ -240,7 +240,7 @@ collectBalungan byInst =
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
 resolveBlocks blocks = do
-    blocks <- resolveEmptyBlocks $ normalizeNames blocks
+    blocks <- resolveEmptyBlocks $ encodeNames blocks
     blocks <- pure $ disambiguateNames blocks
     let errs = checkDuplicates (map snd blocks)
     unless (null errs) $ Left errs
@@ -284,18 +284,18 @@ resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
             blocks
     blocks = map snd metaBlocks
 
-normalizeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
-normalizeNames = map set
+encodeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
+encodeNames = map set
     where
     set (meta, block) = (meta,) $ block
-        { T.blockNames = normalizeName meta (T.blockGatra block)
+        { T.blockNames = encodeName meta (T.blockGatra block)
             (T.blockNames block)
         }
 
 -- | Block names must be unique and should be short.  Prefix instrument and
 -- irama, and abbreviate names.
-normalizeName :: Check.Meta -> T.Gatra T.Pitch -> [Text] -> [Text]
-normalizeName (Check.Meta { mIrama, mInstrument }) gatra names
+encodeName :: Check.Meta -> T.Gatra T.Pitch -> [Text] -> [Text]
+encodeName (Check.Meta { mIrama, mInstrument }) gatra names
     | [name] <- names, name `Set.member` Check.specialNames = names
     | otherwise = prefix ++ case names of
         [] | Just c <- seleh -> ["seleh", c]

@@ -107,7 +107,7 @@ test_infer_octave = do
 
 test_resolve_pitch :: Test
 test_resolve_pitch = do
-    let f = fmap (map extract) . resolveTokens Check.BiasStart
+    let f = fmap (map extract) . resolveTokens T.Dadi
         extract = T.notePitch . snd
     rightEqual (f "1471")
         [Pitch 3 P1, Pitch 3 P4, Pitch 3 P7, Pitch 4 P1]
@@ -116,7 +116,7 @@ test_resolve_pitch = do
 
 test_resolve_duration_bias_start :: Test
 test_resolve_duration_bias_start = do
-    let f = fmap (map extract) . resolveTokens Check.BiasStart
+    let f = fmap (map extract) . resolveTokens T.Dadi
         extract (t, n) = (t, T.noteDuration n)
     -- With < 8 slots, every slot is a beat, so it's the same as BiasEnd.
     rightEqual (f "1234") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
@@ -133,7 +133,7 @@ test_resolve_duration_bias_start = do
 
 test_resolve_duration_bias_end :: Test
 test_resolve_duration_bias_end = do
-    let f = fmap (map extract) . resolveTokens Check.BiasEnd
+    let f = fmap (map extract) . resolveTokens T.Wiled
         extract (t, n) = (t, T.noteDuration n)
     rightEqual (f "1234") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
     rightEqual (f ".1.2.3.4") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
@@ -147,7 +147,7 @@ test_resolve_duration_bias_end = do
 
 test_infer_rests :: Test
 test_infer_rests = do
-    let f bias = fmap (map extract) . resolveTokens bias
+    let f irama = fmap (map extract) . resolveTokens irama
         extract (t, n) = (t * 8, T.noteDuration n * 8)
     {-
         Beats are on 2 4 6 8.  BiasStart puts beats on the even slots:
@@ -164,26 +164,26 @@ test_infer_rests = do
             [ (2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 1)
             , (10, 2), (12, 2), (14, 2), (16, 0)
             ]
-    rightEqual (f Check.BiasStart "2 126 56 | 3 5 3 5") expected
-    rightEqual (f Check.BiasStart "2. 12 6. 56 | 3 5 3 5") expected
-    rightEqual (f Check.BiasEnd   ".2 .1 26 .5 | 63.5.3.5") expected
-    rightEqual (f Check.BiasEnd   "2 126 5 | 63 5 3 5") expected
+    rightEqual (f T.Dadi "2 126 56 | 3 5 3 5") expected
+    rightEqual (f T.Dadi "2. 12 6. 56 | 3 5 3 5") expected
+    rightEqual (f T.Wiled ".2 .1 26 .5 | 63.5.3.5") expected
+    rightEqual (f T.Wiled "2 126 5 | 63 5 3 5") expected
 
     -- Inferred rests go after odd groups for BiasStart.
     -- BiasStart beats are 1 2 5 5, and the 6 is past the end of the bar.
-    rightEqual (f Check.BiasStart "1 235 56")
+    rightEqual (f T.Dadi "1 235 56")
         [(2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 0)]
-    equal (f Check.BiasStart "1 235 56") (f Check.BiasStart "1.235.56")
+    equal (f T.Dadi "1 235 56") (f T.Dadi "1.235.56")
     -- And before them for BiasEnd, so the format output parses back.
-    equal (f Check.BiasEnd " .21612.") (f Check.BiasEnd "..21612.")
-    equal (f Check.BiasEnd "6. 53.3.") (f Check.BiasEnd "6..53.3.")
-    equal (f Check.BiasEnd "1 235 56") (f Check.BiasEnd ".1.23556")
+    equal (f T.Wiled " .21612.") (f T.Wiled "..21612.")
+    equal (f T.Wiled "6. 53.3.") (f T.Wiled "6..53.3.")
+    equal (f T.Wiled "1 235 56") (f T.Wiled ".1.23556")
 
     -- This is .235, even though it looks misleading.
     -- The problem is rests are only inferred when it's not already a power of
     -- 2.
-    rightEqual (const () <$> f Check.BiasStart ". 235") ()
-    rightEqual (const () <$> f Check.BiasStart "12345 6") ()
+    rightEqual (const () <$> f T.Dadi ". 235") ()
+    rightEqual (const () <$> f T.Dadi "12345 6") ()
 
 err :: Int -> Text -> T.Error
 err pos = T.err (T.Pos pos)
@@ -192,17 +192,18 @@ parseTokens :: Text -> [T.ParsedToken]
 parseTokens = Testing.expectRight . fmap T.trackTokens
     . Parse.parseText . ("> "<>)
 
-resolveTokens :: Check.Bias -> Text
+-- | Gender barung is BiasStart in Dadi and BiasEnd in Wiled.  Both are
+-- written 4 bars / gatra, so this gets back to 1 gatra = 1t.
+resolveTokens :: T.Irama -> Text
     -> Either [T.Error] [(T.Time, T.Note Pitch T.Time)]
-resolveTokens bias source
-    | null errs = Right lines
+resolveTokens mIrama source
+    | null errs = Right $ concat $ Check.resolveTokens meta [tokens]
     | otherwise = Left errs
     where
-    (lines, errs) = Logger.runId $ Check.resolveTokens meta bias $
-        parseTokens source
+    (tokens, errs) = Logger.runId $
+        Check.checkTokens (Check.metaBias meta) (parseTokens source)
     meta = Check.Meta
         { mLaras = T.SlendroManyura
-        -- Dadi is written 4 bars / gatra, so this gets back to 1 gatra = 1t
-        , mIrama = T.Dadi
+        , mIrama
         , mInstrument = T.GenderBarung
         }
