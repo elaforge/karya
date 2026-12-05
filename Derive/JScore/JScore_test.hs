@@ -32,7 +32,7 @@ test_convertSource = do
         \]\n"
         )
         [ ("-- >", events "3231")
-        , (">gb", [(0, 4, "gb-t-dll")])
+        , (">gb", [(0, 4, "gb-t-dll-kp-1")])
         ]
     rightEqual (f
         "3231 dualolo [\n\
@@ -42,7 +42,7 @@ test_convertSource = do
         \5321 dualolo\n"
         )
         [ ("-- >", events "32315321")
-        , (">gb", [(0, 4, "gb-t-dll"), (4, 4, "gb-t-dll")])
+        , (">gb", [(0, 4, "gb-t-dll-kp-1"), (4, 4, "gb-t-dll-kp-1")])
         ]
     leftLike (f
         "3231 dualolo [\n\
@@ -67,9 +67,14 @@ test_convertSource = do
         \]\n"
         )
         [ ("-- >", events "321152115311")
-        , (">gb", [(0, 4, "gb-t-tm"), (4, 4, "gb-t-tm"), (8, 4, "gb-t-tm")])
+        , (">gb",
+            [ (0, 4, "gb-t-tm-kp-1")
+            , (4, 4, "gb-t-tm-kp-1")
+            , (8, 4, "gb-t-tm-kp-1")
+            ])
         ]
-    -- Same tracks get unified.
+    -- Same tracks get unified, and different final chords don't need
+    -- disambiguation.
     rightEqual (f
         "3211 tumurun [\n\
         \    > 5555 | 5555\n\
@@ -86,9 +91,9 @@ test_convertSource = do
         )
         [ ("-- >", events "321152115311")
         , (">gb",
-            [ (0, 4, "gb-t-tm-3211")
-            , (4, 4, "gb-t-tm-3211")
-            , (8, 4, "gb-t-tm-5311")
+            [ (0, 4, "gb-t-tm-kp-1")
+            , (4, 4, "gb-t-tm-kp-1")
+            , (8, 4, "gb-t-tm-kp-2")
             ])
         ]
     rightEqual (f
@@ -107,25 +112,26 @@ test_convertSource = do
         )
         [ ("-- >", events "111122221111")
         , (">gb",
-            [ (0, 4, "gb-t-tm-1111")
-            , (4, 4, "gb-t-tm-2222")
-            , (8, 4, "gb-t-tm-1111")
+            [ (0, 4, "gb-t-tm-kp-1")
+            , (4, 4, "gb-t-tm-kp-2")
+            , (8, 4, "gb-t-tm-kp-1")
             ])
         ]
+    -- Same name, chord, and gatra, but different tracks, needs an index.
     rightEqual (f
         "1111 tumurun [\n\
         \    > 5555 | 5555\n\
         \    > 1111 | 1111\n\
         \]\n\
         \1111 tumurun [\n\
-        \    > 6666 | 6666\n\
+        \    > 5555 | 5355\n\
         \    > 1111 | 1111\n\
         \]\n"
         )
         [ ("-- >", events "11111111")
         , (">gb",
-            [ (0, 4, "gb-t-tm-1111-a")
-            , (4, 4, "gb-t-tm-1111-b")
+            [ (0, 4, "gb-t-tm-kp-1-1111-a")
+            , (4, 4, "gb-t-tm-kp-1-1111-b")
             ])
         ]
 
@@ -142,7 +148,7 @@ test_convertSource = do
         \]\n"
         )
         [ ("-- >", events "3231")
-        , (">gb", [(0, 4, "gb-t-dll")])
+        , (">gb", [(0, 4, "gb-t-dll-gb-1")])
         , (">gp", [(0, 4, "gp-t-seleh-1")])
         ]
     leftLike (f

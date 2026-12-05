@@ -35,10 +35,11 @@
 module Derive.JScore.JScore (
     integrateFile
     , integrate
+    , convertSource
     -- TESTING
     , ConvertedBlock(..)
-    , convertSource
 ) where
+import qualified Data.Char as Char
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
@@ -271,41 +272,97 @@ resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
         | not (null block.blockTracks) = pure block
         | [name] <- block.blockNames, name `Set.member` Check.specialNames =
             pure block
-    resolve block = case exact of
-        Nothing -> Left
-            [ ("empty block " <> toName block.blockNames <> " has no matches"
+    resolve block = case find block.blockNames candidateNames of
+        Left err -> Left [(err, [block.blockPos])]
+        Right Nothing -> Left
+            [ ("empty block " <> toName block.blockNames <> " has no matches."
+                <> "\nCandidates: " <> Text.unwords close
               , [block.blockPos]
               )
             ]
-        Just other -> pure $ block { T.blockTracks = other.blockTracks }
+        Right (Just other) -> pure $ block
+            { T.blockTracks = other.blockTracks
+            , T.blockNames = other.blockNames
+            }
         where
-        exact = List.find
-            (\b -> not (null b.blockTracks) && b.blockNames == block.blockNames)
-            blocks
+        close = Lists.unique $ map toName $ samePrefix block.blockNames $
+            map (.blockNames) candidates
+    candidateNames = Lists.keyOn (.blockNames) candidates
+    candidates = filter (not . null . (.blockTracks)) blocks
     blocks = map snd metaBlocks
+
+-- | Search for matching block names.  First by exact match, and then
+-- try without pitch, and then without chord.  If more than one name matches
+-- at the first stage that has matches, it's ambiguous.
+find :: [T.Name] -> [([T.Name], block)] -> Either Error (Maybe block)
+find names candidates = case filter (not . null) (map matching stages) of
+    [] -> Right Nothing
+    matches : _ -> case Lists.uniqueOn fst matches of
+        [(_, block)] -> Right (Just block)
+        ambiguous -> Left $ "ambiguous block " <> toName names <> ": "
+            <> Text.unwords (map (toName . fst) ambiguous)
+    where
+    matching key = filter ((== Just names) . key . fst) candidates
+    stages =
+        [ Just
+        , fmap (\(pref, chord) -> pref ++ [chord]) . splitChord
+        , fmap fst . splitChord
+        ]
+    -- TODO it's awkward to have to invert encodeInferred.
+    -- Probably better to use a proper type instead of [T.Name].
+    -- But then I probably need another type parameter to Block?
+    splitChord ns = case splitAt (length ns - 2) ns of
+        (pref, [chord, pitch])
+            | chord `elem` ["kp", "gb"] && Text.all Char.isDigit pitch ->
+                Just (pref, chord)
+        _ -> Nothing
+
+samePrefix :: Eq a => [a] -> [[a]] -> [[a]]
+samePrefix names others = go (minimum $ length names : map length others)
+    where
+    go prefixLen
+        | prefixLen <= 0 = others
+        | null matches = go (prefixLen - 1)
+        | otherwise = matches
+        where
+        matches = filter ((== take prefixLen names) . take prefixLen) others
 
 encodeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
 encodeNames = map set
     where
-    set (meta, block) = (meta,) $ block
-        { T.blockNames = encodeName meta (T.blockGatra block)
-            (T.blockNames block)
-        }
+    set (meta, block) = (meta,) $ block { T.blockNames = encodeName meta block }
 
 -- | Block names must be unique and should be short.  Prefix instrument and
 -- irama, and abbreviate names.
-encodeName :: Check.Meta -> T.Gatra T.Pitch -> [Text] -> [Text]
-encodeName (Check.Meta { mIrama, mInstrument }) gatra names
+encodeName :: Check.Meta -> T.Block T.Pitch tracks -> [T.Name]
+encodeName (Check.Meta { mIrama, mInstrument }) block
     | [name] <- names, name `Set.member` Check.specialNames = names
     | otherwise = prefix ++ case names of
         [] | Just c <- seleh -> ["seleh", c]
         ["gantung"] | Just c <- seleh -> ["gantung", c]
-        _ -> map abbr names
+        _ -> map abbreviate names ++ suffix
     where
+    names = block.blockNames
     prefix = [instrumentName mInstrument, iramaPrefix mIrama]
-    abbr n = fromMaybe n $ fromMaybe Nothing $
-        Map.lookup n Check.standardNames
-    seleh = Text.singleton . T.pcChar <$> T.seleh gatra
+    suffix = maybe [] encodeInferred block.blockInferred
+    seleh = Text.singleton . T.pcChar <$> T.seleh block.blockGatra
+
+encodeInferred :: (T.Chord, T.Pitch) -> [T.Name]
+encodeInferred (chord, pitch) = [c, Text.singleton (T.pcChar pitch.pitchPc)]
+    where
+    c = case chord of
+        T.Kempyung -> "kp"
+        T.Gembyang -> "gb"
+
+abbreviate :: T.Name -> T.Name
+abbreviate name = fromMaybe (abbrInferred name) $
+    fromMaybe Nothing $ Map.lookup name Check.standardNames
+
+abbrInferred :: T.Name -> T.Name
+abbrInferred = \case
+    "kempyung" -> "kp"
+    "gembyang" -> "gb"
+    a -> a
 
 {- | If two blocks have the same name, it's ok if they have the same notes.
     If they have different notes, then disambiguate with the balungan and then

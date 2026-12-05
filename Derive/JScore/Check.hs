@@ -327,7 +327,7 @@ normalizeName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
 normalizeName meta pos block = do
-    blockNames <- case T.blockNames block of
+    blockNames <- checkChord =<< case T.blockNames block of
         [] -> pure []
         name : names -> case Map.lookup name fromAbbr of
             Just name -> pure $ name : names
@@ -337,10 +337,26 @@ normalizeName meta pos block = do
                 pure $ name : names
     pure $ block { T.blockNames, T.blockInferred }
     where
+    inferring = meta.mInstrument == T.GenderBarung
     blockInferred
-        | meta.mInstrument == T.GenderBarung =
-            inferChord meta.mLaras (T.blockTracks block)
+        | inferring = inferChord meta.mLaras (T.blockTracks block)
         | otherwise = Nothing
+    -- An explicit chord is redundant if it's inferred, and an error if it
+    -- doesn't match.  Blocks without tracks can't infer, so they keep it.
+    checkChord names
+        | inferring && not (null (T.blockTracks block)) =
+            filterM keepName names
+        | otherwise = pure names
+    keepName name = case lookup name chordNames of
+        Nothing -> pure True
+        Just chord
+            | (fst <$> blockInferred) == Just chord -> pure False
+            | otherwise -> do
+                warn pos $ "explicit " <> name <> ", but final chord is "
+                    <> maybe "neither kempyung nor gembyang"
+                        (Text.toLower . showt . fst) blockInferred
+                pure True
+    chordNames = [("kempyung", T.Kempyung), ("gembyang", T.Gembyang)]
     fromAbbr = Map.fromList
         [(abbr, name) | (name, Just abbr) <- Map.toList standardNames]
 
@@ -380,13 +396,13 @@ standardNames = Map.fromList $ map (second Just)
 
     , ("debyang-debyung", "dd")
     , ("dualolo", "dll")
-    , ("gelut", "g")
+    -- , ("gelut", "g")
     , ("jarik-kawung", "jk")
     , ("kacaryan", "kc")
     , ("kutuk-kuning", "kk")
     -- For gender barung I can infer kempyung, but not other instruments.
     , ("kutuk-kuning-kempyung", "kkp")
-    , ("puthut", "p") -- 2 gatra pattern puthut gelut
+    -- , ("puthut", "p") -- 2 gatra pattern puthut gelut
     , ("puthut-semedi", "ps")
     , ("tumurun", "tm")
     ] ++ map (, Nothing)
@@ -395,6 +411,7 @@ standardNames = Map.fromList $ map (second Just)
     , "duduk"
     , "gantung"
     , "rambatan"
+    , "puthut", "gelut" -- 2 gatra pattern
 
     -- The Balungan article on gender panerus thinks these are 2 gatra
     -- patterns.

@@ -1409,7 +1409,7 @@ UNIFY:
 ----------------------------------------------------------------------
 
 window management: autotile:
-  - ViewConfig.swapNeighbor unreliable when there are overlapping windows
+  / ViewConfig.swapNeighbor unreliable when there are overlapping windows
     . Can't reproduce now.
   - I can no longer drag the rightmost track.
     Not sure if this is necessary, especially if I use keybindings instead of
@@ -2608,6 +2608,25 @@ instruments:
     . https://librearts.org/2022/01/2021-recap-2022-preview/#vcv-rack-2-bespoke-synth-et-al
     . https://www.zrythm.org/en/index.html
     . https://rust-audio.discourse.group/t/useful-resources-for-learning-about-audio-development/33
+  clap:
+    . https://u-he.com/community/clap/
+    . Theoretically can use it to avoid MIDI clunk.
+      I think that means MIDI2 then?
+    . Reaper can't do this, it's MIDI 1 only.
+      Could possibly write a MIDI2 -> clap translator, but it sounds
+      sketchy because Reaper is dumb.
+    . https://github.com/free-audio/clap-host
+    . Bigwig Studio doesn't even support it well?
+    . But MultitrackStudio does?
+    . ~/Documents/doc/midi2-spec.pdf - it's huge
+    . MIDI2 is stupid though, have to address by note number.  Basically
+      just channels, only 128 now.
+    . So sounds better to host clap in reaper, and directly talk to it.
+    . Send timestamped clap messages over local socket.
+    . Have to do some hacks to forward.
+    . Could try with free https://u-he.com/products/zebralette/
+    . But seems like a bunch of work right now for a pretty limited set of
+      plugins.
 
 synth: im:
   * deleting all notes on a track doesn't clear the waveform
@@ -7730,12 +7749,19 @@ Derive:
 tscore:
   . doc/dev_notes/text-score.md
   java: jscore:
-    status:
-      I think there are 3 entry points:
-        . integrate to tracklang
-        . format and reprint with names expanded out
-          Also with optional transform, like pathet or scale transposition
-        . load into db and make queries
+    * resolveEmptyBlocks missing ones with explicit kempyung
+      . JScore.normalizeNames goes to instrument prefix and abbreviations,
+        because it is making block names.
+      . Check.normalizeNames unabbreviates and inferrs chord, because it is
+        making a score.
+      . Always do Check.normalizeNames
+      . Then JScore.normalizeNames to add prefixes and abbreviate.
+      . It can also add chord and seleh?
+      . Then when I lookup things like kempyung should be normalized out?
+      . Empty blocks can only ever have chord-seleh manually.
+      . So always encode with it, it makes it more unique.
+        But when searching, search without chord-seleh.
+    - shouldn't need to line up buko gatras
     integrate:
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?
