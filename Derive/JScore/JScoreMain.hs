@@ -13,10 +13,8 @@ import qualified GHC.IO.Encoding as Encoding
 import qualified System.Console.GetOpt as GetOpt
 import qualified System.Environment as Environment
 import qualified System.Exit as Exit
-import qualified System.IO as IO
 
 import qualified Util.Lists as Lists
-import qualified Util.Logger as Logger
 import qualified Util.Pretty as Pretty
 import qualified Util.Texts as Texts
 
@@ -74,9 +72,7 @@ options =
     ]
 
 die :: Text -> IO a
-die msg = do
-    Text.IO.hPutStrLn IO.stderr msg
-    Exit.exitFailure
+die = Exit.die . untxt
 
 parseTransform :: String -> IO Check.Transform
 parseTransform arg = case Text.splitOn ":" (txt arg) of
@@ -96,18 +92,15 @@ parseTransform arg = case Text.splitOn ":" (txt arg) of
 checkScore :: FilePath -> IO Bool
 checkScore fname = do
     source <- Text.IO.readFile fname
-    case Parse.parseScore source of
-        Left err -> Text.IO.putStrLn err >> pure False
-        Right score -> do
-            let errs = snd $ Logger.runId $ Check.forFormat score
-            mapM_ (Text.IO.putStrLn . T.showError fname source) errs
-            pure $ null errs
+    let errs = either id (const []) (JScore.convertSource fname source)
+    mapM_ Text.IO.putStrLn errs
+    pure $ null errs
 
 formatScore :: Check.Transform -> FilePath -> IO Bool
 formatScore transform fname = do
     source <- Text.IO.readFile fname
     case Parse.parseScore source of
-        Left err -> Text.IO.putStrLn err >> pure False
+        Left err -> onError $ txt fname <> ": " <> err
         Right score -> do
             let (lines, errs) = Format.formatScore transform score
             mapM_ Text.IO.putStrLn lines
@@ -119,18 +112,24 @@ formatScore transform fname = do
 dumpScore :: Bool -> FilePath -> IO Bool
 dumpScore prettyScore fname = do
     source <- Text.IO.readFile fname
-    (_, _, blocks) <- either (errorIO . pretty) pure $ Ui.eval Ui.empty $ do
-        _ <- Ui.requireRight Text.unlines =<< JScore.integrate fname source
-        Simple.dumpState
-    blocks <- pure $ map simplify blocks
-    if prettyScore
-        then mapM_ Text.IO.putStrLn $ List.intercalate [""]
-            [ Simple.formatBlocks 16 (inferStepDur (map snd (snd block)))
-                [block]
-            | block <- blocks
-            ]
-        else Pretty.pprint blocks
-    pure True
+    let unerror = either (Left . pretty) (either (Left . Text.unlines) Right)
+    result <- pure $ unerror $ Ui.eval Ui.empty $ do
+        JScore.integrate fname source >>= \case
+            Left errs -> pure $ Left errs
+            Right _ -> Right <$> Simple.dumpState
+    case result of
+        Left err -> onError err
+        Right (_, _, blocks) -> do
+            blocks <- pure $ map simplify blocks
+            if prettyScore
+                then mapM_ Text.IO.putStrLn $ List.intercalate [""]
+                    [ Simple.formatBlocks 16
+                        (inferStepDur (map snd (snd block)))
+                        [block]
+                    | block <- blocks
+                    ]
+                else Pretty.pprint blocks
+            pure True
     where
     simplify (idName, title, tracks, _skeleton) =
         ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
@@ -140,6 +139,9 @@ dumpScore prettyScore fname = do
         ( Text.strip $ Text.takeWhile (/='|') title
         , events
         )
+
+onError :: Text -> IO Bool
+onError msg = Text.IO.putStrLn msg >> pure False
 
 -- | Cell duration for a block: the smallest gap between event starts.  This
 -- assumes the starts are on a regular grid, which is true for integrated
