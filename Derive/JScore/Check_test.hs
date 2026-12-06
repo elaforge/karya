@@ -15,18 +15,18 @@ import           Global
 import           Util.Test.Global
 
 
+-- Make sure there is a valid Meta.
+scoreMeta :: Text
+scoreMeta =
+    "%irama = lancar\n\
+    \%laras = slendro-manyura\n\
+    \%instrument = gender-barung\n"
+
 test_formatScore :: Test
 test_formatScore = do
     let f extract score = fmap (eBlock extract) $ formatScore $
-            "%irama = lancar\n\
-            \%laras = slendro-manyura\n\
-            \%instrument = gender-barung\n"
-            <> score
-            -- Make sure there is a valid Meta.
+            scoreMeta <> score
     let eNotes = mconcatMap (pretty . T.mapNote T.notePitch)
-    -- normalizeName
-    rightEqual (f T.blockNames "1235 kk [ > 1235 ]") [["kutuk-kuning"]]
-    leftLike (f T.blockNames "1235 zz [ > 1235 ]") "unknown name"
     -- normalizeHands
     rightEqual (f (map eNotes . T.blockTracks) "1235 [ > 1235 > .5.3.2.1 ]")
         [["01.02.03.05.", ".05.03.02.01"]]
@@ -74,6 +74,17 @@ test_formatScore = do
     rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]"))
         [T.Gatra2 (b P3) (b P2)]
     leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
+
+test_normalizeName :: Test
+test_normalizeName = do
+    let f score = fmap (eBlock T.blockNames) $ formatScore $ scoreMeta <> score
+    rightEqual (f "1235 kk [ > 1235 ]") [["kutuk-kuning"]]
+    leftLike (f "1235 zz [ > 1235 ]") "unknown name"
+    leftLike (f "1235 kk kp gb [ > 5555 > 1111 ]") "multiple chords"
+    leftLike (f "1235 kk gb [ > 5555 > 1111 ]")
+        "explicit Gembyang, but inferred Kempyung"
+    leftLike (f "1235 kk gb [ > 3333 > 1111 ]")
+        "explicit Gembyang, but inferred none"
 
 eBlock :: (block -> a) -> [T.Toplevel block] -> [a]
 eBlock f = mapMaybe $ \case

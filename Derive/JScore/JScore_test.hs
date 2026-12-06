@@ -99,14 +99,66 @@ test_resolveEmpty = do
             "%laras = slendro-manyura\n\
             \%instrument = gender-barung\n\
             \%irama = tanggung\n"
-    let f = fmap (extract . fst) . convertSource . (header <>)
-            . makeLines
+    let f = fmap (extract . fst) . convertSource . (header <>) . makeLines
         extract = map (map (\(_, _, e) -> e) . snd) . drop 1
+    let k51 = Just ("5", "1")
     leftLike (f
-        [ ("3231", "dualolo", Just (5, 1))
+        [ ("3231", "dualolo", k51)
         , ("5321", "tumurun", Nothing)
         ])
-        "gb-t-tm: no matches"
+        "tumurun: no matches, candidates: dualolo kempyung 1"
+    -- only show matching prefix candidates, if any
+    leftLike (f
+        [ ("3231", "dualolo gede", k51)
+        , ("5321", "tumurun", k51)
+        , ("5321", "dualolo", Nothing)
+        ])
+        "dualolo: no matches, candidates: dualolo-gede"
+    rightEqual (f
+        [ ("3231", "dualolo", k51)
+        , ("5321", "dualolo", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-kp-1"]]
+    leftLike (f
+        [ ("3231", "dualolo", k51)
+        , ("3231", "dualolo", Just ("5", "2"))
+        , ("5321", "dualolo", Nothing)
+        ])
+        "multiple matches: dualolo kempyung 1, dualolo 2"
+    -- disambiguate with kempyung
+    rightEqual (f
+        [ ("3231", "dualolo", k51)
+        , ("3231", "dualolo", Just ("5", "2"))
+        , ("5321", "dll kp", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-2", "gb-t-dll-kp-1"]]
+    -- if kempyung given, must match
+    leftLike (f
+        [ ("3231", "dualolo", Just ("5", "2"))
+        , ("5321", "dll kp", Nothing)
+        ])
+        "no matches, candidates: dualolo 2"
+    -- disambiguate with balungan
+    rightEqual (f
+        [ ("3231", "dll", k51)
+        , ("5321", "dualolo", Just ("6", "1"))
+        , ("5321", "dualolo", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-1", "gb-t-dll-1"]]
+    -- disambiguate with balungan seleh
+    rightEqual (f
+        [ ("3231", "dll", k51)
+        , ("5322", "dualolo", Just ("6", "2"))
+        , ("3321", "dualolo", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-kp-2", "gb-t-dll-kp-1"]]
+    -- multiple identical matches not ambiguous
+    rightEqual (f
+        [ ("3231", "dll", k51)
+        , ("3231", "dll", k51)
+        , ("3231", "dll", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-kp-1", "gb-t-dll-kp-1"]]
 
 test_encodeNames :: Test
 test_encodeNames = do
@@ -116,44 +168,35 @@ test_encodeNames = do
             \%irama = tanggung\n"
     let f = fmap (extract . fst) . convertSource . (header <>)
         extract = map (map (\(_, _, e) -> e) . snd) . drop 1
-    rightEqual (f $ makeLines
-        [ ("3211", "tumurun", Just (5, 1))
-        , ("5211", "tumurun", Just (5, 1))
-        , ("5311", "tumurun", Just (5, 1))
+    let make = Text.unlines . map makeLine
+            . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
+    rightEqual (f $ make
+        [ ("3211", "tumurun", (5, 1))
+        , ("5211", "tumurun", (5, 1))
+        , ("5311", "tumurun", (5, 1))
         ])
-        [[ "gb-t-tm-kp-1"
-        , "gb-t-tm-kp-1"
-        , "gb-t-tm-kp-1"
-        ]]
+        [["gb-t-tm-kp-1", "gb-t-tm-kp-1", "gb-t-tm-kp-1"]]
     -- Same tracks get unified, and different final chords don't need
     -- disambiguation.
-    rightEqual (f $ makeLines
-        [ ("3211", "tumurun", Just (5, 1))
-        , ("5211", "tumurun", Just (5, 1))
-        , ("5311", "tumurun", Just (6, 2))
+    rightEqual (f $ make
+        [ ("3211", "tumurun", (5, 1))
+        , ("5211", "tumurun", (5, 1))
+        , ("5311", "tumurun", (6, 2))
         ])
-        [[ "gb-t-tm-kp-1"
-        , "gb-t-tm-kp-1"
-        , "gb-t-tm-kp-2"
-        ]]
-    rightEqual (f $ makeLines
-        [ ("1111", "tumurun", Just (5, 1))
-        , ("2222", "tumurun", Just (6, 2))
-        , ("1111", "tumurun", Just (5, 1))
+        [["gb-t-tm-kp-1", "gb-t-tm-kp-1", "gb-t-tm-kp-2"]]
+    rightEqual (f $ make
+        [ ("1111", "tumurun", (5, 1))
+        , ("2222", "tumurun", (6, 2))
+        , ("1111", "tumurun", (5, 1))
         ])
-        [[ "gb-t-tm-kp-1"
-        , "gb-t-tm-kp-2"
-        , "gb-t-tm-kp-1"
-        ]]
+        [["gb-t-tm-kp-1", "gb-t-tm-kp-2", "gb-t-tm-kp-1"]]
     -- Same name, chord, and gatra, but different tracks, needs an index.
-    rightEqual (f $ makeLines [("1111", "tumurun", Just (5, 1))]
+    rightEqual (f $ make [("1111", "tumurun", (5, 1))]
         <> "\n 1111 tumurun [ > 3555 | 5555 > 1111 | 1111 ]"
         )
-        [[ "gb-t-tm-kp-1-1111-a"
-        , "gb-t-tm-kp-1-1111-b"
-        ]]
+        [["gb-t-tm-kp-1-1111-a", "gb-t-tm-kp-1-1111-b"]]
 
-makeLine :: (Text, Text, Maybe (Int, Int)) -> Text
+makeLine :: (Text, Text, Maybe (Text, Text)) -> Text
 makeLine (balungan, name, mbPitches) = Text.unwords $
     balungan : name : case mbPitches of
         Nothing -> []
@@ -163,9 +206,9 @@ makeLine (balungan, name, mbPitches) = Text.unwords $
             , ">", pitches p2, "|", pitches p2
             , "]"
             ]
-    where pitches = mconcat . replicate 4 . showt
+    where pitches = mconcat . replicate 4
 
-makeLines :: [(Text, Text, Maybe (Int, Int))] -> Text
+makeLines :: [(Text, Text, Maybe (Text, Text))] -> Text
 makeLines = Text.unlines . map makeLine
 
 type Track = (Text, [Event])

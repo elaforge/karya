@@ -1,6 +1,7 @@
 -- Copyright 2024 Evan Laforge
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
+{-# LANGUAGE OverloadedRecordDot #-}
 module Derive.JScore.Format (
     formatFile
     , formatScore
@@ -84,8 +85,8 @@ formatTitleBlock state block =
 transformBlock :: Check.Transform -> Block [[Token pos dur rest]]
     -> Block [[Token pos dur rest]]
 transformBlock trans block = block
-    { T.blockGatra = trans <$> T.blockGatra block
-    , T.blockInferred = second trans <$> T.blockInferred block
+    { T.blockGatra = trans <$> block.blockGatra
+    , T.blockSeleh = trans <$> block.blockSeleh
     , T.blockTracks = map (T.mapPitch trans) (T.blockTracks block)
     }
 
@@ -99,12 +100,15 @@ formatBlock fmtPos irama inst block =
 formatTitle :: Block tracks -> Text
 formatTitle block =
     Texts.join2 " " (formatGatra blockGatra) (Text.unwords blockNames)
-    <> case blockInferred of
-        Nothing -> ""
-        Just (chord, pitch) -> " [" <> Text.toLower (showt chord) <> " "
-            <> Text.singleton (T.pcChar (T.pitchPc pitch)) <> "]"
+    <> case (blockChord, blockSeleh) of
+        (Nothing, Nothing) -> ""
+        _ -> " [" <> Text.unwords (filter (/="")
+            [ maybe "" T.showChord blockChord
+            , maybe "" (Text.singleton . T.pcChar . T.pitchPc) blockSeleh
+            ])
+            <> "]"
     where
-    T.Block { blockGatra, blockNames, blockInferred } = block
+    T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
 
 formatMeta :: T.Meta -> Text
 formatMeta = Text.drop 1 . Parse.unparse

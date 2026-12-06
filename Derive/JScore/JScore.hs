@@ -39,7 +39,6 @@ module Derive.JScore.JScore (
     -- TESTING
     , ConvertedBlock(..)
 ) where
-import qualified Data.Char as Char
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
@@ -251,8 +250,8 @@ collectBalungan byInst =
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
 resolveBlocks blocks = do
-    blocks <- resolveEmptyBlocks $ encodeNames blocks
-    blocks <- pure $ disambiguateNames blocks
+    blocks <- resolveEmptyBlocks blocks
+    blocks <- pure $ disambiguateNames $ encodeNames blocks
     let errs = checkDuplicates (map snd blocks)
     unless (null errs) $ Left errs
     pure blocks
@@ -272,73 +271,71 @@ checkDuplicates blocks =
         , map T.blockPos blocks
         )
 
--- TODO this could be like Db.findClosest, except insist on exact matches only?
--- Or is that what this already implements?
-resolveEmptyBlocks :: [(meta, Block)]
+resolveEmptyBlocks :: Eq meta => [(meta, Block)]
     -> Either [(Error, [T.Pos])] [(meta, Block)]
-resolveEmptyBlocks metaBlocks = mapM (traverse resolve) metaBlocks
+resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
     where
-    resolve block
-        | not (null block.blockTracks) = pure block
+    resolve (meta, block)
+        | not (null block.blockTracks) = pure (meta, block)
         | [name] <- block.blockNames, name `Set.member` Check.specialNames =
-            pure block
-    resolve block = case find block.blockNames candidateNames of
+            pure (meta, block)
+    resolve (meta, block) = case find block candidates of
         [] -> Left $ (:[])
-            ( prefix <> "no matches, candidates: " <> Text.unwords close
+            ( prefix <> "no matches, candidates: " <> commas close
             , [block.blockPos]
             )
-        [(_, other)] -> pure $ block
-            { T.blockTracks = other.blockTracks
-            , T.blockNames = other.blockNames
+        -- This makes the blocks identical, relying on encodeNames to merge
+        -- them.  This seems wasteful, but actually we could have written
+        -- out blocks being identical too.
+        [other] -> pure $ (meta,) $ other -- copy everything except gatra
+            { T.blockGatra = block.blockGatra
+            , T.blockPos = block.blockPos
             }
-        nameBlocks -> Left $ (:[])
-            ( prefix <> "multiple candidates: "
-                <> Text.unwords (map (toName . fst) nameBlocks)
-            , block.blockPos : map ((.blockPos) . snd) nameBlocks
+        blocks -> Left $ (:[])
+            ( prefix <> "multiple matches: " <> matches
+            , block.blockPos : map (.blockPos) blocks
             )
+            where
+            matches = commas $ Lists.unique $ map blockCompleteName blocks
         where
-        close = Lists.unique $ map toName $ samePrefix block.blockNames $
-            map (.blockNames) candidates
+        candidates = filter (not . null . (.blockTracks)) $
+            map snd (filter ((== meta) . fst) metaBlocks)
+        close = Lists.unique $ map (blockCompleteName . snd) $
+            samePrefix block.blockNames $ Lists.keyOn (.blockNames) candidates
         prefix = toName block.blockNames <> ": "
-    candidateNames = Lists.keyOn (.blockNames) candidates
-    candidates = filter (not . null . (.blockTracks)) blocks
-    blocks = map snd metaBlocks
+    commas = Text.intercalate ", "
 
--- | Search for matching block names.  First by exact match, and then
--- try without pitch, and then without chord.
---
--- TODO search by seleh from balungan.  Rather than encoding in the name,
--- collect into meta, then use that to match and to encode.
--- Later this should also do the DB thing and depend on irama also.
-find :: [T.Name] -> [([T.Name], block)] -> [([T.Name], block)]
-find names candidates = case filter (not . null) (map matching stages) of
-    [] -> []
-    matches : _ -> Lists.uniqueOn fst matches
-    where
-    matching key = filter ((== Just names) . key . fst) candidates
-    stages =
-        [ Just
-        , fmap (\(pref, chord) -> pref ++ [chord]) . splitChord
-        , fmap fst . splitChord
-        ]
-    -- TODO it's awkward to have to invert encodeInferred.
-    -- Probably better to use a proper type instead of [T.Name].
-    -- But then I probably need another type parameter to Block?
-    splitChord ns = case splitAt (length ns - 2) ns of
-        (pref, [chord, pitch])
-            | chord `elem` ["kp", "gb"] && Text.all Char.isDigit pitch ->
-                Just (pref, chord)
-        _ -> Nothing
-
-samePrefix :: Eq a => [a] -> [[a]] -> [[a]]
-samePrefix names others = go (minimum $ length names : map length others)
+samePrefix :: Eq a => [a] -> [([a], b)] -> [([a], b)]
+samePrefix names others =
+    go (minimum $ length names : map (length . fst) others)
     where
     go prefixLen
         | prefixLen <= 0 = others
         | null matches = go (prefixLen - 1)
         | otherwise = matches
         where
-        matches = filter ((== take prefixLen names) . take prefixLen) others
+        matches = filter ((== take prefixLen names) . take prefixLen . fst)
+            others
+
+-- | Search for matching blocks.
+find :: Ord tracks => T.Block T.Pitch tracks -> [T.Block T.Pitch tracks]
+    -> [T.Block T.Pitch tracks]
+find block blocks =
+    Lists.uniqueOn (.blockTracks) $
+    narrow ((block.blockGatra ==) . (.blockGatra)) $
+    narrowIf (T.seleh . (.blockGatra)) $
+    -- If block has chord or seleh, insist match on those.
+    filterIf (.blockSeleh) $
+    filterIf (.blockChord) $
+    filter ((block.blockNames ==) . (.blockNames)) blocks
+    where
+    filterIf get = maybe id (\a -> filter ((Just a ==) . get)) (get block)
+    narrowIf get = maybe id (\a -> narrow ((Just a ==) . get)) (get block)
+    -- Narrow only if there are multiple matches.
+    narrow f xs@(_:_:_) = case filter f xs of
+        [] -> xs
+        ys -> ys
+    narrow _ xs = xs
 
 encodeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
 encodeNames = map set
@@ -357,25 +354,20 @@ encodeName (Check.Meta { mIrama, mInstrument }) block
     where
     names = block.blockNames
     prefix = [instrumentName mInstrument, iramaPrefix mIrama]
-    suffix = maybe [] encodeInferred block.blockInferred
+    suffix = filter (/= "")
+        [ maybe "" encodeChord block.blockChord
+        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) block.blockSeleh
+        ]
     seleh = Text.singleton . T.pcChar <$> T.seleh block.blockGatra
 
-encodeInferred :: (T.Chord, T.Pitch) -> [T.Name]
-encodeInferred (chord, pitch) = [c, Text.singleton (T.pcChar pitch.pitchPc)]
-    where
-    c = case chord of
-        T.Kempyung -> "kp"
-        T.Gembyang -> "gb"
-
 abbreviate :: T.Name -> T.Name
-abbreviate name = fromMaybe (abbrInferred name) $
-    fromMaybe Nothing $ Map.lookup name Check.standardNames
+abbreviate name = fromMaybe name $ fromMaybe Nothing $
+    Map.lookup name Check.standardNames
 
-abbrInferred :: T.Name -> T.Name
-abbrInferred = \case
-    "kempyung" -> "kp"
-    "gembyang" -> "gb"
-    a -> a
+encodeChord :: T.Chord -> Text
+encodeChord = \case
+    T.Kempyung -> "kp"
+    T.Gembyang -> "gb"
 
 {- | If two blocks have the same name, it's ok if they have the same notes.
     If they have different notes, then disambiguate with the balungan and then
@@ -437,7 +429,14 @@ convertBlock (meta, block) = ConvertedBlock
         | length (T.blockTracks block) == 2 = [Just "l", Just "r"]
         | otherwise = repeat Nothing
 
-toName :: [Text] -> Text
+blockCompleteName :: T.Block pitch tracks -> Text
+blockCompleteName block = Text.unwords $ filter (/="") $
+    toName block.blockNames :
+        [ maybe "" T.showChord block.blockChord
+        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) block.blockSeleh
+        ]
+
+toName :: [T.Name] -> Text
 toName = Text.intercalate "-"
 
 convertTrack :: T.Instrument -> (Maybe Text, [Check.Event])

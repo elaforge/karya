@@ -7775,7 +7775,7 @@ tscore:
         . How to lookup?
       * same problem with index disambiguation:
         Example/jscore/test-integrate-index-disambiguate.jscore
-      - Example/jscore/wilujeng-sharon.jscore
+      * Example/jscore/wilujeng-sharon.jscore
         ? matches ..6. with 66.., is that on purpose?
       / balungan event timing misaligned?  No just -0.
       - if a note falls after the gatra, it could use Ruler.setBounds

@@ -327,7 +327,7 @@ normalizeName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
 normalizeName meta pos block = do
-    blockNames <- checkChord =<< case T.blockNames block of
+    (blockNames, blockChord) <- checkChord =<< case T.blockNames block of
         [] -> pure []
         name : names -> case Map.lookup name fromAbbr of
             Just name -> pure $ name : names
@@ -335,40 +335,47 @@ normalizeName meta pos block = do
                 unless (isValidName name) $
                     warn pos $ "unknown name: " <> name
                 pure $ name : names
-    pure $ block { T.blockNames, T.blockInferred }
+    pure $ block { T.blockNames, T.blockSeleh, T.blockChord }
     where
-    inferring = meta.mInstrument == T.GenderBarung
-    blockInferred
-        | inferring = inferChord meta.mLaras (T.blockTracks block)
-        | otherwise = Nothing
-    -- An explicit chord is redundant if it's inferred, and an error if it
-    -- doesn't match.  Blocks without tracks can't infer, so they keep it.
+    shouldInfer = meta.mInstrument == T.GenderBarung
+    (mbInferred, blockSeleh)
+        | shouldInfer = inferChord meta.mLaras (T.blockTracks block)
+        | otherwise = (Nothing, Nothing)
+    -- TODO I just look in names for chord, not for seleh, but seleh might
+    -- go there too?
     checkChord names
-        | inferring && not (null (T.blockTracks block)) =
-            filterM keepName names
-        | otherwise = pure names
-    keepName name = case lookup name chordNames of
-        Nothing -> pure True
-        Just chord
-            | (fst <$> blockInferred) == Just chord -> pure False
-            | otherwise -> do
-                warn pos $ "explicit " <> name <> ", but final chord is "
-                    <> maybe "neither kempyung nor gembyang"
-                        (Text.toLower . showt . fst) blockInferred
-                pure True
-    chordNames = [("kempyung", T.Kempyung), ("gembyang", T.Gembyang)]
+        | not shouldInfer || null chords = pure (names, mbInferred)
+        | [chord] <- chords = do
+            -- If a chord is given, it should match what was inferred.
+            when (not (null block.blockTracks) && Just chord /= mbInferred) $
+                warn pos $ "explicit " <> showt chord <> ", but inferred "
+                    <> maybe "none" showt mbInferred
+            pure (rest, Just chord)
+        | otherwise = do
+            warn pos $ "multiple chords: " <> Text.unwords (map showt chords)
+            pure (rest, mbInferred)
+        where
+        (chords, rest) = Lists.partitionOn (`Map.lookup` chordNames) names
     fromAbbr = Map.fromList
         [(abbr, name) | (name, Just abbr) <- Map.toList standardNames]
 
+chordNames :: Map T.Name T.Chord
+chordNames = Map.fromList
+    [ ("kempyung", T.Kempyung), ("kp", T.Kempyung)
+    , ("gembyang", T.Gembyang), ("gb", T.Gembyang)
+    ]
+
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
-    -> Maybe (T.Chord, T.Pitch)
+    -> (Maybe T.Chord, Maybe T.Pitch)
 inferChord laras tracks = case map finalPitch tracks of
-    [Just high, Just low]
-        | T.pitchPc high == T.pitchPc low
-        && T.pitchOctave high == T.pitchOctave low + 1 ->
-            Just (T.Gembyang, low)
-        | T.addPc laras 3 low == high -> Just (T.Kempyung, low)
-    _ -> Nothing
+    [Just high, Just low] -> (chord low high, Just low)
+    _ -> (Nothing, Nothing)
+    where
+    chord low high
+        | high.pitchPc == low.pitchPc
+            && high.pitchOctave == low.pitchOctave + 1 = Just T.Gembyang
+        | T.addPc laras 3 low == high = Just T.Kempyung
+        | otherwise = Nothing
 
 finalPitch :: [T.Token pos (T.Note pitch dur) rest] -> Maybe pitch
 finalPitch =

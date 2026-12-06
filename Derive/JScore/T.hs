@@ -171,12 +171,14 @@ type ParsedBlock = Block ParsedPitch (Maybe Tracks)
 
 data Block pitch tracks = Block
     { blockGatra :: Gatra pitch
-    -- | Usually zero or one name, possibly with a modifier such as gede or
-    -- cilik.
+    -- | Names have multiple words, which will be expanded according to the
+    -- conventional abbreviations.
     , blockNames :: [Name]
-    -- | The final chord, inferred from the tracks.  The Pitch is the lower
-    -- note.
-    , blockInferred :: Maybe (Chord, Pitch)
+    -- | Inferred from the notes if possible.  Gatra has a seleh, but the
+    -- pattern seleh may be different!  This is just the final note of the left
+    -- hand.
+    , blockSeleh :: Maybe Pitch
+    , blockChord :: Maybe Chord
     , blockTracks :: tracks
     , blockPos :: Pos
     } deriving (Eq, Show, Functor)
@@ -185,6 +187,9 @@ type Name = Text
 
 data Chord = Kempyung | Gembyang
     deriving (Eq, Show)
+
+showChord :: Chord -> Text
+showChord = Text.toLower . showt
 
 instance Pretty tracks => Pretty (Block Pitch tracks) where
     pretty b = "Block " <> Text.intercalate "-" (blockNames b)
