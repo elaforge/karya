@@ -7763,7 +7763,25 @@ tscore:
         But when searching, search without chord-seleh.
     * shouldn't need to line up buko gatras
     - normalize section names?
-    - siter right hand should start in upper octave
+    instrument specific tweaks:
+      - siter right hand should start in upper octave
+        . Like implicit ' on first note if there isn't already an octave hint.
+        . Except not if it's above range: 5 6 7 should be lower.
+        . Actually even more complicated, start inferring at 1 after a bar.
+          Can't put hint=1 because then it keeps going up.
+          Can't put in first note, because then doesn't infer up for next bar.
+          Or maybe simpler, assume right hand never goes below a pitch?
+          Probably it does, would need to override.
+        . eg 11113 1113
+      - I could also use " to repeat previous, for gender panerus and siter
+      - gambang: / always precedes a ., I can just leave it out
+        For gambng, / is a double strike: gontrol
+      - gambang: infer octave for lh if not given?
+        Also non-gembyang parts, but they are special.
+        . I could write " to copy other part +/- octave?
+        . Or write lh only, and 2/ means the rest in rh and rh previous note
+          is /.  That's pretty specific though.
+      - Write panerus as one part and infer lh/rh?
     integrate:
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?

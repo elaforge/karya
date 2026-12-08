@@ -468,6 +468,7 @@ iramaPrefix = \case
 
 instrumentName :: T.Instrument -> Text
 instrumentName = \case
+    T.Gambang -> "gam"
     T.GenderBarung -> "gb"
     T.GenderPanerus -> "gp"
     T.Siter -> "si"

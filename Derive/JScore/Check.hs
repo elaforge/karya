@@ -39,7 +39,6 @@ import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
-
 import qualified Derive.JScore.T as T
 
 import           Global
@@ -188,10 +187,10 @@ checkTokens bias = normalizeBarlines bias . resolvePitch
 -- | Resolve notes down to absolute pitches and durations.
 resolveTokens :: Meta -> [[T.Token pos (T.Note T.Pitch dur) T.Rest]]
     -> [[Event]]
-resolveTokens meta = fmap (adjust . resolveDurations (metaBias meta))
+resolveTokens meta = map (adjust . resolveDurations (metaBias meta))
     where
     adjust = map (second addOct . stretchEvent stretch)
-    addOct n = n { T.notePitch = T.addOct oct (T.notePitch n) }
+    addOct n = n { T.notePitch = T.addOct oct n.notePitch }
     -- 1 bar is normalized to 1t.  gatraBars is how many of them per gatra.
     -- Then *4 so 1 gatra is 4t, and a half gatra is 2t.
     stretch = 4 * recip (fromIntegral (gatraBars meta))
@@ -363,6 +362,7 @@ iramaMultiplier = \case
 -- | How many notes for the instrument relative to peking.
 instrumentMultiplier :: T.Instrument -> Int
 instrumentMultiplier = \case
+    T.Gambang -> 2
     T.GenderBarung -> 1
     T.GenderPanerus -> 2
     T.Siter -> 2
@@ -370,6 +370,7 @@ instrumentMultiplier = \case
 -- | Absolute octave of the center where T.Octave = 0.
 instrumentOctave :: T.Instrument -> T.Octave
 instrumentOctave = \case
+    T.Gambang -> 3 -- ?
     T.GenderBarung -> 3
     T.GenderPanerus -> 4
     T.Siter -> 4
@@ -714,8 +715,9 @@ normalizeBarlines bias = mapBars $ \case
         inferred = inferRests bias bar
         strip = T.mapNote (\n -> n { T.noteDuration = () })
 
--- | The T.Tokens given to the function will not contain T.TBarline.
--- I could put it in the type, but it seems too much bother.
+-- | Transform a bar of tokens as a group.  The T.Tokens given to the function
+-- will not contain T.TBarline.  I could put it in the type, but it seems too
+-- much bother.
 mapBars :: Monad m => ([T.Token pos n1 r1] -> m [T.Token pos n2 r2])
     -> [T.Token pos n1 r1] -> m [T.Token pos n2 r2]
 mapBars f tokens = concat . add <$> mapM f (pre : map snd posts)
@@ -821,6 +823,7 @@ joinBars ((_, g0) : gs) = concat $ g0 : map join gs
 
 instrumentRange :: T.Instrument -> (T.Pitch, T.Pitch)
 instrumentRange = \case
+    T.Gambang -> (T.Pitch (-2) T.P6 , T.Pitch 2 T.P5)
     T.GenderBarung -> (T.Pitch (-2) T.P6, T.Pitch 1 T.P3)
     T.GenderPanerus -> (T.Pitch (-2) T.P6, T.Pitch 1 T.P3)
     T.Siter -> (T.Pitch (-2) T.P2, T.Pitch 1 T.P3)

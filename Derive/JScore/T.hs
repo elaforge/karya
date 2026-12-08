@@ -166,7 +166,7 @@ data Irama
     | Wiled4 | Wiled
     | Rangkep8 | Rangkep
     deriving (Eq, Ord, Enum, Bounded, Show)
-data Instrument = GenderBarung | GenderPanerus | Siter
+data Instrument = Gambang | GenderBarung | GenderPanerus | Siter
     deriving (Eq, Ord, Show, Bounded, Enum)
 
 instance Pretty Irama where pretty = showt

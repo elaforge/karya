@@ -68,6 +68,7 @@ formatToplevel state = \case
             { stateMetas = m : stateMetas state, statePrevIsBlock = False }
         , (if statePrevIsBlock state then [""] else []) ++ [formatMeta m]
         )
+    T.ToplevelBalungan {} -> (state, [])
     T.BlockDefinition block ->
         ( state { statePrevIsBlock = True }
         , formatTitleBlock state block

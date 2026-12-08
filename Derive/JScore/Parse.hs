@@ -96,6 +96,7 @@ bentukEnum = Text.toLower . showt
 
 instrumentEnum :: T.Instrument -> Text
 instrumentEnum = \case
+    T.Gambang -> "gambang"
     T.GenderBarung -> "gender-barung"
     T.GenderPanerus -> "gender-panerus"
     T.Siter -> "siter"
