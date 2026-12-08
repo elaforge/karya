@@ -7799,7 +7799,7 @@ tscore:
         ? matches ..6. with 66.., is that on purpose?
       / balungan event timing misaligned?  No just -0.
       - if a note falls after the gatra, it could use Ruler.setBounds
-    - allow an initial balungan score, to check against
+    * allow an initial balungan score, to check against
       syntax:
       balungan [
         >section 1234 1234 ...
@@ -7814,15 +7814,14 @@ tscore:
           multiple pos?
         . Can't split Gatra2 because parse depends on
           What if I just have Gatra4 and check for rests and merge?
-      - Actually this is kind of bad because it means I have to understand
-        irama changes.
-        . If I ignore irama, then I have to write switches in the middle,
-          which means gong in the middle and weird repeats.
-        . If I force start each section at gong, then I may be missing parts
-          entirely.
-        . I think what I want is irama forces a reset of the current section,
-          but I have to use `missing` for parts I don't know.
-
+    - Actually this is kind of bad because it means I have to understand
+      irama changes.
+      . If I ignore irama, then I have to write switches in the middle,
+        which means gong in the middle and weird repeats.
+      . If I force start each section at gong, then I may be missing parts
+        entirely.
+      . I think what I want is irama forces a reset of the current section,
+        but I have to use `missing` for parts I don't know.
     * document?
       . but slop, need to clean up
     - check expected bars and density by irama + instrument

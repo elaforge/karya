@@ -72,8 +72,8 @@ test_formatScore = do
     -- resolveGatra
     let half = "%instrument = gender-panerus\n%irama = wiled\n"
         b pc = T.Balungan (Just (Pitch 0 pc)) Nothing
-    rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]"))
-        [T.Gatra2 (b P3) (b P2)]
+    rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]\n.1.2 [ > 2 ]"))
+        [T.Gatra2 (b P3) (b P2), T.Gatra2 (b P1) (b P2)]
     leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
 
 test_balungan :: Test

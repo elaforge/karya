@@ -120,12 +120,19 @@ test_resolveEmpty = do
         , ("5321", "dualolo", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-kp-1"]]
-    leftLike (f
+    -- TODO if not JScore.closestMatch
+    -- leftLike (f
+    --     [ ("3231", "dualolo", k51)
+    --     , ("3231", "dualolo", Just ("5", "2"))
+    --     , ("5321", "dualolo", Nothing)
+    --     ])
+    --     "multiple matches: dualolo kempyung 1, dualolo 2"
+    rightEqual (f
         [ ("3231", "dualolo", k51)
         , ("3231", "dualolo", Just ("5", "2"))
         , ("5321", "dualolo", Nothing)
         ])
-        "multiple matches: dualolo kempyung 1, dualolo 2"
+        [["gb-t-dll-kp-1", "gb-t-dll-2", "gb-t-dll-2"]]
     -- disambiguate with kempyung
     rightEqual (f
         [ ("3231", "dualolo", k51)
@@ -160,6 +167,13 @@ test_resolveEmpty = do
         , ("3231", "dll", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-kp-1", "gb-t-dll-kp-1"]]
+    -- 66.. is a better match for ..6.
+    rightEqual (f
+        [ ("66..", "dll", k51)
+        , ("2356", "dll", Just ("6", "1"))
+        , ("..6.", "dll", Nothing)
+        ])
+        [["gb-t-dll-kp-1", "gb-t-dll-1", "gb-t-dll-kp-1"]]
 
 test_encodeNames :: Test
 test_encodeNames = do

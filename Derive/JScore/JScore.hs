@@ -258,6 +258,9 @@ checkDuplicates blocks =
         , map T.blockPos blocks
         )
 
+closestMatch :: Bool
+closestMatch = True
+
 resolveEmptyBlocks :: Eq meta => [(meta, Block)]
     -> Either [(Error, [T.Pos])] [(meta, Block)]
 resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
@@ -272,24 +275,30 @@ resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
             , [block.blockPos]
             )
         -- This makes the blocks identical, relying on encodeNames to merge
-        -- them.  This seems wasteful, but actually we could have written
-        -- out blocks being identical too.
+        -- them.  This seems wasteful, but actually we could have written out
+        -- blocks being identical too.
         [other] -> pure $ (meta,) $ other -- copy everything except gatra
             { T.blockGatra = block.blockGatra
             , T.blockPos = block.blockPos
             }
-        blocks -> Left $ (:[])
-            ( prefix <> "multiple matches: " <> matches
-            , block.blockPos : map (.blockPos) blocks
-            )
+        others
+            | closestMatch -> let other = last others in pure $ (meta,) $ other
+                { T.blockGatra = block.blockGatra
+                , T.blockPos = block.blockPos
+                }
+            | otherwise -> Left $ (:[])
+                ( prefix <> "multiple matches: " <> matches
+                , block.blockPos : map (.blockPos) others
+                )
             where
-            matches = commas $ Lists.unique $ map blockCompleteName blocks
+            matches = commas $ Lists.unique $ map blockCompleteName others
         where
         candidates = filter (not . null . (.blockTracks)) $
             map snd (filter ((== meta) . fst) metaBlocks)
         close = Lists.unique $ map (blockCompleteName . snd) $
             samePrefix block.blockNames $ Lists.keyOn (.blockNames) candidates
-        prefix = toName block.blockNames <> ": "
+        prefix = if null block.blockNames then ""
+            else toName block.blockNames <> ": "
     commas = Text.intercalate ", "
 
 samePrefix :: Eq a => [a] -> [([a], b)] -> [([a], b)]
@@ -307,14 +316,16 @@ samePrefix names others =
 -- | Search for matching blocks.
 find :: Ord tracks => T.Block T.Pitch tracks -> [T.Block T.Pitch tracks]
     -> [T.Block T.Pitch tracks]
-find block blocks =
-    Lists.uniqueOn (.blockTracks) $
-    narrow ((block.blockGatra ==) . (.blockGatra)) $
-    narrowIf (T.seleh . (.blockGatra)) $
+find block =
+    Lists.uniqueOn (.blockTracks)
+    -- Otherwise we like matches with exact same pitches.
+    . narrowIf (Just . gatraPitches . (.blockGatra))
+    -- A gatra with only one pitch is a better match than ones with multiple.
+    . narrowIf (gatraGantung . (.blockGatra))
+    . narrowIf (T.seleh . (.blockGatra))
     -- If block has chord or seleh, insist match on those.
-    filterIf (.blockSeleh) $
-    filterIf (.blockChord) $
-    filter ((block.blockNames ==) . (.blockNames)) blocks
+    . filterIf (.blockSeleh) . filterIf (.blockChord)
+    . filter ((block.blockNames ==) . (.blockNames))
     where
     filterIf get = maybe id (\a -> filter ((Just a ==) . get)) (get block)
     narrowIf get = maybe id (\a -> narrow ((Just a ==) . get)) (get block)
@@ -323,6 +334,15 @@ find block blocks =
         [] -> xs
         ys -> ys
     narrow _ xs = xs
+
+gatraGantung :: Eq pitch => T.Gatra pitch -> Maybe pitch
+gatraGantung gatra = case Maybe.catMaybes (gatraPitches gatra) of
+    [p] -> Just p
+    p : ps | all (==p) ps -> Just p
+    _ -> Nothing
+
+gatraPitches :: T.Gatra pitch -> [Maybe pitch]
+gatraPitches gatra = [p | T.Balungan p _ <- T.gatraNotes gatra]
 
 encodeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
 encodeNames = map set
