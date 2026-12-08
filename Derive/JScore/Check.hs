@@ -99,12 +99,53 @@ instrumentBias inst irama
 metaBias :: Meta -> Bias
 metaBias meta = instrumentBias (mInstrument meta) (mIrama meta)
 
+-- * format
+
+type Block = T.Block T.Pitch [[Token]]
+type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
+
+-- | This takes the parsed score to a somewhat more normalized version.  So not
+-- the same as converting to tracklang, because I don't need actual times and
+-- durations.  Also I have to 'normalizeHands' to make sure they are at the
+-- same "zoom", but it's only since I don't want to convert from times back to
+-- notes.
+--
+-- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
+-- 'Derive.JScore.Db' use them.
+forFormat :: T.ParsedScore -> CheckM (T.Score Block)
+forFormat score = do
+    metaBlocks <- mapMaybeM forBlock (collectMetas score)
+    -- I don't print balungan in the formatted score, so this is just for the
+    -- checks.
+    _ <- extractBalunganM score
+        [ (meta, block)
+        | (Just meta, (_, T.BlockDefinition block)) <- metaBlocks
+        ]
+    pure $ T.Score $ map snd metaBlocks
+    where
+    -- Similar to forIntegrate, except retain ToplevelMeta.
+    forBlock (pos, Left meta) =
+        pure $ Just (Nothing, (pos, T.ToplevelMeta meta))
+    forBlock (pos, (Right (Left err, _))) = do
+        warn pos $ "skipping, incomplete meta: " <> err
+        pure Nothing
+    forBlock (pos, (Right (Right meta, block))) = do
+        block <- checkBlock pos meta block
+        pure $ Just (Just meta, (pos, T.BlockDefinition block))
+
 -- * integrate
 
 type Event = (T.Time, T.Note T.Pitch T.Time)
 
-forIntegrate :: T.ParsedScore -> CheckM [(Meta, T.Block T.Pitch [[Event]])]
-forIntegrate score = mapMaybeM forBlock (collectMetas score)
+forIntegrate :: T.ParsedScore
+    -> CheckM
+        ( [(Meta, T.Block T.Pitch [[Event]])]
+        , Maybe [(Maybe T.Section, [T.Gatra T.Pitch])]
+        )
+forIntegrate score = do
+    metaBlocks <- mapMaybeM forBlock (collectMetas score)
+    mbBalungan <- extractBalunganM score metaBlocks
+    pure (metaBlocks, mbBalungan)
     where
     forBlock (_, Left _) = pure Nothing
     forBlock (pos, Right (Left err, _)) = do
@@ -122,7 +163,7 @@ checkBlock pos meta block = do
     blockGatra <- resolveGatra meta block
     checkRange meta.mInstrument blockTracks
     checkPitch meta.mInstrument meta.mLaras blockTracks
-    normalizeName meta pos $ block { T.blockGatra, T.blockTracks }
+    normalizeBlockName meta pos $ block { T.blockGatra, T.blockTracks }
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
@@ -161,6 +202,129 @@ stretchEvent stretch (start, note) =
     ( stretch * start
     , note { T.noteDuration = stretch * T.noteDuration note }
     )
+
+-- ** balungan
+
+type Error = Text
+
+-- | An error with the positions involved.
+type ErrorPos = (Error, [T.Pos])
+
+type Sections = [(Maybe T.Section, [(T.Gatra T.Pitch, T.Pos)])]
+
+extractBalunganM :: T.Score block -> [(Meta, T.Block T.Pitch tracks)]
+    -> CheckM (Maybe [(Maybe T.Section, [T.Gatra T.Pitch])])
+extractBalunganM score metaBlocks = case extractBalungan score metaBlocks of
+    -- TODO mismatch between error types, T.Error could take multiple pos
+    Left (msg, pos : poss) -> do
+        warn pos msg
+        mapM_ (\p -> warn p "") poss
+        pure Nothing
+    Left (msg, []) -> do
+        Logger.log $ T.Error Nothing msg
+        pure Nothing
+    Right balungan -> pure $ Just balungan
+
+{- | Check that the balungan agrees between each instrument, and the
+    explicit balungan, if there is one, and return it.
+
+    The explicit balungan is the reference, otherwise it's the longest part.
+    Each part must have the same sections in the same order, with the same
+    gatras, though it may stop early.  Bukos are skipped, since not every part
+    has one.  Half gatras are merged into whole ones, so a part written in half
+    gatras can be compared to one in whole ones.
+-}
+extractBalungan :: T.Score block -> [(Meta, T.Block T.Pitch tracks)]
+    -> Either ErrorPos [(Maybe T.Section, [T.Gatra T.Pitch])]
+extractBalungan score metaBlocks = do
+    parts <- filter (not . null) <$> mapM partSections byInst
+    let expected
+            | not (null explicit) = Just explicit
+            | otherwise = Lists.maximumOn (length . concatMap snd) parts
+    case expected of
+        Nothing -> Right []
+        Just expected -> do
+            mapM_ (compareSections expected) parts
+            Right $ map (second (map fst)) expected
+    where
+    explicit = filter (not . maybe False isBuko . fst) (scoreBalungan score)
+    byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
+    partSections = fmap groupBySection . normalizeGatras . map extract
+        . dropWhile (any isBuko . (.blockNames) . snd)
+    extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
+    isBuko = (`elem` ["buko", "buka"])
+
+scoreBalungan :: T.Score block -> Sections
+scoreBalungan (T.Score toplevels) =
+    [ (Just section, map ((, pos) . resolveGatraPitch) gatras)
+    | (pos, T.ToplevelBalungan (T.BalunganS sectionBalungan)) <- toplevels
+    , (section, gatras) <- sectionBalungan
+    ]
+
+-- | Group adjacent gatras in the same section.
+groupBySection :: Eq section => [(gatra, (section, pos))]
+    -> [(section, [(gatra, pos)])]
+groupBySection = Lists.groupAdjacentFst . map rearrange
+    where rearrange (gatra, (section, pos)) = (section, (gatra, pos))
+
+-- | Merge pairs of 'T.Gatra2' into whole gatras.
+normalizeGatras :: [(T.Gatra pitch, (section, pos))]
+    -> Either (Error, [pos]) [(T.Gatra pitch, (section, pos))]
+normalizeGatras = \case
+    [] -> Right []
+    g@(T.Gatra {}, _) : gs -> (g:) <$> normalizeGatras gs
+    (T.Gatra2 n1 n2, (s0, p0)) : gs -> case gs of
+        (T.Gatra2 n3 n4, _) : gs ->
+            ((T.Gatra n1 n2 n3 n4, (s0, p0)) :) <$> normalizeGatras gs
+        (T.Gatra {}, (_, p1)) : _ ->
+            Left ("half gatras must come in pairs", [p0, p1])
+        [] -> Left ("odd number of half gatras", [p0])
+
+-- | The second part's sections and gatras must be the same as the first,
+-- but it may stop early.
+compareSections :: Sections -> Sections -> Either ErrorPos ()
+compareSections expected part =
+    mapM_ check $ zip (Lists.zipPadded expected part) [1 :: Int ..]
+    where
+    lastSection = length part -- final section can be incomplete
+    check = \case
+        (Lists.Both (s1, gs1) (s2, gs2), n)
+            | s1 /= s2 -> Left
+                ( showSection s2 <> " should be " <> showSection s1
+                , firstPos gs2 ++ firstPos gs1
+                )
+            | otherwise -> mapM_
+                (checkGatra (n == lastSection) s1)
+                (Lists.zipPadded gs1 gs2)
+        -- The part stopped early.
+        (Lists.First _, _) -> Right ()
+        (Lists.Second (s, gs), _) ->
+            Left ("extra section " <> showSection s, firstPos gs)
+    checkGatra isLast section = \case
+        Lists.Both (g1, p1) (g2, p2)
+            | g1 /= g2 -> Left
+                -- TODO pretty on balungan is not very pretty.
+                -- I should probably split out Format's low level stuff
+                -- and call from here.
+                ( "inconsistent gatra in section " <> showSection section
+                    <> ": " <> pretty g2 <> " should be " <> pretty g1
+                , [p2, p1]
+                )
+            | otherwise -> Right ()
+        Lists.First (g, p)
+            | isLast -> Right ()
+            | otherwise -> Left
+                ( showSection section <> " is missing gatra " <> pretty g
+                , [p]
+                )
+        Lists.Second (g, p) -> Left
+            ( showSection section <> " has extra gatra " <> pretty g
+            , [p]
+            )
+    firstPos = take 1 . map snd
+    showSection = fromMaybe "(no section)"
+
+-- ** util
 
 -- | How many bars are conventionally written for 1 gatra in the given irama.
 -- Half gatras are this many for half of the gatra, see 'gatraBars'.
@@ -216,12 +380,13 @@ data Meta = Meta
     { mLaras :: T.Laras
     , mIrama :: T.Irama
     , mInstrument :: T.Instrument
+    , mSection :: Maybe T.Section
     } deriving (Show, Eq)
 
 instance Pretty Meta where
-    pretty (Meta laras irama instrument) =
+    pretty (Meta laras irama instrument section) =
         "Meta:" <> Text.intercalate ","
-            [showt laras, showt irama, showt instrument]
+            [showt laras, showt irama, showt instrument, fromMaybe "" section]
 
 collectMetas :: T.Score a -> [(T.Pos, Either T.Meta (Either Text Meta, a))]
 collectMetas (T.Score tops) = go [] tops
@@ -230,6 +395,7 @@ collectMetas (T.Score tops) = go [] tops
         [] -> []
         (pos, T.ToplevelMeta meta) : toplevels ->
             (pos, Left meta) : go (meta : metas) toplevels
+        (_, T.ToplevelBalungan {}) : toplevels -> go metas toplevels
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
 
@@ -239,32 +405,10 @@ makeMeta metas = do
     mIrama <- justErr "no irama" $ Lists.head [a | T.Irama a <- metas]
     mInstrument <- justErr "no instrument" $
         Lists.head [a | T.Instrument a <- metas]
-    pure $ Meta { mLaras, mIrama, mInstrument }
+    let mSection = Lists.head [a | T.Section a <- metas]
+    pure $ Meta { mLaras, mIrama, mInstrument, mSection }
 
--- * format
-
-type Block = T.Block T.Pitch [[Token]]
-type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
-
--- | This takes the parsed score to a somewhat more normalized version.  So not
--- the same as converting to tracklang, because I don't need actual times and
--- durations.  Also I have to 'normalizeHands' to make sure they are at the
--- same "zoom", but it's only since I don't want to convert from times back to
--- notes.
---
--- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
--- 'Derive.JScore.Db' use them.
-forFormat :: T.ParsedScore -> CheckM (T.Score Block)
-forFormat = fmap T.Score . mapMaybeM forBlock . collectMetas
-    where
-    -- Similar to forIntegrate, except retain ToplevelMeta.
-    forBlock (pos, Left meta) = pure $ Just (pos, T.ToplevelMeta meta)
-    forBlock (pos, (Right (Left err, _))) = do
-        warn pos $ "skipping, incomplete meta: " <> err
-        pure Nothing
-    forBlock (pos, (Right (Right meta, block))) = do
-        block <- checkBlock pos meta block
-        pure $ Just (pos, T.BlockDefinition block)
+-- *
 
 -- | Resolve pitches, and make it a 'T.Gatra2' if it's a 'halfGatra'.
 resolveGatra :: Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
@@ -323,17 +467,16 @@ checkBarlines (track0 : tracks) = mapM_ check tracks
 -- * normalize names
 
 -- | Un-abbreviate standard cengkok names.
-normalizeName :: Meta -> T.Pos
+normalizeBlockName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
-normalizeName meta pos block = do
+normalizeBlockName meta pos block = do
     (blockNames, blockChord) <- checkChord =<< case T.blockNames block of
         [] -> pure []
-        name : names -> case Map.lookup name fromAbbr of
+        name : names -> case normalizeName name of
             Just name -> pure $ name : names
             Nothing -> do
-                unless (isValidName name) $
-                    warn pos $ "unknown name: " <> name
+                warn pos $ "unknown name: " <> name
                 pure $ name : names
     pure $ block { T.blockNames, T.blockSeleh, T.blockChord }
     where
@@ -356,14 +499,6 @@ normalizeName meta pos block = do
             pure (rest, mbInferred)
         where
         (chords, rest) = Lists.partitionOn (`Map.lookup` chordNames) names
-    fromAbbr = Map.fromList
-        [(abbr, name) | (name, Just abbr) <- Map.toList standardNames]
-
-chordNames :: Map T.Name T.Chord
-chordNames = Map.fromList
-    [ ("kempyung", T.Kempyung), ("kp", T.Kempyung)
-    , ("gembyang", T.Gembyang), ("gb", T.Gembyang)
-    ]
 
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> (Maybe T.Chord, Maybe T.Pitch)
@@ -388,14 +523,39 @@ finalPitch =
     pitchOf (T.TNote _ note) = Just $ T.notePitch note
     pitchOf _ = Nothing
 
+normalizeName :: T.Name -> Maybe T.Name
+normalizeName = check . get fromAbbr . get alternateNames
+    where
+    check name = if isValidName name then Just name else Nothing
+    fromAbbr = Map.fromList
+        [(abbr, name) | (name, Just abbr) <- Map.toList standardNames]
+    get m k = Map.findWithDefault k k m
+
 -- | Names like gantung-3 are also valid.
 isValidName :: Text -> Bool
 isValidName name =
-    Set.member name names
+    Map.member name standardNames
+        || Set.member name specialNames
         || Text.all Char.isDigit post && Set.member (Text.dropEnd 1 pre) names
     where
     names = Map.keysSet standardNames <> specialNames
     (pre, post) = Text.breakOnEnd "-" name
+
+chordNames :: Map T.Name T.Chord
+chordNames = Map.fromList
+    [ ("kempyung", T.Kempyung), ("kp", T.Kempyung)
+    , ("gembyang", T.Gembyang), ("gb", T.Gembyang)
+    ]
+
+-- Normalize alternate spellings.
+alternateNames :: Map T.Name T.Name
+alternateNames = Map.fromList
+    [ ("buka", "buko")
+    , ("jarit-kawung", "jarik-kawung")
+    , ("nduduk", "duduk")
+    , ("nggantung", "gantung")
+    , ("putut", "puthut")
+    ]
 
 standardNames :: Map T.Name (Maybe T.Name)
 standardNames = Map.fromList $ map (second Just)
@@ -414,7 +574,6 @@ standardNames = Map.fromList $ map (second Just)
     , ("tumurun", "tm")
     ] ++ map (, Nothing)
     [ "buko"
-    , "buka"
     , "duduk"
     , "gantung"
     , "rambatan"

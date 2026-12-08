@@ -71,7 +71,8 @@ test_convertSource = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        "*inconsistent gatra:\n3231 5231*"
+        "inconsistent gatra in section (no section): 05,02,03,01 should be\
+        \ 03,02,03,01"
     -- A buko is optional, other instruments start after it.
     rightEqual (f
         ".... buko [\n\
@@ -100,7 +101,7 @@ test_resolveEmpty = do
             \%instrument = gender-barung\n\
             \%irama = tanggung\n"
     let f = fmap (extract . fst) . convertSource . (header <>) . makeLines
-        extract = map (map (\(_, _, e) -> e) . snd) . drop 1
+        extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
     leftLike (f
         [ ("3231", "dualolo", k51)
@@ -164,10 +165,10 @@ test_encodeNames :: Test
 test_encodeNames = do
     let header =
             "%laras = slendro-manyura\n\
-            \%instrument = gender-barung\n\
-            \%irama = tanggung\n"
+            \%irama = tanggung\n\
+            \%instrument = gender-barung\n"
     let f = fmap (extract . fst) . convertSource . (header <>)
-        extract = map (map (\(_, _, e) -> e) . snd) . drop 1
+        extract = map (map eventText . snd) . drop 1
     let make = Text.unlines . map makeLine
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
     rightEqual (f $ make
@@ -195,6 +196,43 @@ test_encodeNames = do
         <> "\n 1111 tumurun [ > 3555 | 5555 > 1111 | 1111 ]"
         )
         [["gb-t-tm-kp-1-1111-a", "gb-t-tm-kp-1-1111-b"]]
+
+test_balunganTrack :: Test
+test_balunganTrack = do
+    let header =
+            "%laras = slendro-manyura\n\
+            \%irama = tanggung\n"
+    let f = fmap (extract . fst) . convertSource . (header <>)
+                . Text.unlines
+        make balungan = makeLine (balungan, "", Just ("5", "1"))
+        extract = map (map eventText . snd) . take 1
+    let panerus = "%instrument = gender-panerus"
+        barung = "%instrument = gender-barung"
+        ompak = "%section = ompak"
+    -- A buko is on the track, even though it's not in the checked balungan.
+    rightEqual (f
+        [ barung, makeLine ("1235", "buko", Just ("5", "1"))
+        , make "5321"
+        , panerus, make "5321"
+        ])
+        [["1", "2", "3", "5", "5", "3", "2", "1"]]
+    -- The explicit balungan is used even where no part plays it, and each
+    -- section name goes after its first note.
+    rightEqual
+        (f [ "balungan [ >ompak 1235 >ngelik 5321 ]"
+           , barung, ompak, make "1235"
+           ])
+        [["1 ompak", "2", "3", "5", "5 ngelik", "3", "2", "1"]]
+    -- Half gatras are merged.
+    rightEqual
+        (f [ "%irama = wiled"
+           , barung, make "1235"
+           , panerus, make ".1.2", make ".3.5"
+           ])
+        [["1", "2", "3", "5"]]
+
+eventText :: (a, b, c) -> c
+eventText (_, _, c) = c
 
 makeLine :: (Text, Text, Maybe (Text, Text)) -> Text
 makeLine (balungan, name, mbPitches) = Text.unwords $

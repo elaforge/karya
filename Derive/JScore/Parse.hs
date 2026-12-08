@@ -44,9 +44,11 @@ instance Parse.Element T.ParsedScore where
 instance Parse.Element (T.Toplevel T.ParsedBlock) where
     parse config = Parse.lexeme $
         T.ToplevelMeta <$> Parse.parse config
+        <|> T.ToplevelBalungan <$> Parse.parse config
         <|> T.BlockDefinition <$> Parse.parse config
     unparse config = \case
         T.ToplevelMeta a -> Parse.unparse config a
+        T.ToplevelBalungan a -> Parse.unparse config a
         T.BlockDefinition a -> Parse.unparse config a
 
 instance Parse.Element T.Meta where
@@ -79,10 +81,6 @@ parseEnum key make unparse val =
     where
     unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
     m = Map.fromList $ Lists.keyOn unparse [minBound ..]
-
--- parseEnum :: (Bounded a, Enum a) => (a -> Text) -> Text -> Maybe a
--- parseEnum unparse t = Map.lookup t m
---     where m = Map.fromList $ Lists.keyOn unparse [minBound ..]
 
 larasEnum :: T.Laras -> Text
 larasEnum = \case
@@ -132,6 +130,21 @@ instance Parse.Element T.ParsedBlock where
     unparse config (T.Block { blockGatra, blockNames, blockTracks }) =
         Text.unwords $ Parse.unparse config blockGatra : blockNames
             ++ maybe [] ((:[]) . Parse.unparse config) blockTracks
+
+instance Parse.Element (T.BalunganS T.ParsedPitch) where
+    parse config = do
+        Parse.keyword "balungan"
+        fmap T.BalunganS $
+            Parse.lexeme "[" *> P.some section <* Parse.lexeme "]"
+        where
+        section = (,)
+            <$> Parse.lexeme (">" *> Parse.pWord)
+            <*> (P.some (Parse.lexeme (Parse.parse config)))
+    unparse config (T.BalunganS sections) = Text.unwords $
+        "balungan" : "[" : concatMap section sections ++ ["]"]
+        where
+        section (name, gatras) =
+            ">" <> name : map (Parse.unparse config) gatras
 
 pName :: Parser Text
 pName = Text.cons
@@ -190,11 +203,7 @@ instance Parse.Element (T.Note T.ParsedPitch T.HasSpace) where
         noteZeroDuration <- P.option False (P.char '/' *> pure True)
         -- Parse.lexeme is omitted from the calling parser to support this.
         noteDuration <- pHasSpace
-        pure $ T.Note
-            { notePitch
-            , noteZeroDuration
-            , noteDuration
-            }
+        pure $ T.Note { notePitch, noteZeroDuration, noteDuration }
     unparse config (T.Note { notePitch, noteZeroDuration, noteDuration }) =
         Parse.unparse config notePitch
         <> if noteZeroDuration then "/" else ""
@@ -203,7 +212,7 @@ instance Parse.Element (T.Note T.ParsedPitch T.HasSpace) where
             T.HasSpace -> " "
 
 instance Parse.Element T.PitchClass where
-    parse _ = maybe mzero pure . T.charPc
+    parse _ = maybe (fail "pitch must be 1-7") pure . T.charPc
         =<< P.satisfy (\c -> '1' <= c && c <= '9')
     unparse _ p = Text.singleton (T.pcChar p)
 
@@ -226,7 +235,7 @@ instance Parse.Element T.ParsedPitch where
 instance Parse.Element (T.Gatra T.ParsedPitch) where
     parse config = T.Gatra <$> p <*> p <*> p <*> p
         where p = Parse.parse config
-    unparse config = mconcatMap (Parse.unparse config) . T.gatraWritten
+    unparse config = mconcatMap (Parse.unparse config) . T.gatraNotes
 
 instance Parse.Element (T.Balungan T.ParsedPitch) where
     parse config = T.Balungan

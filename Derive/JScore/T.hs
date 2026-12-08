@@ -85,15 +85,18 @@ pitchDiff (Pitch oct1 pc1) (Pitch oct2 pc2) =
 -- with 'Derive.JScore.Check.instrumentMultiplier' of 2 write in 'Wiled' and
 -- 'Rangkep'.  It's written as a full gatra with . for the 1st and 3rd notes,
 -- and only has the 2nd and 4th.
-data Gatra pitch =
-    Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
+data Gatra pitch
+    = Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
     | Gatra2 (Balungan pitch) (Balungan pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty pitch => Pretty (Gatra pitch) where
     pretty = Text.intercalate "," . map pretty . gatraWritten
 instance Pretty pitch => Pretty (Balungan pitch) where
-    pretty (Balungan mp _) = maybe "." pretty mp
+    pretty (Balungan mp annot) = maybe "." pretty mp <> case annot of
+        Nothing -> ""
+        Just Gong -> ")"
+        Just Kenong -> "^"
 
 -- | The notes, each of which is 1 beat.
 gatraNotes :: Gatra pitch -> [Balungan pitch]
@@ -127,14 +130,19 @@ newtype Score block = Score [(Pos, Toplevel block)]
 
 type ParsedScore = Score ParsedBlock
 
-data Toplevel block = ToplevelMeta Meta | BlockDefinition block
+data Toplevel block
+    = ToplevelMeta Meta
+    | ToplevelBalungan (BalunganS ParsedPitch)
+    | BlockDefinition block
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 data Meta
     = Source Text | Piece Text | Bentuk Bentuk
-    | Section Text | Laras Laras
+    | Section Section | Laras Laras
     | Irama Irama | Instrument Instrument
     deriving (Eq, Show)
+
+type Section = Text
 
 -- | Actually laras + pathet.
 data Laras
@@ -166,6 +174,10 @@ instance Pretty Instrument where pretty = showt
 
 data Bentuk = Gendhing | Ketawang | Ladrang | Lancaran
     deriving (Show, Eq, Ord, Enum, Bounded)
+
+-- TODO rename Balungan to BalunganPitch and this to Balungan?
+newtype BalunganS pitch = BalunganS [(Section, [Gatra pitch])]
+    deriving (Eq, Show)
 
 type ParsedBlock = Block ParsedPitch (Maybe Tracks)
 

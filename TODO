@@ -7762,6 +7762,8 @@ tscore:
       . So always encode with it, it makes it more unique.
         But when searching, search without chord-seleh.
     * shouldn't need to line up buko gatras
+    - normalize section names?
+    - siter right hand should start in upper octave
     integrate:
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?
@@ -7780,12 +7782,34 @@ tscore:
       / balungan event timing misaligned?  No just -0.
       - if a note falls after the gatra, it could use Ruler.setBounds
     - allow an initial balungan score, to check against
+      syntax:
+      balungan [
+        >section 1234 1234 ...
+      ]
+      . Ignore >buko
+      * parse
+      * concatenate and compare
+      move balungan check to Check
+        . But awkward because it also groups by instrument.
+        . But don't need that for format.
+        . Also it wants (err, [pos]), maybe T.Error should always have
+          multiple pos?
+        . Can't split Gatra2 because parse depends on
+          What if I just have Gatra4 and check for rests and merge?
+      - Actually this is kind of bad because it means I have to understand
+        irama changes.
+        . If I ignore irama, then I have to write switches in the middle,
+          which means gong in the middle and weird repeats.
+        . If I force start each section at gong, then I may be missing parts
+          entirely.
+        . I think what I want is irama forces a reset of the current section,
+          but I have to use `missing` for parts I don't know.
+
     * document?
       . but slop, need to clean up
     - check expected bars and density by irama + instrument
     - what to do about context dependent cengkok?
-      ie 6532 when coming from seleh 6 gb (tanggung transition) vs
-      gelut from puthut ..33
+      . eg 2126) is tumurun when repeating, duduk when going to ngelik.
     - infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
@@ -7793,6 +7817,7 @@ tscore:
       . Could have a standard declaration
       . Also standard scale
       . Sort of a hassle though,
+    - tracklang call to try to figure out cengkok
     * standalone executable to validate, format, etc?
     * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed
@@ -7832,6 +7857,8 @@ tscore:
       . Are there any other clever ways?  Any hidden caveats with the vertical
         line up idea?
     scores:
+      book:
+        + wilujeng
       ? Where are my old scores?  Also many in Purwanto's book
       - bondhet has: out of range for GenderPanerus: 15
         . I think this is just my bondhet transcription is wrong.

@@ -14,6 +14,10 @@ everythingScore :: Text
 everythingScore =
     "%irama = tanggung\n\
     \%instrument = gender-barung -- comment\n\
+    \balungan [\n\
+    \    >buka 1235 5321\n\
+    \    >ompak 5555^ 1111)\n\
+    \]\n\
     \3231^ dualolo cilik [\n\
     \    > '5653 | .6.56.1.\n\
     \    >  .12_ | 6.2.321.\n\

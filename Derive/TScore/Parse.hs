@@ -24,6 +24,7 @@ module Derive.TScore.Parse (
     , keyword
     , lexeme
     , pDirective
+    , pWord
     , pWhitespace
 
 #ifdef TESTING

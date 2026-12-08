@@ -137,10 +137,10 @@ convertSource :: FilePath -> Text
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertSource fname code = do
     score <- first (:[]) $ Parse.parseScore code
-    let (blocks, errors) = Logger.runId $ Check.forIntegrate score
+    let ((blocks, balungan), errors) = Logger.runId $ Check.forIntegrate score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     blocks <- first (map mkError) $ resolveBlocks blocks
-    toplevel <- first ((:[]) . mkError) $ generateToplevel blocks
+    let toplevel = generateToplevel (fromMaybe [] balungan) blocks
     pure (toplevel, map convertBlock (uniqueNames blocks))
     where
     mkError (msg, []) = T.showError fname code $ T.Error Nothing msg
@@ -156,32 +156,42 @@ uniqueNames :: [(meta, Block)] -> [(meta, Block)]
 uniqueNames = Lists.uniqueOn (T.blockNames . snd)
     . filter (not . null . T.blockTracks . snd)
 
-generateToplevel :: [(Check.Meta, Block)]
-    -> Either (Error, [T.Pos]) ConvertedBlock
-generateToplevel blocks = do
-    gatras <- collectBalungan byInst
-    pure $ ConvertedBlock
-        { blockName = toplevelName
-        , blockTracks = (balunganTrack gatras, [])
-            : [(instTrack inst timed, []) | (inst, timed) <- byInst]
-        , blockDuration = maybe 0 (\(t, g) -> t + gatraDuration g)
-            (Lists.last gatras)
-        }
+-- | The balungan has been checked against the instruments by
+-- 'Check.forIntegrate', so it can be trusted to line up with them.
+generateToplevel :: [(Maybe T.Section, [T.Gatra T.Pitch])]
+    -> [(Check.Meta, Block)] -> ConvertedBlock
+generateToplevel balungan blocks = ConvertedBlock
+    { blockName = toplevelName
+    , blockTracks = (balunganTrack gatras, [])
+        : [(instTrack inst timed, []) | (inst, timed) <- byInst]
+    , blockDuration = maybe 0 (\(t, (_, g)) -> t + gatraDuration g)
+        (Lists.last gatras)
+    }
     where
+    gatras = zip (scanl (+) 0 (map (gatraDuration . snd) withBuko)) withBuko
+    -- The balungan doesn't include bukos, so add the longest one.  Each
+    -- section name goes on its first gatra.
+    withBuko = map ((Nothing,) . T.blockGatra) buko
+        ++ concat
+            [ zip (section : repeat Nothing) gatras
+            | (section, gatras) <- balungan
+            ]
+    buko = fromMaybe [] $ Lists.maximumOn (Num.sum . map blockGatraDuration)
+        (map (takeWhile isBuko . snd) grouped)
     byInst = map (second place) grouped
     grouped = map (second (map snd)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) blocks
     -- Each instrument's blocks follow each other, but a half gatra is half
     -- as long.  A buko is optional, so instruments without one start after
     -- the longest buko.
-    place blocks = zip (scanl (+) (start - bukoDur blocks)
-        (map blockGatraDuration blocks)) blocks
+    place blocks = zip
+        (scanl (+) (start - bukoDur blocks) (map blockGatraDuration blocks))
+        blocks
     start = maximum (0 : map (bukoDur . snd) grouped)
-    bukoDur = Num.sum . map blockGatraDuration
-        . takeWhile (isBuko . (.blockNames))
+    bukoDur = Num.sum . map blockGatraDuration . takeWhile isBuko
     -- Names have been through 'encodeName', so they have an instrument and
     -- irama prefix, and maybe an inferred chord suffix.
-    isBuko = any (`elem` ["buko", "buka"])
+    isBuko = any (`elem` ["buko", "buka"]) . T.blockNames
     instTrack inst timed = Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =
@@ -205,47 +215,24 @@ gatraDuration = fromIntegral . length . T.gatraNotes
 blockGatraDuration :: T.Block pitch tracks -> T.Time
 blockGatraDuration = gatraDuration . T.blockGatra
 
-balunganTrack :: [(T.Time, T.Gatra T.Pitch)] -> Convert.Track
+balunganTrack :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
+    -> Convert.Track
 balunganTrack gatras = Convert.Track
     { trackTitle = "-- >"
-    , trackEvents =
-        [ Event.event (trackTime t) (-0) (Format.formatBalungan n)
-        | (start, gatra) <- gatras
-        , (t, n) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
-        , hasPitch n
-        ]
+    , trackEvents = concatMap events gatras
     }
-    where hasPitch (T.Balungan n _) = Maybe.isJust n
-
--- | Merge the balungan of each instrument by time.  Gatras that start at the
--- same time and have the same duration must be the same.  A gatra that
--- starts within a longer one, e.g. the 2nd half of a 'T.Gatra2' with a
--- 'T.Gatra', is covered by it.
-collectBalungan :: [(T.Instrument, [(T.Time, Block)])]
-    -> Either (Error, [T.Pos]) [(T.Time, T.Gatra T.Pitch)]
-collectBalungan byInst =
-    dropCovered <$> mapM check (Map.toAscList byStart)
     where
-    byStart = Map.fromListWith (flip (++))
-        [(t, [block]) | (_, timed) <- byInst, (t, block) <- timed]
-    check (start, blocks)
-        | all ((== gatra) . T.blockGatra) same = Right (start, gatra)
-        | otherwise = Left
-            ( "same position in score for different instruments has\
-                \ inconsistent gatra:\n"
-                <> Text.unwords (map (Format.formatGatra . T.blockGatra) same)
-            , map T.blockPos same
-            )
-        where
-        gatra = maybe (error "groups are non-empty") T.blockGatra $
-            Lists.maximumOn blockGatraDuration blocks
-        same = filter ((== gatraDuration gatra) . blockGatraDuration) blocks
-    dropCovered = go 0
-        where
-        go _ [] = []
-        go end ((t, gatra) : gatras)
-            | t < end = go end gatras
-            | otherwise = (t, gatra) : go (t + gatraDuration gatra) gatras
+    -- Perhaps sections should be different sub-blocks, but for now I'll
+    -- just put it in the comment track.
+    events (start, (mbSection, gatra)) =
+        zipWith event (mbSection : repeat Nothing)
+            [ (t, n)
+            | (t, n) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
+            , hasPitch n
+            ]
+    event mbSection (t, n) = Event.event (trackTime t) (-0) $
+        Format.formatBalungan n <> maybe "" (" "<>) mbSection
+    hasPitch (T.Balungan n _) = Maybe.isJust n
 
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]

@@ -22,6 +22,7 @@ scoreMeta =
     \%laras = slendro-manyura\n\
     \%instrument = gender-barung\n"
 
+-- TODO this actually tests various checks, which used to only be in forFormat
 test_formatScore :: Test
 test_formatScore = do
     let f extract score = fmap (eBlock extract) $ formatScore $
@@ -74,6 +75,74 @@ test_formatScore = do
     rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]"))
         [T.Gatra2 (b P3) (b P2)]
     leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
+
+test_balungan :: Test
+test_balungan = do
+    let header = "%laras = slendro-manyura\n%irama = tanggung\n"
+    let f = integrateBalungan . (header <>) . Text.unlines
+        make = (<> " [ > 5555 | 5555 > 1111 | 1111 ]")
+        barung = "%instrument = gender-barung"
+        panerus = "%instrument = gender-panerus"
+        ompak = "%section = ompak"
+        ngelik = "%section = ngelik"
+    rightEqual (f [barung, make "1235", make "5321"])
+        [(Nothing, "12355321")]
+    -- The longest part is the reference, others may stop early.
+    rightEqual (f [barung, make "1235", make "5321", panerus, make "1235"])
+        [(Nothing, "12355321")]
+    rightEqual (f [barung, make "1235", panerus, make "1235", make "5321"])
+        [(Nothing, "12355321")]
+    leftLike (f [barung, make "1235", make "5321", panerus, make "5321"])
+        "inconsistent gatra"
+    -- Buko need not match.
+    rightEqual
+        (f [ barung, "1235 buko [ > 5555 | 5555 > 1111 | 1111 ]"
+           , make "5321"
+           , panerus, make "5321"
+           ])
+        [(Nothing, "5321")]
+    -- The explicit balungan is the reference.
+    let balungan = "balungan [ >buka ...1 >ompak 1235 >ngelik 5321 ]"
+    rightEqual (f [balungan])
+        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
+    rightEqual (f [balungan, barung, ompak, make "1235"])
+        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
+    leftLike
+        (f [balungan, barung, ompak, make "1235", ngelik, make "5323"])
+        "inconsistent gatra in section ngelik"
+    leftLike (f [balungan, barung, ngelik, make "1235"])
+        "ngelik should be ompak"
+    leftLike (f [balungan, barung, ompak, make "1235", make "5321"])
+        "ompak has extra gatra"
+    -- A part that goes on to the next section can't skip gatras.
+    leftLike
+        (f [ "balungan [ >ompak 1235 2356 >ngelik 5321 ]"
+           , barung, ompak, make "1235", ngelik, make "5321"
+           ])
+        "ompak is missing gatra"
+    -- Half gatras are merged.
+    rightEqual
+        (f [ "%irama = wiled"
+           , barung, make "1235"
+           , panerus, make ".1.2", make ".3.5"
+           ])
+        [(Nothing, "1235")]
+    leftLike
+        (f ["%irama = wiled", barung, make "1235", panerus, make ".1.2"])
+        "odd number of half gatras"
+
+-- | Run 'Check.forIntegrate' and return the balungan, with each gatra's
+-- pitch classes.
+integrateBalungan :: Text -> Either Text [(Maybe T.Section, Text)]
+integrateBalungan source = do
+    score <- Parse.parseScore source
+    let ((_, mbBalungan), errs) = Logger.runId $ Check.forIntegrate score
+    unless (null errs) $
+        Left $ Text.unwords $ map (T.showError "fn" source) errs
+    pure $ maybe [] (map (second (mconcatMap gatra))) mbBalungan
+    where
+    gatra = mconcatMap note . T.gatraNotes
+    note (T.Balungan p _) = maybe "." (Text.singleton . T.pcChar . T.pitchPc) p
 
 test_normalizeName :: Test
 test_normalizeName = do
@@ -217,4 +286,5 @@ resolveTokens mIrama source
         { mLaras = T.SlendroManyura
         , mIrama
         , mInstrument = T.GenderBarung
+        , mSection = Nothing
         }
