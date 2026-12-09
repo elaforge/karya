@@ -12,7 +12,7 @@ module Derive.JScore.Format (
 
     , transformBlock
 ) where
-import qualified Data.List as List
+import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
 
@@ -53,26 +53,80 @@ data FormatState = FormatState
 -- normalize down to Time, because it's more like normalization than lowering.
 formatScore :: Check.Transform -> T.ParsedScore -> ([Text], [T.Error])
 formatScore transform score =
-    ( concat $ snd $ List.mapAccumL formatToplevel state (map snd toplevels)
-    , errs
-    )
+    (formatToplevels state (map snd toplevels), errs)
     where
     state = FormatState [] False transform
     (T.Score toplevels, errs) = Logger.runId $ Check.forFormat score
 
-formatToplevel :: FormatState -> T.Toplevel Check.Block
-    -> (FormatState, [Text])
-formatToplevel state = \case
-    T.ToplevelMeta m ->
-        ( state
-            { stateMetas = m : stateMetas state, statePrevIsBlock = False }
-        , (if statePrevIsBlock state then [""] else []) ++ [formatMeta m]
-        )
-    T.ToplevelBalungan {} -> (state, [])
-    T.BlockDefinition block ->
-        ( state { statePrevIsBlock = True }
-        , formatTitleBlock state block
-        )
+formatToplevels :: FormatState -> [T.Toplevel Check.Block] -> [Text]
+formatToplevels state = \case
+    [] -> []
+    T.ToplevelMeta m : tops ->
+        (if statePrevIsBlock state then [""] else []) ++ formatMetas metas
+            ++ formatToplevels state2 rest
+        where
+        (metas, rest) = first (m:) $ Lists.spanWhile isMeta tops
+        isMeta = \case
+            T.ToplevelMeta meta -> Just meta
+            _ -> Nothing
+        state2 = state
+            { stateMetas = reverse metas ++ stateMetas state
+            , statePrevIsBlock = False
+            }
+    T.ToplevelBalungan {} : tops -> formatToplevels state tops
+    T.BlockDefinition block : tops ->
+        formatTitleBlock state block
+            ++ formatToplevels (state { statePrevIsBlock = True }) tops
+
+{- | Format a group of adjacent metas as headings:
+
+    > # bentuk piece, laras [source]
+    > ## instrument
+    > ### section - irama
+
+    Any that are missing are omitted.  If a meta is given more than once, the
+    last one wins, since the earlier ones had no effect.
+-}
+formatMetas :: [T.Meta] -> [Text]
+formatMetas metas = filter (/="")
+    [ heading "#" $ Text.unwords $ filter (/="")
+        [ Text.intercalate ", " $ filter (/="")
+            [ Text.unwords (Maybe.catMaybes [bentuk, piece])
+            , fromMaybe "" laras
+            ]
+        , maybe "" (\s -> "[" <> s <> "]") source
+        ]
+    , heading "##" $ fromMaybe "" instrument
+    , heading "###" $
+        Text.intercalate " - " (Maybe.catMaybes [section, irama])
+    ]
+    where
+    heading prefix text
+        | Text.null text = ""
+        | otherwise = prefix <> " " <> text
+    get f = fmap capWords $ Lists.last (mapMaybe f metas)
+    bentuk = get $ \case
+        T.Bentuk a -> Just (Parse.bentukEnum a)
+        _ -> Nothing
+    piece = get $ \case
+        T.Piece a -> Just a
+        _ -> Nothing
+    laras = get $ \case
+        T.Laras a -> Just (Parse.larasEnum a)
+        _ -> Nothing
+    source = get $ \case
+        T.Source a -> Just a
+        _ -> Nothing
+    instrument = get $ \case
+        T.Instrument a -> Just (Parse.instrumentEnum a)
+        _ -> Nothing
+    section = get $ \case
+        T.Section a -> Just a
+        _ -> Nothing
+    irama = get $ \case
+        T.Irama a -> Just (Parse.iramaEnum a)
+        _ -> Nothing
+    capWords = Text.toTitle . Text.unwords . Text.splitOn "-"
 
 formatTitleBlock :: FormatState -> Check.Block -> [Text]
 formatTitleBlock state block =
@@ -110,10 +164,6 @@ formatTitle block =
             <> "]"
     where
     T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
-
-formatMeta :: T.Meta -> Text
-formatMeta = Text.drop 1 . Parse.unparse
-    -- Input syntax uses a leading %.
 
 formatGatra :: T.Gatra T.Pitch -> Text
 formatGatra = mconcatMap formatBalungan . T.gatraWritten

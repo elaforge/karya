@@ -657,12 +657,6 @@ resolvePitch = snd . List.mapAccumL resolve (0, Nothing)
             where
             pitch@(T.Pitch oct pc) = inferOctave prev (T.notePitch note)
 
--- | No octave inferring, the octave is exactly as notated.  Maybe this is more
--- useful for balungan, which more often stays within the central register?  Or
--- not?
-resolveGatraPitchSimple :: T.Gatra T.ParsedPitch -> T.Gatra T.Pitch
-resolveGatraPitchSimple = fmap $ \(T.ParsedPitch oct pc) -> T.Pitch oct pc
-
 resolveGatraPitch :: T.Gatra T.ParsedPitch -> T.Gatra T.Pitch
 resolveGatraPitch = snd . List.mapAccumL resolve (0, Nothing)
     where
