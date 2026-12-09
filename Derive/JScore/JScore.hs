@@ -35,6 +35,7 @@
 module Derive.JScore.JScore (
     integrateFile
     , integrate
+    , integrateScore
     , convertSource
     -- TESTING
     , ConvertedBlock(..)
@@ -94,7 +95,15 @@ integrateFile fname = integrate fname =<< liftIO (Text.IO.readFile fname)
 
 integrate :: Ui.M m => FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrate fname source = case convertSource fname source of
+integrate fname source =
+    either (pure . Left . (:[])) (integrateScore fname source)
+        (Parse.parseScore source)
+
+-- | Like 'integrate', but with an already parsed score.  The source is still
+-- needed for error positions.
+integrateScore :: Ui.M m => FilePath -> Text -> T.ParsedScore
+    -> m (Either [Text] (Maybe BlockId, [BlockId]))
+integrateScore fname source score = case convertScore fname source score of
     Left errors -> pure $ Left errors
     Right (toplevel, blocks) -> do
         ns <- Ui.getNamespace
@@ -135,8 +144,12 @@ type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
 convertSource :: FilePath -> Text
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertSource fname code = do
-    score <- first (:[]) $ Parse.parseScore code
+convertSource fname code =
+    convertScore fname code =<< first (:[]) (Parse.parseScore code)
+
+convertScore :: FilePath -> Text -> T.ParsedScore
+    -> Either [Error] (ConvertedBlock, [ConvertedBlock])
+convertScore fname code score = do
     let ((blocks, balungan), errors) = Logger.runId $ Check.forIntegrate score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     blocks <- first (map mkError) $ resolveBlocks blocks

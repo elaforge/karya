@@ -19,6 +19,7 @@ module Derive.JScore.Check (
     -- * Meta
     , Meta(..)
     , collectMetas
+    , filterInstrument
     , makeMeta
     -- * format
     , Block
@@ -430,6 +431,19 @@ collectMetas (T.Score tops) = go [] tops
         (_, T.ToplevelBalungan {}) : toplevels -> go metas toplevels
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
+
+-- | Keep only the blocks for the given instrument.  Metas and the explicit
+-- balungan are kept, since they apply to the remaining blocks.
+filterInstrument :: T.Instrument -> T.Score a -> T.Score a
+filterInstrument inst (T.Score tops) = T.Score $ go Nothing tops
+    where
+    go current = \case
+        [] -> []
+        top@(_, T.ToplevelMeta (T.Instrument inst)) : tops ->
+            top : go (Just inst) tops
+        (_, T.BlockDefinition {}) : tops | current /= Just inst ->
+            go current tops
+        top : tops -> top : go current tops
 
 makeMeta :: [T.Meta] -> Either Text Meta
 makeMeta metas = do
