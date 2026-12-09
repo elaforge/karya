@@ -7,6 +7,9 @@ import qualified Data.Text as Text
 import qualified Util.Lists as Lists
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.JScore as JScore
+import qualified Derive.JScore.Parse as Parse
+import qualified Derive.JScore.T as T
+
 import qualified Ui.Event as Event
 
 import           Global
@@ -14,13 +17,16 @@ import           Types
 import           Util.Test.Global
 
 
+-- Make sure there is a valid Meta.
+scoreMeta :: T.Instrument -> Text
+scoreMeta inst =
+    "%irama = tanggung\n\
+    \%laras = slendro-manyura\n\
+    \%instrument = " <> Parse.instrumentEnum inst <> "\n"
+
 test_convertSource :: Test
 test_convertSource = do
-    let header =
-            "%laras = slendro-manyura\n\
-            \%instrument = gender-barung\n\
-            \%irama = tanggung\n"
-    let f = fmap fst . convertSource . (header <>)
+    let f = fmap fst . convertSource . (scoreMeta T.GenderBarung <>)
     let events es =
             [ (t, -0, Text.singleton e)
             | (t, e) <- zip (Lists.range_ 1 1) es
@@ -96,11 +102,8 @@ test_convertSource = do
 
 test_resolveEmpty :: Test
 test_resolveEmpty = do
-    let header =
-            "%laras = slendro-manyura\n\
-            \%instrument = gender-barung\n\
-            \%irama = tanggung\n"
-    let f = fmap (extract . fst) . convertSource . (header <>) . makeLines
+    let f = fmap (extract . fst) . convertSource
+            . (scoreMeta T.GenderBarung <>) . makeLines
         extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
     leftLike (f
@@ -177,11 +180,7 @@ test_resolveEmpty = do
 
 test_encodeNames :: Test
 test_encodeNames = do
-    let header =
-            "%laras = slendro-manyura\n\
-            \%irama = tanggung\n\
-            \%instrument = gender-barung\n"
-    let f = fmap (extract . fst) . convertSource . (header <>)
+    let f = fmap (extract . fst) . convertSource . (scoreMeta T.GenderBarung <>)
         extract = map (map eventText . snd) . drop 1
     let make = Text.unlines . map makeLine
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
@@ -211,13 +210,25 @@ test_encodeNames = do
         )
         [["gb-t-tm-kp-1-1111-a", "gb-t-tm-kp-1-1111-b"]]
 
+test_events :: Test
+test_events = do
+    let f inst = fmap extract . convertSource . (scoreMeta inst <>)
+            . Text.unlines
+        extract = concat . snd
+    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 ]"])
+        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 0, "")])]
+    rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 ]"])
+        [ (">gam | hand=l",
+            [(0.5, 0, ""), (1, 0, ""), (1.5, 0, ""), (2, 0, "")])
+        , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
+        ]
+
 test_balunganTrack :: Test
 test_balunganTrack = do
     let header =
             "%laras = slendro-manyura\n\
             \%irama = tanggung\n"
-    let f = fmap (extract . fst) . convertSource . (header <>)
-                . Text.unlines
+    let f = fmap (extract . fst) . convertSource . (header <>) . Text.unlines
         make balungan = makeLine (balungan, "", Just ("5", "1"))
         extract = map (map eventText . snd) . take 1
     let panerus = "%instrument = gender-panerus"

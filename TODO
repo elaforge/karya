@@ -7798,6 +7798,19 @@ tscore:
           normalizeBarlines should accept a single " of any duration.
       - Write panerus as one part and infer lh/rh?
     integrate:
+      - zero-dur emits a / call, should be zero-dur
+        . But also every end note is zero dur, this is ambiguous.
+        . I'd want to infer durations but it doesn't work across block
+          boundaries.
+        . I wonder if I can put in note-offs.  It's weird to put one
+          just at the beginning, and I'd need a post-proc, but it could
+          be a simple global one.
+        . Well not quite so simple because I'd have to line up traccks.
+      + gambang / should be a gontrol, could use a / call
+        Also all gambang can be zero dur.
+      - infer damping for gender panerus
+      - infer damping for gender barung
+      - emit balungan notes
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?
         . Still need infer for end of blocks.

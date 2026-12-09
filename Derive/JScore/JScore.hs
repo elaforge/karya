@@ -209,7 +209,8 @@ generateToplevel balungan blocks = ConvertedBlock
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =
             [ Event.event
-                (trackTime t) (trackTime (blockGatraDuration block))
+                (trackTime t)
+                (trackTime (blockGatraDuration block))
                 (toName (T.blockNames block))
             | (t, block) <- timed
             , case block.blockNames of
@@ -472,12 +473,17 @@ convertTrack inst (mbHand, events) =
         , trackEvents = pitches
         }
     )
-    where (notes, pitches) = unzip $ map toEvents events
+    where (notes, pitches) = unzip $ map (toEvents inst) events
 
-toEvents :: (T.Time, T.Note T.Pitch T.Time) -> (Event.Event, Event.Event)
-toEvents (start, note) =
-    ( Event.event (trackTime start) (trackTime (T.noteDuration note))
-        (if T.noteZeroDuration note then "/" else "")
+toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
+    -> (Event.Event, Event.Event)
+toEvents inst (start, note) =
+    ( Event.event
+        (trackTime start)
+        (if inst == T.Gambang || note.noteZeroDuration
+            then 0
+            else trackTime (T.noteDuration note))
+        (if inst == T.Gambang && T.noteZeroDuration note then "/" else "")
     , Event.event (trackTime start) 0 (convertPitch (T.notePitch note))
     )
 
