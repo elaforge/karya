@@ -31,6 +31,7 @@ import qualified Streaming.Prelude as S
 import qualified System.IO as IO
 
 import qualified Util.Control as Control
+import qualified Util.Exceptions as Exceptions
 import qualified Util.Lists as Lists
 import qualified Util.Log as Log
 import qualified Util.Maps as Maps
@@ -313,18 +314,23 @@ evaluatePerformance imConfig lookupInst wait sendStatus scorePath
         Nothing -> pure True
     unless (null procs) $ do
         stats <- case (ok, imConfig) of
-            (True, Just config) -> fmap Just $ imGc $
+            (True, Just config) -> imGc $
                 Config.outputDirectory (Config.imDir config) scorePath blockId
             _ -> pure Nothing
         sendStatus blockId $ Msg.ImStatus blockId Set.empty $
             Msg.ImComplete (not ok) stats
 
-imGc :: FilePath -> IO ImGc.Stats
-imGc outputDir = do
-    stats <- ImGc.gc outputDir
-    when (ImGc._deletedFiles stats > 0) $
-        Log.notice $ ImGc.showStats stats
-    pure stats
+-- | GC is just cleanup, so a failure is logged but shouldn't prevent
+-- reporting that the render is complete.
+imGc :: FilePath -> IO (Maybe ImGc.Stats)
+imGc outputDir = Exceptions.tryIO (ImGc.gc outputDir) >>= \case
+    Left exc -> do
+        Log.warn $ "im gc of " <> txt outputDir <> ": " <> showt exc
+        pure Nothing
+    Right stats -> do
+        when (ImGc._deletedFiles stats > 0) $
+            Log.notice $ ImGc.showStats stats
+        pure $ Just stats
 
 -- | Return events with a 'Inst.Dummy' backend.  These shouldn't have made it
 -- through to actual performance.

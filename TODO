@@ -67,6 +67,11 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  * *** Cmd/Performance.hs:226 ThreadId 7782 perf:(bid "untitled/pesu1"):
+    died:
+    data/im/cache/bali/sps7/sinom-ladrang/untitled/pesu1/kl/checkpoint/001.OXhLSFOM23nnqIwO24JADw.0yNams2_UU_ATDCaql5Aqg.wav.peaks.tmp:
+    getModificationTime:getFileStatus: does not exist (No such file or
+    directory)
   * AllocRecord: support { env: { val: _ } } to unset
     RVal.demote needs NotGiven I think
   * shift click over ruler track:

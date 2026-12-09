@@ -29,6 +29,7 @@ import qualified System.Directory as Directory
 import qualified System.FilePath as FilePath
 import           System.FilePath ((</>))
 
+import qualified Util.Exceptions as Exceptions
 import qualified Util.Files as Files
 import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
@@ -77,11 +78,10 @@ gc root = do
         | FilePath.takeFileName dir /= checkpointDir = pure mempty
         | otherwise = do
             garbage <- Set.fromList <$> findGarbage now dir fnames
-            deleted <- fmap Num.sum $
-                mapM Directory.getFileSize (Set.toList garbage)
-            remaining <- fmap Num.sum $ mapM Directory.getFileSize $
+            deleted <- fmap Num.sum $ mapM fileSize (Set.toList garbage)
+            remaining <- fmap Num.sum $ mapM fileSize $
                 filter (`Set.notMember` garbage) $ map (dir</>) fnames
-            mapM_ Directory.removeFile garbage
+            mapM_ (Exceptions.ignoreEnoent_ . Directory.removeFile) garbage
             pure $ Stats
                 { _instruments = Set.singleton $ txt $
                     FilePath.takeFileName $ FilePath.takeDirectory dir
@@ -105,11 +105,18 @@ checkpointDir = "checkpoint"
 -- | Any file with a ###.wav symlink is alive, or with the same prefix.
 -- So 000.wav -> checkpoint/000.hash.hash.wav, and also
 -- 000.hash.hash.state.hash and 000.hash.hash.wav.peaks.
+--
+-- Files may disappear while this is running, e.g. the UI writes
+-- @.wav.peaks.tmp@ and renames it to @.wav.peaks@, so missing files are
+-- ignored.
 findGarbage :: Time.UTCTime -> FilePath -> [FilePath] -> IO [FilePath]
 findGarbage now checkpoint fnames = do
-    chunks <- filterM Directory.pathIsSymbolicLink
+    chunks <- filterM
+        (fmap (fromMaybe False) . Exceptions.ignoreEnoent
+            . Directory.pathIsSymbolicLink)
         =<< Files.list (FilePath.takeDirectory checkpoint)
-    alive <- mapM Directory.getSymbolicLinkTarget chunks
+    alive <- mapMaybeM
+        (Exceptions.ignoreEnoent . Directory.getSymbolicLinkTarget) chunks
     (young, fnames) <- partitionM (isYoung now . (checkpoint</>)) fnames
     -- ["000.FOBBmx5XVFmFDBvy6FaGtw.Pygpsv_oQ01n-YoqmJaGUg", ...]
     let prefixes = map (FilePath.dropExtension . FilePath.takeFileName)
@@ -117,9 +124,14 @@ findGarbage now checkpoint fnames = do
     let isAlive fn = any (`List.isPrefixOf` fn) prefixes
     pure $ map (checkpoint</>) $ filter (not . isAlive) fnames
 
+-- | A file that has disappeared is young, so it won't be collected.
 isYoung :: Time.UTCTime -> FilePath -> IO Bool
-isYoung now fname = (<= minimumAge) . (now `Time.diffUTCTime`) <$>
-    Directory.getModificationTime fname
+isYoung now fname = maybe True ((<= minimumAge) . (now `Time.diffUTCTime`))
+    <$> Exceptions.ignoreEnoent (Directory.getModificationTime fname)
+
+-- | A file that has disappeared has no size.
+fileSize :: FilePath -> IO Integer
+fileSize = fmap (fromMaybe 0) . Exceptions.ignoreEnoent . Directory.getFileSize
 
 foldMapM :: (Monad m, Monoid w) => (a -> m w) -> S.Stream (S.Of a) m r -> m w
 foldMapM f = S.foldM_ (\ !accum a -> (accum<>) <$> f a) (pure mempty) pure
