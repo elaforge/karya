@@ -7779,13 +7779,23 @@ tscore:
           Probably it does, would need to override.
         . eg 11113 1113
       - I could also use " to repeat previous, for gender panerus and siter
-      - gambang: / always precedes a ., I can just leave it out
-        For gambng, / is a double strike: gontrol
-      - gambang: infer octave for lh if not given?
+      - gambang:
+        / always precedes a ., I can just leave it out
+          For gambng, / is a double strike: gontrol
+        . infer octave for lh if not given?
         Also non-gembyang parts, but they are special.
         . I could write " to copy other part +/- octave?
         . Or write lh only, and 2/ means the rest in rh and rh previous note
           is /.  That's pretty specific though.
+        . I think I do need per-bar, because it will be gembyang until it
+          isn't.
+        . So | " | means infer the bar, and it'll take gembyang with other
+          hand, and if it's /, then put that on the other hand and omit next
+          note.  Clearly should only put " on rh.
+        . It can go as note pitch?  That way it participates in duration?
+          But I need resolvePitch, then infer at the tracks level.
+        . But would also like to make it not care about duration, so
+          normalizeBarlines should accept a single " of any duration.
       - Write panerus as one part and infer lh/rh?
     integrate:
       - mbalung can simply copy the balungan

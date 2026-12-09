@@ -157,7 +157,7 @@ forIntegrate score = do
 
 checkBlock :: T.Pos -> Meta -> T.ParsedBlock -> CheckM Block
 checkBlock pos meta block = do
-    blockTracks <- checkTracks (metaBias meta)
+    blockTracks <- checkTracks meta.mInstrument (metaBias meta)
         =<< unwrapTracks (parsedTracks block)
     blockGatra <- resolveGatra meta block
     checkRange meta.mInstrument blockTracks
@@ -166,16 +166,47 @@ checkBlock pos meta block = do
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
-checkTracks :: Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
-checkTracks bias = \case
+checkTracks :: T.Instrument -> Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
+checkTracks instrument bias = \case
+    [] -> pure []
+    [track] -> inferHand instrument <$> checkTokens bias track
     [rights, lefts] -> do
         lefts <- checkTokens bias lefts
         rights <- checkTokens bias rights
         (lefts, rights) <- normalizeHands bias lefts rights
         checkHands lefts rights
         pure [rights, lefts]
-    -- TODO error for two handed instruments?
-    tracks -> mapM (checkTokens bias) tracks
+    tracks -> do
+        case filter (not . null) (drop 2 tracks ++ reverse (take 2 tracks)) of
+            (t : _) : _ -> warn (T.tokenPos t) ">2 tracks"
+            _ -> Logger.log $
+                T.Error Nothing ">2 tracks but empty so no location"
+        mapM (checkTokens bias) tracks
+
+inferHand :: T.Instrument -> [Token] -> [[Token]]
+inferHand instrument tokens = case instrument of
+    T.Gambang -> inferGambangRh tokens
+    _ -> [tokens]
+
+-- create rh part up an octave from lh
+-- If there is a / note, put it on the rh part and omit the next rh note.
+inferGambangRh :: [Token] -> [[Token]]
+inferGambangRh = toList . unzip . snd . List.mapAccumL infer False
+    where
+    toList (a, b) = [a, b]
+    infer prevGontrol = \case
+        T.TNote pos note ->
+            ( note.noteZeroDuration
+            , ( if prevGontrol
+                then T.TRest pos (T.Rest True T.NoSpace)
+                else T.TNote pos $ note
+                    { T.notePitch = T.addOct 1 note.notePitch
+                    }
+              , T.TNote pos $ note { T.noteZeroDuration = False }
+              )
+            )
+        t@(T.TBarline {}) -> (prevGontrol, (t, t))
+        t -> (False, (t, t))
 
 -- | Resolve tokens down to a middle level where durations are still implicit.
 -- This is so I can format it as a high level score.  The final step is done by

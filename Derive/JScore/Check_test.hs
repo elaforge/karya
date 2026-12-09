@@ -6,6 +6,8 @@ import qualified Data.Text as Text
 
 import qualified Util.Logger as Logger
 import qualified Util.Test.Testing as Testing
+import qualified Util.Texts as Texts
+
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
@@ -16,29 +18,28 @@ import           Util.Test.Global
 
 
 -- Make sure there is a valid Meta.
-scoreMeta :: Text
-scoreMeta =
+scoreMeta :: T.Instrument -> Text
+scoreMeta inst =
     "%irama = lancar\n\
     \%laras = slendro-manyura\n\
-    \%instrument = gender-barung\n"
+    \%instrument = " <> Parse.instrumentEnum inst <> "\n"
 
 -- TODO this actually tests various checks, which used to only be in forFormat
 test_formatScore :: Test
 test_formatScore = do
     let f extract score = fmap (eBlock extract) $ formatScore $
-            scoreMeta <> score
-    let eNotes = mconcatMap (pretty . T.mapNote T.notePitch)
+            scoreMeta T.GenderBarung <> score
+    let eNotes = map (mconcatMap (pretty . T.mapNote T.notePitch))
+            . T.blockTracks
     -- normalizeHands
-    rightEqual (f (map eNotes . T.blockTracks) "1235 [ > 1235 > .5.3.2.1 ]")
+    rightEqual (f eNotes "1235 [ > 1235 > .5.3.2.1 ]")
         [["01.02.03.05.", ".05.03.02.01"]]
     -- 4x difference needs 3 rests after each note.
     rightEqual
-        (f (map eNotes . T.blockTracks)
-            "1235 [ > 2222 > 1111111111111111 ]")
+        (f eNotes "1235 [ > 2222 > 1111111111111111 ]")
         [["02...02...02...02...", Text.replicate 16 "01"]]
     rightEqual
-        (f (map eNotes . T.blockTracks)
-            "1235 [ > 2222222222222222 > 1111 ]")
+        (f eNotes "1235 [ > 2222222222222222 > 1111 ]")
         [[Text.replicate 16 "02", "01...01...01...01..."]]
     leftLike (f id "1235 [ > 3333 > 1111 | 2222 ]")
         "left hand with no right hand"
@@ -75,6 +76,17 @@ test_formatScore = do
     rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]\n.1.2 [ > 2 ]"))
         [T.Gatra2 (b P3) (b P2), T.Gatra2 (b P1) (b P2)]
     leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
+
+test_inferGambang :: Test
+test_inferGambang = do
+    let f score = fmap (concat . eBlock extract) $ formatScore $
+            scoreMeta T.Gambang <> score
+        extract = map (map (stripNote . pretty)) . T.blockTracks
+        stripNote = Texts.dropPrefix "Note " . Texts.dropSuffix " ()"
+    rightEqual (f "1235 [ > 11112/355 ]")
+        [ ["11", "11", "11", "11", "12/", ".", "15", "15"]
+        , ["01", "01", "01", "01", "02", "03", "05", "05"]
+        ]
 
 test_balungan :: Test
 test_balungan = do
@@ -146,7 +158,8 @@ integrateBalungan source = do
 
 test_normalizeName :: Test
 test_normalizeName = do
-    let f score = fmap (eBlock T.blockNames) $ formatScore $ scoreMeta <> score
+    let f score = fmap (eBlock T.blockNames) $ formatScore $
+            scoreMeta T.GenderBarung <> score
     rightEqual (f "1235 kk [ > 1235 ]") [["kutuk-kuning"]]
     leftLike (f "1235 zz [ > 1235 ]") "unknown name"
     leftLike (f "1235 kk kp gb [ > 5555 > 1111 ]") "multiple chords"
