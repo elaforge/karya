@@ -83,14 +83,19 @@ data Event = Event
     -- because then I couldn't use Storable Event, due to the extra StyleId
     -- argument.  That and Serialize becomes incompatible.
     , _style :: Style.StyleId
-    -- | If this event was integrated from another event as by
-    -- "Derive.Call.Integrate", this will have the stack of the source event.
+    -- | Set if this event was integrated from another event or separate
+    -- score language.  If it's not set, it's considered a manual addition
+    -- and will be merged rather than changed when the source changes.
+    -- eventStyle will set '_style' by this to visually differentiate.
     , _stack :: Maybe Stack
     } deriving (Eq, Ord, Show)
 
 data Stack = Stack
-    -- | The stack is used so the event retains a reference to its generating
-    -- event.
+    -- | If this integrated event came from derive output, it's the stack of
+    -- the event that generated it.  If it's from a separate score language,
+    -- the convention is to have a dummy Stack.Call with the 'Block.SourceKey'
+    -- to identify the source.  It's not used for integrate merge like
+    -- 'stackKey', it's just documentation.
     { stackStack :: Stack.Stack
     , stackKey :: IndexKey
     } deriving (Eq, Ord, Show)
@@ -98,9 +103,10 @@ data Stack = Stack
 instance DeepSeq.NFData Stack where
     rnf = DeepSeq.rnf . stackStack
 
-{- | This is the original position of the event on its integrated track.  I can
-    use this to find the (hopefully) equivalent event from the next integration
-    to apply it even if the event has been moved or altered.
+{- | This is the original position of the event on the destination track as
+    last integrated, before manual edits.  I can use this to find the
+    (hopefully) equivalent event from the next integration to apply it even if
+    the event has been moved or altered.
 
     Keying on just the position has the effect that moving an event means to
     move any event that is generated at that position.  This might be perfectly

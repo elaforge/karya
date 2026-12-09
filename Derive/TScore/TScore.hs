@@ -47,7 +47,6 @@ import qualified Derive.Eval as Eval
 import qualified Derive.Note
 import qualified Derive.ParseTitle as ParseTitle
 import qualified Derive.ShowVal as ShowVal
-import qualified Derive.Stack as Stack
 import qualified Derive.TScore.Check as Check
 import qualified Derive.TScore.Parse as Parse
 import qualified Derive.TScore.T as T
@@ -299,7 +298,9 @@ findBlockRenames oldBlocks newBlocks = mapMaybe renamed newBlocks
     renamed newBlock = case List.find ((==converted) . snd) candidates of
         Nothing -> Nothing
         Just (oldBlockId, _) -> Just (oldBlockId, _blockId newBlock)
-        where converted = map stripTitle $ convertTracks newBlock
+        where
+        converted = map stripTitle $
+            Manual.addStacks sourceKey (convertTracks newBlock)
     -- See convertDestination below.
     stripTitle (note, controls) = (note { Convert.trackTitle = "" }, controls)
     candidates :: [(BlockId, [(Convert.Track, [Convert.Track])])]
@@ -785,13 +786,13 @@ subMeta = "is_sub"
 
 noteEvent :: T.Time -> T.Note T.CallText pitch T.Time -> Event.Event
 noteEvent start note =
-    addStack $ Event.event (trackTime start)
+    Event.event (trackTime start)
         (if T.noteZeroDuration note then 0
             else trackTime (T.noteDuration note))
         (T.noteCall note)
 
 pitchEvent :: Bool -> (T.Time, T.PitchText) -> Event.Event
-pitchEvent negative (start, pitch) = addStack $
+pitchEvent negative (start, pitch) =
     Event.event (trackTime start) (if negative then -0 else 0) pitch
 
 trackTime :: T.Time -> TrackTime
@@ -799,10 +800,3 @@ trackTime = realToFrac
 
 fromTrackTime :: TrackTime -> T.Time
 fromTrackTime = realToFrac
-
--- | A stack marks these events as being from an integration.  Event style uses
--- this, but I think that's all since I have SourceKey hardcoded.
-addStack :: Event.Event -> Event.Event
-addStack event =
-    Event.stack_ #= Just (Event.Stack stack (Event.start event)) $ event
-    where stack = Stack.add (Stack.Call sourceKey) Stack.empty

@@ -63,6 +63,7 @@ import qualified Util.Log as Log
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Create as Create
 import qualified Cmd.Integrate.Convert as Convert
+import qualified Cmd.Integrate.Manual as Manual
 import qualified Cmd.Integrate.Merge as Merge
 import qualified Cmd.Msg as Msg
 
@@ -269,8 +270,8 @@ manualIntegrate key note controls = do
         Ui.gets Ui.stateBlocks
     forM_ blockDests $ \(blockId, dests) -> do
         newDests <- forM dests $ \dest ->
-            Merge.mergeTracks Merge.KeepTitles blockId [(note, controls)]
-                [dest]
+            Merge.mergeTracks Merge.KeepTitles blockId
+                (Manual.addStacks key [(note, controls)]) [dest]
         Ui.setIntegratedManual blockId key (Just (concat newDests))
 
 -- | Find all manual derive destinations with the given key.

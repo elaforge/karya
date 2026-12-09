@@ -60,7 +60,7 @@ integrateScore name score = do
         Ruler.meterRuler $ RulerUtil.meterUntil Meters.m44 1 4 end
     Manual.block sourceKey blockId rulerId blockTitle [(note, controls)]
     where
-    (note, controls) = Manual.convertNoteTrack sourceKey (noteTrack 0 score)
+    (note, controls) = Manual.convertNoteTrack (noteTrack 0 score)
     blockTitle = ""
     -- See Block.SourceKey
     sourceKey = name

@@ -183,7 +183,7 @@ reintegrate key = do
     (korvai, index, inst) <- Ui.require ("no korvai for " <> showt key) $
         getByKey key
     -- TODO I need to store realizePatterns and aksharaDur somewhere.
-    (note, controls) <- Manual.convertNoteTrack key <$> case inst of
+    (note, controls) <- Manual.convertNoteTrack <$> case inst of
         Korvai.GInstrument inst ->
             realize inst True korvai index aksharaDur start
     Integrate.manualIntegrate key note controls

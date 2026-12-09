@@ -6,7 +6,8 @@
 module Cmd.Integrate.Manual (
     convertNoteTrack
     , block
-)where
+    , addStacks
+) where
 import qualified Data.Map as Map
 
 import qualified App.Config as Config
@@ -29,9 +30,8 @@ import           Global
 import           Types
 
 
-convertNoteTrack :: Block.SourceKey -> ModifyNotes.NoteTrack
-    -> (Convert.Track, [Convert.Track])
-convertNoteTrack key (ModifyNotes.NoteTrack notes controls) =
+convertNoteTrack :: ModifyNotes.NoteTrack -> (Convert.Track, [Convert.Track])
+convertNoteTrack (ModifyNotes.NoteTrack notes controls) =
     ( convertTrack ParseTitle.noteTrack notes
     , map convert (Map.toAscList controls)
     )
@@ -41,18 +41,25 @@ convertNoteTrack key (ModifyNotes.NoteTrack notes controls) =
     convert (ModifyNotes.Control control, events) =
         convertTrack (ParseTitle.controlToTitle (ScoreT.untyped control))
             events
-    convertTrack title = Convert.Track title
-        . map (addStack key) . Events.ascending
+    convertTrack title = Convert.Track title . Events.ascending
 
-addStack :: Block.SourceKey -> Event.Event -> Event.Event
-addStack key event =
-    Event.stack_ #= Just (Event.Stack stack (Event.start event)) $ event
-    where stack = Stack.add (Stack.Call key) Stack.empty
+-- | Mark events as integrated from the given source.  The merge treats
+-- events without a stack as user additions, and keys integrated events by
+-- 'Event.stackKey', their start time.
+addStacks :: Block.SourceKey -> Convert.Tracks -> Convert.Tracks
+addStacks key = map (bimap track (map track))
+    where
+    track t = t { Convert.trackEvents = map addStack (Convert.trackEvents t) }
+    addStack event =
+        Event.stack_ #= Just (Event.Stack stack (Event.start event)) $ event
+    stack = Stack.add (Stack.Call key) Stack.empty
 
--- | Create or re-integrate a block with the given tracks.
+-- | Create or re-integrate a block with the given tracks.  The events are
+-- marked as integrated with 'addStacks'.
 block :: Ui.M m => Block.SourceKey -> BlockId -> RulerId -> Text
     -> Convert.Tracks -> m (Maybe BlockId)
 block sourceKey blockId rulerId blockTitle tracks = do
+    tracks <- pure $ addStacks sourceKey tracks
     (dests, created) <- Ui.lookupBlock blockId >>= \case
         Nothing -> do
             Ui.createBlock (Id.unpackId blockId) blockTitle
