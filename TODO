@@ -7769,7 +7769,7 @@ tscore:
     * shouldn't need to line up buko gatras
     - normalize section names?
     instrument specific tweaks:
-      - siter right hand should start in upper octave
+      / siter right hand should start in upper octave
         . Like implicit ' on first note if there isn't already an octave hint.
         . Except not if it's above range: 5 6 7 should be lower.
         . Actually even more complicated, start inferring at 1 after a bar.
@@ -7778,8 +7778,8 @@ tscore:
           Or maybe simpler, assume right hand never goes below a pitch?
           Probably it does, would need to override.
         . eg 11113 1113
-      - I could also use " to repeat previous, for gender panerus and siter
-      - gambang:
+      / I could also use " to repeat previous, for gender panerus and siter
+      * gambang:
         / always precedes a ., I can just leave it out
           For gambng, / is a double strike: gontrol
         . infer octave for lh if not given?
@@ -7796,6 +7796,8 @@ tscore:
           But I need resolvePitch, then infer at the tracks level.
         . But would also like to make it not care about duration, so
           normalizeBarlines should accept a single " of any duration.
+      - infer hand almost works, except sometimes rh is not gembyang
+        . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
     integrate:
       - zero-dur emits a / call, should be zero-dur

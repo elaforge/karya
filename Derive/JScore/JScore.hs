@@ -68,6 +68,7 @@ import qualified Ui.Event as Event
 import qualified Ui.Id as Id
 import qualified Ui.Meter.Meter as Meter
 import qualified Ui.Ruler as Ruler
+import qualified Ui.Transform as Transform
 import qualified Ui.Ui as Ui
 
 import           Global
@@ -78,6 +79,8 @@ import           Types
 
 data ConvertedBlock = ConvertedBlock
     { blockName :: Text
+    -- | Identity of the block across integrates, see 'blockKeys'.
+    , blockKey :: Block.SourceKey
     , blockTracks :: Convert.Tracks
     -- | Duration of the block, for its ruler.  A gatra is 4t, see
     -- 'gatraDuration'.
@@ -86,6 +89,7 @@ data ConvertedBlock = ConvertedBlock
 
 type Error = Text
 
+-- | SourceKey of the toplevel block.  Gatra blocks get 'blockKeys'.
 sourceKey :: Block.SourceKey
 sourceKey = "jscore"
 
@@ -107,7 +111,8 @@ integrateScore fname source score = case convertScore fname source score of
     Left errors -> pure $ Left errors
     Right (toplevel, blocks) -> do
         ns <- Ui.getNamespace
-        let toplevelId = Id.makeUnchecked $ Id.id ns toplevelName
+        renameBlocks ns blocks
+        let toplevelId = blockIdOf ns toplevel
         toplevelRid <- toplevelRuler toplevelId $
             ceiling (blockDuration toplevel / 4)
         toplevelBid <- integrateBlock toplevelRid toplevel
@@ -133,12 +138,49 @@ toplevelRuler blockId gatras = RulerUtil.replace blockId $ const $ Right $
     -- I guess there should be %form=ketawang
 
 integrateBlock :: Ui.M m => RulerId -> ConvertedBlock -> m (Maybe BlockId)
-integrateBlock rulerId (ConvertedBlock { blockName, blockTracks }) = do
+integrateBlock rulerId block = do
     ns <- Ui.getNamespace
-    let blockId = Id.makeUnchecked $ Id.id ns blockName
-    Manual.block sourceKey blockId rulerId blockTitle blockTracks
+    Manual.block block.blockKey (blockIdOf ns block) rulerId ""
+        block.blockTracks
+
+blockIdOf :: Id.Namespace -> ConvertedBlock -> BlockId
+blockIdOf ns block = Id.makeUnchecked $ Id.id ns block.blockName
+
+-- | Block names describe their contents, so they change when the contents
+-- do.  But identity is 'blockKey', so if a block with this key already exists
+-- under a different name, rename it first so the integrate merges into it.
+--
+-- A rename whose destination is taken by a block that isn't itself being
+-- renamed is skipped, so 'Manual.block' will complain about it.
+renameBlocks :: Ui.M m => Id.Namespace -> [ConvertedBlock] -> m ()
+renameBlocks ns blocks = do
+    old <- Ui.gets Ui.stateBlocks
+    let renames = findRenames ns old blocks
+    unless (null renames) $ Transform.mapBlockIds $ \id ->
+        maybe id Id.unpackId (lookup (Id.BlockId id) renames)
+
+findRenames :: Id.Namespace -> Map BlockId Block.Block -> [ConvertedBlock]
+    -> [(BlockId, BlockId)]
+findRenames ns old blocks = go candidates
     where
-    blockTitle = ""
+    go renames
+        | length free == length renames = renames
+        | otherwise = go free
+        where
+        free = filter (isFree . snd) renames
+        isFree new = Map.notMember new old || new `elem` map fst renames
+    candidates =
+        [ (oldId, newId)
+        | block <- blocks
+        , Just oldId <- [Map.lookup block.blockKey byKey]
+        , let newId = blockIdOf ns block
+        , oldId /= newId
+        ]
+    byKey = Map.fromList
+        [ (key, blockId)
+        | (blockId, block) <- Map.toList old
+        , key <- Map.keys (Block.blockIntegratedManual block)
+        ]
 
 type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
@@ -152,9 +194,14 @@ convertScore :: FilePath -> Text -> T.ParsedScore
 convertScore fname code score = do
     let ((blocks, balungan), errors) = Logger.runId $ Check.forIntegrate score
     unless (null errors) $ Left $ map (T.showError fname code) errors
+    let keys = blockKeys (map fst blocks)
+        explicit = map (not . null . T.blockTracks . snd) blocks
     blocks <- first (map mkError) $ resolveBlocks blocks
     let toplevel = generateToplevel (fromMaybe [] balungan) blocks
-    pure (toplevel, map convertBlock (uniqueNames blocks))
+    pure
+        ( toplevel
+        , map (uncurry convertBlock) $ uniqueNames $ zip3 keys explicit blocks
+        )
     where
     mkError (msg, []) = T.showError fname code $ T.Error Nothing msg
     -- Yes this will format weird, and ParseM does support multiple positions,
@@ -162,12 +209,37 @@ convertScore fname code score = do
     mkError (msg, p:ps) = T.showErrors fname code $
         T.Error (Just p) msg : [T.Error (Just p) "" | p <- ps]
 
+{- | A block's identity is its position: the instrument, laras, irama,
+    section, and index within that.  Unlike the name, this doesn't change when
+    the block's notes change, and the balungan the parts follow is fixed, so
+    positions rarely change.
+-}
+blockKeys :: [Check.Meta] -> [Block.SourceKey]
+blockKeys = snd . List.mapAccumL next Map.empty . map position
+    where
+    next counts pos =
+        (Map.insert pos (n + 1) counts, pos <> " " <> showt n)
+        where n = Map.findWithDefault (0 :: Int) pos counts
+    position meta = Text.unwords
+        [ sourceKey
+        , Parse.instrumentEnum meta.mInstrument
+        , Parse.larasEnum meta.mLaras
+        , Parse.iramaEnum meta.mIrama
+        , fromMaybe "-" meta.mSection
+        ]
+
 -- | Blocks to integrate.  'disambiguateNames' gives blocks with the same name
--- the same notes, so only the first is needed.  Blocks with no notes are
--- 'Check.specialNames', which aren't integrated.
-uniqueNames :: [(meta, Block)] -> [(meta, Block)]
-uniqueNames = Lists.uniqueOn (T.blockNames . snd)
-    . filter (not . null . T.blockTracks . snd)
+-- the same notes, so only one is needed.  Its key is the first one written
+-- out, rather than one copied by 'resolveEmptyBlocks'.  Blocks with no notes
+-- are 'Check.specialNames', which aren't integrated.
+uniqueNames :: [(key, Bool, (meta, Block))] -> [(key, (meta, Block))]
+uniqueNames = map pick
+    . Lists.groupStable (T.blockNames . snd . thd)
+    . filter (not . null . T.blockTracks . snd . thd)
+    where
+    pick group@(g :| _) = (\(k, _, b) -> (k, b)) $
+        fromMaybe g $ List.find (\(_, e, _) -> e) (NonEmpty.toList group)
+    thd (_, _, c) = c
 
 -- | The balungan has been checked against the instruments by
 -- 'Check.forIntegrate', so it can be trusted to line up with them.
@@ -175,6 +247,7 @@ generateToplevel :: [(Maybe T.Section, [T.Gatra T.Pitch])]
     -> [(Check.Meta, Block)] -> ConvertedBlock
 generateToplevel balungan blocks = ConvertedBlock
     { blockName = toplevelName
+    , blockKey = sourceKey
     , blockTracks = (balunganTrack gatras, [])
         : [(instTrack inst timed, []) | (inst, timed) <- byInst]
     , blockDuration = maybe 0 (\(t, (_, g)) -> t + gatraDuration g)
@@ -435,9 +508,10 @@ simpleGatra = mconcatMap fmt . T.gatraWritten
         Just (T.Pitch _ pc) -> Text.singleton (T.pcChar pc)
         Nothing -> "x" -- "." is already the block separator
 
-convertBlock :: (Check.Meta, Block) -> ConvertedBlock
-convertBlock (meta, block) = ConvertedBlock
+convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
+convertBlock key (meta, block) = ConvertedBlock
     { blockName = toName (T.blockNames block)
+    , blockKey = key
     , blockTracks = map (convertTrack (Check.mInstrument meta)) $
         zip hands (reverse (T.blockTracks block))
         -- Reverse tracks for same reason as tscore: when writing left to

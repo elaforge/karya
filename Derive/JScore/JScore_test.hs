@@ -10,7 +10,11 @@ import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 
+import qualified Ui.Block as Block
 import qualified Ui.Event as Event
+import qualified Ui.Id as Id
+import qualified Ui.Ui as Ui
+import qualified Ui.UiTest as UiTest
 
 import           Global
 import           Types
@@ -310,3 +314,41 @@ test_convertSource_half_gatra = do
         , [[block], [block]]
         )
     leftLike (f "6532 [\n    > 5\n]\n") "half gatra should have"
+
+test_integrate_rename :: Test
+test_integrate_rename = do
+    let run state = Ui.exec state . JScore.integrate "fn"
+            . (scoreMeta T.GenderBarung <>)
+        extract = map fst . UiTest.extractBlocks
+        -- The first track and the pitch of the first note.
+        firstTrack name state = do
+            tracks <- lookup name (UiTest.extractBlocks state)
+            (_, notes) : (_, pitches) : _ <- pure tracks
+            pure (take 1 notes, map eventText (take 1 pitches))
+        dll1 = "3231 dualolo [\n    > 5555 | 5555\n    > 1111 | 1111\n]\n"
+        dll2 = "3232 dualolo [\n    > 6666 | 6666\n    > 2222 | 2222\n]\n"
+        edit name state = expectRight $ Ui.exec state $ do
+            ns <- Ui.getNamespace
+            let blockId = Id.BlockId $ Id.id ns name
+            trackId <- Ui.require "no tracks" . Lists.head
+                . Block.blockTrackIds =<< Ui.getBlock blockId
+            Ui.insertEvent trackId (Event.event 0 1 "edit")
+    let state = edit "gb-t-dll-kp-1" $ expectRight $ run Ui.empty dll1
+    equal (firstTrack "gb-t-dll-kp-1" state) $
+        Just ([(0, 0.5, "edit")], ["31"])
+    -- Changing the seleh changes the name, but it's the same block, so the
+    -- edit is kept.
+    let renamed = expectRight $ run state dll2
+    equal (extract renamed) ["gb-t-dll-kp-2", "score"]
+    equal (firstTrack "gb-t-dll-kp-2" renamed) $
+        Just ([(0, 0.5, "edit")], ["32"])
+
+    -- Two blocks can swap names.
+    let state = edit "gb-t-dll-kp-1" $ expectRight $
+            run Ui.empty (dll1 <> dll2)
+    let swapped = expectRight $ run state (dll2 <> dll1)
+    equal (extract swapped) ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score"]
+    equal (firstTrack "gb-t-dll-kp-2" swapped) $
+        Just ([(0, 0.5, "edit")], ["32"])
+    equal (firstTrack "gb-t-dll-kp-1" swapped) $
+        Just ([(0.5, 0.5, "")], ["31"])
