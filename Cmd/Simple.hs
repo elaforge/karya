@@ -156,31 +156,84 @@ dumpBlock blockId = do
 -- copy-pastable format, but I never wound up using it that way.
 type EventT = (TrackTime, TrackTime, Text)
 
--- | Format blocks horizontally.  Each track is a row of the track title
--- followed by a cell for each multiple of the given duration, with the text of
--- the event that starts there, or blank.  Events not on a multiple of the
--- duration are omitted.
+{- | Format blocks horizontally.  Each track is a row of the track title
+    followed by a column for each multiple of the given duration.  An event
+    is drawn in the column where it starts, as "|" if it has zero duration,
+    otherwise as an arrow to the column where it ends: "|-->", or "⊢" if it
+    only has one character, or "<--|" for negative durations.  Text, truncated
+    to the width, replaces as much of that as necessary, and is followed by a
+    space.  Events not on a multiple of the duration are omitted.
+
+    A negative arrow starts in the column of an earlier event, which wins the
+    overlap, so the arrow is clipped.
+-}
 formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [EventT])])] -> [Text]
 formatBlocks width dur = List.intercalate [""] . map formatBlock
-    where
-    formatBlock (title, tracks) =
-        title : Texts.columns 1 (map formatTrack tracks)
-    formatTrack (title, events) = title : flattenEvents width dur events
+    where formatBlock (title, tracks) = title : formatTracks width dur tracks
 
--- | Put each event at its index in multiples of dur, truncated to the width.
--- An event with no text is "-", to tell it apart from no event.
-flattenEvents :: Int -> TrackTime -> [EventT] -> [Text]
-flattenEvents width dur = collect (Lists.range_ 0 dur)
+formatTracks :: Int -> TrackTime -> [(Text, [EventT])] -> [Text]
+formatTracks width dur tracks =
+    [ Text.stripEnd $ render $ (0, title) : map draw cells
+    | (title, cells) <- rows
+    ]
     where
-    collect (t:ts) events@((start, _dur, text) : es)
-        | ApproxEq.eq 0.001 t start = cell text : collect ts es
-        | t < start = "" : collect ts events
-        | otherwise = collect (t:ts) es
-    collect _ [] = []
-    collect [] _ = []
-    cell text
-        | Text.null text = "-"
-        | otherwise = Text.take width text
+    rows = map (second (mapMaybe cell)) tracks
+    cell (start, d, text) = do
+        col <- onStep start
+        let end
+                | d > 0 = max (col + 1) (steps (start + d))
+                | d < 0 = max 0 $ min (col - 1) (steps (start + d))
+                | otherwise = col
+        pure (col, end, Text.take width text)
+    onStep t
+        | ApproxEq.eq 0.001 (fromIntegral n * dur) t = Just n
+        | otherwise = Nothing
+        where n = steps t
+    steps t = round (t / dur) :: Int
+
+    -- Columns with text are wide enough for it and a space, others have just
+    -- the one character.  Negative events draw their text to the left, so
+    -- they don't widen their column.
+    widths = Map.fromListWith max
+        [ (col, Texts.length text + 1)
+        | (_, cells) <- rows, (col, end, text) <- cells
+        , end >= col, not (Text.null text)
+        ]
+    titleWidth = maximum (0 : map (Texts.length . fst) tracks)
+    maxCol = maximum $
+        0 : [max col end | (_, cells) <- rows, (col, end, _) <- cells]
+    offsets = Map.fromList $ zip [0 .. maxCol] $ scanl (+) (titleWidth + 1)
+        [Map.findWithDefault 1 col widths | col <- [0..]]
+    offset col = Map.findWithDefault 0 col offsets
+
+    draw (col, end, text) = case compare end col of
+        EQ -> (offset col, if Text.null text then "|" else text)
+        GT -> (offset col, overlay text $ if len <= 1 then "⊢" else
+                "|" <> Text.replicate (len - 2) "-" <> ">")
+            where len = offset end - offset col
+        -- The end column is earlier, so len is at least 2.
+        LT -> (offset end, overlayEnd text $
+                "<" <> Text.replicate (len - 2) "-" <> "|")
+            where len = offset col - offset end + 1
+    overlay text a = text <> Text.drop (Texts.length text) a
+    overlayEnd text a
+        | tlen >= alen = Text.take alen text
+        | otherwise = Text.take (alen - tlen) a <> text
+        where
+        tlen = Texts.length text
+        alen = Texts.length a
+
+-- | Put each (offset, text) at its offset, padded with spaces.  If one
+-- overlaps the next, the next is clipped.
+render :: [(Int, Text)] -> Text
+render = mconcat . snd . List.mapAccumL put 0 . Lists.sortOn fst
+    where
+    put pos (offset, text)
+        | pos <= offset = (offset + Texts.length text, pad <> text)
+        | otherwise = (pos + Texts.length clipped, clipped)
+        where
+        pad = Text.replicate (offset - pos) " "
+        clipped = Text.drop (pos - offset) text
 
 loadBlock :: Cmd.M m => Block -> m Ui.State
 loadBlock block = Ui.execRethrow "convert block" Ui.empty $
