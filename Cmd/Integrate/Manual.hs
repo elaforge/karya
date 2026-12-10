@@ -67,9 +67,14 @@ block sourceKey blockId rulerId blockTitle tracks = do
             pure ([], True)
         Just exist -> do
             Ui.setRulerId blockId rulerId
-            case Map.lookup sourceKey (Block.blockIntegratedManual exist) of
+            let existing = Block.blockIntegratedManual exist
+            case Map.lookup sourceKey existing of
+                -- If there's an existing source key, then presumably it was
+                -- chosen for stability and wasn't stable.
                 Nothing -> Ui.throw $
                     "block to integrate already exists: " <> pretty blockId
+                    <> ", integrated from " <> pretty (Map.keys existing)
+                    <> ", not " <> showt sourceKey
                 Just dests -> do
                     Ui.setBlockTitle blockId blockTitle
                     pure (dests, False)
