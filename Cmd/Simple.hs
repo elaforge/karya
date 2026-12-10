@@ -166,17 +166,21 @@ type EventT = (TrackTime, TrackTime, Text)
 
     A negative arrow starts in the column of an earlier event, which wins the
     overlap, so the arrow is clipped.
+
+    A note track with no text followed by a "*" pitch track is merged, see
+    'mergePitchTracks'.
 -}
 formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [EventT])])] -> [Text]
 formatBlocks width dur = List.intercalate [""] . map formatBlock
     where formatBlock (title, tracks) = title : formatTracks width dur tracks
 
 formatTracks :: Int -> TrackTime -> [(Text, [EventT])] -> [Text]
-formatTracks width dur tracks =
+formatTracks width dur tracks0 =
     [ Text.stripEnd $ render $ (0, title) : map draw cells
     | (title, cells) <- rows
     ]
     where
+    tracks = mergePitchTracks tracks0
     rows = map (second (mapMaybe cell)) tracks
     cell (start, d, text) = do
         col <- onStep start
@@ -222,6 +226,26 @@ formatTracks width dur tracks =
         where
         tlen = Texts.length text
         alen = Texts.length a
+
+-- | If a note track has no event text and is followed by a "*" pitch track,
+-- the pitches become the text of the note events with the same start, and the
+-- title gets a "*" to show it happened.  Pitches with no note are kept as
+-- their own events.
+mergePitchTracks :: [(Text, [EventT])] -> [(Text, [EventT])]
+mergePitchTracks = \case
+    (title, notes) : ("*", pitches) : tracks
+        | ">" `Text.isPrefixOf` title
+        , all (\(_, _, text) -> Text.null text) notes ->
+            (title <> "*", merge notes pitches) : mergePitchTracks tracks
+    track : tracks -> track : mergePitchTracks tracks
+    [] -> []
+    where
+    merge ns [] = ns
+    merge [] ps = ps
+    merge (n@(nstart, ndur, _) : ns) (p@(pstart, _, ptext) : ps)
+        | ApproxEq.eq 0.001 nstart pstart = (nstart, ndur, ptext) : merge ns ps
+        | nstart < pstart = n : merge ns (p : ps)
+        | otherwise = p : merge (n : ns) ps
 
 -- | Put each (offset, text) at its offset, padded with spaces.  If one
 -- overlaps the next, the next is clipped.
