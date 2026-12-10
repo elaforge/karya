@@ -238,6 +238,22 @@ test_resolve_duration_bias_end = do
     rightEqual (f "12_.") [(1/4, 1/4), (2/4, 1/4)]
     rightEqual (f "1_.2") [(1/4, 1/4), (4/4, 0)]
 
+test_resolve_duration_damp_repeats :: Test
+test_resolve_duration_damp_repeats = do
+    let f irama = fmap (map extract) . resolveTokens irama
+        extract (t, n) = (t * 8, T.noteDuration n * 8)
+    -- A rest between the same pitch is a damp, so the duration depends on
+    -- the rhythm: 1/4 bar with 4 slots, 1/8 with 8.
+    rightEqual (f T.Dadi "5.5.") [(2, 2), (6, 2)]
+    rightEqual (f T.Wiled ".53.3.21") [(2, 1), (3, 1), (5, 2), (7, 1), (8, 0)]
+    -- It's damped at the first rest.
+    rightEqual (f T.Dadi "5..5") [(2, 2), (8, 0)]
+    -- Also across a barline.
+    rightEqual (f T.Dadi "1235 | .561")
+        [(2, 2), (4, 2), (6, 2), (8, 2), (12, 2), (14, 2), (16, 0)]
+    -- Different pitches still sustain.
+    rightEqual (f T.Dadi "5.6.") [(2, 4), (6, 2)]
+
 test_infer_rests :: Test
 test_infer_rests = do
     let f irama = fmap (map extract) . resolveTokens irama
@@ -264,8 +280,9 @@ test_infer_rests = do
 
     -- Inferred rests go after odd groups for BiasStart.
     -- BiasStart beats are 1 2 5 5, and the 6 is past the end of the bar.
+    -- The first 5 is damped by the rest before the second.
     rightEqual (f T.Dadi "1 235 56")
-        [(2, 2), (4, 1), (5, 1), (6, 2), (8, 1), (9, 0)]
+        [(2, 2), (4, 1), (5, 1), (6, 1), (8, 1), (9, 0)]
     equal (f T.Dadi "1 235 56") (f T.Dadi "1.235.56")
     -- And before them for BiasEnd, so the format output parses back.
     equal (f T.Wiled " .21612.") (f T.Wiled "..21612.")
@@ -278,6 +295,37 @@ test_infer_rests = do
     rightEqual (const () <$> f T.Dadi ". 235") ()
     rightEqual (const () <$> f T.Dadi "12345 6") ()
 
+test_resolve_duration_damp_neighbor :: Test
+test_resolve_duration_damp_neighbor = do
+    let f laras rights lefts = fmap (map (map extract)) $
+            resolveTracks laras T.Dadi [rights, lefts]
+        extract (t, n) = (t * 8, T.noteDuration n * 8)
+        lh laras rights lefts = last <$> f laras rights lefts
+        rh laras rights lefts = head <$> f laras rights lefts
+        slendro = T.SlendroManyura
+    -- The lh 2 sustains until the rh 3 one step above it.
+    rightEqual (lh slendro "..3." "2...") [(2, 4)]
+    -- Or the same pitch.
+    rightEqual (lh slendro "..2." "2...") [(2, 4)]
+    -- Not a step.
+    rightEqual (lh slendro "..5." "2...") [(2, 6)]
+    rightEqual (lh slendro "..1." "2...") [(2, 6)]
+    -- Only the next rh note counts.
+    rightEqual (lh slendro "..13" "2...") [(2, 6)]
+
+    -- The rh is damped by the lh one step below, or the same pitch.
+    rightEqual (rh slendro "2..." "..1.") [(2, 4)]
+    rightEqual (rh slendro "2..." "..2.") [(2, 4)]
+    rightEqual (rh slendro "2..." "..3.") [(2, 6)]
+
+    -- The step depends on laras: above 6 is 7 in pelog barang, so 1 is out
+    -- of range.  In pelog nem it's 1, and 7 is outside the pathet but still
+    -- in range.
+    rightEqual (lh T.PelogBarang "..7." "6...") [(2, 4)]
+    rightEqual (lh T.PelogBarang "..'1." "6...") [(2, 6)]
+    rightEqual (lh T.PelogNem "..'1." "6...") [(2, 4)]
+    rightEqual (lh T.PelogNem "..7." "6...") [(2, 4)]
+
 err :: Int -> Text -> T.Error
 err pos = T.err (T.Pos pos)
 
@@ -289,14 +337,19 @@ parseTokens = Testing.expectRight . fmap T.trackTokens
 -- written 4 bars / gatra, so this gets back to 1 gatra = 1t.
 resolveTokens :: T.Irama -> Text
     -> Either [T.Error] [(T.Time, T.Note Pitch T.Time)]
-resolveTokens mIrama source
-    | null errs = Right $ concat $ Check.resolveTokens meta [tokens]
+resolveTokens irama = fmap concat . resolveTracks T.SlendroManyura irama . (:[])
+
+-- | Like 'resolveTokens', but for multiple tracks, e.g. [rights, lefts].
+resolveTracks :: T.Laras -> T.Irama -> [Text]
+    -> Either [T.Error] [[(T.Time, T.Note Pitch T.Time)]]
+resolveTracks mLaras mIrama sources
+    | null errs = Right $ Check.resolveTokens meta tracks
     | otherwise = Left errs
     where
-    (tokens, errs) = Logger.runId $
-        Check.checkTokens (Check.metaBias meta) (parseTokens source)
+    (tracks, errs) = Logger.runId $
+        mapM (Check.checkTokens (Check.metaBias meta) . parseTokens) sources
     meta = Check.Meta
-        { mLaras = T.SlendroManyura
+        { mLaras
         , mIrama
         , mInstrument = T.GenderBarung
         , mSection = Nothing

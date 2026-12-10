@@ -220,14 +220,43 @@ checkTokens bias = normalizeBarlines bias . resolvePitch
 -- | Resolve notes down to absolute pitches and durations.
 resolveTokens :: Meta -> [[T.Token pos (T.Note T.Pitch dur) T.Rest]]
     -> [[Event]]
-resolveTokens meta = map (adjust . resolveDurations (metaBias meta))
+resolveTokens meta =
+    dampHands . map (adjust . resolveDurations inst (metaBias meta))
     where
     adjust = map (second addOct . stretchEvent stretch)
     addOct n = n { T.notePitch = T.addOct oct n.notePitch }
     -- 1 bar is normalized to 1t.  gatraBars is how many of them per gatra.
     -- Then *4 so 1 gatra is 4t, and a half gatra is 2t.
     stretch = 4 * recip (fromIntegral (gatraBars meta))
-    oct = instrumentOctave meta.mInstrument
+    oct = instrumentOctave inst
+    -- 'checkTracks' puts the right hand first.
+    dampHands = case inst of
+        T.GenderBarung -> \case
+            [rights, lefts] ->
+                [ dampNeighbor below lefts rights
+                , dampNeighbor above rights lefts
+                ]
+            tracks -> tracks
+        _ -> id
+    above p n = p <= n && n <= T.addPc meta.mLaras 1 p
+    below p n = T.addPc meta.mLaras (-1) p <= n && n <= p
+    inst = meta.mInstrument
+
+{- | A note is damped when the next note in the other hand starts, if that
+    note's pitch is in range.  For the left hand, the range is from the same
+    pitch up to one step above, and for the right hand down to one step below.
+    The step is by 'T.addPc', but the range includes pitches outside the
+    pathet.
+-}
+dampNeighbor :: (T.Pitch -> T.Pitch -> Bool) -> [Event] -> [Event] -> [Event]
+dampNeighbor inRange others = map damp
+    where
+    damp (start, note) = case dropWhile ((<= start) . fst) others of
+        (ostart, onote) : _
+            | ostart < start + T.noteDuration note
+            , inRange (T.notePitch note) (T.notePitch onote) ->
+                (start, note { T.noteDuration = ostart - start })
+        _ -> (start, note)
 
 stretchEvent :: T.Time -> Event -> Event
 stretchEvent stretch (start, note) =
@@ -704,9 +733,10 @@ inferOctave (prevOct, Just prevPc) (T.ParsedPitch relOct pc) =
     A note lasts until the next note or non-sustaining rest, or through the
     final sustaining rests.  Otherwise, the final note has 0 duration.
 -}
-resolveDurations :: Bias -> [T.Token pos (T.Note pitch dur) T.Rest]
+resolveDurations :: Eq pitch => T.Instrument -> Bias
+    -> [T.Token pos (T.Note pitch dur) T.Rest]
     -> [(T.Time, T.Note pitch T.Time)]
-resolveDurations bias =
+resolveDurations instrument bias =
     mapMaybe setDuration . Lists.zipNexts . concat . snd
         . List.mapAccumL resolveBar 0 . Lists.split isBarline
     where
@@ -730,12 +760,15 @@ resolveDurations bias =
     setDuration ((start, Right note), nexts) =
         Just (start, note { T.noteDuration = end - start })
         where
-        end = case List.find stops nexts of
+        end = case List.find (stops repeated) nexts of
             Just (t, _) -> t
             -- Only sustaining rests are left.
             Nothing -> maybe start fst (Lists.last nexts)
-    stops (_, Right _) = True
-    stops (_, Left rest) = not (T.restSustain rest)
+        repeated = instrument == T.GenderBarung
+            && Lists.head [T.notePitch n | (_, Right n) <- nexts]
+                == Just (T.notePitch note)
+    stops _ (_, Right _) = True
+    stops repeated (_, Left rest) = repeated || not (T.restSustain rest)
 
 -- | Verify bar durations, infer rests if necessary.  After this, all bars
 -- should be a power of 2.
