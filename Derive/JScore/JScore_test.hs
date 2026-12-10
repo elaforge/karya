@@ -6,6 +6,7 @@ import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
+import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.EnvKey as EnvKey
@@ -34,9 +35,12 @@ scoreMeta inst =
 test_convertSource :: Test
 test_convertSource = do
     let f = fmap fst . convertSource . (scoreMeta T.GenderBarung <>)
+    -- Each balungan note lasts until the next, and the last has 0 duration.
     let events es =
-            [ (t, -0, Text.singleton e)
-            | (t, e) <- zip (Lists.range_ 1 1) es
+            [ (t, if t == fromIntegral (Text.length es) then 0 else 1
+              , "3" <> Text.singleton e
+              )
+            | (t, e) <- zip (Lists.range_ 1 1) (Text.unpack es)
             ]
     rightEqual (f
         "3231 dualolo [\n\
@@ -44,7 +48,7 @@ test_convertSource = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ ("-- >", events "3231")
+        [ (">", events "3231")
         , (">gb", [(0, 4, "gb-t-dll-kp-1")])
         ]
     rightEqual (f
@@ -54,7 +58,7 @@ test_convertSource = do
         \]\n\
         \5321 dualolo\n"
         )
-        [ ("-- >", events "32315321")
+        [ (">", events "32315321")
         , (">gb", [(0, 4, "gb-t-dll-kp-1"), (4, 4, "gb-t-dll-kp-1")])
         ]
     -- Different instruments.
@@ -69,7 +73,7 @@ test_convertSource = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        [ ("-- >", events "3231")
+        [ (">", events "3231")
         , (">gb", [(0, 4, "gb-t-dll-gb-1")])
         , (">gp", [(0, 4, "gp-t-seleh-1")])
         ]
@@ -102,7 +106,7 @@ test_convertSource = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        [ ("-- >", [(t + 4, d, e) | (t, d, e) <- events "3231"])
+        [ (">", [(t + 4, d, e) | (t, d, e) <- events "3231"])
         , (">gb", [(0, 4, "gb-t-buko"), (4, 4, "gb-t-dll-gb-1")])
         , (">gp", [(4, 4, "gp-t-seleh-1")])
         ]
@@ -248,14 +252,17 @@ test_balunganTrack = do
         , make "5321"
         , panerus, make "5321"
         ])
-        [["1", "2", "3", "5", "5", "3", "2", "1"]]
+        [["31", "32", "33", "35", "35", "33", "32", "31"]]
     -- The explicit balungan is used even where no part plays it, and each
     -- section name goes after its first note.
     rightEqual
         (f [ "balungan [ >ompak 1235 >ngelik 5321 ]"
            , barung, ompak, make "1235"
            ])
-        [["1 ompak", "2", "3", "5", "5 ngelik", "3", "2", "1"]]
+        [ [ "31 -- ompak", "32", "33", "35", "35 -- ngelik", "33", "32"
+          , "31"
+          ]
+        ]
     -- Half gatras are merged.  Wiled is 4 bars per gatra, or half gatra.
     let wiled balungan = balungan <> " [ > " <> bars "5555" <> " > "
             <> bars "1111" <> " ]"
@@ -265,7 +272,7 @@ test_balunganTrack = do
            , barung, wiled "1235"
            , panerus, wiled ".1.2", wiled ".3.5"
            ])
-        [["1", "2", "3", "5"]]
+        [["31", "32", "33", "35"]]
 
 eventText :: (a, b, c) -> c
 eventText (_, _, c) = c
@@ -292,11 +299,18 @@ convertSource :: Text -> Either Text ([Track], [[Track]])
 convertSource =
     bimap (Text.intercalate "; ") extract . JScore.convertSource "fn"
     where
-    extract (top, bs) = (eBlock top, map eBlock bs)
+    extract (top, bs) = (map eTop (JScore.blockTracks top), map eBlock bs)
     eBlock = map (eTrack . fst) . JScore.blockTracks
     eTrack track =
         (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
     eEvent e = (Event.start e, Event.duration e, Event.text e)
+    -- Show the toplevel's pitches in the text of their notes.
+    eTop (note, pitches) = second (zipWith addPitch pitchTexts) (eTrack note)
+        where
+        pitchTexts = map (Just . Event.text)
+            (concatMap Convert.trackEvents pitches) ++ repeat Nothing
+    addPitch mbPitch (s, d, text) =
+        (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
 
 test_convertSource_half_gatra :: Test
 test_convertSource_half_gatra = do
@@ -310,19 +324,15 @@ test_convertSource_half_gatra = do
         block = [(0.5, 1/16, ""), (1, 1/16, ""), (1.5, 1/16, ""), (2, 1/16, "")]
     -- Half gatras are 2t, and their balungan has only the 2nd and 4th notes.
     rightEqual (f
-        ".3.2 [\n\
-        \    > 5 | 5 | 5 | 5\n\
-        \]\n\
-        \...5 [\n\
-        \    > 6 | 6 | 6 | 6\n\
-        \]\n"
+        ".3.2 [ > 5 | 5 | 5 | 5 ]\n\
+        \...5 [ > 6 | 6 | 6 | 6 ]\n"
         )
-        ( [ ("-- >", [(1, -0, "3"), (2, -0, "2"), (4, -0, "5")])
+        ( [ (">", [(1, 1, "33"), (2, 2, "32"), (4, 0, "35")])
           , (">gp", [(0, 2, "gp-w-seleh-2"), (2, 2, "gp-w-seleh-5")])
           ]
         , [[block], [block]]
         )
-    leftLike (f "6532 [\n    > 5\n]\n") "half gatra should have"
+    leftLike (f "6532 [ > 5 ]") "half gatra should have"
 
 test_integrate_rename :: Test
 test_integrate_rename = do
@@ -334,8 +344,8 @@ test_integrate_rename = do
             tracks <- lookup name (UiTest.extractBlocks state)
             (_, notes) : (_, pitches) : _ <- pure tracks
             pure (take 1 notes, map eventText (take 1 pitches))
-        dll1 = "3231 dualolo [\n    > 5555 | 5555\n    > 1111 | 1111\n]\n"
-        dll2 = "3232 dualolo [\n    > 6666 | 6666\n    > 2222 | 2222\n]\n"
+        dll1 = "3231 dualolo [ > 5555 | 5555 > 1111 | 1111 ]\n"
+        dll2 = "3232 dualolo [ > 6666 | 6666 > 2222 | 2222 ]\n"
         edit name state = expectRight $ Ui.exec state $ do
             ns <- Ui.getNamespace
             let blockId = Id.BlockId $ Id.id ns name
@@ -402,7 +412,8 @@ test_final_duration = do
             state top
         extract e = (Score.eventStart e, Score.eventDuration e,
             DeriveTest.eEnviron EnvKey.hand e)
-        finals = filter (\(s, _, _) -> s `elem` [4, 8])
+        -- The balungan track also has notes, but without a hand.
+        finals = filter (\(s, _, hand) -> s `elem` [4, 8] && hand /= Nothing)
     equal (first finals (DeriveTest.extract extract result))
         ( [ (4, 0.5, Just "l"), (4, 0.5, Just "r")
           , (8, 1, Just "l"), (8, 1, Just "r")

@@ -59,7 +59,6 @@ import qualified Cmd.Ruler.Gong as Gong
 import qualified Cmd.Ruler.RulerUtil as RulerUtil
 
 import qualified Derive.JScore.Check as Check
-import qualified Derive.JScore.Format as Format
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 
@@ -297,7 +296,7 @@ generateToplevel :: [(Maybe T.Section, [T.Gatra T.Pitch])]
 generateToplevel balungan blocks = ConvertedBlock
     { blockName = toplevelName
     , blockKey = sourceKey
-    , blockTracks = (balunganTrack gatras, [])
+    , blockTracks = balunganTrack gatras
         : [(instTrack inst timed, []) | (inst, timed) <- byInst]
     , blockDuration = maybe 0 (\(t, (_, g)) -> t + gatraDuration g)
         (Lists.last gatras)
@@ -364,24 +363,37 @@ gatraDuration = fromIntegral . length . T.gatraNotes
 blockGatraDuration :: T.Block pitch tracks -> T.Time
 blockGatraDuration = gatraDuration . T.blockGatra
 
+-- | The balungan as a note track and its pitch track.
 balunganTrack :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
-    -> Convert.Track
-balunganTrack gatras = Convert.Track
-    { trackTitle = "-- >"
-    , trackEvents = concatMap events gatras
-    }
+    -> (Convert.Track, [Convert.Track])
+balunganTrack gatras =
+    ( Convert.Track
+        { trackTitle = ">", trackEvents = map note (Lists.zipNext notes) }
+    , [Convert.Track { trackTitle = "*", trackEvents = map pitch notes }]
+    )
     where
-    -- Perhaps sections should be different sub-blocks, but for now I'll
-    -- just put it in the comment track.
-    events (start, (mbSection, gatra)) =
-        zipWith event (mbSection : repeat Nothing)
-            [ (t, n)
-            | (t, n) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
-            , hasPitch n
+    notes = concatMap gatraNotes gatras
+    gatraNotes (start, (mbSection, gatra)) =
+        zipWith (\section (t, p) -> (t, section, p))
+            (mbSection : repeat Nothing)
+            [ (t, p)
+            | (t, T.Balungan (Just p) _)
+                <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
             ]
-    event mbSection (t, n) = Event.event (trackTime t) (-0) $
-        Format.formatBalungan n <> maybe "" (" "<>) mbSection
-    hasPitch (T.Balungan n _) = Maybe.isJust n
+    -- Perhaps sections should be different sub-blocks, but for now I'll
+    -- just put them in comments.  Each note lasts until the next, and the
+    -- last is at the end of the block.
+    note ((t, mbSection, _), next) = Event.event (trackTime t)
+        (maybe 0 (\(nt, _, _) -> trackTime (nt - t)) next)
+        (maybe "" ("-- " <>) mbSection)
+    pitch (t, _, p) = Event.event (trackTime t) 0 $
+        convertPitch (T.addOct balunganOctave p)
+
+-- | Absolute octave of the balungan's center octave, like
+-- 'Check.instrumentOctave'.  TODO it should be without octave, and
+-- let balungan instruments wrap?
+balunganOctave :: T.Octave
+balunganOctave = 3
 
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
