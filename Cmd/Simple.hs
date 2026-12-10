@@ -151,24 +151,28 @@ dumpBlock blockId = do
             ++ toSkel subs
     num = Ui.trackTracknum
 
+-- TODO Event uses Double for the sake of built-in types, but a TrackTime is
+-- better when we don't care about that.  I originally intended it as a
+-- copy-pastable format, but I never wound up using it that way.
+type EventT = (TrackTime, TrackTime, Text)
+
 -- | Format blocks horizontally.  Each track is a row of the track title
 -- followed by a cell for each multiple of the given duration, with the text of
 -- the event that starts there, or blank.  Events not on a multiple of the
 -- duration are omitted.
-formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [Event])])] -> [Text]
+formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [EventT])])] -> [Text]
 formatBlocks width dur = List.intercalate [""] . map formatBlock
     where
     formatBlock (title, tracks) =
         title : Texts.columns 1 (map formatTrack tracks)
-    formatTrack (title, events) = title : flattenEvents width dur
-        [(start, text) | (start, _, text) <- events]
+    formatTrack (title, events) = title : flattenEvents width dur events
 
 -- | Put each event at its index in multiples of dur, truncated to the width.
 -- An event with no text is "-", to tell it apart from no event.
-flattenEvents :: Int -> TrackTime -> [(Double, Text)] -> [Text]
-flattenEvents width dur = collect (Lists.range_ 0 (ScoreTime.toDouble dur))
+flattenEvents :: Int -> TrackTime -> [EventT] -> [Text]
+flattenEvents width dur = collect (Lists.range_ 0 dur)
     where
-    collect (t:ts) events@((start, text) : es)
+    collect (t:ts) events@((start, _dur, text) : es)
         | ApproxEq.eq 0.001 t start = cell text : collect ts es
         | t < start = "" : collect ts events
         | otherwise = collect (t:ts) es

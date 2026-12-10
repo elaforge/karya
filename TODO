@@ -7811,7 +7811,9 @@ tscore:
       + gambang / should be a gontrol, could use a / call
         Also all gambang can be zero dur.
       - infer damping for gender panerus
+        . Assume pipilan, every note is one unit.
       - infer damping for gender barung
+        . Could I put it in the notation with _ rests?
       - emit balungan notes
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?

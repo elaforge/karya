@@ -155,8 +155,11 @@ dumpScore mbInst prettyScore fname = do
         )
     simplifyTrack (_, title, events) =
         ( Text.strip $ Text.takeWhile (/='|') title
-        , events
+        , map simplifyEvent events
         )
+    -- TODO back to Simple.EventT
+    simplifyEvent (s, d, t) =
+        (ScoreTime.fromDouble s, ScoreTime.fromDouble d, t)
 
 onError :: Text -> IO Bool
 onError msg = Text.IO.putStrLn msg >> pure False
@@ -164,10 +167,10 @@ onError msg = Text.IO.putStrLn msg >> pure False
 -- | Cell duration for a block: the smallest gap between event starts.  This
 -- assumes the starts are on a regular grid, which is true for integrated
 -- jscore, otherwise some events won't be shown.
-inferStepDur :: [[Simple.Event]] -> TrackTime
+inferStepDur :: [[(TrackTime, a, b)]] -> TrackTime
 inferStepDur tracks =
-    ScoreTime.fromDouble $ fromMaybe 1 $ Lists.minimum $ filter (>0.001) $
-    zipWith (-) (drop 1 starts) starts
+    fromMaybe 1 $ Lists.minimum $ filter (>0.001) $
+        zipWith (-) (drop 1 starts) starts
     where
     starts = Lists.unique $ List.sort $
         0 : [start | events <- tracks, (start, _, _) <- events]
