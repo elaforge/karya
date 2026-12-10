@@ -169,12 +169,44 @@ blockIdOf ns block = Id.makeUnchecked $ Id.id ns block.blockName
 --
 -- A rename whose destination is taken by a block that isn't itself being
 -- renamed is skipped, so 'Manual.block' will complain about it.
+--
+-- The key can change too, e.g. if the section changes.  So if no block has
+-- the key, fall back to the name, see 'findAdoptions'.
 renameBlocks :: Ui.M m => Id.Namespace -> [ConvertedBlock] -> m ()
 renameBlocks ns blocks = do
     old <- Ui.gets Ui.stateBlocks
     let renames = findRenames ns old blocks
     unless (null renames) $ Transform.mapBlockIds $ \id ->
         maybe id Id.unpackId (lookup (Id.BlockId id) renames)
+    -- TODO not sure I actually need this, if not just remove findAdoptions
+    renamed <- Ui.gets Ui.stateBlocks
+    forM_ (findAdoptions ns renamed blocks) $ \(blockId, from, to) -> do
+        dests <- Ui.require ("no integrated " <> showt from) $
+            Map.lookup from . Block.blockIntegratedManual
+                =<< Map.lookup blockId renamed
+        Ui.setIntegratedManual blockId from Nothing
+        Ui.setIntegratedManual blockId to (Just dests)
+
+-- | If no block has a block's key, but a block with its name exists and only
+-- has jscore keys that this integrate doesn't produce, then those keys are
+-- orphaned, e.g. by a section change or the old single key, so adopt the
+-- block by moving its integration to the new key.
+findAdoptions :: Id.Namespace -> Map BlockId Block.Block -> [ConvertedBlock]
+    -> [(BlockId, Block.SourceKey, Block.SourceKey)]
+findAdoptions ns old blocks =
+    [ (blockId, orphan, block.blockKey)
+    | block <- blocks
+    , block.blockKey `Set.notMember` existing
+    , let blockId = blockIdOf ns block
+    , Just exist <- [Map.lookup blockId old]
+    , let keys = Map.keys (Block.blockIntegratedManual exist)
+    , not (any (`Set.member` produced) keys)
+    , orphan : _ <- [filter (sourceKey `Text.isPrefixOf`) keys]
+    ]
+    where
+    produced = Set.fromList (map (.blockKey) blocks)
+    existing = Set.fromList $
+        concatMap (Map.keys . Block.blockIntegratedManual) (Map.elems old)
 
 findRenames :: Id.Namespace -> Map BlockId Block.Block -> [ConvertedBlock]
     -> [(BlockId, BlockId)]
@@ -310,9 +342,9 @@ generateToplevel balungan blocks = ConvertedBlock
         }
 
 -- | Names have been through 'encodeName', so they have an instrument and
--- irama prefix, and maybe an inferred chord suffix.
+-- irama prefix.
 isBuko :: T.Block pitch tracks -> Bool
-isBuko = (== [Check.bukoName]) . T.blockNames
+isBuko = (Check.bukoName `elem`) . T.blockNames
 
 -- | A block is as long as its gatra, except a buko, which has an arbitrary
 -- length.  Since it's end biased, its last note is on its last beat.

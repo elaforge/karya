@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 module Derive.JScore.JScore_test where
+import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -102,7 +103,7 @@ test_convertSource = do
         \]\n"
         )
         [ ("-- >", [(t + 4, d, e) | (t, d, e) <- events "3231"])
-        , (">gb", [(0, 4, "gb-t-buko-kp-1"), (4, 4, "gb-t-dll-gb-1")])
+        , (">gb", [(0, 4, "gb-t-buko"), (4, 4, "gb-t-dll-gb-1")])
         , (">gp", [(4, 4, "gp-t-seleh-1")])
         ]
 
@@ -361,6 +362,25 @@ test_integrate_rename = do
         Just ([(0, 0.5, "edit")], ["32"])
     equal (firstTrack "gb-t-dll-kp-1" swapped) $
         Just ([(0.5, 0.5, "")], ["31"])
+
+    -- Changing the section changes the key but not the name, so the block
+    -- with the name is adopted, and keeps the edit.
+    let state = edit "gb-t-dll-kp-1" $ expectRight $
+            run Ui.empty ("%section = ompak\n" <> dll1)
+    let adopted = expectRight $ run state ("%section = ngelik\n" <> dll1)
+    equal (firstTrack "gb-t-dll-kp-1" adopted) $
+        Just ([(0, 0.5, "edit")], ["31"])
+    -- Also blocks from the old single "jscore" key.
+    let oldKey = expectRight $ Ui.exec state $ do
+            ns <- Ui.getNamespace
+            let blockId = Id.BlockId $ Id.id ns "gb-t-dll-kp-1"
+            manual <- Block.blockIntegratedManual <$> Ui.getBlock blockId
+            forM_ (Map.keys manual) $ \key ->
+                Ui.setIntegratedManual blockId key Nothing
+            Ui.setIntegratedManual blockId "jscore"
+                (Just (concat (Map.elems manual)))
+    equal (firstTrack "gb-t-dll-kp-1" (expectRight (run oldKey dll1))) $
+        Just ([(0, 0.5, "edit")], ["31"])
 
 test_final_duration :: Test
 test_final_duration = do
