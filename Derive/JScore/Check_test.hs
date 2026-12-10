@@ -17,76 +17,79 @@ import           Global
 import           Util.Test.Global
 
 
--- Make sure there is a valid Meta.
-scoreMeta :: T.Instrument -> Text
-scoreMeta inst =
-    "%irama = lancar\n\
-    \%laras = slendro-manyura\n\
-    \%instrument = " <> Parse.instrumentEnum inst <> "\n"
-
--- TODO this actually tests various checks, which used to only be in forFormat
-test_formatScore :: Test
-test_formatScore = do
-    let f extract score = fmap (eBlock extract) $ formatScore $
-            scoreMeta T.GenderBarung <> score
-    let eNotes = map (mconcatMap (pretty . T.mapNote T.notePitch))
-            . T.blockTracks
+test_checkTracks :: Test
+test_checkTracks = do
+    let f = fmap (map (mconcatMap (pretty . T.mapNote T.notePitch)))
+            . checkTracks T.GenderBarung Check.BiasStart
     -- normalizeHands
-    rightEqual (f eNotes "1235 [ > 1235 > .5.3.2.1 ]")
-        [["01.02.03.05.", ".05.03.02.01"]]
+    rightEqual (f "1235 [ > 1235 > .5.3.2.1 ]")
+        ["01.02.03.05.", ".05.03.02.01"]
     -- 4x difference needs 3 rests after each note.
-    rightEqual
-        (f eNotes "1235 [ > 2222 > 1111111111111111 ]")
-        [["02...02...02...02...", Text.replicate 16 "01"]]
-    rightEqual
-        (f eNotes "1235 [ > 2222222222222222 > 1111 ]")
-        [[Text.replicate 16 "02", "01...01...01...01..."]]
-    leftLike (f id "1235 [ > 3333 > 1111 | 2222 ]")
-        "left hand with no right hand"
-    leftLike (f id "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
-    -- checkRange
-    leftLike (f id "%instrument = gender-panerus\n1235 [ > ,1656 ]")
-        "out of range for GenderPanerus: -25"
-    leftLike (f id "%instrument = gender-panerus\n1235 [ > '1353 ]")
-        "out of range for GenderPanerus: 15"
-    leftLike
-        (f id "%instrument = gender-panerus\n%laras = pelog-lima\n\
-            \1235 [ > 1234 ]")
-        "GenderPanerus doesn't have 4"
-    leftLike
-        (f id "%instrument = gender-panerus\n%laras = pelog-lima\n\
-            \1235 [ > 1271 ]")
-        "PelogLima doesn't have 7"
+    rightEqual (f "1235 [ > 2222 > 1111111111111111 ]")
+        ["02...02...02...02...", Text.replicate 16 "01"]
+    rightEqual (f "1235 [ > 2222222222222222 > 1111 ]")
+        [Text.replicate 16 "02", "01...01...01...01..."]
+    leftLike (f "1235 [ > 3333 > 1111 | 2222 ]") "left hand with no right hand"
+    leftLike (f "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
     -- checkHands
-    rightEqual (f (const ()) "1235 [ > 2222 > .1.1.1.1 ]") ([()])
-    leftLike (f (const ()) "1235 [ > 2212 > 1.1.1.1. ]") "left hand >= right"
-    -- unwrapTracks
-    rightEqual (f (length . T.blockTracks)
-            "1235 [\n    > 5555\n    > 1111\n    > 5555\n    > 1111\n]")
-        [2]
-    leftLike (f id "1235 [\n    > 55 | 55\n    > 11  | 11\n]")
-        "barlines don't line up"
-    leftLike
-        (f id "1235 [\n    > 12 | 35\n    > 12 | 35\n\
-            \    > 12 | 35\n    > 12  | 35\n]")
-        "barlines don't line up"
-    -- resolveGatra
-    let half = "%instrument = gender-panerus\n%irama = wiled\n"
-        b pc = T.Balungan (Just (Pitch 0 pc)) Nothing
-    rightEqual (f T.blockGatra (half <> ".3.2 [ > 1 ]\n.1.2 [ > 2 ]"))
-        [T.Gatra2 (b P3) (b P2), T.Gatra2 (b P1) (b P2)]
-    leftLike (f T.blockGatra (half <> "6532 [ > 1 ]")) "half gatra should have"
+    rightEqual (const () <$> f "1235 [ > 2222 > .1.1.1.1 ]") ()
+    leftLike (f "1235 [ > 2212 > 1.1.1.1. ]") "left hand >= right"
 
 test_inferGambang :: Test
 test_inferGambang = do
-    let f score = fmap (concat . eBlock extract) $ formatScore $
-            scoreMeta T.Gambang <> score
-        extract = map (map (stripNote . pretty)) . T.blockTracks
+    let f = fmap (map (map (stripNote . pretty)))
+            . checkTracks T.Gambang Check.BiasStart
         stripNote = Texts.dropPrefix "Note " . Texts.dropSuffix " ()"
     rightEqual (f "1235 [ > 11112/355 ]")
         [ ["11", "11", "11", "11", "12/", ".", "15", "15"]
         , ["01", "01", "01", "01", "02", "03", "05", "05"]
         ]
+
+test_unwrapTracks :: Test
+test_unwrapTracks = do
+    let f = runCheck . Check.unwrapTracks . parsedTracks . parseBlock
+    rightEqual (length <$> f "1235 [\n > 5555\n > 1111\n > 5555\n > 1111\n]") 2
+    leftLike (f "1235 [\n    > 55 | 55\n    > 11  | 11\n]")
+        "barlines don't line up"
+    leftLike
+        (f "1235 [\n    > 12 | 35\n    > 12 | 35\n\
+            \    > 12 | 35\n    > 12  | 35\n]")
+        "barlines don't line up"
+
+test_checkLength :: Test
+test_checkLength = do
+    -- Lancar is 2 bars per gatra, but a buko can be longer.
+    let f source = runCheck $ Check.checkLength
+            (mkMeta T.GenderBarung T.Lancar) T.fakePos
+            (block { T.blockTracks = map T.trackTokens (parsedTracks block) })
+            where block = parseBlock source
+    rightEqual (f "1235 [ > 1111 | 1111 ]") ()
+    leftLike (f "1235 [ > 1111 | 1111 | 1111 ]")
+        "expected 2 bars for gender-barung in lancar but got [3]"
+    rightEqual (f "1235 buko [ > 1111 | 1111 | 1111 ]") ()
+
+test_checkRange :: Test
+test_checkRange = do
+    let f = runCheck . Check.checkRange T.GenderPanerus . (:[]) . tokens
+    rightEqual (f "1235") ()
+    leftLike (f ",1656") "out of range for GenderPanerus: -25"
+    leftLike (f "'1353") "out of range for GenderPanerus: 15"
+
+test_checkPitch :: Test
+test_checkPitch = do
+    let f = runCheck . Check.checkPitch T.GenderPanerus T.PelogLima . (:[])
+            . tokens
+    rightEqual (f "1235") ()
+    leftLike (f "1234") "GenderPanerus doesn't have 4"
+    leftLike (f "1271") "PelogLima doesn't have 7"
+
+test_resolveGatra :: Test
+test_resolveGatra = do
+    let f = runCheck . Check.resolveGatra (mkMeta T.GenderPanerus T.Wiled)
+            . parseBlock
+        b pc = T.Balungan (Just (Pitch 0 pc)) Nothing
+    rightEqual (f ".3.2 [ > 1 ]") (T.Gatra2 (b P3) (b P2))
+    leftLike (f "6532 [ > 1 ]") "half gatra should have"
 
 test_balungan :: Test
 test_balungan = do
@@ -108,13 +111,10 @@ test_balungan = do
         "inconsistent gatra"
     -- Buko need not match.
     rightEqual
-        (f [ barung, "1235 buko [ > 5555 | 5555 > 1111 | 1111 ]"
-           , make "5321"
-           , panerus, make "5321"
-           ])
+        (f [barung, make "1235 buko", make "5321", panerus, make "5321"])
         [(Nothing, "5321")]
     -- The explicit balungan is the reference.
-    let balungan = "balungan [ >buka ...1 >ompak 1235 >ngelik 5321 ]"
+    let balungan = "balungan [ >buko ...1 >ompak 1235 >ngelik 5321 ]"
     rightEqual (f [balungan])
         [(Just "ompak", "1235"), (Just "ngelik", "5321")]
     rightEqual (f [balungan, barung, ompak, make "1235"])
@@ -143,12 +143,19 @@ test_balungan = do
         (f ["%irama = wiled", barung, make "1235", panerus, make ".1.2"])
         "odd number of half gatras"
 
--- | Run 'Check.forIntegrate' and return the balungan, with each gatra's
--- pitch classes.
+-- | Run 'Check.extractBalungan' and return the balungan, with each gatra's
+-- pitch classes.  This only resolves the gatras, so the tracks needn't pass
+-- the other checks.
 integrateBalungan :: Text -> Either Text [(Maybe T.Section, Text)]
 integrateBalungan source = do
     score <- Parse.parseScore source
-    let ((_, mbBalungan), errs) = Logger.runId $ Check.forIntegrate score
+    let (mbBalungan, errs) = Logger.runId $ do
+            blocks <- sequence
+                [ (meta,) . (\g -> block { T.blockGatra = g })
+                    <$> Check.resolveGatra meta block
+                | (_, Right (Right meta, block)) <- Check.collectMetas score
+                ]
+            Check.extractBalunganM score blocks
     unless (null errs) $
         Left $ Text.unwords $ map (T.showError "fn" source) errs
     pure $ maybe [] (map (second (mconcatMap gatra))) mbBalungan
@@ -158,9 +165,13 @@ integrateBalungan source = do
 
 test_normalizeName :: Test
 test_normalizeName = do
-    let f score = fmap (eBlock T.blockNames) $ formatScore $
-            scoreMeta T.GenderBarung <> score
-    rightEqual (f "1235 kk [ > 1235 ]") [["kutuk-kuning"]]
+    let f source = fmap T.blockNames $ runCheck $ do
+            tracks <- Check.checkTracks T.GenderBarung Check.BiasStart
+                (map T.trackTokens (parsedTracks block))
+            Check.normalizeBlockName (mkMeta T.GenderBarung T.Lancar)
+                T.fakePos (block { T.blockTracks = tracks })
+            where block = parseBlock source
+    rightEqual (f "1235 kk [ > 1235 ]") ["kutuk-kuning"]
     leftLike (f "1235 zz [ > 1235 ]") "unknown name"
     leftLike (f "1235 kk kp gb [ > 5555 > 1111 ]") "multiple chords"
     leftLike (f "1235 kk gb [ > 5555 > 1111 ]")
@@ -168,19 +179,42 @@ test_normalizeName = do
     leftLike (f "1235 kk gb [ > 3333 > 1111 ]")
         "explicit Gembyang, but inferred none"
 
-eBlock :: (block -> a) -> [T.Toplevel block] -> [a]
-eBlock f = mapMaybe $ \case
-    T.BlockDefinition b -> Just $ f b
-    _ -> Nothing
+-- * util
 
-formatScore :: Text -> Either Text [T.Toplevel Check.Block]
-formatScore source = case Parse.parseScore source of
-    Left err -> Left err
-    Right score
-        | null errs -> Right $ map snd toplevels
-        | otherwise -> Left $ Text.unwords $ map (T.showError "fn" source) errs
-        where
-        (T.Score toplevels, errs) = Logger.runId $ Check.forFormat score
+-- | Return the value, or the messages if the check warned.
+runCheck :: Check.CheckM a -> Either Text a
+runCheck check = case Logger.runId check of
+    (a, []) -> Right a
+    (_, errs) -> Left $ Text.intercalate "; " [msg | T.Error _ msg <- errs]
+
+mkMeta :: T.Instrument -> T.Irama -> Check.Meta
+mkMeta mInstrument mIrama = Check.Meta
+    { mLaras = T.SlendroManyura
+    , mIrama
+    , mInstrument
+    , mSection = Nothing
+    }
+
+-- | Parse a single block.
+parseBlock :: Text -> T.ParsedBlock
+parseBlock source = case Testing.expectRight (Parse.parseScore source) of
+    T.Score [(_, T.BlockDefinition block)] -> block
+    score -> error $ "expected one block: " <> show score
+
+parsedTracks :: T.ParsedBlock -> [T.Track T.ParsedToken]
+parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
+
+-- | Run 'Check.checkTracks' on a single block.
+checkTracks :: T.Instrument -> Check.Bias -> Text
+    -> Either Text [[Check.Token]]
+checkTracks inst bias =
+    runCheck . Check.checkTracks inst bias . map T.trackTokens . parsedTracks
+    . parseBlock
+
+-- | Single track of tokens, with pitches resolved.
+tokens :: Text -> [Check.Token]
+tokens = Testing.expectRight . runCheck . Check.checkTokens Check.BiasEnd
+    . parseTokens
 
 test_infer_octave :: Test
 test_infer_octave = do

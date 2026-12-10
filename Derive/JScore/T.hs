@@ -150,6 +150,15 @@ data Laras
     | PelogNem | PelogLima | PelogBarang
     deriving (Eq, Show, Bounded, Enum)
 
+larasEnum :: Laras -> Text
+larasEnum = \case
+    PelogNem -> "pelog-nem"
+    PelogLima -> "pelog-lima"
+    PelogBarang -> "pelog-barang"
+    SlendroNem -> "slendro-nem"
+    SlendroSanga -> "slendro-sanga"
+    SlendroManyura -> "slendro-manyura"
+
 -- | Along with Instrument, affects expected number of notes per barline.
 --
 -- Wiled and rangkep are split by how many bars instruments with
@@ -169,8 +178,25 @@ data Irama
 
 instance Pretty Irama where pretty = showt
 
+iramaEnum :: Irama -> Text
+iramaEnum = \case
+    Lancar -> "lancar"
+    Tanggung -> "tanggung"
+    Dadi -> "dadi"
+    Wiled4 -> "wiled4"
+    Wiled -> "wiled"
+    Rangkep8 -> "rangkep8"
+    Rangkep -> "rangkep"
+
 data Instrument = Gambang | GenderBarung | GenderPanerus | Siter
     deriving (Eq, Ord, Show, Bounded, Enum)
+
+instrumentEnum :: Instrument -> Text
+instrumentEnum = \case
+    Gambang -> "gambang"
+    GenderBarung -> "gender-barung"
+    GenderPanerus -> "gender-panerus"
+    Siter -> "siter"
 
 instance Pretty Instrument where pretty = showt
 

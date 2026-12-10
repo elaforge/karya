@@ -116,18 +116,27 @@ integrateScore fname source score = case convertScore fname source score of
         toplevelRid <- toplevelRuler toplevelId $
             ceiling (blockDuration toplevel / 4)
         toplevelBid <- integrateBlock toplevelTitle toplevelRid toplevel
-        gatraRuler <- getRuler (Id.id ns "gatra") Gong.gatra
-        halfGatraRuler <- getRuler (Id.id ns "half-gatra") Gong.halfGatra
-        let ruler block
-                | blockDuration block < 4 = halfGatraRuler
-                | otherwise = gatraRuler
-        gatraBids <- mapMaybeM (\b -> integrateBlock "" (ruler b) b) blocks
-        pure $ Right (toplevelBid, gatraBids)
+        gatraBids <- forM blocks $ \b -> do
+            rulerId <- gatraRuler ns (blockDuration b)
+            integrateBlock "" rulerId b
+        pure $ Right (toplevelBid, Maybe.catMaybes gatraBids)
 
 getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
 getRuler rulerId meter = Ui.lookupRuler (Id.RulerId rulerId) >>= \case
     Just _ -> pure (Id.RulerId rulerId)
     Nothing -> Ui.createRuler rulerId (Ruler.meterRuler meter)
+
+-- | A ruler for whole gatras, or half gatras if the duration isn't a multiple
+-- of a gatra.  Usually it's one gatra or half gatra, but a buko can be longer.
+gatraRuler :: Ui.M m => Id.Namespace -> T.Time -> m RulerId
+gatraRuler ns dur
+    | dur / 4 == fromIntegral (round (dur / 4) :: Int) =
+        get "gatra" Gong.gatra (round (dur / 4))
+    | otherwise = get "half-gatra" Gong.halfGatra (round (dur / 2))
+    where
+    get name meter n = getRuler
+        (Id.id ns (if n == 1 then name else name <> "-" <> showt n))
+        (Meter.modifySections (concat . replicate n) meter)
 
 toplevelRuler :: Ui.M m => BlockId -> Int -> m RulerId
 toplevelRuler blockId gatras = RulerUtil.replace blockId $ const $ Right $
@@ -230,9 +239,9 @@ blockKeys = snd . List.mapAccumL next Map.empty . map position
         where n = Map.findWithDefault (0 :: Int) pos counts
     position meta = Text.unwords
         [ sourceKey
-        , Parse.instrumentEnum meta.mInstrument
-        , Parse.larasEnum meta.mLaras
-        , Parse.iramaEnum meta.mIrama
+        , T.instrumentEnum meta.mInstrument
+        , T.larasEnum meta.mLaras
+        , T.iramaEnum meta.mIrama
         , fromMaybe "-" meta.mSection
         ]
 
@@ -262,36 +271,36 @@ generateToplevel balungan blocks = ConvertedBlock
         (Lists.last gatras)
     }
     where
-    gatras = zip (scanl (+) 0 (map (gatraDuration . snd) withBuko)) withBuko
-    -- The balungan doesn't include bukos, so add the longest one.  Each
+    -- The balungan doesn't include bukos, so add the longest one.  A buko
+    -- may be longer than its gatra, so the gatra goes at its end.  Each
     -- section name goes on its first gatra.
-    withBuko = map ((Nothing,) . T.blockGatra) buko
-        ++ concat
-            [ zip (section : repeat Nothing) gatras
-            | (section, gatras) <- balungan
-            ]
-    buko = fromMaybe [] $ Lists.maximumOn (Num.sum . map blockGatraDuration)
+    gatras = bukoGatras ++ zip (scanl (+) start (map (gatraDuration . snd) bal))
+        bal
+    bal = concat
+        [zip (section : repeat Nothing) gatras | (section, gatras) <- balungan]
+    bukoGatras =
+        [ (t + blockLength b - gatraDuration g, (Nothing, g))
+        | (t, b) <- place buko, let g = T.blockGatra b
+        ]
+    buko = fromMaybe [] $ Lists.maximumOn (Num.sum . map blockLength)
         (map (takeWhile isBuko . snd) grouped)
     byInst = map (second place) grouped
     grouped = map (second (map snd)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) blocks
     -- Each instrument's blocks follow each other, but a half gatra is half
-    -- as long.  A buko is optional, so instruments without one start after
-    -- the longest buko.
+    -- as long.  A buko is optional and has its own length, so each
+    -- instrument's buko ends where the longest one does.
     place blocks = zip
-        (scanl (+) (start - bukoDur blocks) (map blockGatraDuration blocks))
+        (scanl (+) (start - bukoDur blocks) (map blockLength blocks))
         blocks
     start = maximum (0 : map (bukoDur . snd) grouped)
-    bukoDur = Num.sum . map blockGatraDuration . takeWhile isBuko
-    -- Names have been through 'encodeName', so they have an instrument and
-    -- irama prefix, and maybe an inferred chord suffix.
-    isBuko = any (`elem` ["buko", "buka"]) . T.blockNames
+    bukoDur = Num.sum . map blockLength . takeWhile isBuko
     instTrack inst timed = Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =
             [ Event.event
                 (trackTime t)
-                (trackTime (blockGatraDuration block))
+                (trackTime (blockLength block))
                 (toName (T.blockNames block))
             | (t, block) <- timed
             , case block.blockNames of
@@ -299,6 +308,19 @@ generateToplevel balungan blocks = ConvertedBlock
                 _ -> True
             ]
         }
+
+-- | Names have been through 'encodeName', so they have an instrument and
+-- irama prefix, and maybe an inferred chord suffix.
+isBuko :: T.Block pitch tracks -> Bool
+isBuko = (== [Check.bukoName]) . T.blockNames
+
+-- | A block is as long as its gatra, except a buko, which has an arbitrary
+-- length.  Since it's end biased, its last note is on its last beat.
+blockLength :: Block -> T.Time
+blockLength block
+    | isBuko block = maximum $
+        blockGatraDuration block : map fst (concat (T.blockTracks block))
+    | otherwise = blockGatraDuration block
 
 toplevelName :: Text
 toplevelName = "score"
@@ -525,7 +547,7 @@ convertBlock key (meta, block) = ConvertedBlock
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
         -- to the right.
-    , blockDuration = blockGatraDuration block
+    , blockDuration = blockLength block
     }
     where
     hands
@@ -572,7 +594,7 @@ inferDurations inst irama = case inst of
     _ -> map (uncurry getDur) . Lists.zipNexts
     where
     panerusDur :: T.Note T.Pitch T.Time -> T.Note T.Pitch T.Time
-    panerusDur = modify (min stepDur)
+    panerusDur = modify (const stepDur)
     getDur (t, note) [] = (t, modify (const 0) note)
     getDur n _ = n
     modify f note = note { T.noteDuration = f note.noteDuration }

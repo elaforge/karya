@@ -6,10 +6,7 @@ module Derive.JScore.Parse (
     , parseScore
     , parseText
     , unparse
-    , instrumentEnum
     , bentukEnum
-    , iramaEnum
-    , larasEnum
 ) where
 import qualified Data.Map as Map
 import qualified Data.Text as Text
@@ -57,18 +54,18 @@ instance Parse.Element T.Meta where
         val <- maybe (fail $ "directive with no val: " <> untxt key) pure mbVal
         case key of
             "bentuk" -> parseEnum key T.Bentuk bentukEnum val
-            "instrument" -> parseEnum key T.Instrument instrumentEnum val
-            "irama" -> parseEnum key T.Irama iramaEnum val
-            "laras" -> parseEnum key T.Laras larasEnum val
+            "instrument" -> parseEnum key T.Instrument T.instrumentEnum val
+            "irama" -> parseEnum key T.Irama T.iramaEnum val
+            "laras" -> parseEnum key T.Laras T.larasEnum val
             "piece" -> pure $ T.Piece val
             "section" -> pure $ T.Section val
             "source" -> pure $ T.Source val
             _ -> fail $ "unknown meta: " <> untxt key <> " = " <> untxt val
     unparse _ = \case
         T.Bentuk a -> un "bentuk" (bentukEnum a)
-        T.Instrument a -> un "instrument" (instrumentEnum a)
-        T.Irama a -> un "irama" (iramaEnum a)
-        T.Laras a -> un "laras" (larasEnum a)
+        T.Instrument a -> un "instrument" (T.instrumentEnum a)
+        T.Irama a -> un "irama" (T.iramaEnum a)
+        T.Laras a -> un "laras" (T.larasEnum a)
         T.Piece a -> un "piece" a
         T.Section a -> un "section" a
         T.Source a -> un "source" a
@@ -82,34 +79,8 @@ parseEnum key make unparse val =
     unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
     m = Map.fromList $ Lists.keyOn unparse [minBound ..]
 
-larasEnum :: T.Laras -> Text
-larasEnum = \case
-    T.PelogNem -> "pelog-nem"
-    T.PelogLima -> "pelog-lima"
-    T.PelogBarang -> "pelog-barang"
-    T.SlendroNem -> "slendro-nem"
-    T.SlendroSanga -> "slendro-sanga"
-    T.SlendroManyura -> "slendro-manyura"
-
 bentukEnum :: T.Bentuk -> Text
 bentukEnum = Text.toLower . showt
-
-instrumentEnum :: T.Instrument -> Text
-instrumentEnum = \case
-    T.Gambang -> "gambang"
-    T.GenderBarung -> "gender-barung"
-    T.GenderPanerus -> "gender-panerus"
-    T.Siter -> "siter"
-
-iramaEnum :: T.Irama -> Text
-iramaEnum = \case
-    T.Lancar -> "lancar"
-    T.Tanggung -> "tanggung"
-    T.Dadi -> "dadi"
-    T.Wiled4 -> "wiled4"
-    T.Wiled -> "wiled"
-    T.Rangkep8 -> "rangkep8"
-    T.Rangkep -> "rangkep"
 
 -- | 1234 name [ tracks ]
 instance Parse.Element T.ParsedBlock where

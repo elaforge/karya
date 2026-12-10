@@ -112,19 +112,19 @@ formatMetas metas = filter (/="")
         T.Piece a -> Just a
         _ -> Nothing
     laras = get $ \case
-        T.Laras a -> Just (Parse.larasEnum a)
+        T.Laras a -> Just (T.larasEnum a)
         _ -> Nothing
     source = get $ \case
         T.Source a -> Just a
         _ -> Nothing
     instrument = get $ \case
-        T.Instrument a -> Just (Parse.instrumentEnum a)
+        T.Instrument a -> Just (T.instrumentEnum a)
         _ -> Nothing
     section = get $ \case
         T.Section a -> Just a
         _ -> Nothing
     irama = get $ \case
-        T.Irama a -> Just (Parse.iramaEnum a)
+        T.Irama a -> Just (T.iramaEnum a)
         _ -> Nothing
     capWords = Text.toTitle . Text.unwords . Text.splitOn "-"
 

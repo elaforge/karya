@@ -86,21 +86,21 @@ parseTransform arg = case Text.splitOn ":" (txt arg) of
     [from, to] -> do
         from <- laras from
         to <- laras to
-        maybe (die $ "no conversion from " <> Parse.larasEnum from <> " to "
-                <> Parse.larasEnum to)
+        maybe (die $ "no conversion from " <> T.larasEnum from <> " to "
+                <> T.larasEnum to)
             pure (Check.convertLaras from to)
     _ -> die $ "expected from:to, got: " <> txt arg
     where
     laras name = maybe (die $ "unknown laras: " <> name <> ", expected one of: "
-            <> Text.unwords (map Parse.larasEnum [minBound ..]))
-        pure $ lookup name [(Parse.larasEnum l, l) | l <- [minBound ..]]
+            <> Text.unwords (map T.larasEnum [minBound ..]))
+        pure $ lookup name [(T.larasEnum l, l) | l <- [minBound ..]]
 
 parseInstrument :: Text -> IO T.Instrument
 parseInstrument arg = maybe (die err) pure $ Map.lookup arg instruments
     where
-    instruments = Map.fromList $ Lists.keyOn Parse.instrumentEnum [minBound ..]
+    instruments = Map.fromList $ Lists.keyOn T.instrumentEnum [minBound ..]
     err = "unknown instrument: " <> arg <> ", expected one of: "
-        <> Text.unwords (map Parse.instrumentEnum [minBound ..])
+        <> Text.unwords (map T.instrumentEnum [minBound ..])
 
 -- | Parse and check, and print errors.  Return False if there were any.
 checkScore :: FilePath -> IO Bool

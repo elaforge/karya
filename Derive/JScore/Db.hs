@@ -133,6 +133,7 @@ parse fname source = first ((txt fname <> ": ") <>) $ do
 scoreEntries :: FilePath -> Text -> Score -> [Entry]
 scoreEntries fname source (T.Score toplevels) = go [] (map snd toplevels)
     where
+    go metas (T.ToplevelBalungan {} : toplevels) = go metas toplevels
     go metas (T.ToplevelMeta meta : toplevels) = go (meta:metas) toplevels
     go metas (T.BlockDefinition block : toplevels)
         | null (T.blockTracks block) = go metas toplevels
@@ -158,17 +159,17 @@ makeTags fname metas block = Map.unions
 
 metaTags :: Check.Meta -> Tags
 metaTags (Check.Meta { mLaras, mIrama, mInstrument }) = Map.fromList
-    [ ("laras", Parse.larasEnum mLaras)
-    , ("irama", Parse.iramaEnum mIrama)
-    , ("instrument", Parse.instrumentEnum mInstrument)
+    [ ("laras", T.larasEnum mLaras)
+    , ("irama", T.iramaEnum mIrama)
+    , ("instrument", T.instrumentEnum mInstrument)
     ]
 
 metaToTag :: T.Meta -> (Tag, Text)
 metaToTag = \case
     T.Bentuk a -> ("bentuk", Parse.bentukEnum a)
-    T.Instrument a -> ("instrument", Parse.instrumentEnum a)
-    T.Irama a -> ("irama", Parse.iramaEnum a)
-    T.Laras a -> ("laras-orig", Parse.larasEnum a)
+    T.Instrument a -> ("instrument", T.instrumentEnum a)
+    T.Irama a -> ("irama", T.iramaEnum a)
+    T.Laras a -> ("laras-orig", T.larasEnum a)
     T.Piece a -> ("piece", a)
     T.Section a -> ("section", a)
     T.Source a -> ("source", a)

@@ -9,7 +9,6 @@ import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.EnvKey as EnvKey
 import qualified Derive.JScore.JScore as JScore
-import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.Score as Score
 
@@ -29,7 +28,7 @@ scoreMeta :: T.Instrument -> Text
 scoreMeta inst =
     "%irama = tanggung\n\
     \%laras = slendro-manyura\n\
-    \%instrument = " <> Parse.instrumentEnum inst <> "\n"
+    \%instrument = " <> T.instrumentEnum inst <> "\n"
 
 test_convertSource :: Test
 test_convertSource = do
@@ -222,9 +221,10 @@ test_events = do
     let f inst = fmap extract . convertSource . (scoreMeta inst <>)
             . Text.unlines
         extract = concat . snd
-    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 ]"])
+    -- Gatras are 2 bars in tanggung.
+    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | . ]"])
         [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 0, "")])]
-    rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 ]"])
+    rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 | . ]"])
         [ (">gam | hand=l",
             [(0.5, 0, ""), (1, 0, ""), (1.5, 0, ""), (2, 0, "")])
         , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
@@ -255,11 +255,14 @@ test_balunganTrack = do
            , barung, ompak, make "1235"
            ])
         [["1 ompak", "2", "3", "5", "5 ngelik", "3", "2", "1"]]
-    -- Half gatras are merged.
+    -- Half gatras are merged.  Wiled is 4 bars per gatra, or half gatra.
+    let wiled balungan = balungan <> " [ > " <> bars "5555" <> " > "
+            <> bars "1111" <> " ]"
+        bars = Text.intercalate " | " . replicate 4
     rightEqual
         (f [ "%irama = wiled"
-           , barung, make "1235"
-           , panerus, make ".1.2", make ".3.5"
+           , barung, wiled "1235"
+           , panerus, wiled ".1.2", wiled ".3.5"
            ])
         [["1", "2", "3", "5"]]
 
@@ -386,3 +389,34 @@ test_final_duration = do
           ]
         , []
         )
+
+test_buko :: Test
+test_buko = do
+    -- A buko has its own length, and the bukos of different instruments end
+    -- at the same time, where the gatras start.
+    let source = scoreMeta T.GenderBarung <>
+            ".... buko [ > 5555 | 5555 | 5555 | 5555 ]\n\
+            \3231 [ > 5555 | 5555 > 1111 | 1111 ]\n\
+            \%instrument = gender-panerus\n\
+            \.... buko [ > 12121212 | 12121212 ]\n\
+            \3231 [ > 21212121 | 21212121 ]\n"
+        f = fmap extract . JScore.convertSource "fn"
+        extract (top, blocks) =
+            ( [ (Convert.trackTitle t, map eTime (Convert.trackEvents t))
+              | (t, _) <- drop 1 (JScore.blockTracks top)
+              ]
+            , map JScore.blockDuration blocks
+            )
+        eTime e = (Event.start e, Event.duration e)
+    rightEqual (f source)
+        ( [(">gb", [(0, 8), (8, 4)]), (">gp", [(4, 4), (8, 4)])]
+        , [8, 4, 4, 4]
+        )
+    -- The buko's ruler is as long as the buko.
+    let rulerEnds = UiTest.eval Ui.empty $ do
+            _ <- either (Ui.throw . Text.unlines) pure
+                =<< JScore.integrate "fn" source
+            blockIds <- Ui.allBlockIds
+            mapM (\b -> (Id.identName b,) <$> Ui.blockRulerEnd b) blockIds
+    equal [(name, end) | (name, end) <- rulerEnds, "buko" `Text.isInfixOf` name]
+        [("gb-t-buko", 8), ("gp-t-buko", 4)]

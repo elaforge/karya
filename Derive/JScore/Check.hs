@@ -18,6 +18,7 @@ module Derive.JScore.Check (
     , forIntegrate
     , standardNames
     , specialNames
+    , bukoName
     -- * Meta
     , Meta(..)
     , collectMetas
@@ -27,11 +28,7 @@ module Derive.JScore.Check (
     , Block
     , forFormat
 #ifdef TESTING
-    , checkTokens
-    , inferOctave
-    , metaBias
-    , resolveTokens
-    , stretchEvent
+    , module Derive.JScore.Check
 #endif
 ) where
 import qualified Data.Char as Char
@@ -164,9 +161,31 @@ checkBlock pos meta block = do
     blockGatra <- resolveGatra meta block
     checkRange meta.mInstrument blockTracks
     checkPitch meta.mInstrument meta.mLaras blockTracks
-    normalizeBlockName meta pos $ block { T.blockGatra, T.blockTracks }
+    block <- normalizeBlockName meta pos $
+        block { T.blockGatra, T.blockTracks }
+    checkLength meta pos block
+    pure block
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
+
+-- | A block shouldn't have more bars than its gatra, or half gatra.  A buko
+-- is an exception, it has an arbitrary length.
+checkLength :: Meta -> T.Pos -> T.Block pitch [[T.Token pos note rest]]
+    -> CheckM ()
+checkLength meta pos block
+    | block.blockNames == [bukoName] = pure ()
+    | all (==gatra) bars = pure ()
+    | otherwise = warn pos $ Text.unwords
+        [ "expected", showt gatra, "bars for"
+        , T.instrumentEnum meta.mInstrument, "in", T.iramaEnum meta.mIrama
+        , "but got " <> showt bars
+        ]
+    where
+    bars = map ((+1) . Lists.count isBarline) block.blockTracks
+    isBarline (T.TBarline {}) = True
+    isBarline _ = False
+    -- gatraBars is for a whole gatra, which has 4 notes.
+    gatra = gatraBars meta * length (T.gatraNotes block.blockGatra) `div` 4
 
 checkTracks :: T.Instrument -> Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
 checkTracks instrument bias = \case
@@ -308,12 +327,12 @@ extractBalungan score metaBlocks = do
             mapM_ (compareSections expected) parts
             Right $ map (second (map fst)) expected
     where
-    explicit = filter (not . maybe False isBuko . fst) (scoreBalungan score)
+    explicit = filter (not . maybe False (== bukoName) . fst)
+        (scoreBalungan score)
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
     partSections = fmap groupBySection . normalizeGatras . map extract
-        . dropWhile (any isBuko . (.blockNames) . snd)
+        . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
-    isBuko = (`elem` ["buko", "buka"])
 
 scoreBalungan :: T.Score block -> Sections
 scoreBalungan (T.Score toplevels) =
@@ -547,7 +566,7 @@ normalizeBlockName :: Meta -> T.Pos
     -> T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> CheckM (T.Block pitch [[T.Token pos (T.Note T.Pitch dur) rest]])
 normalizeBlockName meta pos block = do
-    (blockNames, blockChord) <- checkChord =<< case T.blockNames block of
+    (blockNames, blockChord) <- checkChord =<< case block.blockNames of
         [] -> pure []
         name : names -> case normalizeName name of
             Just name -> pure $ name : names
@@ -557,6 +576,7 @@ normalizeBlockName meta pos block = do
     pure $ block { T.blockNames, T.blockSeleh, T.blockChord }
     where
     shouldInfer = meta.mInstrument == T.GenderBarung
+        && block.blockNames /= [bukoName]
     (mbInferred, blockSeleh)
         | shouldInfer = inferChord meta.mLaras (T.blockTracks block)
         | otherwise = (Nothing, Nothing)
@@ -669,6 +689,9 @@ standardNames = Map.fromList $ map (second Just)
 -- TODO mbalung could copy from balungan, missing could omit the event.
 specialNames :: Set T.Name
 specialNames = Set.fromList ["mbalung", "missing"]
+
+bukoName :: T.Name
+bukoName = "buko"
 
 -- * resolvePitch
 
