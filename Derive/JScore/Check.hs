@@ -94,9 +94,8 @@ data Bias = BiasStart | BiasEnd
 -- TODO maybe there's a more direct way?
 instrumentBias :: T.Instrument -> T.Irama -> Bias
 instrumentBias inst irama
-    | inst == T.GenderBarung && irama >= T.Wiled4 = BiasEnd
-    | inst == T.GenderPanerus && irama >= T.Dadi = BiasEnd
-    | otherwise = BiasStart
+    | inst == T.GenderBarung && irama < T.Wiled4 = BiasStart
+    | otherwise = BiasEnd
 
 metaBias :: Meta -> Bias
 metaBias meta = instrumentBias (mInstrument meta) (mIrama meta)

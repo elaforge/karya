@@ -86,11 +86,11 @@ Rhythm is end-biased: a beat falls at the end of its span, so a bar has
 nothing at its start and its last beat lands on its end.  How a bar is written
 depends on the instrument and irama:
 
-- Gender barung up to dadi and gender panerus up to tanggung are written
-start-biased: in a bar of 8 or more slots, the even slots are on the beat, so
-inferred rests go after a group.  `1 235 56` is `1.235.56`, with beats on
-1 2 5 5, and the final 6 falls past the end of the block.
-- Gender barung from wiled and gender panerus from dadi are written
-end-biased: the odd slots are on the beat, so inferred rests go before a
-group.  ` .21612.` is `..21612.`, and `1 235 56` is `.1.23556`, with beats on
-1 2 5 6.
+- Gender barung up to dadi is written start-biased: in a bar of 8 or more
+slots, the even slots are on the beat, so inferred rests go after a group.
+`1 235 56` is `1.235.56`, with beats on 1 2 5 5, and the final 6 falls past
+the end of the block.
+- Everything else, gender barung from wiled and all other instruments, is
+written end-biased: the odd slots are on the beat, so inferred rests go
+before a group.  ` .21612.` is `..21612.`, and `1 235 56` is `.1.23556`, with
+beats on 1 2 5 6.
