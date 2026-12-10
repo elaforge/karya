@@ -6,9 +6,12 @@ import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
 import qualified Cmd.Integrate.Convert as Convert
+import qualified Derive.DeriveTest as DeriveTest
+import qualified Derive.EnvKey as EnvKey
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+import qualified Derive.Score as Score
 
 import qualified Ui.Block as Block
 import qualified Ui.Event as Event
@@ -298,9 +301,9 @@ test_convertSource_half_gatra = do
             \%instrument = gender-panerus\n\
             \%irama = wiled\n"
     let f = fmap (second (map (map snd))) . convertSource . (header <>)
-        -- Gender panerus notes last 1/64 gatra in wiled, see
-        -- 'JScore.inferDurations'.
-        block = [(0.5, 1/16, ""), (1, 1/16, ""), (1.5, 1/16, ""), (2, 0, "")]
+        -- Gender panerus notes last 1/64 gatra in wiled, including the final
+        -- one, see 'JScore.inferDurations'.
+        block = [(0.5, 1/16, ""), (1, 1/16, ""), (1.5, 1/16, ""), (2, 1/16, "")]
     -- Half gatras are 2t, and their balungan has only the 2nd and 4th notes.
     rightEqual (f
         ".3.2 [\n\
@@ -341,7 +344,7 @@ test_integrate_rename = do
     -- Changing the seleh changes the name, but it's the same block, so the
     -- edit is kept.
     let renamed = expectRight $ run state dll2
-    equal (extract renamed) ["gb-t-dll-kp-2", "score"]
+    equal (extract renamed) ["gb-t-dll-kp-2", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" renamed) $
         Just ([(0, 0.5, "edit")], ["32"])
 
@@ -349,8 +352,37 @@ test_integrate_rename = do
     let state = edit "gb-t-dll-kp-1" $ expectRight $
             run Ui.empty (dll1 <> dll2)
     let swapped = expectRight $ run state (dll2 <> dll1)
-    equal (extract swapped) ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score"]
+    equal (extract swapped)
+        ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" swapped) $
         Just ([(0, 0.5, "edit")], ["32"])
     equal (firstTrack "gb-t-dll-kp-1" swapped) $
         Just ([(0.5, 0.5, "")], ["31"])
+
+test_final_duration :: Test
+test_final_duration = do
+    -- A gatra's final notes get their duration from the following gatra.
+    let score =
+            "%irama = tanggung\n%laras = pelog-lima\n\
+            \%instrument = gender-barung\n"
+            <> Text.unlines (replicate 2
+                "3231 dualolo [ > 5555 | 5555 > 1111 | 1111 ]")
+        create = do
+            top <- Ui.require "no toplevel" . fst
+                =<< either (Ui.throw . Text.unlines) pure
+                =<< JScore.integrate "fn" score
+            title <- Block.blockTitle <$> Ui.getBlock top
+            Ui.setBlockTitle top ("scale=pelog-lima | " <> title)
+            pure top
+        (top, state) = UiTest.run Ui.empty create
+        result = DeriveTest.deriveBlockSetup (DeriveTest.withPatch id "gb")
+            state top
+        extract e = (Score.eventStart e, Score.eventDuration e,
+            DeriveTest.eEnviron EnvKey.hand e)
+        finals = filter (\(s, _, _) -> s `elem` [4, 8])
+    equal (first finals (DeriveTest.extract extract result))
+        ( [ (4, 0.5, Just "l"), (4, 0.5, Just "r")
+          , (8, 1, Just "l"), (8, 1, Just "r")
+          ]
+        , []
+        )

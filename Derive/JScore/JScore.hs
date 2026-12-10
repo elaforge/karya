@@ -115,13 +115,13 @@ integrateScore fname source score = case convertScore fname source score of
         let toplevelId = blockIdOf ns toplevel
         toplevelRid <- toplevelRuler toplevelId $
             ceiling (blockDuration toplevel / 4)
-        toplevelBid <- integrateBlock toplevelRid toplevel
+        toplevelBid <- integrateBlock toplevelTitle toplevelRid toplevel
         gatraRuler <- getRuler (Id.id ns "gatra") Gong.gatra
         halfGatraRuler <- getRuler (Id.id ns "half-gatra") Gong.halfGatra
         let ruler block
                 | blockDuration block < 4 = halfGatraRuler
                 | otherwise = gatraRuler
-        gatraBids <- mapMaybeM (\b -> integrateBlock (ruler b) b) blocks
+        gatraBids <- mapMaybeM (\b -> integrateBlock "" (ruler b) b) blocks
         pure $ Right (toplevelBid, gatraBids)
 
 getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
@@ -137,10 +137,18 @@ toplevelRuler blockId gatras = RulerUtil.replace blockId $ const $ Right $
     -- TODO hardcoded 2 gatras / kenong, but it depends on form
     -- I guess there should be %form=ketawang
 
-integrateBlock :: Ui.M m => RulerId -> ConvertedBlock -> m (Maybe BlockId)
-integrateBlock rulerId block = do
+-- | A gatra's final notes land on the end of its block, and how long they
+-- last depends on the gatra that follows.  They are left at 0 duration, so
+-- the note call gives them 'Derive.Flags.inferDuration', and the toplevel's
+-- cancel postproc extends them to the next note in the same hand.
+toplevelTitle :: Text
+toplevelTitle = "cancel"
+
+integrateBlock :: Ui.M m => Text -> RulerId -> ConvertedBlock
+    -> m (Maybe BlockId)
+integrateBlock title rulerId block = do
     ns <- Ui.getNamespace
-    Manual.block block.blockKey (blockIdOf ns block) rulerId ""
+    Manual.block block.blockKey (blockIdOf ns block) rulerId title
         block.blockTracks
 
 blockIdOf :: Id.Namespace -> ConvertedBlock -> BlockId
@@ -556,14 +564,20 @@ convertTrack meta (mbHand, events) =
 -- it actually rings depends on the instrument's technique.
 --
 -- Gender panerus damps each note after one note at the irama's density.
+-- That doesn't depend on what follows, so it also applies to a final note,
+-- which otherwise has 0 duration, see 'toplevelTitle'.
 inferDurations :: T.Instrument -> T.Irama -> [Check.Event] -> [Check.Event]
 inferDurations inst irama = case inst of
-    T.GenderPanerus -> map (second setDur)
-    _ -> id
+    T.GenderPanerus -> map (second panerusDur)
+    _ -> map (uncurry getDur) . Lists.zipNexts
     where
-    setDur note = note { T.noteDuration = min noteDur (T.noteDuration note) }
+    panerusDur :: T.Note T.Pitch T.Time -> T.Note T.Pitch T.Time
+    panerusDur = modify (min stepDur)
+    getDur (t, note) [] = (t, modify (const 0) note)
+    getDur n _ = n
+    modify f note = note { T.noteDuration = f note.noteDuration }
     -- A gatra is 4t, see 'gatraDuration'.
-    noteDur = 4 / fromIntegral
+    stepDur = 4 / fromIntegral
         (Check.iramaMultiplier irama * Check.instrumentMultiplier inst)
 
 toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
