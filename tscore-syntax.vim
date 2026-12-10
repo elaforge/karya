@@ -12,7 +12,7 @@ syn match tsDirective "%\(default-call\|order\)\>"
 syn match tsDirective "%\(dur\|meter\|negative\|scale\|f\)\>"
 syn match tsDirective "%ky\>"
 " jscore only
-syn match tsDirective "%\(bentuk\|source\|piece\|section\|laras\|irama\|instrument\)\>"
+syn match tsDirective "%\(form\|source\|piece\|section\|laras\|irama\|instrument\)\>"
 hi tsDirective cterm=underline
 
 syn match tsTrackTitle ">[!@#$%^&*]*[a-z0-9.-]*"

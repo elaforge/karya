@@ -137,7 +137,7 @@ data Toplevel block
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 data Meta
-    = Source Text | Piece Text | Bentuk Bentuk
+    = Source Text | Piece Text | Form Form
     | Section Section | Laras Laras
     | Irama Irama | Instrument Instrument
     deriving (Eq, Show)
@@ -200,8 +200,11 @@ instrumentEnum = \case
 
 instance Pretty Instrument where pretty = showt
 
-data Bentuk = Gendhing | Ketawang | Ladrang | Lancaran
+data Form = Gendhing | Ketawang | Ladrang | Lancaran
     deriving (Show, Eq, Ord, Enum, Bounded)
+
+formEnum :: Form -> Text
+formEnum = Text.toLower . showt
 
 -- TODO rename Balungan to BalunganPitch and this to Balungan?
 newtype BalunganS pitch = BalunganS [(Section, [Gatra pitch])]

@@ -7802,7 +7802,7 @@ tscore:
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
     integrate:
-      - buka timing messed up, panerus notes too short, barung notes overlap
+      * buka timing messed up, panerus notes too short, barung notes overlap
       - zero-dur emits a / call, should be zero-dur
         . But also every end note is zero dur, this is ambiguous.
         . I'd want to infer durations but it doesn't work across block

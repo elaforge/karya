@@ -166,7 +166,7 @@ metaTags (Check.Meta { mLaras, mIrama, mInstrument }) = Map.fromList
 
 metaToTag :: T.Meta -> (Tag, Text)
 metaToTag = \case
-    T.Bentuk a -> ("bentuk", Parse.bentukEnum a)
+    T.Form a -> ("form", T.formEnum a)
     T.Instrument a -> ("instrument", T.instrumentEnum a)
     T.Irama a -> ("irama", T.iramaEnum a)
     T.Laras a -> ("laras-orig", T.larasEnum a)

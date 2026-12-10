@@ -1,5 +1,5 @@
 %piece = wilujeng
-%bentuk = ladrang
+%form = ladrang
 %laras = slendro-manyura
 %source = joko-purwanto
 
@@ -37,6 +37,11 @@ balungan [
     > 3 .53 | 5 6 1 6
     > .,3.. | 5 3 5 6
 ]
+-- 6532^ missing
+-- 5653 missing
+-- 2126^ missing
+-- 2123 missing
+-- 2126) missing
 
 %irama = dadi
 

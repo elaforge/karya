@@ -80,7 +80,7 @@ formatToplevels state = \case
 
 {- | Format a group of adjacent metas as headings:
 
-    > # bentuk piece, laras [source]
+    > # form piece, laras [source]
     > ## instrument
     > ### section - irama
 
@@ -91,7 +91,7 @@ formatMetas :: [T.Meta] -> [Text]
 formatMetas metas = filter (/="")
     [ heading "#" $ Text.unwords $ filter (/="")
         [ Text.intercalate ", " $ filter (/="")
-            [ Text.unwords (Maybe.catMaybes [bentuk, piece])
+            [ Text.unwords (Maybe.catMaybes [form, piece])
             , fromMaybe "" laras
             ]
         , maybe "" (\s -> "[" <> s <> "]") source
@@ -105,8 +105,8 @@ formatMetas metas = filter (/="")
         | Text.null text = ""
         | otherwise = prefix <> " " <> text
     get f = fmap capWords $ Lists.last (mapMaybe f metas)
-    bentuk = get $ \case
-        T.Bentuk a -> Just (Parse.bentukEnum a)
+    form = get $ \case
+        T.Form a -> Just (T.formEnum a)
         _ -> Nothing
     piece = get $ \case
         T.Piece a -> Just a

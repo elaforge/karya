@@ -6,7 +6,6 @@ module Derive.JScore.Parse (
     , parseScore
     , parseText
     , unparse
-    , bentukEnum
 ) where
 import qualified Data.Map as Map
 import qualified Data.Text as Text
@@ -53,7 +52,7 @@ instance Parse.Element T.Meta where
         TScore.T.Directive _pos key mbVal <- Parse.pDirective True
         val <- maybe (fail $ "directive with no val: " <> untxt key) pure mbVal
         case key of
-            "bentuk" -> parseEnum key T.Bentuk bentukEnum val
+            "form" -> parseEnum key T.Form T.formEnum val
             "instrument" -> parseEnum key T.Instrument T.instrumentEnum val
             "irama" -> parseEnum key T.Irama T.iramaEnum val
             "laras" -> parseEnum key T.Laras T.larasEnum val
@@ -62,7 +61,7 @@ instance Parse.Element T.Meta where
             "source" -> pure $ T.Source val
             _ -> fail $ "unknown meta: " <> untxt key <> " = " <> untxt val
     unparse _ = \case
-        T.Bentuk a -> un "bentuk" (bentukEnum a)
+        T.Form a -> un "form" (T.formEnum a)
         T.Instrument a -> un "instrument" (T.instrumentEnum a)
         T.Irama a -> un "irama" (T.iramaEnum a)
         T.Laras a -> un "laras" (T.larasEnum a)
@@ -78,9 +77,6 @@ parseEnum key make unparse val =
     where
     unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
     m = Map.fromList $ Lists.keyOn unparse [minBound ..]
-
-bentukEnum :: T.Bentuk -> Text
-bentukEnum = Text.toLower . showt
 
 -- | 1234 name [ tracks ]
 instance Parse.Element T.ParsedBlock where
