@@ -512,7 +512,7 @@ convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
 convertBlock key (meta, block) = ConvertedBlock
     { blockName = toName (T.blockNames block)
     , blockKey = key
-    , blockTracks = map (convertTrack (Check.mInstrument meta)) $
+    , blockTracks = map (convertTrack meta) $
         zip hands (reverse (T.blockTracks block))
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
@@ -534,9 +534,9 @@ blockCompleteName block = Text.unwords $ filter (/="") $
 toName :: [T.Name] -> Text
 toName = Text.intercalate "-"
 
-convertTrack :: T.Instrument -> (Maybe Text, [Check.Event])
+convertTrack :: Check.Meta -> (Maybe Text, [Check.Event])
     -> (Convert.Track, [Convert.Track])
-convertTrack inst (mbHand, events) =
+convertTrack meta (mbHand, events) =
     ( Convert.Track
         { trackTitle = ">" <> instrumentName inst
             <> maybe "" (" | hand="<>)  mbHand
@@ -547,7 +547,24 @@ convertTrack inst (mbHand, events) =
         , trackEvents = pitches
         }
     )
-    where (notes, pitches) = unzip $ map (toEvents inst) events
+    where
+    (notes, pitches) = unzip $ map (toEvents inst) $
+        inferDurations inst meta.mIrama events
+    inst = meta.mInstrument
+
+-- | The written duration of a note is just until the next note, but how long
+-- it actually rings depends on the instrument's technique.
+--
+-- Gender panerus damps each note after one note at the irama's density.
+inferDurations :: T.Instrument -> T.Irama -> [Check.Event] -> [Check.Event]
+inferDurations inst irama = case inst of
+    T.GenderPanerus -> map (second setDur)
+    _ -> id
+    where
+    setDur note = note { T.noteDuration = min noteDur (T.noteDuration note) }
+    -- A gatra is 4t, see 'gatraDuration'.
+    noteDur = 4 / fromIntegral
+        (Check.iramaMultiplier irama * Check.instrumentMultiplier inst)
 
 toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
     -> (Event.Event, Event.Event)

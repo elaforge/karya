@@ -298,7 +298,9 @@ test_convertSource_half_gatra = do
             \%instrument = gender-panerus\n\
             \%irama = wiled\n"
     let f = fmap (second (map (map snd))) . convertSource . (header <>)
-        block = [(0.5, 0.5, ""), (1, 0.5, ""), (1.5, 0.5, ""), (2, 0, "")]
+        -- Gender panerus notes last 1/64 gatra in wiled, see
+        -- 'JScore.inferDurations'.
+        block = [(0.5, 1/16, ""), (1, 1/16, ""), (1.5, 1/16, ""), (2, 0, "")]
     -- Half gatras are 2t, and their balungan has only the 2nd and 4th notes.
     rightEqual (f
         ".3.2 [\n\

@@ -7800,6 +7800,7 @@ tscore:
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
     integrate:
+      - buka timing messed up, panerus notes too short, barung notes overlap
       - zero-dur emits a / call, should be zero-dur
         . But also every end note is zero dur, this is ambiguous.
         . I'd want to infer durations but it doesn't work across block
@@ -7810,10 +7811,14 @@ tscore:
         . Well not quite so simple because I'd have to line up traccks.
       + gambang / should be a gontrol, could use a / call
         Also all gambang can be zero dur.
-      - infer damping for gender panerus
+      * infer damping for gender panerus
         . Assume pipilan, every note is one unit.
       - infer damping for gender barung
         . Could I put it in the notation with _ rests?
+        . If there is a note of same pitch separated by rest:
+          5.5, then damp first 5.
+          . Tricky because it could be 2x speed, e.g. 5 . 5, or 65.56
+        . What if I damp on off-beat rests?
       - emit balungan notes
       - mbalung can simply copy the balungan
       - I could infer positive durations, or use negative?

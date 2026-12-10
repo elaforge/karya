@@ -11,6 +11,8 @@ module Derive.JScore.Check (
     , CheckM
     , Bias(..)
     , instrumentBias
+    , iramaMultiplier
+    , instrumentMultiplier
     -- * integrate
     , Event
     , forIntegrate
