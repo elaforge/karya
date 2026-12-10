@@ -11,7 +11,7 @@ module Derive.JScore.Check (
     , CheckM
     , Bias(..)
     , instrumentBias
-    , iramaMultiplier
+    , iramaLaku
     , instrumentMultiplier
     -- * integrate
     , Event
@@ -429,18 +429,19 @@ halfGatra (Meta { mInstrument, mIrama }) =
     instrumentMultiplier mInstrument == 2
         && mIrama `elem` [T.Wiled, T.Rangkep]
 
--- | How many notes per gatra for peking in the given irama.
-iramaMultiplier :: T.Irama -> Int
-iramaMultiplier = \case
-    T.Lancar -> 4   -- laku 1
-    T.Tanggung -> 8 -- laku 2
-    T.Dadi -> 16    -- laku 4
-    T.Wiled4 -> 32  -- laku 4
-    T.Wiled -> 32    -- laku 8
-    T.Rangkep8 -> 64 -- laku 8
-    T.Rangkep -> 64 -- laku 16
+-- | Laku is how many notes per balungan.
+-- A gatra with 4 notes thus has 4*laku notes.
+iramaLaku :: T.Irama -> Int
+iramaLaku = \case
+    T.Lancar -> 1
+    T.Tanggung -> 2
+    T.Dadi -> 4
+    T.Wiled4 -> 4
+    T.Wiled -> 8
+    T.Rangkep8 -> 8
+    T.Rangkep -> 16
 
--- | How many notes for the instrument relative to peking.
+-- | Some instruments move at double speed.
 instrumentMultiplier :: T.Instrument -> Int
 instrumentMultiplier = \case
     T.Gambang -> 2

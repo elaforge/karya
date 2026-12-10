@@ -644,7 +644,7 @@ inferDurations inst irama = case inst of
     modify f note = note { T.noteDuration = f note.noteDuration }
     -- A gatra is 4t, see 'gatraDuration'.
     stepDur = 4 / fromIntegral
-        (Check.iramaMultiplier irama * Check.instrumentMultiplier inst)
+        (Check.iramaLaku irama * 4 * Check.instrumentMultiplier inst)
 
 toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
     -> (Event.Event, Event.Event)
