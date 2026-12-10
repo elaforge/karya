@@ -554,12 +554,16 @@ toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
 toEvents inst (start, note) =
     ( Event.event
         (trackTime start)
-        (if inst == T.Gambang || note.noteZeroDuration
+        (if undamped inst || note.noteZeroDuration
             then 0
             else trackTime (T.noteDuration note))
-        (if inst == T.Gambang && T.noteZeroDuration note then "/" else "")
+        -- If it's always zero dur, I need the / to disambiguate.
+        (if undamped inst && T.noteZeroDuration note then "/" else "")
     , Event.event (trackTime start) 0 (convertPitch (T.notePitch note))
     )
+
+undamped :: T.Instrument -> Bool
+undamped = (`elem` [T.Gambang, T.Siter])
 
 convertPitch :: T.Pitch -> Text
 convertPitch (T.Pitch oct pc) = showt oct <> Text.singleton (T.pcChar pc)
