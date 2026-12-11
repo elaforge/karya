@@ -81,17 +81,13 @@ pitchDiff (Pitch oct1 pc1) (Pitch oct2 pc2) =
     where
     perOct = fromEnum (maxBound :: PitchClass) + 1
 
--- | A gatra is 4 balungan notes.  Gatra2 is a half gatra, which instruments
--- with 'Derive.JScore.Check.instrumentMultiplier' of 2 write in 'Wiled' and
--- 'Rangkep'.  It's written as a full gatra with . for the 1st and 3rd notes,
--- and only has the 2nd and 4th.
-data Gatra pitch
-    = Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
-    | Gatra2 (Balungan pitch) (Balungan pitch)
+-- | A gatra is 4 balungan notes.
+data Gatra pitch =
+    Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty pitch => Pretty (Gatra pitch) where
-    pretty = Text.intercalate "," . map pretty . gatraWritten
+    pretty = Text.intercalate "," . map pretty . gatraNotes
 instance Pretty pitch => Pretty (Balungan pitch) where
     pretty (Balungan mp annot) = maybe "." pretty mp <> case annot of
         Nothing -> ""
@@ -100,16 +96,7 @@ instance Pretty pitch => Pretty (Balungan pitch) where
 
 -- | The notes, each of which is 1 beat.
 gatraNotes :: Gatra pitch -> [Balungan pitch]
-gatraNotes = \case
-    Gatra n1 n2 n3 n4 -> [n1, n2, n3, n4]
-    Gatra2 n2 n4 -> [n2, n4]
-
--- | The notes as written, which puts back Gatra2's rests.
-gatraWritten :: Gatra pitch -> [Balungan pitch]
-gatraWritten = \case
-    Gatra2 n2 n4 -> [rest, n2, rest, n4]
-    gatra -> gatraNotes gatra
-    where rest = Balungan Nothing Nothing
+gatraNotes (Gatra n1 n2 n3 n4) = [n1, n2, n3, n4]
 
 data Balungan pitch = Balungan (Maybe pitch) (Maybe BalunganAnnotation)
     deriving (Eq, Show, Functor, Foldable, Traversable)
@@ -160,20 +147,7 @@ larasEnum = \case
     SlendroManyura -> "slendro-manyura"
 
 -- | Along with Instrument, affects expected number of notes per barline.
---
--- Wiled and rangkep are split by how many bars instruments with
--- 'Derive.JScore.Check.instrumentMultiplier' of 2 write for a gatra.
--- Wiled4 and Rangkep8 have the same density as the irama below, and
--- Wiled and Rangkep are written as half gatras.  This doesn't affect
--- instruments with multiplier 1.
-data Irama
-    = Lancar | Tanggung | Dadi
-    -- Theoretically, Wiled is laku 8, twice dadi.  In practice though,
-    -- Pangkur's wiled plays like dadi, and its rangkep like wiled.
-    -- I could just change their irama, but the patterns are wiled and rangkep,
-    -- just relationship with gatra is like dadi.
-    | Wiled4 | Wiled
-    | Rangkep8 | Rangkep
+data Irama = Lancar | Tanggung | Dadi | Wiled | Rangkep
     deriving (Eq, Ord, Enum, Bounded, Show)
 
 instance Pretty Irama where pretty = showt
@@ -183,9 +157,7 @@ iramaEnum = \case
     Lancar -> "lancar"
     Tanggung -> "tanggung"
     Dadi -> "dadi"
-    Wiled4 -> "wiled4"
     Wiled -> "wiled"
-    Rangkep8 -> "rangkep8"
     Rangkep -> "rangkep"
 
 data Instrument = Gambang | GenderBarung | GenderPanerus | Siter

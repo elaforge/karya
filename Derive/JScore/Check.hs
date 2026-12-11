@@ -91,7 +91,7 @@ data Bias = BiasStart | BiasEnd
 -- TODO maybe there's a more direct way?
 instrumentBias :: T.Instrument -> T.Irama -> Bias
 instrumentBias inst irama
-    | inst == T.GenderBarung && irama < T.Wiled4 = BiasStart
+    | inst == T.GenderBarung && irama < T.Wiled = BiasStart
     | otherwise = BiasEnd
 
 metaBias :: Meta -> Bias
@@ -158,7 +158,7 @@ checkBlock :: T.Pos -> Meta -> T.ParsedBlock -> CheckM Block
 checkBlock pos meta block = do
     blockTracks <- checkTracks meta.mInstrument (metaBias meta)
         =<< unwrapTracks (parsedTracks block)
-    blockGatra <- resolveGatra meta block
+    let blockGatra = resolveGatraPitch (T.blockGatra block)
     checkRange meta.mInstrument blockTracks
     checkPitch meta.mInstrument meta.mLaras blockTracks
     block <- normalizeBlockName meta pos $
@@ -168,8 +168,8 @@ checkBlock pos meta block = do
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
--- | A block shouldn't have more bars than its gatra, or half gatra.  A buko
--- is an exception, it has an arbitrary length.
+-- | A block should have as many bars as its gatra.  A buko is an exception,
+-- it has an arbitrary length.
 checkLength :: Meta -> T.Pos -> T.Block pitch [[T.Token pos note rest]]
     -> CheckM ()
 checkLength meta pos block
@@ -184,8 +184,7 @@ checkLength meta pos block
     bars = map ((+1) . Lists.count isBarline) block.blockTracks
     isBarline (T.TBarline {}) = True
     isBarline _ = False
-    -- gatraBars is for a whole gatra, which has 4 notes.
-    gatra = gatraBars meta * length (T.gatraNotes block.blockGatra) `div` 4
+    gatra = iramaBars meta.mIrama
 
 checkTracks :: T.Instrument -> Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
 checkTracks instrument bias = \case
@@ -244,9 +243,9 @@ resolveTokens meta =
     where
     adjust = map (second addOct . stretchEvent stretch)
     addOct n = n { T.notePitch = T.addOct oct n.notePitch }
-    -- 1 bar is normalized to 1t.  gatraBars is how many of them per gatra.
-    -- Then *4 so 1 gatra is 4t, and a half gatra is 2t.
-    stretch = 4 * recip (fromIntegral (gatraBars meta))
+    -- 1 bar is normalized to 1t.  iramaBars is how many of them per gatra.
+    -- Then *4 so 1 gatra is 4t.
+    stretch = 4 * recip (fromIntegral (iramaBars meta.mIrama))
     oct = instrumentOctave inst
     -- 'checkTracks' puts the right hand first.
     dampHands = case inst of
@@ -311,13 +310,12 @@ extractBalunganM score metaBlocks = case extractBalungan score metaBlocks of
     The explicit balungan is the reference, otherwise it's the longest part.
     Each part must have the same sections in the same order, with the same
     gatras, though it may stop early.  Bukos are skipped, since not every part
-    has one.  Half gatras are merged into whole ones, so a part written in half
-    gatras can be compared to one in whole ones.
+    has one.
 -}
 extractBalungan :: T.Score block -> [(Meta, T.Block T.Pitch tracks)]
     -> Either ErrorPos [(Maybe T.Section, [T.Gatra T.Pitch])]
 extractBalungan score metaBlocks = do
-    parts <- filter (not . null) <$> mapM partSections byInst
+    let parts = filter (not . null) (map partSections byInst)
     let expected
             | not (null explicit) = Just explicit
             | otherwise = Lists.maximumOn (length . concatMap snd) parts
@@ -330,7 +328,7 @@ extractBalungan score metaBlocks = do
     explicit = filter (not . maybe False (== bukoName) . fst)
         (scoreBalungan score)
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
-    partSections = fmap groupBySection . normalizeGatras . map extract
+    partSections = groupBySection . map extract
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
 
@@ -346,19 +344,6 @@ groupBySection :: Eq section => [(gatra, (section, pos))]
     -> [(section, [(gatra, pos)])]
 groupBySection = Lists.groupAdjacentFst . map rearrange
     where rearrange (gatra, (section, pos)) = (section, (gatra, pos))
-
--- | Merge pairs of 'T.Gatra2' into whole gatras.
-normalizeGatras :: [(T.Gatra pitch, (section, pos))]
-    -> Either (Error, [pos]) [(T.Gatra pitch, (section, pos))]
-normalizeGatras = \case
-    [] -> Right []
-    g@(T.Gatra {}, _) : gs -> (g:) <$> normalizeGatras gs
-    (T.Gatra2 n1 n2, (s0, p0)) : gs -> case gs of
-        (T.Gatra2 n3 n4, _) : gs ->
-            ((T.Gatra n1 n2 n3 n4, (s0, p0)) :) <$> normalizeGatras gs
-        (T.Gatra {}, (_, p1)) : _ ->
-            Left ("half gatras must come in pairs", [p0, p1])
-        [] -> Left ("odd number of half gatras", [p0])
 
 -- | The second part's sections and gatras must be the same as the first,
 -- but it may stop early.
@@ -407,27 +392,13 @@ compareSections expected part =
 -- ** util
 
 -- | How many bars are conventionally written for 1 gatra in the given irama.
--- Half gatras are this many for half of the gatra, see 'gatraBars'.
 iramaBars :: T.Irama -> Int
 iramaBars = \case
     T.Lancar -> 2
     T.Tanggung -> 2
     T.Dadi -> 4
-    T.Wiled4 -> 4
     T.Wiled -> 4
-    T.Rangkep8 -> 8
     T.Rangkep -> 8
-
--- | How many bars are written for a whole gatra.
-gatraBars :: Meta -> Int
-gatraBars meta = iramaBars (mIrama meta) * if halfGatra meta then 2 else 1
-
--- | Instruments with 'instrumentMultiplier' 2 write half gatras in Wiled and
--- Rangkep, see 'T.Gatra2'.
-halfGatra :: Meta -> Bool
-halfGatra (Meta { mInstrument, mIrama }) =
-    instrumentMultiplier mInstrument == 2
-        && mIrama `elem` [T.Wiled, T.Rangkep]
 
 -- | Laku is how many notes per balungan.
 -- A gatra with 4 notes thus has 4*laku notes.
@@ -436,9 +407,7 @@ iramaLaku = \case
     T.Lancar -> 1
     T.Tanggung -> 2
     T.Dadi -> 4
-    T.Wiled4 -> 4
     T.Wiled -> 8
-    T.Rangkep8 -> 8
     T.Rangkep -> 16
 
 -- | Some instruments move at double speed.
@@ -505,21 +474,6 @@ makeMeta metas = do
     pure $ Meta { mLaras, mIrama, mInstrument, mSection }
 
 -- *
-
--- | Resolve pitches, and make it a 'T.Gatra2' if it's a 'halfGatra'.
-resolveGatra :: Meta -> T.ParsedBlock -> CheckM (T.Gatra T.Pitch)
-resolveGatra meta block
-    | halfGatra meta = case gatra of
-        T.Gatra n1 n2 n3 n4 | isRest n1 && isRest n3 -> pure $ T.Gatra2 n2 n4
-        _ -> do
-            warn (T.blockPos block)
-                "half gatra should have . for the 1st and 3rd notes"
-            pure gatra
-    | otherwise = pure gatra
-    where
-    gatra = resolveGatraPitch (T.blockGatra block)
-    isRest (T.Balungan Nothing Nothing) = True
-    isRest _ = False
 
 -- | We only have max 2 hands, so >2 tracks are the hands wrapped onto more
 -- lines.  Unwrap them into a single line per hand.  The barlines of each

@@ -12,7 +12,6 @@ module Cmd.Ruler.Gong (
     -- * java
     , java
     , gatra
-    , halfGatra
 ) where
 import           Prelude hiding (until)
 import qualified Data.Set as Set
@@ -302,18 +301,6 @@ gatra = Meter.meter javaConfig [section]
         , sectionMeasure = meter
         }
     meter = Meter.regularSubdivision [2, 2, 2, 2, 2, 2, 2]
-
--- | Half a gatra of ruler, for 'Derive.JScore.T.Gatra2'.  It has the same
--- smallest division as 'gatra'.
-halfGatra :: Meter.Meter
-halfGatra = Meter.meter javaConfig [section]
-    where
-    section = Meter.MSection
-        { sectionMeasures = 1
-        , sectionMeasureDuration = 2
-        , sectionMeasure = meter
-        }
-    meter = Meter.regularSubdivision [2, 2, 2, 2, 2, 2]
 
 javaConfig :: Meter.Config
 javaConfig = Meter.Config

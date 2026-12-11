@@ -263,16 +263,6 @@ test_balunganTrack = do
           , "31"
           ]
         ]
-    -- Half gatras are merged.  Wiled is 4 bars per gatra, or half gatra.
-    let wiled balungan = balungan <> " [ > " <> bars "5555" <> " > "
-            <> bars "1111" <> " ]"
-        bars = Text.intercalate " | " . replicate 4
-    rightEqual
-        (f [ "%irama = wiled"
-           , barung, wiled "1235"
-           , panerus, wiled ".1.2", wiled ".3.5"
-           ])
-        [["31", "32", "33", "35"]]
 
 eventText :: (a, b, c) -> c
 eventText (_, _, c) = c
@@ -311,28 +301,6 @@ convertSource =
             (concatMap Convert.trackEvents pitches) ++ repeat Nothing
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
-
-test_convertSource_half_gatra :: Test
-test_convertSource_half_gatra = do
-    let header =
-            "%laras = slendro-manyura\n\
-            \%instrument = gender-panerus\n\
-            \%irama = wiled\n"
-    let f = fmap (second (map (map snd))) . convertSource . (header <>)
-        -- Gender panerus notes last 1/64 gatra in wiled, including the final
-        -- one, see 'JScore.inferDurations'.
-        block = [(0.5, 1/16, ""), (1, 1/16, ""), (1.5, 1/16, ""), (2, 1/16, "")]
-    -- Half gatras are 2t, and their balungan has only the 2nd and 4th notes.
-    rightEqual (f
-        ".3.2 [ > 5 | 5 | 5 | 5 ]\n\
-        \...5 [ > 6 | 6 | 6 | 6 ]\n"
-        )
-        ( [ (">", [(1, 1, "33"), (2, 2, "32"), (4, 0, "35")])
-          , (">gp", [(0, 2, "gp-w-seleh-2"), (2, 2, "gp-w-seleh-5")])
-          ]
-        , [[block], [block]]
-        )
-    leftLike (f "6532 [ > 5 ]") "half gatra should have"
 
 test_integrate_rename :: Test
 test_integrate_rename = do

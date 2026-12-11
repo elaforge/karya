@@ -83,14 +83,6 @@ test_checkPitch = do
     leftLike (f "1234") "GenderPanerus doesn't have 4"
     leftLike (f "1271") "PelogLima doesn't have 7"
 
-test_resolveGatra :: Test
-test_resolveGatra = do
-    let f = runCheck . Check.resolveGatra (mkMeta T.GenderPanerus T.Wiled)
-            . parseBlock
-        b pc = T.Balungan (Just (Pitch 0 pc)) Nothing
-    rightEqual (f ".3.2 [ > 1 ]") (T.Gatra2 (b P3) (b P2))
-    leftLike (f "6532 [ > 1 ]") "half gatra should have"
-
 test_balungan :: Test
 test_balungan = do
     let header = "%laras = slendro-manyura\n%irama = tanggung\n"
@@ -132,16 +124,6 @@ test_balungan = do
            , barung, ompak, make "1235", ngelik, make "5321"
            ])
         "ompak is missing gatra"
-    -- Half gatras are merged.
-    rightEqual
-        (f [ "%irama = wiled"
-           , barung, make "1235"
-           , panerus, make ".1.2", make ".3.5"
-           ])
-        [(Nothing, "1235")]
-    leftLike
-        (f ["%irama = wiled", barung, make "1235", panerus, make ".1.2"])
-        "odd number of half gatras"
 
 -- | Run 'Check.extractBalungan' and return the balungan, with each gatra's
 -- pitch classes.  This only resolves the gatras, so the tracks needn't pass
@@ -149,13 +131,11 @@ test_balungan = do
 integrateBalungan :: Text -> Either Text [(Maybe T.Section, Text)]
 integrateBalungan source = do
     score <- Parse.parseScore source
-    let (mbBalungan, errs) = Logger.runId $ do
-            blocks <- sequence
-                [ (meta,) . (\g -> block { T.blockGatra = g })
-                    <$> Check.resolveGatra meta block
-                | (_, Right (Right meta, block)) <- Check.collectMetas score
-                ]
-            Check.extractBalunganM score blocks
+    let (mbBalungan, errs) = Logger.runId $ Check.extractBalunganM score
+            [ (meta, block { T.blockGatra = gatra })
+            | (_, Right (Right meta, block)) <- Check.collectMetas score
+            , let gatra = Check.resolveGatraPitch (T.blockGatra block)
+            ]
     unless (null errs) $
         Left $ Text.unwords $ map (T.showError "fn" source) errs
     pure $ maybe [] (map (second (mconcatMap gatra))) mbBalungan

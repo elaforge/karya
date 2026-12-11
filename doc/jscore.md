@@ -55,8 +55,7 @@ all the blocks after it, until it's set again.
 A block is a gatra of balungan, optional names, and optional tracks in `[]`:
 
 - Gatra: four balungan notes, where `.` is a rest.  A note can be followed by
-`)` for gong or `^` for kenong.  A half gatra is written with `.` for the 1st
-and 3rd notes, e.g. `.3.2`, and is half as long when integrated.
+`)` for gong or `^` for kenong.
 
 - Names: the name of the pattern (cengkok), e.g. `dualolo` or `gantung-3`, and
 can be abbreviated, e.g. `dll` for `dualolo`.  If there's no name, it's called

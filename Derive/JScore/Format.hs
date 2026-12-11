@@ -166,7 +166,7 @@ formatTitle block =
     T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
 
 formatGatra :: T.Gatra T.Pitch -> Text
-formatGatra = mconcatMap formatBalungan . T.gatraWritten
+formatGatra = mconcatMap formatBalungan . T.gatraNotes
 
 formatBalungan :: T.Balungan T.Pitch -> Text
 formatBalungan (T.Balungan (Just (T.Pitch oct pc)) (Just T.Gong))

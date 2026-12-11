@@ -125,17 +125,13 @@ getRuler rulerId meter = Ui.lookupRuler (Id.RulerId rulerId) >>= \case
     Just _ -> pure (Id.RulerId rulerId)
     Nothing -> Ui.createRuler rulerId (Ruler.meterRuler meter)
 
--- | A ruler for whole gatras, or half gatras if the duration isn't a multiple
--- of a gatra.  Usually it's one gatra or half gatra, but a buko can be longer.
+-- | A ruler for whole gatras.  Usually it's one gatra, but a buko can be
+-- longer.
 gatraRuler :: Ui.M m => Id.Namespace -> T.Time -> m RulerId
-gatraRuler ns dur
-    | dur / 4 == fromIntegral (round (dur / 4) :: Int) =
-        get "gatra" Gong.gatra (round (dur / 4))
-    | otherwise = get "half-gatra" Gong.halfGatra (round (dur / 2))
-    where
-    get name meter n = getRuler
-        (Id.id ns (if n == 1 then name else name <> "-" <> showt n))
-        (Meter.modifySections (concat . replicate n) meter)
+gatraRuler ns dur = getRuler
+    (Id.id ns (if n == 1 then "gatra" else "gatra-" <> showt n))
+    (Meter.modifySections (concat . replicate n) Gong.gatra)
+    where n = max 1 (ceiling (dur / 4))
 
 toplevelRuler :: Ui.M m => BlockId -> Int -> m RulerId
 toplevelRuler blockId gatras = RulerUtil.replace blockId $ const $ Right $
@@ -318,9 +314,9 @@ generateToplevel balungan blocks = ConvertedBlock
     byInst = map (second place) grouped
     grouped = map (second (map snd)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) blocks
-    -- Each instrument's blocks follow each other, but a half gatra is half
-    -- as long.  A buko is optional and has its own length, so each
-    -- instrument's buko ends where the longest one does.
+    -- Each instrument's blocks follow each other.  A buko is optional and
+    -- has its own length, so each instrument's buko ends where the longest
+    -- one does.
     place blocks = zip
         (scanl (+) (start - bukoDur blocks) (map blockLength blocks))
         blocks
@@ -356,7 +352,7 @@ blockLength block
 toplevelName :: Text
 toplevelName = "score"
 
--- | Each balungan note is 1t, so a gatra is 4t and a half gatra 2t.
+-- | Each balungan note is 1t, so a gatra is 4t.
 gatraDuration :: T.Gatra pitch -> T.Time
 gatraDuration = fromIntegral . length . T.gatraNotes
 
@@ -576,7 +572,7 @@ disambiguateNames blocks = zipWith get [0..] blocks
     indexSuffix n = Text.singleton $ toEnum $ fromEnum 'a' + n - 1
 
 simpleGatra :: T.Gatra T.Pitch -> Text
-simpleGatra = mconcatMap fmt . T.gatraWritten
+simpleGatra = mconcatMap fmt . T.gatraNotes
     where
     fmt (T.Balungan p _) = case p of
         Just (T.Pitch _ pc) -> Text.singleton (T.pcChar pc)
@@ -668,16 +664,12 @@ convertPitch (T.Pitch oct pc) = showt oct <> Text.singleton (T.pcChar pc)
 trackTime :: T.Time -> TrackTime
 trackTime = realToFrac
 
--- | Wiled and rangkep variants differ only in density, so they can share a
--- prefix, and blocks with differing notes are disambiguated anyway.
 iramaPrefix :: T.Irama -> Text
 iramaPrefix = \case
     T.Lancar -> "l"
     T.Tanggung -> "t"
     T.Dadi -> "d"
-    T.Wiled4 -> "w"
     T.Wiled -> "w"
-    T.Rangkep8 -> "r"
     T.Rangkep -> "r"
 
 instrumentName :: T.Instrument -> Text

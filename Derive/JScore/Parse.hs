@@ -198,8 +198,6 @@ instance Parse.Element T.ParsedPitch where
             LT -> Text.replicate (- octHint) ","
             GT -> Text.replicate octHint "'"
 
--- | This always parses a full gatra, since whether it's a half gatra depends
--- on the instrument and irama, see 'Derive.JScore.Check.halfGatra'.
 instance Parse.Element (T.Gatra T.ParsedPitch) where
     parse config = T.Gatra <$> p <*> p <*> p <*> p
         where p = Parse.parse config
