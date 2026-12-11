@@ -23,11 +23,14 @@ module Derive.JScore.Check (
     -- * Meta
     , Meta(..)
     , collectMetas
-    , filterInstrument
+    , Part(..)
+    , filterPart
     , makeMeta
     -- * format
     , Block
     , forFormat
+    , scoreBalungan
+    , convertBalungan
 #ifdef TESTING
     , module Derive.JScore.Check
 #endif
@@ -116,14 +119,22 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 forFormat :: Maybe T.Laras -> T.ParsedScore -> CheckM (T.Score Block)
 forFormat toLaras score = do
     checkConversions toLaras score
+    checkBalungan score
     metaBlocks <- mapMaybeM forBlock (collectMetas score)
-    -- I don't print balungan in the formatted score, so this is just for the
-    -- checks.
+    -- The balungan is formatted separately, see 'scoreBalungan', so this is
+    -- just for the checks.
     _ <- extractBalunganM (convertBalungan toLaras (scoreBalungan score))
         [ (meta, block)
         | (Just meta, (_, T.BlockDefinition block)) <- metaBlocks
         ]
-    pure $ T.Score $ maybe id replaceLaras toLaras $ map snd metaBlocks
+    -- Put back the balungan, which collectMetas omits, in its place.
+    let T.Score tops = score
+    pure $ T.Score $ maybe id replaceLaras toLaras $
+        Lists.sortOn (\(T.Pos p, _) -> p) $ map snd metaBlocks
+            ++ take 1
+                [ (pos, T.ToplevelBalungan b)
+                | (pos, T.ToplevelBalungan b) <- tops
+                ]
     where
     -- Similar to forIntegrate, except retain ToplevelMeta.
     forBlock (pos, Left meta) =
@@ -160,6 +171,7 @@ forIntegrate :: Maybe T.Laras -> T.ParsedScore
         )
 forIntegrate toLaras score = do
     checkConversions toLaras score
+    checkBalungan score
     metaBlocks <- mapMaybeM forBlock (collectMetas score)
     mbBalungan <- extractBalunganM
         (convertBalungan toLaras (scoreBalungan score)) metaBlocks
@@ -215,7 +227,8 @@ resolveBlock meta block = do
         =<< unwrapTracks (parsedTracks block)
     checkPitch meta.mInstrument meta.mLaras blockTracks
     pure $ block
-        { T.blockGatra = resolveGatraPitch (T.blockGatra block)
+        { T.blockGatra =
+            snd (resolveGatraPitch noPrevPitch (T.blockGatra block))
         , T.blockTracks
         }
     where
@@ -395,29 +408,42 @@ extractBalungan allExplicit metaBlocks = do
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
 
--- | The explicit balungan, with the laras in effect where it's written.
-scoreBalungan :: T.Score block -> [(Maybe T.Laras, Sections)]
+-- | There should be only one explicit balungan.  'scoreBalungan' ignores the
+-- rest.
+checkBalungan :: T.Score a -> CheckM ()
+checkBalungan (T.Score tops) = sequence_
+    [ warn pos "only one balungan allowed, this one is ignored"
+    | (pos, T.ToplevelBalungan {}) <- drop 1 (filter (isBalungan . snd) tops)
+    ]
+    where
+    isBalungan (T.ToplevelBalungan {}) = True
+    isBalungan _ = False
+
+-- | The first explicit balungan, with the laras in effect where it's written.
+-- If there is none, it's empty.
+scoreBalungan :: T.Score block -> (Maybe T.Laras, Sections)
 scoreBalungan (T.Score toplevels) = go Nothing toplevels
     where
     go laras = \case
-        [] -> []
+        [] -> (laras, [])
         (_, T.ToplevelMeta (T.Laras laras)) : tops -> go (Just laras) tops
-        (pos, T.ToplevelBalungan (T.BalunganS sections)) : tops ->
-            ( laras
-            , [ (Just section, map ((, pos) . resolveGatraPitch) gatras)
-              | (section, gatras) <- sections
-              ]
-            ) : go laras tops
+        (pos, T.ToplevelBalungan (T.BalunganS sections)) : _ ->
+            (laras, map resolveSection sections)
+            where
+            -- Octaves carry across gatras, as in a track, but each section
+            -- starts fresh.
+            resolveSection (section, gatras) =
+                ( Just section
+                , map (, pos) $ snd $
+                    List.mapAccumL resolveGatraPitch noPrevPitch gatras
+                )
         _ : tops -> go laras tops
 
 -- | Convert 'scoreBalungan', like 'convertBlock'.
-convertBalungan :: Maybe T.Laras -> [(Maybe T.Laras, Sections)] -> Sections
-convertBalungan toLaras = concatMap convert
-    where
-    convert (laras, sections) =
-        map (second (map (first (fmap transform)))) sections
-        where
-        transform = maybe id (snd . convertFrom toLaras) laras
+convertBalungan :: Maybe T.Laras -> (Maybe T.Laras, Sections) -> Sections
+convertBalungan toLaras (laras, sections) =
+    map (second (map (first (fmap transform)))) sections
+    where transform = maybe id (snd . convertFrom toLaras) laras
 
 -- | Group adjacent gatras in the same section.
 groupBySection :: Eq section => [(gatra, (section, pos))]
@@ -531,17 +557,22 @@ collectMetas (T.Score tops) = go [] tops
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
 
--- | Keep only the blocks for the given instrument.  Metas and the explicit
--- balungan are kept, since they apply to the remaining blocks.
-filterInstrument :: T.Instrument -> T.Score a -> T.Score a
-filterInstrument inst (T.Score tops) = T.Score $ go Nothing tops
+-- | A part of the score to show: an instrument, or the explicit balungan.
+data Part = PartInstrument T.Instrument | PartBalungan
+    deriving (Eq, Show)
+
+-- | Keep only the given part.  Metas are kept, since they apply to it.
+filterPart :: Part -> T.Score a -> T.Score a
+filterPart part (T.Score tops) = T.Score $ go Nothing tops
     where
     go current = \case
         [] -> []
         top@(_, T.ToplevelMeta (T.Instrument inst)) : tops ->
             top : go (Just inst) tops
-        (_, T.BlockDefinition {}) : tops | current /= Just inst ->
-            go current tops
+        (_, T.BlockDefinition {}) : tops
+            | (PartInstrument <$> current) /= Just part -> go current tops
+        (_, T.ToplevelBalungan {}) : tops
+            | part /= PartBalungan -> go current tops
         top : tops -> top : go current tops
 
 makeMeta :: [T.Meta] -> Either Text Meta
@@ -745,8 +776,17 @@ resolvePitch = snd . List.mapAccumL resolve (0, Nothing)
             where
             pitch@(T.Pitch oct pc) = inferOctave prev (T.notePitch note)
 
-resolveGatraPitch :: T.Gatra T.ParsedPitch -> T.Gatra T.Pitch
-resolveGatraPitch = snd . List.mapAccumL resolve (0, Nothing)
+-- | The previous pitch, for 'inferOctave'.
+type PrevPitch = (T.Octave, Maybe T.PitchClass)
+
+noPrevPitch :: PrevPitch
+noPrevPitch = (0, Nothing)
+
+-- | Infer octaves starting from the previous pitch, and return the last one,
+-- so a following gatra can continue from it.
+resolveGatraPitch :: PrevPitch -> T.Gatra T.ParsedPitch
+    -> (PrevPitch, T.Gatra T.Pitch)
+resolveGatraPitch = List.mapAccumL resolve
     where
     resolve prev p = ((oct, Just pc), pitch)
         where pitch@(T.Pitch oct pc) = inferOctave prev p

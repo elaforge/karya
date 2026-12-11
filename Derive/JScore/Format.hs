@@ -53,32 +53,62 @@ data FormatState = FormatState
 -- normalize down to Time, because it's more like normalization than lowering.
 -- All parts are converted to the given laras, or the score's first one.
 formatScore :: Maybe T.Laras -> T.ParsedScore -> ([Text], [T.Error])
-formatScore toLaras score =
-    (formatToplevels state (map snd toplevels), errs)
+formatScore toLaras score = (formatToplevels balungan state toplevels, errs)
     where
-    state = FormatState [] False
-    (T.Score toplevels, errs) = Logger.runId $
-        Check.forFormat (toLaras <|> Check.firstLaras score) score
+    laras = toLaras <|> Check.firstLaras score
+    balungan = formatBalunganS
+        [ (section, map fst gatras)
+        | (Just section, gatras)
+            <- Check.convertBalungan laras (Check.scoreBalungan score)
+        ]
+    state = FormatState
+        { stateMetas = []
+        , statePrevIsBlock = False
+        }
+    (T.Score toplevels, errs) = Logger.runId $ Check.forFormat laras score
 
-formatToplevels :: FormatState -> [T.Toplevel Check.Block] -> [Text]
-formatToplevels state = \case
-    [] -> []
-    T.ToplevelMeta m : tops ->
-        (if statePrevIsBlock state then [""] else []) ++ formatMetas metas
-            ++ formatToplevels state2 rest
-        where
-        (metas, rest) = first (m:) $ Lists.spanWhile isMeta tops
-        isMeta = \case
-            T.ToplevelMeta meta -> Just meta
-            _ -> Nothing
-        state2 = state
-            { stateMetas = reverse metas ++ stateMetas state
-            , statePrevIsBlock = False
-            }
-    T.ToplevelBalungan {} : tops -> formatToplevels state tops
-    T.BlockDefinition block : tops ->
-        formatTitleBlock state block
-            ++ formatToplevels (state { statePrevIsBlock = True }) tops
+formatToplevels :: [Text] -> FormatState -> [(T.Pos, T.Toplevel Check.Block)]
+    -> [Text]
+formatToplevels balungan = go
+    where
+    go state = \case
+        [] -> []
+        -- This is why it's not mapAccumL.
+        -- Metas with nothing after them apply to nothing, e.g. if parts were
+        -- filtered out.
+        (_, T.ToplevelMeta m) : tops
+            | null rest -> []
+            | otherwise -> concat
+                [ separate state
+                , formatMetas metas
+                , go state2 rest
+                ]
+            where
+            (metas, rest) = first (m:) $ Lists.spanWhile isMeta tops
+            isMeta = \case
+                (_, T.ToplevelMeta meta) -> Just meta
+                _ -> Nothing
+            state2 = state
+                { stateMetas = reverse metas ++ stateMetas state
+                , statePrevIsBlock = False
+                }
+        -- Since the balungan is formatted by the caller, this is just
+        -- a placemarker where to put it.  Check should have verified only one.
+        (_, T.ToplevelBalungan {}) : tops ->
+            separate state ++ balungan
+                ++ go (state { statePrevIsBlock = True }) tops
+        (_, T.BlockDefinition block) : tops ->
+            formatTitleBlock state block
+                ++ go (state { statePrevIsBlock = True }) tops
+    separate s = if statePrevIsBlock s then [""] else []
+
+-- | The explicit balungan, 4 gatras to a line, like it's usually written.
+formatBalunganS :: [(T.Section, [T.Gatra T.Pitch])] -> [Text]
+formatBalunganS sections = "## Balungan" : concat
+    [ (">" <> section)
+        : map (Text.unwords . map formatGatra) (Lists.chunked 4 gatras)
+    | (section, gatras) <- sections
+    ]
 
 {- | Format a group of adjacent metas as headings:
 

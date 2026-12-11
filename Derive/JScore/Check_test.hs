@@ -111,6 +111,9 @@ test_balungan = do
         [(Just "ompak", "1235"), (Just "ngelik", "5321")]
     rightEqual (f [balungan, barung, ompak, make "1235"])
         [(Just "ompak", "1235"), (Just "ngelik", "5321")]
+    -- Only the first one counts, see 'Check.checkBalungan'.
+    rightEqual (f [balungan, "balungan [ >ompak 5555 ]"])
+        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
     leftLike
         (f [balungan, barung, ompak, make "1235", ngelik, make "5323"])
         "inconsistent gatra in section ngelik"
@@ -125,6 +128,14 @@ test_balungan = do
            ])
         "ompak is missing gatra"
 
+test_checkBalungan :: Test
+test_checkBalungan = do
+    let f = runCheck . Check.checkBalungan . Testing.expectRight
+            . Parse.parseScore . Text.unlines
+    rightEqual (f ["balungan [ >ompak 1235 ]"]) ()
+    leftLike (f ["balungan [ >ompak 1235 ]", "balungan [ >ngelik 5321 ]"])
+        "only one balungan allowed"
+
 -- | Run 'Check.extractBalungan' and return the balungan, with each gatra's
 -- pitch classes.  This only resolves the gatras, so the tracks needn't pass
 -- the other checks.
@@ -135,7 +146,8 @@ integrateBalungan source = do
             (Check.convertBalungan Nothing (Check.scoreBalungan score))
             [ (meta, block { T.blockGatra = gatra })
             | (_, Right (Right meta, block)) <- Check.collectMetas score
-            , let gatra = Check.resolveGatraPitch (T.blockGatra block)
+            , let gatra = snd $
+                    Check.resolveGatraPitch (0, Nothing) (T.blockGatra block)
             ]
     unless (null errs) $
         Left $ Text.unwords $ map (T.showError "fn" source) errs

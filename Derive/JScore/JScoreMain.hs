@@ -42,7 +42,7 @@ main = do
     unless (null errors) $ usage errors
     when (null args) $ usage []
     toLaras <- traverse parseLaras $ Lists.last [t | Transform t <- flags]
-    filterInst <- traverse (parseInstrument . txt) $
+    filterInst <- traverse (parsePart . txt) $
         Lists.last [i | Instrument i <- flags]
     ok <- if
         | Check `elem` flags -> and <$> mapM checkScore args
@@ -75,7 +75,8 @@ options =
     , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
         "pretty print output"
     , GetOpt.Option [] ["instrument"] (GetOpt.ReqArg Instrument "inst")
-        "only include this instrument, e.g. gambang"
+        "only include this instrument, e.g. gambang, or balungan for only\
+        \ the balungan"
     ]
 
 die :: Text -> IO a
@@ -88,12 +89,15 @@ parseLaras arg = maybe (die err) pure $
     err = "unknown laras: " <> txt arg <> ", expected one of: "
         <> Text.unwords (map T.larasEnum [minBound ..])
 
-parseInstrument :: Text -> IO T.Instrument
-parseInstrument arg = maybe (die err) pure $ Map.lookup arg instruments
+parsePart :: Text -> IO Check.Part
+parsePart arg = maybe (die err) pure $ Map.lookup arg parts
     where
-    instruments = Map.fromList $ Lists.keyOn T.instrumentEnum [minBound ..]
+    parts = Map.fromList $ ("balungan", Check.PartBalungan)
+        : [ (T.instrumentEnum inst, Check.PartInstrument inst)
+          | inst <- [minBound ..]
+          ]
     err = "unknown instrument: " <> arg <> ", expected one of: "
-        <> Text.unwords (map T.instrumentEnum [minBound ..])
+        <> Text.unwords (Map.keys parts)
 
 -- | Parse and check, and print errors.  Return False if there were any.
 checkScore :: FilePath -> IO Bool
@@ -103,7 +107,7 @@ checkScore fname = do
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
 
-formatScore :: Maybe T.Instrument -> Maybe T.Laras -> FilePath -> IO Bool
+formatScore :: Maybe Check.Part -> Maybe T.Laras -> FilePath -> IO Bool
 formatScore mbInst toLaras fname = do
     source <- Text.IO.readFile fname
     case withInst <$> Parse.parseScore source of
@@ -114,10 +118,10 @@ formatScore mbInst toLaras fname = do
             unless (null errs) $ putErrLn ""
             mapM_ (putErrLn . T.showError fname source) errs
             pure $ null errs
-    where withInst = maybe id Check.filterInstrument mbInst
+    where withInst = maybe id Check.filterPart mbInst
 
 -- | Integrate into an empty Ui.State, and print the blocks it creates.
-dumpScore :: Maybe T.Instrument -> Maybe T.Laras -> Bool -> FilePath
+dumpScore :: Maybe Check.Part -> Maybe T.Laras -> Bool -> FilePath
     -> IO Bool
 dumpScore mbInst toLaras prettyScore fname = do
     source <- Text.IO.readFile fname
@@ -143,7 +147,7 @@ dumpScore mbInst toLaras prettyScore fname = do
                 else Pretty.pprint blocks
             pure True
     where
-    withInst = maybe id Check.filterInstrument mbInst
+    withInst = maybe id Check.filterPart mbInst
     simplify (idName, title, tracks, _skeleton) =
         ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
         , map simplifyTrack $ Maybe.catMaybes tracks
