@@ -4,6 +4,7 @@
 
 -- | Standalone driver for jscore.
 module Derive.JScore.JScoreMain (main) where
+import qualified Data.Either as Either
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
@@ -22,6 +23,7 @@ import qualified Util.Texts as Texts
 
 import qualified Cmd.Simple as Simple
 import qualified Derive.JScore.Check as Check
+import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.Format as Format
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
@@ -50,11 +52,12 @@ main = do
             and <$> mapM (formatScore filterInst toLaras) scores
         "dump" : scores -> and <$>
             mapM (dumpScore filterInst toLaras (Pretty `elem` flags)) scores
+        "db" : scores -> searchDb scores
         cmd : _ -> usage ["unknown cmd: " <> cmd]
     unless ok Exit.exitFailure
     where
     usage errors = die $ Text.stripEnd $ Text.unlines $ map txt errors ++
-        [ "usage: jscore [ check | format | dump ] input.jscore ..."
+        [ "usage: jscore [ check | format | dump | db ] input.jscore ..."
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
 
@@ -92,6 +95,8 @@ parsePart arg = maybe (die err) pure $ Map.lookup arg parts
     err = "unknown instrument: " <> arg <> ", expected one of: "
         <> Text.unwords (Map.keys parts)
 
+-- * check
+
 -- | Parse and check, and print errors.  Return False if there were any.
 checkScore :: FilePath -> IO Bool
 checkScore fname = do
@@ -99,6 +104,8 @@ checkScore fname = do
     let errs = either id (const []) (JScore.convertSource fname source)
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
+
+-- * format
 
 formatScore :: Maybe Check.Part -> Maybe T.Laras -> FilePath -> IO Bool
 formatScore mbInst toLaras fname = do
@@ -112,6 +119,8 @@ formatScore mbInst toLaras fname = do
             mapM_ (putErrLn . T.showError fname source) errs
             pure $ null errs
     where withInst = maybe id Check.filterPart mbInst
+
+-- * dump
 
 -- | Integrate into an empty Ui.State, and print the blocks it creates.
 dumpScore :: Maybe Check.Part -> Maybe T.Laras -> Bool -> FilePath
@@ -153,9 +162,6 @@ dumpScore mbInst toLaras prettyScore fname = do
     simplifyEvent (s, d, t) =
         (ScoreTime.fromDouble s, ScoreTime.fromDouble d, t)
 
-onError :: Text -> IO Bool
-onError msg = putErrLn msg >> pure False
-
 -- | Cell duration for a block: the smallest gap between event starts.  This
 -- assumes the starts are on a regular grid, which is true for integrated
 -- jscore, otherwise some events won't be shown.
@@ -166,6 +172,23 @@ inferStepDur tracks =
     where
     starts = Lists.unique $ List.sort $
         0 : [start | events <- tracks, (start, _, _) <- events]
+
+-- * db
+
+searchDb :: [FilePath] -> IO Bool
+searchDb fnames = do
+    (errors, entries) <- fmap concat . Either.partitionEithers <$>
+        mapM Db.load fnames
+    Db.printEntries entries
+    when (not (null errors)) $ do
+        putErrLn ""
+        mapM_ putErrLn errors
+    pure $ not (null errors)
+
+-- * util
+
+onError :: Text -> IO Bool
+onError msg = putErrLn msg >> pure False
 
 putErrLn :: Text -> IO ()
 putErrLn = Text.IO.hPutStrLn IO.stderr
