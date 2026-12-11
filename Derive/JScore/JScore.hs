@@ -377,7 +377,7 @@ balunganTrack gatras =
         zipWith (\section (t, p) -> (t, section, p))
             (mbSection : repeat Nothing)
             [ (t, p)
-            | (t, T.Balungan (Just p) _)
+            | (t, T.BNote (Just p) _)
                 <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
             ]
     -- Perhaps sections should be different sub-blocks, but for now I'll
@@ -503,7 +503,7 @@ gatraGantung gatra = case Maybe.catMaybes (gatraPitches gatra) of
     _ -> Nothing
 
 gatraPitches :: T.Gatra pitch -> [Maybe pitch]
-gatraPitches gatra = [p | T.Balungan p _ <- T.gatraNotes gatra]
+gatraPitches gatra = [p | T.BNote p _ <- T.gatraNotes gatra]
 
 encodeNames :: [(Check.Meta, Block)] -> [(Check.Meta, Block)]
 encodeNames = map set
@@ -578,7 +578,7 @@ disambiguateNames blocks = zipWith get [0..] blocks
 simpleGatra :: T.Gatra T.Pitch -> Text
 simpleGatra = mconcatMap fmt . T.gatraNotes
     where
-    fmt (T.Balungan p _) = case p of
+    fmt (T.BNote p _) = case p of
         Just (T.Pitch _ pc) -> Text.singleton (T.pcChar pc)
         Nothing -> "x" -- "." is already the block separator
 

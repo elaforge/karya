@@ -154,7 +154,7 @@ integrateBalungan source = do
     pure $ maybe [] (map (second (mconcatMap gatra))) mbBalungan
     where
     gatra = mconcatMap note . T.gatraNotes
-    note (T.Balungan p _) = maybe "." (Text.singleton . T.pcChar . T.pitchPc) p
+    note (T.BNote p _) = maybe "." (Text.singleton . T.pcChar . T.pitchPc) p
 
 test_normalizeName :: Test
 test_normalizeName = do

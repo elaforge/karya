@@ -427,7 +427,7 @@ scoreBalungan (T.Score toplevels) = go Nothing toplevels
     go laras = \case
         [] -> (laras, [])
         (_, T.ToplevelMeta (T.Laras laras)) : tops -> go (Just laras) tops
-        (pos, T.ToplevelBalungan (T.BalunganS sections)) : _ ->
+        (pos, T.ToplevelBalungan (T.Balungan sections)) : _ ->
             (laras, map resolveSection sections)
             where
             -- Octaves carry across gatras, as in a track, but each section

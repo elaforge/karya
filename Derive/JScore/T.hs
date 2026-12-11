@@ -83,22 +83,22 @@ pitchDiff (Pitch oct1 pc1) (Pitch oct2 pc2) =
 
 -- | A gatra is 4 balungan notes.
 data Gatra pitch =
-    Gatra (Balungan pitch) (Balungan pitch) (Balungan pitch) (Balungan pitch)
+    Gatra (BNote pitch) (BNote pitch) (BNote pitch) (BNote pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty pitch => Pretty (Gatra pitch) where
     pretty = Text.intercalate "," . map pretty . gatraNotes
-instance Pretty pitch => Pretty (Balungan pitch) where
-    pretty (Balungan mp annot) = maybe "." pretty mp <> case annot of
+instance Pretty pitch => Pretty (BNote pitch) where
+    pretty (BNote mp annot) = maybe "." pretty mp <> case annot of
         Nothing -> ""
         Just Gong -> ")"
         Just Kenong -> "^"
 
 -- | The notes, each of which is 1 beat.
-gatraNotes :: Gatra pitch -> [Balungan pitch]
+gatraNotes :: Gatra pitch -> [BNote pitch]
 gatraNotes (Gatra n1 n2 n3 n4) = [n1, n2, n3, n4]
 
-data Balungan pitch = Balungan (Maybe pitch) (Maybe BalunganAnnotation)
+data BNote pitch = BNote (Maybe pitch) (Maybe BalunganAnnotation)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 data BalunganAnnotation = Gong | Kenong
@@ -107,7 +107,7 @@ data BalunganAnnotation = Gong | Kenong
 seleh :: Gatra Pitch -> Maybe PitchClass
 seleh = msum . map pcOf . reverse . gatraNotes
     where
-    pcOf (Balungan (Just (Pitch _ pc)) _) = Just pc
+    pcOf (BNote (Just (Pitch _ pc)) _) = Just pc
     pcOf _ = Nothing
 
 -- * score
@@ -119,7 +119,7 @@ type ParsedScore = Score ParsedBlock
 
 data Toplevel block
     = ToplevelMeta Meta
-    | ToplevelBalungan (BalunganS ParsedPitch)
+    | ToplevelBalungan (Balungan ParsedPitch)
     | BlockDefinition block
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
@@ -178,8 +178,7 @@ data Form = Gendhing | Ketawang | Ladrang | Lancaran
 formEnum :: Form -> Text
 formEnum = Text.toLower . showt
 
--- TODO rename Balungan to BalunganPitch and this to Balungan?
-newtype BalunganS pitch = BalunganS [(Section, [Gatra pitch])]
+newtype Balungan pitch = Balungan [(Section, [Gatra pitch])]
     deriving (Eq, Show)
 
 type ParsedBlock = Block ParsedPitch (Maybe Tracks)

@@ -8,7 +8,7 @@ module Derive.JScore.Format (
     , formatBlock
     , formatTitle
     , formatGatra
-    , formatBalungan
+    , formatBalunganNote
 
     , transformBlock
 ) where
@@ -197,15 +197,15 @@ formatTitle block =
     T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
 
 formatGatra :: T.Gatra T.Pitch -> Text
-formatGatra = mconcatMap formatBalungan . T.gatraNotes
+formatGatra = mconcatMap formatBalunganNote . T.gatraNotes
 
-formatBalungan :: T.Balungan T.Pitch -> Text
-formatBalungan (T.Balungan (Just (T.Pitch oct pc)) (Just T.Gong))
+formatBalunganNote :: T.BNote T.Pitch -> Text
+formatBalunganNote (T.BNote (Just (T.Pitch oct pc)) (Just T.Gong))
     -- The hardcoded circled digit looks better than the combining enclosing
     -- circle.
     | oct == 0 = Text.singleton $ toEnum (circledDigitOne + fromEnum pc)
     where circledDigitOne = 0x2460
-formatBalungan (T.Balungan pitch annot) = mconcat
+formatBalunganNote (T.BNote pitch annot) = mconcat
     [ maybe "." formatPitch pitch
     , case annot of
         Nothing -> ""

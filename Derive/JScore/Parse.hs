@@ -99,16 +99,16 @@ instance Parse.Element T.ParsedBlock where
         Text.unwords $ Parse.unparse config blockGatra : blockNames
             ++ maybe [] ((:[]) . Parse.unparse config) blockTracks
 
-instance Parse.Element (T.BalunganS T.ParsedPitch) where
+instance Parse.Element (T.Balungan T.ParsedPitch) where
     parse config = do
         Parse.keyword "balungan"
-        fmap T.BalunganS $
+        fmap T.Balungan $
             Parse.lexeme "[" *> P.some section <* Parse.lexeme "]"
         where
         section = (,)
             <$> Parse.lexeme (">" *> Parse.pWord)
             <*> (P.some (Parse.lexeme (Parse.parse config)))
-    unparse config (T.BalunganS sections) = Text.unwords $
+    unparse config (T.Balungan sections) = Text.unwords $
         "balungan" : "[" : concatMap section sections ++ ["]"]
         where
         section (name, gatras) =
@@ -203,11 +203,11 @@ instance Parse.Element (T.Gatra T.ParsedPitch) where
         where p = Parse.parse config
     unparse config = mconcatMap (Parse.unparse config) . T.gatraNotes
 
-instance Parse.Element (T.Balungan T.ParsedPitch) where
-    parse config = T.Balungan
+instance Parse.Element (T.BNote T.ParsedPitch) where
+    parse config = T.BNote
         <$> (P.char '.' *> pure Nothing <|> Just <$> Parse.parse config)
         <*> P.optional (Parse.parse config)
-    unparse config (T.Balungan mbPitch annot) =
+    unparse config (T.BNote mbPitch annot) =
         maybe "." (Parse.unparse config) mbPitch
         <> maybe "" (Parse.unparse config) annot
 
