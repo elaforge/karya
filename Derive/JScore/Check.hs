@@ -363,7 +363,7 @@ type Error = Text
 -- | An error with the positions involved.
 type ErrorPos = (Error, [T.Pos])
 
-type Sections = [(Maybe T.Section, [(T.Gatra T.Pitch, T.Pos)])]
+type Sections = [(Maybe T.Section, [T.Gatra T.Pitch])]
 
 -- | 'extractBalungan' in CheckM.
 extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
@@ -401,12 +401,12 @@ extractBalungan balungan metaBlocks = do
         Nothing -> Right []
         Just expected -> do
             mapM_ (compareSections expected) parts
-            Right $ map (second (map fst)) expected
+            Right expected
     where
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
-    partSections = groupBySection . map extract
+    partSections = Lists.groupAdjacentFst . map extract
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
-    extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
+    extract (meta, block) = (meta.mSection, block.blockGatra)
 
 -- | There should be only one balungan.  'scoreBalungan' ignores the rest.
 checkBalungan :: T.Score a -> CheckM ()
@@ -424,29 +424,22 @@ scoreBalungan (T.Score toplevels) = go Nothing toplevels
     go laras = \case
         [] -> (laras, [])
         (_, T.ToplevelMeta (T.Laras laras)) : tops -> go (Just laras) tops
-        (pos, T.ToplevelBalungan (T.Balungan sections)) : _ ->
+        (_, T.ToplevelBalungan (T.Balungan sections)) : _ ->
             (laras, map resolveSection sections)
             where
             -- Octaves carry across gatras, as in a track, but each section
             -- starts fresh.
             resolveSection (section, gatras) =
                 ( Just section
-                , map (, pos) $ snd $
-                    List.mapAccumL resolveGatraPitch noPrevPitch gatras
+                , snd $ List.mapAccumL resolveGatraPitch noPrevPitch gatras
                 )
         _ : tops -> go laras tops
 
 -- | Convert 'scoreBalungan', like 'convertBlock'.
 convertBalungan :: Maybe T.Laras -> (Maybe T.Laras, Sections) -> Sections
 convertBalungan toLaras (laras, sections) =
-    map (second (map (first (fmap transform)))) sections
+    map (second (map (fmap transform))) sections
     where transform = maybe id (snd . convertFrom toLaras) laras
-
--- | Group adjacent gatras in the same section.
-groupBySection :: Eq section => [(gatra, (section, pos))]
-    -> [(section, [(gatra, pos)])]
-groupBySection = Lists.groupAdjacentFst . map rearrange
-    where rearrange (gatra, (section, pos)) = (section, (gatra, pos))
 
 -- | The second part's sections and gatras must be the same as the first,
 -- but it may stop early.
@@ -469,28 +462,29 @@ compareSections expected part =
         (Lists.Second (s, gs), _) ->
             Left ("extra section " <> showSection s, firstPos gs)
     checkGatra isLast section = \case
-        Lists.Both (g1, p1) (g2, p2)
-            | g1 /= g2 -> Left
+        Lists.Both g1 g2
+            | T.gatraNotes g1 /= T.gatraNotes g2 -> Left
                 -- TODO pretty on balungan is not very pretty.
                 -- I should probably split out Format's low level stuff
                 -- and call from here.
-                ( "inconsistent gatra in section " <> showSection section
+                ( "inconsistent gatra in " <> showSection section
                     <> ": " <> pretty g2 <> " vs " <> pretty g1
-                , [p2, p1]
+                , [posOf g1, posOf g2]
                 )
             | otherwise -> Right ()
-        Lists.First (g, p)
+        Lists.First g
             | isLast -> Right ()
             | otherwise -> Left
                 ( showSection section <> " is missing gatra " <> pretty g
-                , [p]
+                , [posOf g]
                 )
-        Lists.Second (g, p) -> Left
+        Lists.Second g -> Left
             ( showSection section <> " has extra gatra " <> pretty g
-            , [p]
+            , [posOf g]
             )
-    firstPos = take 1 . map snd
+    firstPos = take 1 . map posOf
     showSection = fromMaybe "(no section)"
+    posOf (T.Gatra p _ _ _ _) = p
 
 -- ** util
 

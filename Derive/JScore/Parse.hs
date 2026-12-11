@@ -199,7 +199,7 @@ instance Parse.Element T.ParsedPitch where
             GT -> Text.replicate octHint "'"
 
 instance Parse.Element (T.Gatra T.ParsedPitch) where
-    parse config = T.Gatra <$> p <*> p <*> p <*> p
+    parse config = T.Gatra <$> Parse.getPos <*> p <*> p <*> p <*> p
         where p = Parse.parse config
     unparse config = mconcatMap (Parse.unparse config) . T.gatraNotes
 

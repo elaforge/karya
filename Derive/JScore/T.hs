@@ -83,7 +83,7 @@ pitchDiff (Pitch oct1 pc1) (Pitch oct2 pc2) =
 
 -- | A gatra is 4 balungan notes.
 data Gatra pitch =
-    Gatra (BNote pitch) (BNote pitch) (BNote pitch) (BNote pitch)
+    Gatra Pos (BNote pitch) (BNote pitch) (BNote pitch) (BNote pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
 instance Pretty pitch => Pretty (Gatra pitch) where
@@ -96,7 +96,7 @@ instance Pretty pitch => Pretty (BNote pitch) where
 
 -- | The notes, each of which is 1 beat.
 gatraNotes :: Gatra pitch -> [BNote pitch]
-gatraNotes (Gatra n1 n2 n3 n4) = [n1, n2, n3, n4]
+gatraNotes (Gatra _ n1 n2 n3 n4) = [n1, n2, n3, n4]
 
 data BNote pitch = BNote (Maybe pitch) (Maybe BalunganAnnotation)
     deriving (Eq, Show, Functor, Foldable, Traversable)

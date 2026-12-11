@@ -57,7 +57,7 @@ formatScore toLaras score = (formatToplevels balungan state toplevels, errs)
     where
     laras = toLaras <|> Check.firstLaras score
     balungan = formatBalungan
-        [ (section, map fst gatras)
+        [ (section, gatras)
         | (Just section, gatras)
             <- Check.convertBalungan laras (Check.scoreBalungan score)
         ]

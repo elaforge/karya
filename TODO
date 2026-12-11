@@ -7821,7 +7821,7 @@ tscore:
       * jscore --instrument=balungan to just print it
       - support >buko as a section
         . Already do?  How does it work?  Does it get integrated?
-      - retain gatra positions for the mismatch error, instead of pointing to
+      * retain gatra positions for the mismatch error, instead of pointing to
         whole balungan
     - format could resolve empty blocks, annotate with a * to show inferred
     scores:
