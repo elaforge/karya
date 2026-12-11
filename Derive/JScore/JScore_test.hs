@@ -78,6 +78,7 @@ test_convertSource = do
         , (">gb", [(0, 4, "gb-t-dll-gb-1")])
         , (">gp", [(0, 4, "gp-t-seleh-1")])
         ]
+    -- TODO move to Check_test
     leftLike (f
         "3231 dualolo [\n\
         \    > 5653 | .6.56 1\n\
@@ -89,7 +90,7 @@ test_convertSource = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        "inconsistent gatra in section (no section): 05,02,03,01 should be\
+        "inconsistent gatra in section (no section): 05,02,03,01 vs\
         \ 03,02,03,01"
     -- A buko is optional, other instruments start after it.
     rightEqual (f

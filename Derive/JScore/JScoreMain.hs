@@ -14,6 +14,7 @@ import qualified GHC.IO.Encoding as Encoding
 import qualified System.Console.GetOpt as GetOpt
 import qualified System.Environment as Environment
 import qualified System.Exit as Exit
+import qualified System.IO as IO
 
 import qualified Util.Lists as Lists
 import qualified Util.Pretty as Pretty
@@ -110,8 +111,8 @@ formatScore mbInst toLaras fname = do
         Right score -> do
             let (lines, errs) = Format.formatScore toLaras score
             mapM_ Text.IO.putStrLn lines
-            unless (null errs) $ putStrLn ""
-            mapM_ (Text.IO.putStrLn . T.showError fname source) errs
+            unless (null errs) $ putErrLn ""
+            mapM_ (putErrLn . T.showError fname source) errs
             pure $ null errs
     where withInst = maybe id Check.filterInstrument mbInst
 
@@ -156,7 +157,7 @@ dumpScore mbInst toLaras prettyScore fname = do
         (ScoreTime.fromDouble s, ScoreTime.fromDouble d, t)
 
 onError :: Text -> IO Bool
-onError msg = Text.IO.putStrLn msg >> pure False
+onError msg = putErrLn msg >> pure False
 
 -- | Cell duration for a block: the smallest gap between event starts.  This
 -- assumes the starts are on a regular grid, which is true for integrated
@@ -168,3 +169,6 @@ inferStepDur tracks =
     where
     starts = Lists.unique $ List.sort $
         0 : [start | events <- tracks, (start, _, _) <- events]
+
+putErrLn :: Text -> IO ()
+putErrLn = Text.IO.hPutStrLn IO.stderr

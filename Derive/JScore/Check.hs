@@ -452,7 +452,7 @@ compareSections expected part =
                 -- I should probably split out Format's low level stuff
                 -- and call from here.
                 ( "inconsistent gatra in section " <> showSection section
-                    <> ": " <> pretty g2 <> " should be " <> pretty g1
+                    <> ": " <> pretty g2 <> " vs " <> pretty g1
                 , [p2, p1]
                 )
             | otherwise -> Right ()
