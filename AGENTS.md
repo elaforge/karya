@@ -74,9 +74,15 @@ Test output format:
 
 ### Coding style
 
-- When naming variables and writing comments, do not introduce new jargon.
-Use plain words with their common meaning, and use specialized or local
-terminology only if there is precedent in existing code.
+- When naming variables and writing comments, do not introduce new jargon.  Use
+plain words with their common meaning, and use specialized or local terminology
+only if there is precedent in existing code.  A specialized word used in a
+single comment is not enough for precedent, it must be widespread.  This is
+not an absolute rule, new jargon is ok if it names a significant new concept.
+
+- In code review, omit superfluous detail.  If it's a clearly a bug from
+local context, no need to explain how it manifests throughout the codebase, or
+how tests don't cover it.
 
 ## Architecture
 

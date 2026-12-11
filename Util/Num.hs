@@ -9,7 +9,8 @@
 -- | Miscellaneous functions on numbers.  Things that could have gone in
 -- Numeric.
 module Util.Num where
-import           Prelude hiding (sum)
+import qualified Prelude
+import           Prelude hiding (sum, toEnum)
 import qualified Control.Exception as Exception
 import           Data.Bifunctor (second)
 import qualified Data.Bits as Bits
@@ -22,10 +23,10 @@ import qualified Data.Text.Lazy.Builder as Text.Lazy.Builder
 import qualified Data.Text.Lazy.Builder.RealFloat as Lazy.Builder.RealFloat
 
 import qualified GHC.Prim as Prim
-import qualified GHC.Types as Types
-import qualified Numeric
-
 import qualified GHC.Stack as Stack
+import qualified GHC.Types as Types
+
+import qualified Numeric
 
 
 -- * show
@@ -117,6 +118,16 @@ assertDiv a b = Exception.assert (a `mod` b == 0) $ a `div` b
 assertIntegral :: (Stack.HasCallStack, RealFrac f, Integral i) => f -> i
 assertIntegral frac = Exception.assert (f == 0) i
     where (i, f) = properFraction frac
+
+-- * enum
+
+-- | A safe version of 'toEnum'.  It doesn't really belong in here,
+-- but doesn't seem to fit anywhere else.
+toEnum :: forall a. (Enum a, Bounded a) => Int -> Maybe a
+toEnum n
+    | fromEnum (minBound :: a) <= n && n <= fromEnum (maxBound :: a) =
+        Just (Prelude.toEnum n)
+    | otherwise = Nothing
 
 -- * read
 

@@ -8,7 +8,6 @@ module Derive.JScore.Format (
     , formatBlock
     , formatTitle
     , formatGatra
-    , formatBalunganNote
 
     , transformBlock
 ) where
@@ -200,21 +199,7 @@ formatTitle block =
     T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
 
 formatGatra :: T.Gatra T.Pitch -> Text
-formatGatra = mconcatMap formatBalunganNote . T.gatraNotes
-
-formatBalunganNote :: T.BNote T.Pitch -> Text
-formatBalunganNote (T.BNote (Just (T.Pitch oct pc)) (Just T.Gong))
-    -- The hardcoded circled digit looks better than the combining enclosing
-    -- circle.
-    | oct == 0 = Text.singleton $ toEnum (circledDigitOne + fromEnum pc)
-    where circledDigitOne = 0x2460
-formatBalunganNote (T.BNote pitch annot) = mconcat
-    [ maybe "." formatPitch pitch
-    , case annot of
-        Nothing -> ""
-        Just T.Gong -> Text.singleton '\x20dd' -- COMBINING ENCLOSING CIRCLE
-        Just T.Kenong -> Text.singleton '\x0302' -- COMBINING CIRCUMFLEX ACCENT
-    ]
+formatGatra = mconcatMap T.prettyBalunganNote . T.gatraNotes
 
 formatTokens :: (pos -> Text -> Text) -> Check.Bias -> [Token pos dur T.Rest]
     -> Text
@@ -235,32 +220,15 @@ formatTokens fmtPos bias = mconcat . go
 
 formatToken :: (pos -> Text -> Text) -> Bool -> Token pos dur T.Rest -> Text
 formatToken fmtPos onBeat = \case
-    T.TBarline {} -> " | "
-    -- T.TBarline {} -> " " <> verticalLine <> " "
+    T.TBarline {} -> " " <> verticalLine <> " "
     T.TRest pos (T.Rest { restSustain })
         | onBeat -> fmtPos pos $ if restSustain then "." else "_"
         | otherwise -> " "
-    T.TNote pos n -> fmtPos pos $ formatPitch (T.notePitch n)
+    T.TNote pos n -> fmtPos pos $ T.prettyPitch (T.notePitch n)
         <> if T.noteZeroDuration n then slash else ""
     where
-    -- verticalLine = "\x007c" -- VERTICAL LINE
+    verticalLine = "\x2502" -- Box Drawings Light Vertical
     slash = if useSlash
         then "\x0338" -- COMBINING LONG SOLIDUS OVERLAY
         else "\x0336" -- COMBINING LONG STROKE OVERLAY
     useSlash = True
-
-formatPitch :: T.Pitch -> Text
-formatPitch (T.Pitch oct pc) = Text.cons (T.pcChar pc) dots
-    where
-    dots = case oct of
-        0 -> ""
-        1 -> "\x0307" -- COMBINING DOT ABOVE
-        -1 -> "\x0323" -- COMBINING DOT BELOW
-        2 -> "\x0308" -- COMBINING DIAERESIS
-        -2 -> "\x0324" -- COMBINING DIAERESIS BELOW
-        -- These should not show up, no instrument has this range.
-        3 -> "\x00b3" -- superscript
-        4 -> "\x2074" -- superscript
-        -3 -> "\x2083" -- subscript
-        -4 -> "\x2084" -- subscript
-        _ -> "?"

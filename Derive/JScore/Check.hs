@@ -464,9 +464,6 @@ compareSections expected part =
     checkGatra isLast section = \case
         Lists.Both g1 g2
             | T.gatraNotes g1 /= T.gatraNotes g2 -> Left
-                -- TODO pretty on balungan is not very pretty.
-                -- I should probably split out Format's low level stuff
-                -- and call from here.
                 ( "inconsistent gatra in " <> showSection section
                     <> ": " <> pretty g2 <> " vs " <> pretty g1
                 , [posOf g1, posOf g2]

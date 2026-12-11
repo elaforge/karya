@@ -7828,6 +7828,9 @@ tscore:
       pangkur:
         * enter reference balungan
         - reconcile parts with balungan
+          . Because I have ompak in both tanggung and dadi.
+          . Change of irama could reset section.
+          . Then I would have to explicitly missing-out bits I don't have.
       pangkur-ngrenas:
         - missing parts
         - missing siter

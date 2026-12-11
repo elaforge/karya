@@ -59,6 +59,7 @@ import qualified System.IO.Error as IO.Error
 
 import qualified Util.CallStack as CallStack
 import qualified Util.Files as Files
+import qualified Util.Num as Num
 
 import           Global
 
@@ -175,17 +176,10 @@ badTag typ tag = fail $ "unknown tag for " ++ typ ++ ": " ++ show tag
 -- compatibility doesn't matter.
 getEnumUnsafe :: (Bounded a, Enum a) => Serialize.Get a
 getEnumUnsafe = get >>= \n ->
-    maybe (fail $ "enum value out of range: " ++ show n) pure (toEnumS n)
+    maybe (fail $ "enum value out of range: " ++ show n) pure (Num.toEnum n)
 
 putEnumUnsafe :: Enum a => a -> Serialize.Put
 putEnumUnsafe = put . fromEnum
-
--- | A safe version of 'toEnum'.
-toEnumS :: forall a. (Enum a, Bounded a) => Int -> Maybe a
-toEnumS n
-    | fromEnum (minBound :: a) <= n && n <= fromEnum (maxBound :: a) =
-        Just (toEnum n)
-    | otherwise = Nothing
 
 getEnum :: Serialize.Get Word.Word8
 getEnum = get

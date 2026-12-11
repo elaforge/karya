@@ -5,6 +5,7 @@ module Derive.JScore.Check_test where
 import qualified Data.Text as Text
 
 import qualified Util.Logger as Logger
+import qualified Util.Num as Num
 import qualified Util.Test.Testing as Testing
 import qualified Util.Texts as Texts
 
@@ -22,13 +23,12 @@ test_checkTracks = do
     let f = fmap (map (mconcatMap (pretty . T.mapNote T.notePitch)))
             . checkTracks T.GenderBarung Check.BiasStart
     -- normalizeHands
-    rightEqual (f "1235 [ > 1235 > .5.3.2.1 ]")
-        ["01.02.03.05.", ".05.03.02.01"]
+    rightEqual (f "1235 [ > 1235 > .5.3.2.1 ]") ["1.2.3.5.", ".5.3.2.1"]
     -- 4x difference needs 3 rests after each note.
     rightEqual (f "1235 [ > 2222 > 1111111111111111 ]")
-        ["02...02...02...02...", Text.replicate 16 "01"]
+        ["2...2...2...2...", Text.replicate 16 "1"]
     rightEqual (f "1235 [ > 2222222222222222 > 1111 ]")
-        [Text.replicate 16 "02", "01...01...01...01..."]
+        [Text.replicate 16 "2", "1...1...1...1..."]
     leftLike (f "1235 [ > 3333 > 1111 | 2222 ]") "left hand with no right hand"
     leftLike (f "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
     -- checkHands
@@ -41,8 +41,8 @@ test_inferGambang = do
             . checkTracks T.Gambang Check.BiasStart
         stripNote = Texts.dropPrefix "Note " . Texts.dropSuffix " ()"
     rightEqual (f "1235 [ > 11112/355 ]")
-        [ ["11", "11", "11", "11", "12/", ".", "15", "15"]
-        , ["01", "01", "01", "01", "02", "03", "05", "05"]
+        [ [p 11, p 11, p 11, p 11, p 12 <> "/", ".", p 15, p 15]
+        , ["1", "1", "1", "1", "2", "3", "5", "5"]
         ]
 
 test_unwrapTracks :: Test
@@ -72,8 +72,8 @@ test_checkRange :: Test
 test_checkRange = do
     let f = runCheck . Check.checkRange T.GenderPanerus . (:[]) . tokens
     rightEqual (f "1235") ()
-    leftLike (f ",1656") "out of range for GenderPanerus: -25"
-    leftLike (f "'1353") "out of range for GenderPanerus: 15"
+    leftLike (f ",1656") $ "out of range for GenderPanerus: " <> p (-25)
+    leftLike (f "'1353") $ "out of range for GenderPanerus: " <> p 15
 
 test_checkPitch :: Test
 test_checkPitch = do
@@ -102,7 +102,7 @@ test_balungan = do
     leftLike (f [barung, make "1235", make "5321", panerus, make "5321"])
         "inconsistent gatra"
     leftLike (f [barung, make "3231", panerus, make "5231"])
-        "inconsistent gatra in (no section): 05,02,03,01 vs 03,02,03,01"
+        "inconsistent gatra in (no section): 5231 vs 3231"
     -- Buko need not match.
     rightEqual
         (f [barung, make "1235 buko", make "5321", panerus, make "5321"])
@@ -357,6 +357,13 @@ test_resolve_duration_damp_neighbor = do
 
 err :: Int -> Text -> T.Error
 err pos = T.err (T.Pos pos)
+
+p :: Int -> Text
+p n =
+    pretty $ T.Pitch oct $ fromMaybe (error $ "no pitch: " <> show (oct, pc)) $
+        Num.toEnum (abs pc - 1)
+    where
+    (oct, pc) = n `quotRem` 10
 
 parseTokens :: Text -> [T.ParsedToken]
 parseTokens = Testing.expectRight . fmap T.trackTokens

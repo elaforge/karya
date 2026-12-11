@@ -20,6 +20,14 @@ import           Global
 data ParsedPitch = ParsedPitch Int PitchClass
     deriving (Eq, Ord, Show)
 
+instance Pretty ParsedPitch where
+    pretty (ParsedPitch oct pc) = sym <> pretty pc
+        -- This is effectively Parse.unparse, I could unify with an orphan.
+        where
+        sym | oct > 0 = Text.replicate oct "'"
+            | oct < 0 = Text.replicate (abs oct) ","
+            | otherwise = ""
+
 data Pitch = Pitch { pitchOctave :: Octave, pitchPc :: PitchClass }
     deriving (Eq, Ord, Show)
 
@@ -45,9 +53,7 @@ charPc = \case
     '7' -> Just P7
     _ -> Nothing
 
--- TODO use the formatPitch one with dots?
-instance Pretty Pitch where
-    pretty (Pitch oct pc) = showt oct <> pretty pc
+instance Pretty Pitch where pretty = prettyPitch
 instance Pretty PitchClass where pretty = txt . drop 1 . show
 
 addOct :: Octave -> Pitch -> Pitch
@@ -86,9 +92,11 @@ data Gatra pitch =
     Gatra Pos (BNote pitch) (BNote pitch) (BNote pitch) (BNote pitch)
     deriving (Eq, Show, Functor, Foldable, Traversable)
 
-instance Pretty pitch => Pretty (Gatra pitch) where
-    pretty = Text.intercalate "," . map pretty . gatraNotes
-instance Pretty pitch => Pretty (BNote pitch) where
+instance Pretty (Gatra Pitch) where
+    pretty = mconcatMap pretty . gatraNotes
+instance Pretty (BNote Pitch) where
+    pretty = prettyBalunganNote
+instance Pretty (BNote ParsedPitch) where
     pretty (BNote mp annot) = maybe "." pretty mp <> case annot of
         Nothing -> ""
         Just Gong -> ")"
@@ -109,6 +117,37 @@ seleh = msum . map pcOf . reverse . gatraNotes
     where
     pcOf (BNote (Just (Pitch _ pc)) _) = Just pc
     pcOf _ = Nothing
+
+prettyBalunganNote :: BNote Pitch -> Text
+prettyBalunganNote (BNote (Just (Pitch oct pc)) (Just Gong))
+    -- The hardcoded circled digit looks better than the combining enclosing
+    -- circle.
+    | oct == 0 = Text.singleton $ toEnum (circledDigitOne + fromEnum pc)
+    where circledDigitOne = 0x2460
+prettyBalunganNote (BNote pitch annot) = mconcat
+    [ maybe "." prettyPitch pitch
+    , case annot of
+        Nothing -> ""
+        Just Gong -> Text.singleton '\x20dd' -- COMBINING ENCLOSING CIRCLE
+        Just Kenong -> Text.singleton '\x0302' -- COMBINING CIRCUMFLEX ACCENT
+    ]
+
+prettyPitch :: Pitch -> Text
+prettyPitch (Pitch oct pc) = Text.cons (pcChar pc) dots
+    where
+    dots = case oct of
+        0 -> ""
+        1 -> "\x0307" -- COMBINING DOT ABOVE
+        -1 -> "\x0323" -- COMBINING DOT BELOW
+        2 -> "\x0308" -- COMBINING DIAERESIS
+        -2 -> "\x0324" -- COMBINING DIAERESIS BELOW
+        -- If these show up, it's a notation error, no instrument has this
+        -- range.
+        3 -> "\x00b3" -- superscript
+        4 -> "\x2074" -- superscript
+        -3 -> "\x2083" -- subscript
+        -4 -> "\x2084" -- subscript
+        _ -> "(" <> showt oct <> ")"
 
 -- * score
 
