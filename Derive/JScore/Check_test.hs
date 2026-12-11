@@ -130,6 +130,54 @@ test_balungan = do
            ])
         "ompak is missing gatra"
 
+test_balunganIrama :: Test
+test_balunganIrama = do
+    let f = integrateBalungan . ("%laras = slendro-manyura\n" <>) . Text.unlines
+        make = (<> " [ > 5555 | 5555 > 1111 | 1111 ]")
+        barung = "%instrument = gender-barung"
+        panerus = "%instrument = gender-panerus"
+        ompak = "%section = ompak"
+        ngelik = "%section = ngelik"
+        tanggung = "%irama = tanggung"
+        dadi = "%irama = dadi"
+        balungan = "balungan [ >ompak 1235 2356 >ngelik 5321 ]"
+    -- A change of irama starts the section over, so it may be incomplete,
+    -- and the balungan has it twice.
+    rightEqual
+        (f [ balungan, barung, tanggung, ompak, make "1235"
+           , dadi, make "1235", make "2356", ngelik, make "5321"
+           ])
+        [ (Just "ompak", "1235"), (Just "ompak", "12352356")
+        , (Just "ngelik", "5321")
+        ]
+    -- The whole section in both irama.
+    rightEqual
+        (f [ balungan, barung, tanggung, ompak, make "1235", make "2356"
+           , dadi, make "1235", make "2356"
+           ])
+        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
+        , (Just "ngelik", "5321")
+        ]
+    -- Starting over means starting at the beginning.
+    leftLike
+        (f [balungan, barung, tanggung, ompak, make "1235", dadi, make "2356"])
+        "inconsistent gatra in ompak: 2356 vs 1235"
+    -- Without a balungan, the one extracted from the part has the whole
+    -- section.
+    rightEqual
+        (f [ barung, tanggung, ompak, make "1235"
+           , dadi, make "1235", make "2356"
+           ])
+        [(Just "ompak", "1235"), (Just "ompak", "12352356")]
+    -- Parts play together, so they have to change irama in the same place.
+    leftLike
+        (f [ balungan, barung, tanggung, ompak, make "1235"
+           , dadi, make "1235", make "2356"
+           , panerus, tanggung, make "1235", make "2356"
+           ])
+        "doesn't line up with other parts: ompak has 2 gatras in the same\
+        \ irama vs 1"
+
 test_checkBalungan :: Test
 test_checkBalungan = do
     let f = runCheck . Check.checkBalungan . Testing.expectRight

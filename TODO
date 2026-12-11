@@ -7811,6 +7811,9 @@ tscore:
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
     balungan:
+      * allow multiple iramas per section
+      - however, for an incomplete section, we'd really want to resume the
+        section at the same point as it changed.
       * put gong and kenong track
       - peking
         . Depends on irama, and wiled and rangkep have some neighbor tone

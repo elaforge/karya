@@ -367,7 +367,7 @@ type Sections = [(Maybe T.Section, [T.Gatra T.Pitch])]
 
 -- | 'extractBalungan' in CheckM.
 extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
-    -> CheckM (Maybe [(Maybe T.Section, [T.Gatra T.Pitch])])
+    -> CheckM (Maybe Sections)
 extractBalunganM balungan metaBlocks =
     case extractBalungan balungan metaBlocks of
     -- TODO mismatch between error types, T.Error could take multiple pos
@@ -381,32 +381,61 @@ extractBalunganM balungan metaBlocks =
     Right balungan -> pure $ Just balungan
 
 {- | Check that the balungan agrees between each instrument, and the
-    balungan, if there is one, and return it.
+    balungan, if there is one.  Return the balungan as written in the parts,
+    which may play a section more than once, so it lines up with them.
 
-    The explicit balungan is the reference, otherwise it's the longest part.
-    Each part must have the same sections in the same order, with the same
-    gatras, though it may stop early.  Bukos are skipped, since not every part
-    has one.  The balungan and the parts should already be converted
-    to the same laras.
+    Use the explicit balungan if there is one, otherwise extract it from the
+    longest instrumental part.
+
+    Each instrument must have the same sections in the same order, with the
+    same gatras, though it may stop early.  A change of irama within a section
+    goes back to the start of the section, so a section can be played in
+    several irama, and the irama can change before the section is done.  Since
+    the parts play together, they must all line up with the longest one.  Bukos
+    are skipped, since not every instrument has one.  The balungan and
+    instruments should already be converted to the same laras.
 -}
 extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
-    -> Either ErrorPos [(Maybe T.Section, [T.Gatra T.Pitch])]
+    -> Either ErrorPos Sections
 extractBalungan balungan metaBlocks = do
     balungan <- pure $ filter (not . maybe False (== bukoName) . fst) balungan
     let parts = filter (not . null) (map partSections byInst)
-    let expected
-            | not (null balungan) = Just balungan
-            | otherwise = Lists.maximumOn (length . concatMap snd) parts
-    case expected of
-        Nothing -> Right []
-        Just expected -> do
-            mapM_ (compareSections expected) parts
-            Right expected
+    balungan <- pure $ if
+        | not (null balungan) -> balungan
+        -- If it wasn't given, infer it from the most complete instrument.
+        | otherwise -> fromMaybe [] $
+            Lists.maximumOn (length . concatMap snd)
+                (map (map (second longestGroup)) parts)
+    mapM_ (compareSections balungan) parts
+    let longest = fromMaybe [] $
+            Lists.maximumOn (length . concatMap (concat . snd)) parts
+    mapM_ (compareParts longest) parts
+    Right $ expandedBalungan balungan longest
     where
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
-    partSections = Lists.groupAdjacentFst . map extract
+    -- Each section, with a group of gatras for each irama.
+    partSections = map (second (map snd . Lists.groupAdjacentFst))
+        . Lists.groupAdjacentFst . map extract
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
-    extract (meta, block) = (meta.mSection, block.blockGatra)
+    extract (meta, block) = (meta.mSection, (meta.mIrama, block.blockGatra))
+    longestGroup = fromMaybe [] . Lists.maximumOn length
+    -- Each section is repeated for each irama, and padded out if the
+    -- instrument ends early.
+    -- TODO this is not right, I'd want to jump into the middle of the
+    -- next irama wherever this one ends, but let's do that later.
+    expandedBalungan balungan part = case Lists.unsnoc (sectionGroups part) of
+        Nothing -> balungan
+        Just (groups, (section, gatras)) -> concat
+            [ groups
+            , [(section, gatras ++ drop (length gatras) rest)]
+            , drop (length part) balungan
+            ]
+            where rest = maybe [] (snd . fst) $ Lists.last (zip balungan part)
+
+-- | Each section once for each irama it's played in.
+sectionGroups :: [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Sections
+sectionGroups part =
+    [(section, group) | (section, groups) <- part, group <- groups]
 
 -- | There should be only one balungan.  'scoreBalungan' ignores the rest.
 checkBalungan :: T.Score a -> CheckM ()
@@ -441,27 +470,31 @@ convertBalungan toLaras (laras, sections) =
     map (second (map (fmap transform))) sections
     where transform = maybe id (snd . convertFrom toLaras) laras
 
--- | The second part's sections and gatras must be the same as the first,
--- but it may stop early.
-compareSections :: Sections -> Sections -> Either ErrorPos ()
-compareSections expected part =
-    mapM_ check $ zip (Lists.zipPadded expected part) [1 :: Int ..]
+-- | Sections and gatras must be the same as the balungan, but it may stop
+-- early.  Each group in a section is in a different irama, and starts the
+-- section over.  All but the last group may also stop early.
+compareSections :: Sections -> [(Maybe T.Section, [[T.Gatra T.Pitch]])]
+    -> Either ErrorPos ()
+compareSections balungan part =
+    mapM_ check $ zip (Lists.zipPadded balungan part) [1 :: Int ..]
     where
     lastSection = length part -- final section can be incomplete
     check = \case
-        (Lists.Both (s1, gs1) (s2, gs2), n)
+        (Lists.Both (s1, gs1) (s2, groups), n)
             | s1 /= s2 -> Left
                 ( showSection s2 <> " should be " <> showSection s1
-                , firstPos gs2 ++ firstPos gs1
+                , firstPos (concat groups) ++ firstPos gs1
                 )
-            | otherwise -> mapM_
-                (checkGatra (n == lastSection) s1)
-                (Lists.zipPadded gs1 gs2)
+            | otherwise -> sequence_
+                [ mapM_ (checkGatra canStop s1) (Lists.zipPadded gs1 gs2)
+                | (gs2, isLast) <- zip groups (map (== length groups) [1..])
+                , let canStop = n == lastSection || not isLast
+                ]
         -- The part stopped early.
         (Lists.First _, _) -> Right ()
-        (Lists.Second (s, gs), _) ->
-            Left ("extra section " <> showSection s, firstPos gs)
-    checkGatra isLast section = \case
+        (Lists.Second (s, groups), _) ->
+            Left ("extra section " <> showSection s, firstPos (concat groups))
+    checkGatra canStop section = \case
         Lists.Both g1 g2
             | T.gatraNotes g1 /= T.gatraNotes g2 -> Left
                 ( "inconsistent gatra in " <> showSection section
@@ -470,7 +503,7 @@ compareSections expected part =
                 )
             | otherwise -> Right ()
         Lists.First g
-            | isLast -> Right ()
+            | canStop -> Right ()
             | otherwise -> Left
                 ( showSection section <> " is missing gatra " <> pretty g
                 , [posOf g]
@@ -479,9 +512,34 @@ compareSections expected part =
             ( showSection section <> " has extra gatra " <> pretty g
             , [posOf g]
             )
-    firstPos = take 1 . map posOf
-    showSection = fromMaybe "(no section)"
-    posOf (T.Gatra p _ _ _ _) = p
+
+-- | Parts play together, so they have to change irama in the same place.
+compareParts :: [(Maybe T.Section, [[T.Gatra T.Pitch]])]
+    -> [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Either ErrorPos ()
+compareParts longest part =
+    case filter differs (zip3 isLast groups (sectionGroups longest)) of
+        (_, (s1, gs1), (_, gs2)) : _ -> Left
+            ( "doesn't line up with other parts: " <> showSection s1 <> " has "
+                <> showt (length gs1) <> " gatras in the same irama vs "
+                <> showt (length gs2)
+            , firstPos gs1 ++ firstPos gs2
+            )
+        [] -> Right ()
+    where
+    groups = sectionGroups part
+    isLast = map (== length groups) [1..]
+    differs (lastGroup, (s1, gs1), (s2, gs2))
+        | lastGroup = s1 /= s2 || length gs1 > length gs2
+        | otherwise = s1 /= s2 || length gs1 /= length gs2
+
+firstPos :: [T.Gatra pitch] -> [T.Pos]
+firstPos = take 1 . map posOf
+
+showSection :: Maybe T.Section -> Text
+showSection = fromMaybe "(no section)"
+
+posOf :: T.Gatra pitch -> T.Pos
+posOf (T.Gatra p _ _ _ _) = p
 
 -- ** util
 
