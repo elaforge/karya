@@ -40,37 +40,30 @@ main = do
     (flags, args, errors) <- GetOpt.getOpt GetOpt.Permute options <$>
         Environment.getArgs
     unless (null errors) $ usage errors
-    when (null args) $ usage []
     toLaras <- traverse parseLaras $ Lists.last [t | Transform t <- flags]
     filterInst <- traverse (parsePart . txt) $
         Lists.last [i | Instrument i <- flags]
-    ok <- if
-        | Check `elem` flags -> and <$> mapM checkScore args
-        | Format `elem` flags ->
-            and <$> mapM (formatScore filterInst toLaras) args
-        | Dump `elem` flags -> and <$>
-            mapM (dumpScore filterInst toLaras (Pretty `elem` flags)) args
-        | otherwise -> usage []
+    ok <- case args of
+        [] -> usage []
+        "check" : scores -> and <$> mapM checkScore scores
+        "format" : scores ->
+            and <$> mapM (formatScore filterInst toLaras) scores
+        "dump" : scores -> and <$>
+            mapM (dumpScore filterInst toLaras (Pretty `elem` flags)) scores
+        cmd : _ -> usage ["unknown cmd: " <> cmd]
     unless ok Exit.exitFailure
     where
     usage errors = die $ Text.stripEnd $ Text.unlines $ map txt errors ++
-        [ "usage: jscore [ --check | --format | --dump ] input.jscore ..."
+        [ "usage: jscore [ check | format | dump ] input.jscore ..."
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
 
-data Flag = Check | Format | Dump | Transform String | Pretty
-    | Instrument String
+data Flag = Transform String | Pretty | Instrument String
     deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]
 options =
-    [ GetOpt.Option [] ["check"] (GetOpt.NoArg Check)
-        "parse and check, print errors"
-    , GetOpt.Option [] ["format"] (GetOpt.NoArg Format)
-        "reprint in normalized form"
-    , GetOpt.Option [] ["dump"] (GetOpt.NoArg Dump)
-        "integrate and dump the resulting blocks"
-    , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
+    [ GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
         "convert all parts to this laras"
     , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
         "pretty print output"
