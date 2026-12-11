@@ -297,11 +297,14 @@ generateToplevel balungan blocks = ConvertedBlock
     { blockName = toplevelName
     , blockKey = sourceKey
     , blockTracks = balunganTrack gatras
-        : [(instTrack inst timed, []) | (inst, timed) <- byInst]
-    , blockDuration = maybe 0 (\(t, (_, g)) -> t + gatraDuration g)
-        (Lists.last gatras)
+        -- Only if the balungan marks gong or kenong.
+        : filter (not . null . Convert.trackEvents . fst)
+            [gongTrack gatras, kenongTrack end gatras]
+        ++ [(instTrack inst timed, []) | (inst, timed) <- byInst]
+    , blockDuration = end
     }
     where
+    end = maybe 0 (\(t, (_, g)) -> t + gatraDuration g) (Lists.last gatras)
     -- The balungan doesn't include bukos, so add the longest one.  A buko
     -- may be longer than its gatra, so the gatra goes at its end.  Each
     -- section name goes on its first gatra.
@@ -388,6 +391,60 @@ balunganTrack gatras =
         (maybe "" ("-- " <>) mbSection)
     pitch (t, _, p) = Event.event (trackTime t) 0 $
         convertPitch (T.addOct balunganOctave p)
+
+-- | A zero duration "O" for each balungan note marked as gong.
+gongTrack :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
+    -> (Convert.Track, [Convert.Track])
+gongTrack gatras =
+    ( Convert.Track
+        { trackTitle = ">gong"
+        , trackEvents =
+            [ Event.event (trackTime t) 0 "O"
+            | (t, T.BNote _ (Just T.Gong)) <- annotatedNotes gatras
+            ]
+        }
+    , []
+    )
+
+-- | A note for each balungan note marked as kenong or gong, with the
+-- balungan's pitch in octave 3.  If the note is a rest, it's the previous
+-- pitch.  Each lasts until the next one, or the end of the block.
+kenongTrack :: T.Time -> [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
+    -> (Convert.Track, [Convert.Track])
+kenongTrack end gatras =
+    ( Convert.Track
+        { trackTitle = ">kenong"
+        , trackEvents =
+            [ Event.event (trackTime t) (trackTime (next - t)) ""
+            | ((t, _), next) <- zip notes (drop 1 (map fst notes) ++ [end])
+            ]
+        }
+    , [ Convert.Track
+        { trackTitle = "*"
+        , trackEvents =
+            [ Event.event (trackTime t) 0 (convertPitch (T.Pitch 3 pc))
+            | (t, pc) <- notes
+            ]
+        }
+      ]
+    )
+    where
+    notes = Maybe.catMaybes $ snd $
+        List.mapAccumL note Nothing (annotatedNotes gatras)
+    note prev (t, T.BNote mbPitch annot) = (pc, (t,) <$> hit)
+        where
+        pc = (T.pitchPc <$> mbPitch) <|> prev
+        hit | Maybe.isJust annot = pc
+            | otherwise = Nothing
+
+-- | Each balungan note with its time, at the end of its beat.
+annotatedNotes :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
+    -> [(T.Time, T.BNote T.Pitch)]
+annotatedNotes gatras =
+    [ (t, note)
+    | (start, (_, gatra)) <- gatras
+    , (t, note) <- zip (Lists.range_ (start + 1) 1) (T.gatraNotes gatra)
+    ]
 
 -- | Absolute octave of the balungan's center octave, like
 -- 'Check.instrumentOctave'.  TODO it should be without octave, and

@@ -445,3 +445,20 @@ test_laras = do
     rightEqual (f (Just T.PelogBarang)) ["33", "32", "33", "27"]
     leftLike (f (Just T.SlendroNem))
         "no conversion from slendro-manyura to slendro-nem"
+
+test_gongKenong :: Test
+test_gongKenong = do
+    let f = fmap (filter ((`elem` [">gong", ">kenong"]) . fst) . fst)
+            . convertSource . (scoreMeta T.GenderBarung <>)
+    -- Kenong is pitched in octave 3, and also plays on gong.  Gong is just an
+    -- O.
+    rightEqual (f "2126^ [ > 5555 | 5555 > 1111 | 1111 ]\n\
+            \3532) [ > 5555 | 5555 > 2222 | 2222 ]\n")
+        [ (">gong", [(8, 0, "O")])
+        , (">kenong", [(4, 4, "36"), (8, 0, "32")])
+        ]
+    -- A rest plays the previous pitch.  Kenong lasts until the end.
+    rightEqual (f "33.^. [ > 3333 | 3333 > 1111 | 1111 ]\n")
+        [(">kenong", [(3, 1, "33")])]
+    -- No marks, no tracks.
+    rightEqual (f "2126 [ > 5555 | 5555 > 1111 | 1111 ]\n") []
