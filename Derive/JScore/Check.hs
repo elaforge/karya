@@ -61,7 +61,7 @@ convertLaras a b = case (a, b) of
     (T.PelogLima, T.SlendroManyura) -> Just id
 
     -- TODO pelog-nem to lima by transposing down one, not sure.
-    -- can I go lima to num by going back up one?
+    -- can I go lima to nem by going back up one?
     (T.PelogNem, T.PelogLima) -> Just $ T.addPc T.PelogLima (-1)
     -- TODO maybe?
     (T.SlendroManyura, T.SlendroSanga) -> Just $ T.addPc T.SlendroSanga (-1)
