@@ -72,6 +72,12 @@ Test output format:
 1. Edit code
 2. Test with ghci, or `bin/run build/test/RunTests-Module.Name`
 
+### Coding style
+
+- When naming variables and writing comments, do not introduce new jargon.
+Use plain words with their common meaning, and use specialized or local
+terminology only if there is precedent in existing code.
+
 ## Architecture
 
 The codebase is organized into subsystems.

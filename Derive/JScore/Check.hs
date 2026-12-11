@@ -368,8 +368,8 @@ type Sections = [(Maybe T.Section, [(T.Gatra T.Pitch, T.Pos)])]
 -- | 'extractBalungan' in CheckM.
 extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> CheckM (Maybe [(Maybe T.Section, [T.Gatra T.Pitch])])
-extractBalunganM explicit metaBlocks =
-    case extractBalungan explicit metaBlocks of
+extractBalunganM balungan metaBlocks =
+    case extractBalungan balungan metaBlocks of
     -- TODO mismatch between error types, T.Error could take multiple pos
     Left (msg, pos : poss) -> do
         warn pos msg
@@ -381,20 +381,21 @@ extractBalunganM explicit metaBlocks =
     Right balungan -> pure $ Just balungan
 
 {- | Check that the balungan agrees between each instrument, and the
-    explicit balungan, if there is one, and return it.
+    balungan, if there is one, and return it.
 
     The explicit balungan is the reference, otherwise it's the longest part.
     Each part must have the same sections in the same order, with the same
     gatras, though it may stop early.  Bukos are skipped, since not every part
-    has one.  The explicit balungan and the parts should already be converted
+    has one.  The balungan and the parts should already be converted
     to the same laras.
 -}
 extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> Either ErrorPos [(Maybe T.Section, [T.Gatra T.Pitch])]
-extractBalungan allExplicit metaBlocks = do
+extractBalungan balungan metaBlocks = do
+    balungan <- pure $ filter (not . maybe False (== bukoName) . fst) balungan
     let parts = filter (not . null) (map partSections byInst)
     let expected
-            | not (null explicit) = Just explicit
+            | not (null balungan) = Just balungan
             | otherwise = Lists.maximumOn (length . concatMap snd) parts
     case expected of
         Nothing -> Right []
@@ -402,14 +403,12 @@ extractBalungan allExplicit metaBlocks = do
             mapM_ (compareSections expected) parts
             Right $ map (second (map fst)) expected
     where
-    explicit = filter (not . maybe False (== bukoName) . fst) allExplicit
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
     partSections = groupBySection . map extract
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
 
--- | There should be only one explicit balungan.  'scoreBalungan' ignores the
--- rest.
+-- | There should be only one balungan.  'scoreBalungan' ignores the rest.
 checkBalungan :: T.Score a -> CheckM ()
 checkBalungan (T.Score tops) = sequence_
     [ warn pos "only one balungan allowed, this one is ignored"
@@ -419,8 +418,6 @@ checkBalungan (T.Score tops) = sequence_
     isBalungan (T.ToplevelBalungan {}) = True
     isBalungan _ = False
 
--- | The first explicit balungan, with the laras in effect where it's written.
--- If there is none, it's empty.
 scoreBalungan :: T.Score block -> (Maybe T.Laras, Sections)
 scoreBalungan (T.Score toplevels) = go Nothing toplevels
     where
@@ -557,7 +554,7 @@ collectMetas (T.Score tops) = go [] tops
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
 
--- | A part of the score to show: an instrument, or the explicit balungan.
+-- | A part of the score to show: an instrument, or the balungan.
 data Part = PartInstrument T.Instrument | PartBalungan
     deriving (Eq, Show)
 

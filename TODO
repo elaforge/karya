@@ -7811,11 +7811,14 @@ tscore:
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
     balungan:
-      + put gong and kenong track
+      * put gong and kenong track
       - peking
+        . Depends on irama, and wiled and rangkep have some neighbor tone
+          improv.
+        . Maybe this should wait for proper calls.
       * split these into a separate module
-      + jscore format should show balungan
-      + jscore --instrument=balungan to just print it
+      * jscore format should show balungan
+      * jscore --instrument=balungan to just print it
       - support >buko as a section
         . Already do?  How does it work?  Does it get integrated?
       - retain gatra positions for the mismatch error, instead of pointing to

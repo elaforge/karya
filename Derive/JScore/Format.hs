@@ -56,7 +56,7 @@ formatScore :: Maybe T.Laras -> T.ParsedScore -> ([Text], [T.Error])
 formatScore toLaras score = (formatToplevels balungan state toplevels, errs)
     where
     laras = toLaras <|> Check.firstLaras score
-    balungan = formatBalunganS
+    balungan = formatBalungan
         [ (section, map fst gatras)
         | (Just section, gatras)
             <- Check.convertBalungan laras (Check.scoreBalungan score)
@@ -73,7 +73,7 @@ formatToplevels balungan = go
     where
     go state = \case
         [] -> []
-        -- This is why it's not mapAccumL.
+        -- Not mapAccumL because it collects future tops.
         -- Metas with nothing after them apply to nothing, e.g. if parts were
         -- filtered out.
         (_, T.ToplevelMeta m) : tops
@@ -102,13 +102,16 @@ formatToplevels balungan = go
                 ++ go (state { statePrevIsBlock = True }) tops
     separate s = if statePrevIsBlock s then [""] else []
 
--- | The explicit balungan, 4 gatras to a line, like it's usually written.
-formatBalunganS :: [(T.Section, [T.Gatra T.Pitch])] -> [Text]
-formatBalunganS sections = "## Balungan" : concat
-    [ (">" <> section)
-        : map (Text.unwords . map formatGatra) (Lists.chunked 4 gatras)
-    | (section, gatras) <- sections
-    ]
+formatBalungan :: [(T.Section, [T.Gatra T.Pitch])] -> [Text]
+formatBalungan sections = "## Balungan" : concatMap fmt sections
+    where
+    fmt (section, gatras) =
+        Text.justifyLeft width ' ' (">" <> section)
+            <> fromMaybe "" (Lists.head lines)
+            : map (Text.replicate width " " <>) (drop 1 lines)
+        where
+        lines = map (Text.unwords . map formatGatra) $ Lists.chunked 4 gatras
+    width = 1 + maximum (1 : map ((+1) . Text.length . fst) sections)
 
 {- | Format a group of adjacent metas as headings:
 
