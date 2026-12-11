@@ -40,16 +40,15 @@ main = do
         Environment.getArgs
     unless (null errors) $ usage errors
     when (null args) $ usage []
-    transform <- maybe (pure id) parseTransform $
-        Lists.last [t | Transform t <- flags]
+    toLaras <- traverse parseLaras $ Lists.last [t | Transform t <- flags]
     filterInst <- traverse (parseInstrument . txt) $
         Lists.last [i | Instrument i <- flags]
     ok <- if
         | Check `elem` flags -> and <$> mapM checkScore args
         | Format `elem` flags ->
-            and <$> mapM (formatScore filterInst transform) args
-        | Dump `elem` flags ->
-            and <$> mapM (dumpScore filterInst (Pretty `elem` flags)) args
+            and <$> mapM (formatScore filterInst toLaras) args
+        | Dump `elem` flags -> and <$>
+            mapM (dumpScore filterInst toLaras (Pretty `elem` flags)) args
         | otherwise -> usage []
     unless ok Exit.exitFailure
     where
@@ -70,30 +69,23 @@ options =
         "reprint in normalized form"
     , GetOpt.Option [] ["dump"] (GetOpt.NoArg Dump)
         "integrate and dump the resulting blocks"
-    , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "from:to")
-        "with --format, convert laras, e.g. pelog-lima:pelog-barang"
+    , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
+        "convert all parts to this laras"
     , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
         "pretty print output"
     , GetOpt.Option [] ["instrument"] (GetOpt.ReqArg Instrument "inst")
-        "with --format or --dump, only include this instrument, e.g. gambang"
+        "only include this instrument, e.g. gambang"
     ]
 
 die :: Text -> IO a
 die = Exit.die . untxt
 
-parseTransform :: String -> IO Check.Transform
-parseTransform arg = case Text.splitOn ":" (txt arg) of
-    [from, to] -> do
-        from <- laras from
-        to <- laras to
-        maybe (die $ "no conversion from " <> T.larasEnum from <> " to "
-                <> T.larasEnum to)
-            pure (Check.convertLaras from to)
-    _ -> die $ "expected from:to, got: " <> txt arg
+parseLaras :: String -> IO T.Laras
+parseLaras arg = maybe (die err) pure $
+    lookup (txt arg) [(T.larasEnum l, l) | l <- [minBound ..]]
     where
-    laras name = maybe (die $ "unknown laras: " <> name <> ", expected one of: "
-            <> Text.unwords (map T.larasEnum [minBound ..]))
-        pure $ lookup name [(T.larasEnum l, l) | l <- [minBound ..]]
+    err = "unknown laras: " <> txt arg <> ", expected one of: "
+        <> Text.unwords (map T.larasEnum [minBound ..])
 
 parseInstrument :: Text -> IO T.Instrument
 parseInstrument arg = maybe (die err) pure $ Map.lookup arg instruments
@@ -110,13 +102,13 @@ checkScore fname = do
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
 
-formatScore :: Maybe T.Instrument -> Check.Transform -> FilePath -> IO Bool
-formatScore mbInst transform fname = do
+formatScore :: Maybe T.Instrument -> Maybe T.Laras -> FilePath -> IO Bool
+formatScore mbInst toLaras fname = do
     source <- Text.IO.readFile fname
     case withInst <$> Parse.parseScore source of
         Left err -> onError $ txt fname <> ": " <> err
         Right score -> do
-            let (lines, errs) = Format.formatScore transform score
+            let (lines, errs) = Format.formatScore toLaras score
             mapM_ Text.IO.putStrLn lines
             unless (null errs) $ putStrLn ""
             mapM_ (Text.IO.putStrLn . T.showError fname source) errs
@@ -124,14 +116,16 @@ formatScore mbInst transform fname = do
     where withInst = maybe id Check.filterInstrument mbInst
 
 -- | Integrate into an empty Ui.State, and print the blocks it creates.
-dumpScore :: Maybe T.Instrument -> Bool -> FilePath -> IO Bool
-dumpScore mbInst prettyScore fname = do
+dumpScore :: Maybe T.Instrument -> Maybe T.Laras -> Bool -> FilePath
+    -> IO Bool
+dumpScore mbInst toLaras prettyScore fname = do
     source <- Text.IO.readFile fname
     let unerror = either (Left . pretty) (either (Left . Text.unlines) Right)
     result <- pure $ unerror $ Ui.eval Ui.empty $
         case withInst <$> Parse.parseScore source of
             Left err -> pure $ Left [txt fname <> ": " <> err]
-            Right score -> JScore.integrateScore fname source score >>= \case
+            Right score ->
+                JScore.integrateScore toLaras fname source score >>= \case
                 Left errs -> pure $ Left errs
                 Right _ -> Right <$> Simple.dumpState
     case result of

@@ -45,7 +45,7 @@ formatScore source = case Parse.parseScore source of
         | not (null errs) ->
             Left $ Text.unlines $ map (T.showError "fn" source) errs
         | otherwise -> Right lines
-        where (lines, errs) = Format.formatScore id score
+        where (lines, errs) = Format.formatScore Nothing score
 
 _parseFile :: FilePath -> IO ()
 _parseFile fname = (Parse.parseScore <$> Text.IO.readFile fname) >>= \case

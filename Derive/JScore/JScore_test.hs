@@ -11,6 +11,7 @@ import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.EnvKey as EnvKey
 import qualified Derive.JScore.JScore as JScore
+import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.Score as Score
 
@@ -419,3 +420,27 @@ test_buko = do
             mapM (\b -> (Id.identName b,) <$> Ui.blockRulerEnd b) blockIds
     equal [(name, end) | (name, end) <- rulerEnds, "buko" `Text.isInfixOf` name]
         [("gb-t-buko", 8), ("gp-t-buko", 4)]
+
+test_laras :: Test
+test_laras = do
+    -- Parts in different laras are converted to the first one, so their
+    -- balungan agrees.
+    let source =
+            "%irama = tanggung\n%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n\
+            \3231 [ > 5555 | 5555 > 1111 | 1111 ]\n\
+            \%laras = pelog-barang\n%instrument = gender-panerus\n\
+            \3237 [ > 27272727 | 27272727 ]\n"
+        f toLaras = bimap (Text.intercalate "; ") (balungan . fst) $
+            JScore.convertScore toLaras "fn" source $
+            expectRight (Parse.parseScore source)
+        balungan top =
+            [ Event.text e
+            | (_, pitches) <- take 1 (JScore.blockTracks top)
+            , track <- pitches, e <- Convert.trackEvents track
+            ]
+    rightEqual (f Nothing) ["33", "32", "33", "31"]
+    -- Or the given one.
+    rightEqual (f (Just T.PelogBarang)) ["33", "32", "33", "27"]
+    leftLike (f (Just T.SlendroNem))
+        "no conversion from slendro-manyura to slendro-nem"

@@ -30,33 +30,35 @@ import           Global
 type Block tracks = T.Block T.Pitch tracks
 type Token pos dur rest = T.Token pos (T.Note T.Pitch dur) rest
 
-formatFile :: Check.Transform -> FilePath -> IO ()
-formatFile transform fname =
-    printScore fname transform =<< Text.IO.readFile fname
+-- | Format the score, converted to the given laras, or its first one.
+formatFile :: Maybe T.Laras -> FilePath -> IO ()
+formatFile toLaras fname =
+    printScore fname toLaras =<< Text.IO.readFile fname
 
-printScore :: FilePath -> Check.Transform -> Text -> IO ()
-printScore fname transform source = case Parse.parseScore source of
+printScore :: FilePath -> Maybe T.Laras -> Text -> IO ()
+printScore fname toLaras source = case Parse.parseScore source of
     Left err -> Text.IO.putStrLn err
     Right score -> do
         mapM_ Text.IO.putStrLn lines
         mapM_ (Text.IO.putStrLn . T.showError fname source) errs
-        where (lines, errs) = formatScore transform score
+        where (lines, errs) = formatScore toLaras score
         -- TODO interleave the errs with the lines
 
 data FormatState = FormatState
     { stateMetas :: [T.Meta]
     , statePrevIsBlock :: Bool -- ^ if I just printed a Block, for whitespace
-    , stateTransform :: Check.Transform
     }
 
 -- | Format a T.Score to print.  This is does some Checks but doesn't
 -- normalize down to Time, because it's more like normalization than lowering.
-formatScore :: Check.Transform -> T.ParsedScore -> ([Text], [T.Error])
-formatScore transform score =
+-- All parts are converted to the given laras, or the score's first one.
+formatScore :: Maybe T.Laras -> T.ParsedScore -> ([Text], [T.Error])
+formatScore toLaras score =
     (formatToplevels state (map snd toplevels), errs)
     where
-    state = FormatState [] False transform
-    (T.Score toplevels, errs) = Logger.runId $ Check.forFormat score
+    state = FormatState [] False
+    (T.Score toplevels, errs) = Logger.runId $
+        Check.forFormat (toLaras <|> Check.firstLaras score) score
 
 formatToplevels :: FormatState -> [T.Toplevel Check.Block] -> [Text]
 formatToplevels state = \case
@@ -130,9 +132,8 @@ formatMetas metas = filter (/="")
 
 formatTitleBlock :: FormatState -> Check.Block -> [Text]
 formatTitleBlock state block =
-    formatTitle transformed : formatBlock (const id) irama inst transformed
+    formatTitle block : formatBlock (const id) irama inst block
     where
-    transformed = transformBlock (stateTransform state) block
     irama = Lists.head [i | T.Irama i <- metas]
     inst = Lists.head [i | T.Instrument i <- metas]
     metas = stateMetas state

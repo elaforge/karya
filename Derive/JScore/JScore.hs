@@ -39,6 +39,7 @@ module Derive.JScore.JScore (
     , convertSource
     -- TESTING
     , ConvertedBlock(..)
+    , convertScore
 ) where
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
@@ -99,14 +100,16 @@ integrateFile fname = integrate fname =<< liftIO (Text.IO.readFile fname)
 integrate :: Ui.M m => FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
 integrate fname source =
-    either (pure . Left . (:[])) (integrateScore fname source)
+    either (pure . Left . (:[])) (integrateScore Nothing fname source)
         (Parse.parseScore source)
 
 -- | Like 'integrate', but with an already parsed score.  The source is still
--- needed for error positions.
-integrateScore :: Ui.M m => FilePath -> Text -> T.ParsedScore
+-- needed for error positions.  Parts are converted to the given laras, or the
+-- score's first one.
+integrateScore :: Ui.M m => Maybe T.Laras -> FilePath -> Text -> T.ParsedScore
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrateScore fname source score = case convertScore fname source score of
+integrateScore toLaras fname source score =
+    case convertScore toLaras fname source score of
     Left errors -> pure $ Left errors
     Right (toplevel, blocks) -> do
         ns <- Ui.getNamespace
@@ -231,12 +234,13 @@ type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 convertSource :: FilePath -> Text
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertSource fname code =
-    convertScore fname code =<< first (:[]) (Parse.parseScore code)
+    convertScore Nothing fname code =<< first (:[]) (Parse.parseScore code)
 
-convertScore :: FilePath -> Text -> T.ParsedScore
+convertScore :: Maybe T.Laras -> FilePath -> Text -> T.ParsedScore
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertScore fname code score = do
-    let ((blocks, balungan), errors) = Logger.runId $ Check.forIntegrate score
+convertScore toLaras fname code score = do
+    let ((blocks, balungan), errors) = Logger.runId $
+            Check.forIntegrate (toLaras <|> Check.firstLaras score) score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     let keys = blockKeys (map fst blocks)
         explicit = map (not . null . T.blockTracks . snd) blocks

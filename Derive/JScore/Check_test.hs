@@ -131,7 +131,8 @@ test_balungan = do
 integrateBalungan :: Text -> Either Text [(Maybe T.Section, Text)]
 integrateBalungan source = do
     score <- Parse.parseScore source
-    let (mbBalungan, errs) = Logger.runId $ Check.extractBalunganM score
+    let (mbBalungan, errs) = Logger.runId $ Check.extractBalunganM
+            (Check.convertBalungan Nothing (Check.scoreBalungan score))
             [ (meta, block { T.blockGatra = gatra })
             | (_, Right (Right meta, block)) <- Check.collectMetas score
             , let gatra = Check.resolveGatraPitch (T.blockGatra block)

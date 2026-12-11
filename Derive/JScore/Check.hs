@@ -16,6 +16,7 @@ module Derive.JScore.Check (
     -- * integrate
     , Event
     , forIntegrate
+    , firstLaras
     , standardNames
     , specialNames
     , bukoName
@@ -34,6 +35,7 @@ module Derive.JScore.Check (
 import qualified Data.Char as Char
 import qualified Data.List as List
 import qualified Data.Map as Map
+import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
@@ -109,17 +111,19 @@ type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 -- notes.
 --
 -- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
--- 'Derive.JScore.Db' use them.
-forFormat :: T.ParsedScore -> CheckM (T.Score Block)
-forFormat score = do
+-- 'Derive.JScore.Db' use them.  If converted to a laras, only the first laras
+-- meta is kept, since they are all the same.
+forFormat :: Maybe T.Laras -> T.ParsedScore -> CheckM (T.Score Block)
+forFormat toLaras score = do
+    checkConversions toLaras score
     metaBlocks <- mapMaybeM forBlock (collectMetas score)
     -- I don't print balungan in the formatted score, so this is just for the
     -- checks.
-    _ <- extractBalunganM score
+    _ <- extractBalunganM (convertBalungan toLaras (scoreBalungan score))
         [ (meta, block)
         | (Just meta, (_, T.BlockDefinition block)) <- metaBlocks
         ]
-    pure $ T.Score $ map snd metaBlocks
+    pure $ T.Score $ maybe id replaceLaras toLaras $ map snd metaBlocks
     where
     -- Similar to forIntegrate, except retain ToplevelMeta.
     forBlock (pos, Left meta) =
@@ -127,46 +131,103 @@ forFormat score = do
     forBlock (pos, (Right (Left err, _))) = do
         warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    forBlock (pos, (Right (Right meta, block))) = do
+    forBlock (pos, (Right (Right written, parsed))) = do
+        (meta, block) <- convertBlock toLaras written <$>
+            resolveBlock written parsed
         block <- checkBlock pos meta block
         pure $ Just (Just meta, (pos, T.BlockDefinition block))
+    -- Replace first laras, drop the rest.
+    replaceLaras laras = go False
+        where
+        go seen = \case
+            [] -> []
+            (pos, T.ToplevelMeta (T.Laras _)) : tops
+                | seen -> go seen tops
+                | otherwise ->
+                    (pos, T.ToplevelMeta (T.Laras laras)) : go True tops
+            top : tops -> top : go seen tops
 
 -- * integrate
 
 type Event = (T.Time, T.Note T.Pitch T.Time)
 
-forIntegrate :: T.ParsedScore
+-- | Check and resolve the blocks.  If a laras is given, convert all parts to
+-- it.
+forIntegrate :: Maybe T.Laras -> T.ParsedScore
     -> CheckM
         ( [(Meta, T.Block T.Pitch [[Event]])]
         , Maybe [(Maybe T.Section, [T.Gatra T.Pitch])]
         )
-forIntegrate score = do
+forIntegrate toLaras score = do
+    checkConversions toLaras score
     metaBlocks <- mapMaybeM forBlock (collectMetas score)
-    mbBalungan <- extractBalunganM score metaBlocks
+    mbBalungan <- extractBalunganM
+        (convertBalungan toLaras (scoreBalungan score)) metaBlocks
     pure (metaBlocks, mbBalungan)
     where
     forBlock (_, Left _) = pure Nothing
     forBlock (pos, Right (Left err, _)) = do
         warn pos $ "skipping, incomplete meta: " <> err
         pure Nothing
-    forBlock (pos, Right (Right meta, block)) = do
+    forBlock (pos, Right (Right written, parsed)) = do
+        (meta, block) <- convertBlock toLaras written <$>
+            resolveBlock written parsed
         block <- checkBlock pos meta block
         let blockTracks = resolveTokens meta block.blockTracks
         pure $ Just (meta, block { T.blockTracks })
 
-checkBlock :: T.Pos -> Meta -> T.ParsedBlock -> CheckM Block
-checkBlock pos meta block = do
+-- | The laras to convert a score to by default.
+firstLaras :: T.Score a -> Maybe T.Laras
+firstLaras (T.Score tops) =
+    Lists.head [laras | (_, T.ToplevelMeta (T.Laras laras)) <- tops]
+
+-- | Warn about laras that can't be converted, see 'convertFrom'.
+checkConversions :: Maybe T.Laras -> T.Score a -> CheckM ()
+checkConversions Nothing _ = pure ()
+checkConversions (Just to) (T.Score tops) = sequence_
+    [ warn pos $ "no conversion from " <> T.larasEnum from <> " to "
+        <> T.larasEnum to
+    | (pos, T.ToplevelMeta (T.Laras from)) <- tops
+    , Maybe.isNothing (convertLaras from to)
+    ]
+
+-- | Convert to the given laras, if possible, otherwise leave it alone, and
+-- 'checkConversions' will have warned.  Return the resulting laras.
+convertFrom :: Maybe T.Laras -> T.Laras -> (T.Laras, Transform)
+convertFrom Nothing from = (from, id)
+convertFrom (Just to) from = maybe (from, id) (to,) (convertLaras from to)
+
+convertBlock :: Maybe T.Laras -> Meta -> Block -> (Meta, Block)
+convertBlock toLaras meta block =
+    ( meta { mLaras }
+    , block
+        { T.blockGatra = transform <$> block.blockGatra
+        , T.blockTracks = map (T.mapPitch transform) block.blockTracks
+        }
+    )
+    where (mLaras, transform) = convertFrom toLaras meta.mLaras
+
+-- | Resolve the block's pitches, and check them against the laras they're
+-- written in.
+resolveBlock :: Meta -> T.ParsedBlock -> CheckM Block
+resolveBlock meta block = do
     blockTracks <- checkTracks meta.mInstrument (metaBias meta)
         =<< unwrapTracks (parsedTracks block)
-    let blockGatra = resolveGatraPitch (T.blockGatra block)
-    checkRange meta.mInstrument blockTracks
     checkPitch meta.mInstrument meta.mLaras blockTracks
-    block <- normalizeBlockName meta pos $
-        block { T.blockGatra, T.blockTracks }
-    checkLength meta pos block
-    pure block
+    pure $ block
+        { T.blockGatra = resolveGatraPitch (T.blockGatra block)
+        , T.blockTracks
+        }
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
+
+-- | Check the resolved block, after conversion to its final laras.
+checkBlock :: T.Pos -> Meta -> Block -> CheckM Block
+checkBlock pos meta block = do
+    checkRange meta.mInstrument block.blockTracks
+    block <- normalizeBlockName meta pos block
+    checkLength meta pos block
+    pure block
 
 -- | A block should have as many bars as its gatra.  A buko is an exception,
 -- it has an arbitrary length.
@@ -291,9 +352,11 @@ type ErrorPos = (Error, [T.Pos])
 
 type Sections = [(Maybe T.Section, [(T.Gatra T.Pitch, T.Pos)])]
 
-extractBalunganM :: T.Score block -> [(Meta, T.Block T.Pitch tracks)]
+-- | 'extractBalungan' in CheckM.
+extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> CheckM (Maybe [(Maybe T.Section, [T.Gatra T.Pitch])])
-extractBalunganM score metaBlocks = case extractBalungan score metaBlocks of
+extractBalunganM explicit metaBlocks =
+    case extractBalungan explicit metaBlocks of
     -- TODO mismatch between error types, T.Error could take multiple pos
     Left (msg, pos : poss) -> do
         warn pos msg
@@ -310,11 +373,12 @@ extractBalunganM score metaBlocks = case extractBalungan score metaBlocks of
     The explicit balungan is the reference, otherwise it's the longest part.
     Each part must have the same sections in the same order, with the same
     gatras, though it may stop early.  Bukos are skipped, since not every part
-    has one.
+    has one.  The explicit balungan and the parts should already be converted
+    to the same laras.
 -}
-extractBalungan :: T.Score block -> [(Meta, T.Block T.Pitch tracks)]
+extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> Either ErrorPos [(Maybe T.Section, [T.Gatra T.Pitch])]
-extractBalungan score metaBlocks = do
+extractBalungan allExplicit metaBlocks = do
     let parts = filter (not . null) (map partSections byInst)
     let expected
             | not (null explicit) = Just explicit
@@ -325,19 +389,35 @@ extractBalungan score metaBlocks = do
             mapM_ (compareSections expected) parts
             Right $ map (second (map fst)) expected
     where
-    explicit = filter (not . maybe False (== bukoName) . fst)
-        (scoreBalungan score)
+    explicit = filter (not . maybe False (== bukoName) . fst) allExplicit
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
     partSections = groupBySection . map extract
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (block.blockGatra, (meta.mSection, block.blockPos))
 
-scoreBalungan :: T.Score block -> Sections
-scoreBalungan (T.Score toplevels) =
-    [ (Just section, map ((, pos) . resolveGatraPitch) gatras)
-    | (pos, T.ToplevelBalungan (T.BalunganS sectionBalungan)) <- toplevels
-    , (section, gatras) <- sectionBalungan
-    ]
+-- | The explicit balungan, with the laras in effect where it's written.
+scoreBalungan :: T.Score block -> [(Maybe T.Laras, Sections)]
+scoreBalungan (T.Score toplevels) = go Nothing toplevels
+    where
+    go laras = \case
+        [] -> []
+        (_, T.ToplevelMeta (T.Laras laras)) : tops -> go (Just laras) tops
+        (pos, T.ToplevelBalungan (T.BalunganS sections)) : tops ->
+            ( laras
+            , [ (Just section, map ((, pos) . resolveGatraPitch) gatras)
+              | (section, gatras) <- sections
+              ]
+            ) : go laras tops
+        _ : tops -> go laras tops
+
+-- | Convert 'scoreBalungan', like 'convertBlock'.
+convertBalungan :: Maybe T.Laras -> [(Maybe T.Laras, Sections)] -> Sections
+convertBalungan toLaras = concatMap convert
+    where
+    convert (laras, sections) =
+        map (second (map (first (fmap transform)))) sections
+        where
+        transform = maybe id (snd . convertFrom toLaras) laras
 
 -- | Group adjacent gatras in the same section.
 groupBySection :: Eq section => [(gatra, (section, pos))]
