@@ -170,6 +170,13 @@ instrumentEnum = \case
     GenderPanerus -> "gender-panerus"
     Siter -> "siter"
 
+instrumentName :: Instrument -> Text
+instrumentName = \case
+    Gambang -> "gam"
+    GenderBarung -> "gb"
+    GenderPanerus -> "gp"
+    Siter -> "si"
+
 instance Pretty Instrument where pretty = showt
 
 data Form = Gendhing | Ketawang | Ladrang | Lancaran

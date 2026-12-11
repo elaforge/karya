@@ -7798,9 +7798,43 @@ tscore:
           But I need resolvePitch, then infer at the tracks level.
         . But would also like to make it not care about duration, so
           normalizeBarlines should accept a single " of any duration.
-      - infer hand almost works, except sometimes rh is not gembyang
+      - gambang infer hand almost works, except sometimes rh is not gembyang
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
+    db:
+      * incorporate into cli
+      - add search to cli
+      - db adapt to desired laras, can use --laras
+      - tags should get chord and note seleh
+      - allow format and integrate to search by tags
+      - make a cengkok call that does the search by tags
+    - sampler/kenong exists but doesn't work: no samples
+      . Because I only ever edited one sample :/
+    balungan:
+      + put gong and kenong track
+      - peking
+      * split these into a separate module
+      + jscore format should show balungan
+      + jscore --instrument=balungan to just print it
+      - support >buko as a section
+        . Already do?  How does it work?  Does it get integrated?
+      - retain gatra positions for the mismatch error, instead of pointing to
+        whole balungan
+    - format could resolve empty blocks, annotate with a * to show inferred
+    scores:
+      pangkur:
+        * enter reference balungan
+        - reconcile parts with balungan
+      pangkur-ngrenas:
+        - missing parts
+        - missing siter
+      wilujeng-book.jscore:
+        . General issue with irama changes.
+        . Score should be written with the rest of ompak tanggung missing.
+        - A "rest of section missing" annotation would help.
+        . Then allow multiple irama of a section.
+      wilujeng.jscore:
+        - reconcile with wilujeng-book
     integrate:
       * buka timing messed up, panerus notes too short, barung notes overlap
       - zero-dur emits a / call, should be zero-dur

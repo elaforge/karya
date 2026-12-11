@@ -101,6 +101,9 @@ test_balungan = do
         [(Nothing, "12355321")]
     leftLike (f [barung, make "1235", make "5321", panerus, make "5321"])
         "inconsistent gatra"
+    leftLike (f [barung, make "3231", panerus, make "5231"])
+        "inconsistent gatra in section (no section): 05,02,03,01 vs\
+        \ 03,02,03,01"
     -- Buko need not match.
     rightEqual
         (f [barung, make "1235 buko", make "5321", panerus, make "5321"])
