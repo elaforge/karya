@@ -102,7 +102,7 @@ test_balungan = do
     leftLike (f [barung, make "1235", make "5321", panerus, make "5321"])
         "inconsistent gatra"
     leftLike (f [barung, make "3231", panerus, make "5231"])
-        "inconsistent gatra in (no section): 5231 vs 3231"
+        "inconsistent gatra in (no section): 3231 vs 5231"
     -- Buko need not match.
     rightEqual
         (f [barung, make "1235 buko", make "5321", panerus, make "5321"])
@@ -161,7 +161,7 @@ test_balunganIrama = do
     -- Each irama is written from the beginning.
     leftLike
         (f [balungan, barung, tanggung, ompak, make "1235", dadi, make "2356"])
-        "inconsistent gatra in ompak: 2356 vs 1235"
+        "inconsistent gatra in ompak: 1235 vs 2356"
     -- Without a balungan, the one extracted from the part has the whole
     -- section.
     rightEqual

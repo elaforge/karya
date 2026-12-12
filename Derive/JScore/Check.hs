@@ -536,7 +536,7 @@ compareSections balungan part =
         Lists.Both g1 g2
             | T.gatraNotes g1 /= T.gatraNotes g2 -> Left
                 ( "inconsistent gatra in " <> showSection section
-                    <> ": " <> pretty g2 <> " vs " <> pretty g1
+                    <> ": " <> pretty g1 <> " vs " <> pretty g2
                 , [posOf g1, posOf g2]
                 )
             | otherwise -> Right ()

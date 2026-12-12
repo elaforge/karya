@@ -242,14 +242,14 @@ convertSource fname code =
 convertScore :: Maybe T.Laras -> FilePath -> Text -> T.ParsedScore
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertScore toLaras fname code score = do
-    let ((blocks, balungan), errors) = Logger.runId $
+    let ((metaBlocks, balungan), errors) = Logger.runId $
             Check.forIntegrate (toLaras <|> Check.firstLaras score) score
     unless (null errors) $ Left $ map (T.showError fname code) errors
-    let keys = blockKeys (map fst blocks)
-        explicit = map (not . null . T.blockTracks . snd) blocks
-    blocks <- first (map mkError) $ resolveBlocks blocks
+    let keys = blockKeys (map fst metaBlocks)
+        explicit = map (not . null . T.blockTracks . snd) metaBlocks
+    metaBlocks <- first (map mkError) $ resolveBlocks metaBlocks
     let (blockTracks, blockDuration) =
-            Toplevel.generate (fromMaybe [] balungan) blocks
+            Toplevel.generate (fromMaybe [] balungan) metaBlocks
     pure
         ( ConvertedBlock
             { blockName = toplevelName
@@ -257,7 +257,8 @@ convertScore toLaras fname code score = do
             , blockTracks
             , blockDuration
             }
-        , map (uncurry convertBlock) $ uniqueNames $ zip3 keys explicit blocks
+        , map (uncurry convertBlock) $ uniqueNames $
+            zip3 keys explicit metaBlocks
         )
     where
     mkError (msg, []) = T.showError fname code $ T.Error Nothing msg
@@ -300,12 +301,12 @@ uniqueNames = map pick
 
 resolveBlocks :: [(Check.Meta, Block)]
     -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
-resolveBlocks blocks = do
-    blocks <- resolveEmptyBlocks blocks
-    blocks <- pure $ disambiguateNames $ encodeNames blocks
-    let errs = checkDuplicates (map snd blocks)
+resolveBlocks metaBlocks = do
+    metaBlocks <- resolveEmptyBlocks metaBlocks
+    metaBlocks <- pure $ disambiguateNames $ encodeNames metaBlocks
+    let errs = checkDuplicates (map snd metaBlocks)
     unless (null errs) $ Left errs
-    pure blocks
+    pure metaBlocks
 
 -- | Check for blocks given the same name but have different tracks.
 -- 'disambiguateNames' should have prevented this, unless a disambiguated name

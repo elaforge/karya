@@ -33,7 +33,7 @@ type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 generate :: [(Maybe T.Section, [T.Gatra T.Pitch])]
     -> [(Check.Meta, Block)]
     -> (Convert.Tracks, T.Time)
-generate balungan blocks =
+generate balungan metaBlocks =
     ( balunganTrack gatras
         -- Only if the balungan marks gong or kenong.
         : filter (not . null . Convert.trackEvents . fst)
@@ -58,7 +58,7 @@ generate balungan blocks =
         (map (takeWhile isBuko . snd) grouped)
     byInst = map (second place) grouped
     grouped = map (second (map snd . Check.playOrder balungan)) $
-        Lists.keyedGroupSort (Check.mInstrument . fst) blocks
+        Lists.keyedGroupSort (Check.mInstrument . fst) metaBlocks
     -- Each instrument's blocks follow each other, in the order they're
     -- played.  A buko is optional and has its own length, so each
     -- instrument's buko ends where the longest one does.
