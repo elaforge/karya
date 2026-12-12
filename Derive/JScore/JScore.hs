@@ -326,8 +326,8 @@ checkDuplicates blocks =
 closestMatch :: Bool
 closestMatch = True
 
-resolveEmptyBlocks :: Eq meta => [(meta, Block)]
-    -> Either [(Error, [T.Pos])] [(meta, Block)]
+resolveEmptyBlocks :: [(Check.Meta, Block)]
+    -> Either [(Error, [T.Pos])] [(Check.Meta, Block)]
 resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
     where
     resolve (meta, block)
@@ -359,12 +359,14 @@ resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
             matches = commas $ Lists.unique $ map blockCompleteName others
         where
         candidates = filter (not . null . (.blockTracks)) $
-            map snd (filter ((== meta) . fst) metaBlocks)
+            map snd (filter ((sameMeta meta) . fst) metaBlocks)
         close = Lists.unique $ map (blockCompleteName . snd) $
             samePrefix block.blockNames $ Lists.keyOn (.blockNames) candidates
         prefix = if null block.blockNames then ""
             else toName block.blockNames <> ": "
     commas = Text.intercalate ", "
+    sameMeta m1 m2 = key m1 == key m2
+        where key m = (m.mIrama, m.mInstrument)
 
 samePrefix :: Eq a => [a] -> [([a], b)] -> [([a], b)]
 samePrefix names others =
