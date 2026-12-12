@@ -141,13 +141,13 @@ test_balunganIrama = do
         tanggung = "%irama = tanggung"
         dadi = "%irama = dadi"
         balungan = "balungan [ >ompak 1235 2356 >ngelik 5321 ]"
-    -- A change of irama starts the section over, so it may be incomplete,
-    -- and the balungan has it twice.
+    -- A change of irama continues the section in the new irama, and then
+    -- plays it again since its beginning was skipped.
     rightEqual
         (f [ balungan, barung, tanggung, ompak, make "1235"
            , dadi, make "1235", make "2356", ngelik, make "5321"
            ])
-        [ (Just "ompak", "1235"), (Just "ompak", "12352356")
+        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
         , (Just "ngelik", "5321")
         ]
     -- The whole section in both irama.
@@ -158,7 +158,7 @@ test_balunganIrama = do
         [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
         , (Just "ngelik", "5321")
         ]
-    -- Starting over means starting at the beginning.
+    -- Each irama is written from the beginning.
     leftLike
         (f [balungan, barung, tanggung, ompak, make "1235", dadi, make "2356"])
         "inconsistent gatra in ompak: 2356 vs 1235"
@@ -168,15 +168,46 @@ test_balunganIrama = do
         (f [ barung, tanggung, ompak, make "1235"
            , dadi, make "1235", make "2356"
            ])
-        [(Just "ompak", "1235"), (Just "ompak", "12352356")]
-    -- Parts play together, so they have to change irama in the same place.
-    leftLike
+        [(Just "ompak", "12352356"), (Just "ompak", "12352356")]
+    -- Parts can change irama in different places.
+    rightEqual
         (f [ balungan, barung, tanggung, ompak, make "1235"
            , dadi, make "1235", make "2356"
            , panerus, tanggung, make "1235", make "2356"
            ])
-        "doesn't line up with other parts: ompak has 2 gatras in the same\
-        \ irama vs 1"
+        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
+        , (Just "ngelik", "5321")
+        ]
+    -- But they have to go through the sections the same way.
+    leftLike
+        (f [ balungan, barung, tanggung, ompak, make "1235"
+           , dadi, make "1235", make "2356", ngelik, make "5321"
+           , panerus, tanggung, ompak, make "1235", make "2356"
+           , ngelik, make "5321"
+           ])
+        "doesn't line up with other parts: ngelik with 1 gatras vs ompak\
+        \ with 2 gatras"
+
+test_sectionPasses :: Test
+test_sectionPasses = do
+    let f = Check.sectionPasses 8 -- a section of 8 gatras
+        group irama = map ((irama <>) . showt) :: [Int] -> [Text]
+    equal (f [group "t" [1..8]]) [group "t" [1..8]]
+    -- The irama changes after 3, so it continues at 4, and plays the new
+    -- irama again from the beginning.
+    equal (f [group "t" [1..3], group "d" [1..8]])
+        [group "t" [1..3] ++ group "d" [4..8], group "d" [1..8]]
+    -- The whole section in each irama.
+    equal (f [group "t" [1..8], group "d" [1..8]])
+        [group "t" [1..8], group "d" [1..8]]
+    -- Several changes in one pass.
+    equal (f [group "t" [1..3], group "d" [1..5], group "w" [1..8]])
+        [ group "t" [1..3] ++ group "d" [4..5] ++ group "w" [6..8]
+        , group "w" [1..8]
+        ]
+    -- The part stops early.
+    equal (f [group "t" [1..3], group "d" [1..5]])
+        [group "t" [1..3] ++ group "d" [4..5]]
 
 test_checkBalungan :: Test
 test_checkBalungan = do

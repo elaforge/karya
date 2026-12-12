@@ -20,6 +20,7 @@ module Derive.JScore.Check (
     , standardNames
     , specialNames
     , bukoName
+    , playOrder
     -- * Meta
     , Meta(..)
     , collectMetas
@@ -388,12 +389,11 @@ extractBalunganM balungan metaBlocks =
     longest instrumental part.
 
     Each instrument must have the same sections in the same order, with the
-    same gatras, though it may stop early.  A change of irama within a section
-    goes back to the start of the section, so a section can be played in
-    several irama, and the irama can change before the section is done.  Since
-    the parts play together, they must all line up with the longest one.  Bukos
-    are skipped, since not every instrument has one.  The balungan and
-    instruments should already be converted to the same laras.
+    same gatras, though it may stop early.  A section can be played in
+    several irama, see 'sectionPasses', and each irama is written from the
+    beginning of the section.  Since the parts play together, they must all go
+    through the sections the same way as the longest one.  Bukos are skipped,
+    since not every instrument has one.
 -}
 extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> Either ErrorPos Sections
@@ -407,6 +407,9 @@ extractBalungan balungan metaBlocks = do
             Lists.maximumOn (length . concatMap snd)
                 (map (map (second longestGroup)) parts)
     mapM_ (compareSections balungan) parts
+    parts <- pure $ map (map (\(section, groups) ->
+            (section, sectionPasses (sectionLength balungan section) groups)))
+        parts
     let longest = fromMaybe [] $
             Lists.maximumOn (length . concatMap (concat . snd)) parts
     mapM_ (compareParts longest) parts
@@ -419,10 +422,8 @@ extractBalungan balungan metaBlocks = do
         . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
     extract (meta, block) = (meta.mSection, (meta.mIrama, block.blockGatra))
     longestGroup = fromMaybe [] . Lists.maximumOn length
-    -- Each section is repeated for each irama, and padded out if the
-    -- instrument ends early.
-    -- TODO this is not right, I'd want to jump into the middle of the
-    -- next irama wherever this one ends, but let's do that later.
+    -- Each pass through a section, and padded out if the instrument ends
+    -- early.
     expandedBalungan balungan part = case Lists.unsnoc (sectionGroups part) of
         Nothing -> balungan
         Just (groups, (section, gatras)) -> concat
@@ -432,7 +433,44 @@ extractBalungan balungan metaBlocks = do
             ]
             where rest = maybe [] (snd . fst) $ Lists.last (zip balungan part)
 
--- | Each section once for each irama it's played in.
+{- | Each pass through a section of the given length, given the groups of a
+    section for each irama, each written from the beginning of the section.
+
+    When the irama changes, the section continues where it was in the new
+    irama.  That skips the beginning of the new irama, so once the section is
+    done, it's played again from the beginning.  If the previous irama
+    already covered the whole of the new one, there's nothing to continue, so
+    the new one starts from the beginning.
+-}
+sectionPasses :: Int -> [[a]] -> [[a]]
+sectionPasses len = go []
+    where
+    go pass = \case
+        [] -> [pass | not (null pass)]
+        group : rest
+            | null pass -> go group rest
+            | length pass >= length group -> pass : go group rest
+            | length continued == len -> continued : go group rest
+            | otherwise -> go continued rest
+            where continued = pass ++ drop (length pass) group
+
+sectionLength :: Sections -> Maybe T.Section -> Int
+sectionLength balungan section =
+    maximum $ 0 : [length gatras | (s, gatras) <- balungan, s == section]
+
+-- | Put an instrument's blocks in the order they're played, see
+-- 'sectionPasses'.
+playOrder :: Sections -> [(Meta, T.Block pitch tracks)]
+    -> [(Meta, T.Block pitch tracks)]
+playOrder balungan blocks =
+    bukos ++ concatMap play (Lists.keyedGroupAdjacent (mSection . fst) rest)
+    where
+    (bukos, rest) = span ((bukoName `elem`) . (.blockNames) . snd) blocks
+    play (section, blocks) = concat $
+        sectionPasses (sectionLength balungan section)
+            (Lists.groupAdjacent (mIrama . fst) blocks)
+
+-- | Flatten a part's sections, each with its groups or passes.
 sectionGroups :: [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Sections
 sectionGroups part =
     [(section, group) | (section, groups) <- part, group <- groups]
@@ -513,24 +551,26 @@ compareSections balungan part =
             , [posOf g]
             )
 
--- | Parts play together, so they have to change irama in the same place.
+-- | Parts play together, so they have to go through the sections the same
+-- way, though they may stop early.
 compareParts :: [(Maybe T.Section, [[T.Gatra T.Pitch]])]
     -> [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Either ErrorPos ()
 compareParts longest part =
-    case filter differs (zip3 isLast groups (sectionGroups longest)) of
-        (_, (s1, gs1), (_, gs2)) : _ -> Left
-            ( "doesn't line up with other parts: " <> showSection s1 <> " has "
-                <> showt (length gs1) <> " gatras in the same irama vs "
-                <> showt (length gs2)
+    case filter differs (zip3 isLast passes (sectionGroups longest)) of
+        (_, (s1, gs1), (s2, gs2)) : _ -> Left
+            ( "doesn't line up with other parts: " <> describe s1 gs1
+                <> " vs " <> describe s2 gs2
             , firstPos gs1 ++ firstPos gs2
             )
         [] -> Right ()
     where
-    groups = sectionGroups part
-    isLast = map (== length groups) [1..]
-    differs (lastGroup, (s1, gs1), (s2, gs2))
-        | lastGroup = s1 /= s2 || length gs1 > length gs2
+    passes = sectionGroups part
+    isLast = map (== length passes) [1..]
+    differs (lastPass, (s1, gs1), (s2, gs2))
+        | lastPass = s1 /= s2 || length gs1 > length gs2
         | otherwise = s1 /= s2 || length gs1 /= length gs2
+    describe section gatras =
+        showSection section <> " with " <> showt (length gatras) <> " gatras"
 
 firstPos :: [T.Gatra pitch] -> [T.Pos]
 firstPos = take 1 . map posOf

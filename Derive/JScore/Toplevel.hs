@@ -57,11 +57,11 @@ generate balungan blocks =
     buko = fromMaybe [] $ Lists.maximumOn (Num.sum . map blockLength)
         (map (takeWhile isBuko . snd) grouped)
     byInst = map (second place) grouped
-    grouped = map (second (map snd)) $
+    grouped = map (second (map snd . Check.playOrder balungan)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) blocks
-    -- Each instrument's blocks follow each other.  A buko is optional and
-    -- has its own length, so each instrument's buko ends where the longest
-    -- one does.
+    -- Each instrument's blocks follow each other, in the order they're
+    -- played.  A buko is optional and has its own length, so each
+    -- instrument's buko ends where the longest one does.
     place blocks = zip
         (scanl (+) (start - bukoDur blocks) (map blockLength blocks))
         blocks
