@@ -33,7 +33,7 @@ test_generate = do
         \    > 1111 | 1111\n\
         \]\n"
         )
-        [ (">", events "3231")
+        [ (">balungan", events "3231")
         , (">gb", [(0, 4, "gb-t-dll-kp-1")])
         ]
     rightEqual (f
@@ -43,7 +43,7 @@ test_generate = do
         \]\n\
         \5321 dualolo\n"
         )
-        [ (">", events "32315321")
+        [ (">balungan", events "32315321")
         , (">gb", [(0, 4, "gb-t-dll-kp-1"), (4, 4, "gb-t-dll-kp-1")])
         ]
     -- Different instruments.
@@ -58,7 +58,7 @@ test_generate = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        [ (">", events "3231")
+        [ (">balungan", events "3231")
         , (">gb", [(0, 4, "gb-t-dll-gb-1")])
         , (">gp", [(0, 4, "gp-t-seleh-1")])
         ]
@@ -78,7 +78,7 @@ test_generate = do
         \    >  ...35... | 35...5..\n\
         \]\n"
         )
-        [ (">", [(t + 4, d, e) | (t, d, e) <- events "3231"])
+        [ (">balungan", [(t + 4, d, e) | (t, d, e) <- events "3231"])
         , (">gb", [(0, 4, "gb-t-buko"), (4, 4, "gb-t-dll-gb-1")])
         , (">gp", [(4, 4, "gp-t-seleh-1")])
         ]

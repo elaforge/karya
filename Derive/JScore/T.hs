@@ -209,6 +209,8 @@ instrumentEnum = \case
     GenderPanerus -> "gender-panerus"
     Siter -> "siter"
 
+-- | Score level instrument allocation name.  TODO I should have a standard
+-- ky with instruments section that declares all of these.
 instrumentName :: Instrument -> Text
 instrumentName = \case
     Gambang -> "gam"

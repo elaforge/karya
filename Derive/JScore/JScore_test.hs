@@ -286,7 +286,8 @@ test_final_duration :: Test
 test_final_duration = do
     -- A gatra's final notes get their duration from the following gatra.
     let score =
-            "%irama = tanggung\n%laras = pelog-lima\n\
+            "%irama = tanggung\n\
+            \%laras = pelog-lima\n\
             \%instrument = gender-barung\n"
             <> Text.unlines (replicate 2
                 "3231 dualolo [ > 5555 | 5555 > 1111 | 1111 ]")
@@ -298,8 +299,8 @@ test_final_duration = do
             Ui.setBlockTitle top ("scale=pelog-lima | " <> title)
             pure top
         (top, state) = UiTest.run Ui.empty create
-        result = DeriveTest.deriveBlockSetup (DeriveTest.withPatch id "gb")
-            state top
+        result = DeriveTest.deriveBlockSetup
+            (DeriveTest.withPatches ["gb", "balungan"]) state top
         extract e = (Score.eventStart e, Score.eventDuration e,
             DeriveTest.eEnviron EnvKey.hand e)
         -- The balungan track also has notes, but without a hand.

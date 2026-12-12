@@ -432,17 +432,24 @@ withSynthsIm allocs synths =
     where db = synthsToDb synths
 
 withSynthsSimple :: SimpleAllocations -> [MidiInst.Synth] -> Setup
-withSynthsSimple allocs synths =
-    withInstrumentDb (simpleAllocs allocs) db
+withSynthsSimple allocs synths = withInstrumentDb (simpleAllocs allocs) db
     where db = synthsToDb synths
 
 -- | Add a single instrument with a MIDI patch.
 withPatch :: (MidiInst.Patch -> MidiInst.Patch) -> Text -> Setup
 withPatch configurePatch name =
-    withSynthsSimple [(name, name <> "/")] [synth]
-    where
-    synth = UiTest.makeSynth name [patch]
-    patch = configurePatch $ MidiInst.makePatch $ UiTest.makePatch ""
+    withSynthsSimple [(name, name <> "/")] [patchSynth configurePatch name]
+
+-- | Add instruments, each with a default MIDI patch.  Since 'withInstrumentDb'
+-- replaces the db, they have to be added at once, not by composing
+-- 'withPatch'.
+withPatches :: [Text] -> Setup
+withPatches names = withSynthsSimple
+    [(name, name <> "/") | name <- names] (map (patchSynth id) names)
+
+patchSynth :: (MidiInst.Patch -> MidiInst.Patch) -> Text -> MidiInst.Synth
+patchSynth configurePatch name = UiTest.makeSynth name
+    [configurePatch $ MidiInst.makePatch $ UiTest.makePatch ""]
 
 withInstrumentDb :: UiConfig.Allocations -> Cmd.InstrumentDb -> Setup
 withInstrumentDb allocs db = withAllocations allocs <> withDb

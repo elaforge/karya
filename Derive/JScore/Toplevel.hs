@@ -28,6 +28,18 @@ import           Types
 
 type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
+-- | Like T.Instrument, except they don't have separate parts, and are entirely
+-- generated here.
+data Part = Balungan | Gong | Kenong
+
+-- | Like 'T.instrumentName', should correspond to standard instrument
+-- allocation.
+partName :: Part -> Text
+partName = \case
+    Balungan -> "balungan"
+    Gong -> "gong"
+    Kenong -> "kenong"
+
 -- | The balungan has been checked against the instruments by
 -- 'Check.forIntegrate', so it can be trusted to line up with them.
 generate :: [(Maybe T.Section, [T.Gatra T.Pitch])]
@@ -88,7 +100,7 @@ balunganTrack :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
     -> (Convert.Track, [Convert.Track])
 balunganTrack gatras =
     ( Convert.Track
-        { trackTitle = ">"
+        { trackTitle = ">" <> partName Balungan
         , trackEvents = map note (Lists.zipNext notes)
         }
     , (:[]) $ Convert.Track
@@ -119,7 +131,7 @@ gongTrack :: [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
     -> (Convert.Track, [Convert.Track])
 gongTrack gatras =
     ( Convert.Track
-        { trackTitle = ">gong"
+        { trackTitle = ">" <> partName Gong
         , trackEvents =
             [ Event.event (trackTime t) 0 "O"
             | (t, T.BNote _ (Just T.Gong)) <- annotatedNotes gatras
@@ -135,7 +147,7 @@ kenongTrack :: T.Time -> [(T.Time, (Maybe T.Section, T.Gatra T.Pitch))]
     -> (Convert.Track, [Convert.Track])
 kenongTrack end gatras =
     ( Convert.Track
-        { trackTitle = ">kenong"
+        { trackTitle = ">" <> partName Kenong
         , trackEvents =
             [ Event.event (trackTime t) (trackTime (next - t)) ""
             | ((t, _), next) <- zip notes (drop 1 (map fst notes) ++ [end])
