@@ -239,57 +239,56 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.MridangamKendang",55,"sinom_pengecet_lanang") $ Single Solkattu.Score.MridangamKendang.sinom_pengecet_lanang
     , setLocation ("Solkattu.Score.MridangamMohra",14,"rohan_mohra1") $ Single Solkattu.Score.MridangamMohra.rohan_mohra1
     , setLocation ("Solkattu.Score.MridangamMohra",26,"karaikuda_mohra") $ Single Solkattu.Score.MridangamMohra.karaikuda_mohra
-    , setLocation ("Solkattu.Score.MridangamRohan",21,"kanda_tani") $ Solkattu.Score.MridangamRohan.kanda_tani
-    , setLocation ("Solkattu.Score.MridangamRohan",36,"kanda1") $ Single Solkattu.Score.MridangamRohan.kanda1
-    , setLocation ("Solkattu.Score.MridangamRohan",66,"kanda2") $ Single Solkattu.Score.MridangamRohan.kanda2
-    , setLocation ("Solkattu.Score.MridangamRohan",86,"kanda3") $ Single Solkattu.Score.MridangamRohan.kanda3
-    , setLocation ("Solkattu.Score.MridangamRohan",97,"kanda3_tisram") $ Single Solkattu.Score.MridangamRohan.kanda3_tisram
-    , setLocation ("Solkattu.Score.MridangamRohan",109,"kanda_korvai3") $ Single Solkattu.Score.MridangamRohan.kanda_korvai3
-    , setLocation ("Solkattu.Score.MridangamRohan",120,"kanda4_farans") $ Single Solkattu.Score.MridangamRohan.kanda4_farans
-    , setLocation ("Solkattu.Score.MridangamRohan",135,"kanda5_mohra") $ Single Solkattu.Score.MridangamRohan.kanda5_mohra
-    , setLocation ("Solkattu.Score.MridangamRohan",146,"kanda5_mohra_raw") $ Single Solkattu.Score.MridangamRohan.kanda5_mohra_raw
-    , setLocation ("Solkattu.Score.MridangamRohan",158,"kanda_korvai4") $ Single Solkattu.Score.MridangamRohan.kanda_korvai4
-    , setLocation ("Solkattu.Score.MridangamRohan",175,"misra_tani") $ Solkattu.Score.MridangamRohan.misra_tani
-    , setLocation ("Solkattu.Score.MridangamRohan",186,"misra1") $ Single Solkattu.Score.MridangamRohan.misra1
-    , setLocation ("Solkattu.Score.MridangamRohan",208,"misra_korvai1") $ Single Solkattu.Score.MridangamRohan.misra_korvai1
-    , setLocation ("Solkattu.Score.MridangamRohan",221,"misra2_tisram") $ Single Solkattu.Score.MridangamRohan.misra2_tisram
-    , setLocation ("Solkattu.Score.MridangamRohan",248,"misra_korvai3") $ Single Solkattu.Score.MridangamRohan.misra_korvai3
-    , setLocation ("Solkattu.Score.MridangamRohan",259,"misra_farans") $ Single Solkattu.Score.MridangamRohan.misra_farans
-    , setLocation ("Solkattu.Score.MridangamRohan",279,"misra_mohra") $ Single Solkattu.Score.MridangamRohan.misra_mohra
-    , setLocation ("Solkattu.Score.MridangamRohan",291,"misra_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.misra_mohra_korvai
-    , setLocation ("Solkattu.Score.MridangamRohan",303,"rupaka_tani") $ Solkattu.Score.MridangamRohan.rupaka_tani
-    , setLocation ("Solkattu.Score.MridangamRohan",314,"rupaka1") $ Single Solkattu.Score.MridangamRohan.rupaka1
-    , setLocation ("Solkattu.Score.MridangamRohan",330,"rupaka_korvai1") $ Single Solkattu.Score.MridangamRohan.rupaka_korvai1
-    , setLocation ("Solkattu.Score.MridangamRohan",342,"rupaka2") $ Single Solkattu.Score.MridangamRohan.rupaka2
-    , setLocation ("Solkattu.Score.MridangamRohan",368,"rupaka_korvai3") $ Single Solkattu.Score.MridangamRohan.rupaka_korvai3
-    , setLocation ("Solkattu.Score.MridangamRohan",373,"rupaka_farans") $ Single Solkattu.Score.MridangamRohan.rupaka_farans
-    , setLocation ("Solkattu.Score.MridangamRohan",385,"rupaka_mohra") $ Single Solkattu.Score.MridangamRohan.rupaka_mohra
-    , setLocation ("Solkattu.Score.MridangamRohan",390,"rupaka_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.rupaka_mohra_korvai
-    , setLocation ("Solkattu.Score.MridangamRohan",402,"featuringFives") $ Solkattu.Score.MridangamRohan.featuringFives
-    , setLocation ("Solkattu.Score.MridangamRohan",412,"featuringFives_start") $ Single Solkattu.Score.MridangamRohan.featuringFives_start
-    , setLocation ("Solkattu.Score.MridangamRohan",448,"featuringFives_kanda") $ Single Solkattu.Score.MridangamRohan.featuringFives_kanda
-    , setLocation ("Solkattu.Score.MridangamRohan",461,"featuringFives_farans") $ Single Solkattu.Score.MridangamRohan.featuringFives_farans
-    , setLocation ("Solkattu.Score.MridangamRohan",487,"featuringFives_mohra") $ Single Solkattu.Score.MridangamRohan.featuringFives_mohra
-    , setLocation ("Solkattu.Score.MridangamRohan",498,"featuringFives_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.featuringFives_mohra_korvai
-    , setLocation ("Solkattu.Score.MridangamRohan",506,"featuringFives_end") $ Single Solkattu.Score.MridangamRohan.featuringFives_end
-    , setLocation ("Solkattu.Score.MridangamRohan",521,"adi_6_eddupu") $ Single Solkattu.Score.MridangamRohan.adi_6_eddupu
-    , setLocation ("Solkattu.Score.MridangamRohan",532,"adi_korvais") $ Single Solkattu.Score.MridangamRohan.adi_korvais
-    , setLocation ("Solkattu.Score.MridangamRohan",574,"adi_trikalam") $ Single Solkattu.Score.MridangamRohan.adi_trikalam
-    , setLocation ("Solkattu.Score.MridangamRohan",587,"adi_tirmanams") $ Single Solkattu.Score.MridangamRohan.adi_tirmanams
-    , setLocation ("Solkattu.Score.MridangamRohan",599,"rupaka_tirmanams") $ Single Solkattu.Score.MridangamRohan.rupaka_tirmanams
-    , setLocation ("Solkattu.Score.MridangamRohan",608,"adi_mohra1") $ Single Solkattu.Score.MridangamRohan.adi_mohra1
-    , setLocation ("Solkattu.Score.MridangamRohan",622,"adi_mohra2") $ Single Solkattu.Score.MridangamRohan.adi_mohra2
-    , setLocation ("Solkattu.Score.MridangamRohan",635,"adi_mohra3a") $ Single Solkattu.Score.MridangamRohan.adi_mohra3a
-    , setLocation ("Solkattu.Score.MridangamRohan",653,"adi_mohra3b") $ Single Solkattu.Score.MridangamRohan.adi_mohra3b
-    , setLocation ("Solkattu.Score.MridangamRohan",669,"adi_mohra3c") $ Single Solkattu.Score.MridangamRohan.adi_mohra3c
-    , setLocation ("Solkattu.Score.MridangamRohan",686,"adi_tisra") $ Single Solkattu.Score.MridangamRohan.adi_tisra
-    , setLocation ("Solkattu.Score.MridangamRohan",716,"tisra_sequence") $ Single Solkattu.Score.MridangamRohan.tisra_sequence
-    , setLocation ("Solkattu.Score.MridangamRohan",727,"adi_kanda") $ Single Solkattu.Score.MridangamRohan.adi_kanda
-    , setLocation ("Solkattu.Score.MridangamRohan",739,"adi_misra") $ Single Solkattu.Score.MridangamRohan.adi_misra
-    , setLocation ("Solkattu.Score.MridangamRohan",747,"kanda_chapu") $ Single Solkattu.Score.MridangamRohan.kanda_chapu
-    , setLocation ("Solkattu.Score.MridangamRohan",754,"misra_3_eddupu") $ Single Solkattu.Score.MridangamRohan.misra_3_eddupu
-    , setLocation ("Solkattu.Score.MridangamRohan",763,"misra_tirmanams") $ Single Solkattu.Score.MridangamRohan.misra_tirmanams
-    , setLocation ("Solkattu.Score.MridangamRohan",768,"tisra_sarva") $ Single Solkattu.Score.MridangamRohan.tisra_sarva
+    , setLocation ("Solkattu.Score.MridangamRohan",20,"kanda_tani") $ Solkattu.Score.MridangamRohan.kanda_tani
+    , setLocation ("Solkattu.Score.MridangamRohan",35,"kanda1") $ Single Solkattu.Score.MridangamRohan.kanda1
+    , setLocation ("Solkattu.Score.MridangamRohan",65,"kanda2") $ Single Solkattu.Score.MridangamRohan.kanda2
+    , setLocation ("Solkattu.Score.MridangamRohan",85,"kanda3") $ Single Solkattu.Score.MridangamRohan.kanda3
+    , setLocation ("Solkattu.Score.MridangamRohan",96,"kanda3_tisram") $ Single Solkattu.Score.MridangamRohan.kanda3_tisram
+    , setLocation ("Solkattu.Score.MridangamRohan",108,"kanda_korvai3") $ Single Solkattu.Score.MridangamRohan.kanda_korvai3
+    , setLocation ("Solkattu.Score.MridangamRohan",119,"kanda4_farans") $ Single Solkattu.Score.MridangamRohan.kanda4_farans
+    , setLocation ("Solkattu.Score.MridangamRohan",134,"kanda5_mohra") $ Single Solkattu.Score.MridangamRohan.kanda5_mohra
+    , setLocation ("Solkattu.Score.MridangamRohan",145,"kanda5_mohra_raw") $ Single Solkattu.Score.MridangamRohan.kanda5_mohra_raw
+    , setLocation ("Solkattu.Score.MridangamRohan",157,"kanda_korvai4") $ Single Solkattu.Score.MridangamRohan.kanda_korvai4
+    , setLocation ("Solkattu.Score.MridangamRohan",174,"misra_tani") $ Solkattu.Score.MridangamRohan.misra_tani
+    , setLocation ("Solkattu.Score.MridangamRohan",185,"misra1") $ Single Solkattu.Score.MridangamRohan.misra1
+    , setLocation ("Solkattu.Score.MridangamRohan",207,"misra_korvai1") $ Single Solkattu.Score.MridangamRohan.misra_korvai1
+    , setLocation ("Solkattu.Score.MridangamRohan",220,"misra2_tisram") $ Single Solkattu.Score.MridangamRohan.misra2_tisram
+    , setLocation ("Solkattu.Score.MridangamRohan",247,"misra_korvai3") $ Single Solkattu.Score.MridangamRohan.misra_korvai3
+    , setLocation ("Solkattu.Score.MridangamRohan",258,"misra_farans") $ Single Solkattu.Score.MridangamRohan.misra_farans
+    , setLocation ("Solkattu.Score.MridangamRohan",278,"misra_mohra") $ Single Solkattu.Score.MridangamRohan.misra_mohra
+    , setLocation ("Solkattu.Score.MridangamRohan",290,"misra_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.misra_mohra_korvai
+    , setLocation ("Solkattu.Score.MridangamRohan",302,"rupaka_tani") $ Solkattu.Score.MridangamRohan.rupaka_tani
+    , setLocation ("Solkattu.Score.MridangamRohan",313,"rupaka1") $ Single Solkattu.Score.MridangamRohan.rupaka1
+    , setLocation ("Solkattu.Score.MridangamRohan",329,"rupaka_korvai1") $ Single Solkattu.Score.MridangamRohan.rupaka_korvai1
+    , setLocation ("Solkattu.Score.MridangamRohan",341,"rupaka2") $ Single Solkattu.Score.MridangamRohan.rupaka2
+    , setLocation ("Solkattu.Score.MridangamRohan",367,"rupaka_korvai3") $ Single Solkattu.Score.MridangamRohan.rupaka_korvai3
+    , setLocation ("Solkattu.Score.MridangamRohan",372,"rupaka_farans") $ Single Solkattu.Score.MridangamRohan.rupaka_farans
+    , setLocation ("Solkattu.Score.MridangamRohan",384,"rupaka_mohra") $ Single Solkattu.Score.MridangamRohan.rupaka_mohra
+    , setLocation ("Solkattu.Score.MridangamRohan",389,"rupaka_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.rupaka_mohra_korvai
+    , setLocation ("Solkattu.Score.MridangamRohan",401,"featuringFives") $ Solkattu.Score.MridangamRohan.featuringFives
+    , setLocation ("Solkattu.Score.MridangamRohan",411,"featuringFives_start") $ Single Solkattu.Score.MridangamRohan.featuringFives_start
+    , setLocation ("Solkattu.Score.MridangamRohan",447,"featuringFives_kanda") $ Single Solkattu.Score.MridangamRohan.featuringFives_kanda
+    , setLocation ("Solkattu.Score.MridangamRohan",460,"featuringFives_farans") $ Single Solkattu.Score.MridangamRohan.featuringFives_farans
+    , setLocation ("Solkattu.Score.MridangamRohan",486,"featuringFives_mohra") $ Single Solkattu.Score.MridangamRohan.featuringFives_mohra
+    , setLocation ("Solkattu.Score.MridangamRohan",497,"featuringFives_mohra_korvai") $ Single Solkattu.Score.MridangamRohan.featuringFives_mohra_korvai
+    , setLocation ("Solkattu.Score.MridangamRohan",505,"featuringFives_end") $ Single Solkattu.Score.MridangamRohan.featuringFives_end
+    , setLocation ("Solkattu.Score.MridangamRohan",520,"adi_6_eddupu") $ Single Solkattu.Score.MridangamRohan.adi_6_eddupu
+    , setLocation ("Solkattu.Score.MridangamRohan",531,"adi_korvais") $ Single Solkattu.Score.MridangamRohan.adi_korvais
+    , setLocation ("Solkattu.Score.MridangamRohan",573,"adi_trikalam") $ Single Solkattu.Score.MridangamRohan.adi_trikalam
+    , setLocation ("Solkattu.Score.MridangamRohan",586,"adi_tirmanams") $ Single Solkattu.Score.MridangamRohan.adi_tirmanams
+    , setLocation ("Solkattu.Score.MridangamRohan",598,"rupaka_tirmanams") $ Single Solkattu.Score.MridangamRohan.rupaka_tirmanams
+    , setLocation ("Solkattu.Score.MridangamRohan",607,"adi_mohra1") $ Single Solkattu.Score.MridangamRohan.adi_mohra1
+    , setLocation ("Solkattu.Score.MridangamRohan",618,"adi_mohra2") $ Single Solkattu.Score.MridangamRohan.adi_mohra2
+    , setLocation ("Solkattu.Score.MridangamRohan",628,"adi_mohra3a") $ Single Solkattu.Score.MridangamRohan.adi_mohra3a
+    , setLocation ("Solkattu.Score.MridangamRohan",634,"adi_mohra3b") $ Single Solkattu.Score.MridangamRohan.adi_mohra3b
+    , setLocation ("Solkattu.Score.MridangamRohan",649,"adi_tisra") $ Single Solkattu.Score.MridangamRohan.adi_tisra
+    , setLocation ("Solkattu.Score.MridangamRohan",679,"tisra_sequence") $ Single Solkattu.Score.MridangamRohan.tisra_sequence
+    , setLocation ("Solkattu.Score.MridangamRohan",690,"adi_kanda") $ Single Solkattu.Score.MridangamRohan.adi_kanda
+    , setLocation ("Solkattu.Score.MridangamRohan",702,"adi_misra") $ Single Solkattu.Score.MridangamRohan.adi_misra
+    , setLocation ("Solkattu.Score.MridangamRohan",710,"kanda_chapu") $ Single Solkattu.Score.MridangamRohan.kanda_chapu
+    , setLocation ("Solkattu.Score.MridangamRohan",717,"misra_3_eddupu") $ Single Solkattu.Score.MridangamRohan.misra_3_eddupu
+    , setLocation ("Solkattu.Score.MridangamRohan",726,"misra_tirmanams") $ Single Solkattu.Score.MridangamRohan.misra_tirmanams
+    , setLocation ("Solkattu.Score.MridangamRohan",731,"tisra_sarva") $ Single Solkattu.Score.MridangamRohan.tisra_sarva
     , setLocation ("Solkattu.Score.MridangamSarva",15,"e_kita") $ Single Solkattu.Score.MridangamSarva.e_kita
     , setLocation ("Solkattu.Score.MridangamSarva",28,"kizh1") $ Single Solkattu.Score.MridangamSarva.kizh1
     , setLocation ("Solkattu.Score.MridangamSarva",33,"kizh2") $ Single Solkattu.Score.MridangamSarva.kizh2
