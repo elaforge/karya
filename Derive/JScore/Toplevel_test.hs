@@ -52,8 +52,7 @@ test_generate = do
         , mkBlock ("....", "buko", [(3, 2), (5, 1)])
         , mkBlock ("3231", "", [(5, 1)])
         ])
-        -- [ (">balungan", mkEvents 5 "12123231")
-        [ (">balungan", mkEvents 9 "3231")
+        [ (">balungan", mkEvents 5 "12123231")
         , (">gb", [(4, 4, "gb-l-buko"), (8, 4, "gb-l-dll-kp-1")])
         , (">gp", [(0, 8, "gp-l-buko"), (8, 4, "gp-l-seleh-1")])
         ]

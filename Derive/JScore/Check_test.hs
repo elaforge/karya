@@ -109,13 +109,15 @@ test_balungan = do
         [(Nothing, "5321")]
     -- The explicit balungan is the reference.
     let balungan = "balungan [ >buko ...1 >ompak 1235 >ngelik 5321 ]"
-    rightEqual (f [balungan])
-        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
-    rightEqual (f [balungan, barung, ompak, make "1235"])
-        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
+    let bukoOmpakNgelik =
+            [ (Just "buko", "...1")
+            , (Just "ompak", "1235")
+            , (Just "ngelik", "5321")
+            ]
+    rightEqual (f [balungan]) bukoOmpakNgelik
+    rightEqual (f [balungan, barung, ompak, make "1235"]) bukoOmpakNgelik
     -- Only the first one counts, see 'Check.checkBalungan'.
-    rightEqual (f [balungan, "balungan [ >ompak 5555 ]"])
-        [(Just "ompak", "1235"), (Just "ngelik", "5321")]
+    rightEqual (f [balungan, "balungan [ >ompak 5555 ]"]) bukoOmpakNgelik
     leftLike
         (f [balungan, barung, ompak, make "1235", ngelik, make "5323"])
         "inconsistent gatra in ngelik"

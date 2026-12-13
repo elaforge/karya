@@ -398,7 +398,7 @@ extractBalunganM balungan metaBlocks =
 extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> Either ErrorPos Sections
 extractBalungan balungan metaBlocks = do
-    balungan <- pure $ filter (not . maybe False (== bukoName) . fst) balungan
+    (buko, balungan) <- pure $ span ((== Just bukoName) . fst) balungan
     let parts = filter (not . null) (map partSections byInst)
     balungan <- pure $ if
         | not (null balungan) -> balungan
@@ -413,7 +413,7 @@ extractBalungan balungan metaBlocks = do
     let longest = fromMaybe [] $
             Lists.maximumOn (length . concatMap (concat . snd)) parts
     mapM_ (compareParts longest) parts
-    Right $ expandedBalungan balungan longest
+    Right $ buko ++ expandedBalungan balungan longest
     where
     byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
     -- Each section, with a group of gatras for each irama.

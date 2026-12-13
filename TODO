@@ -7868,7 +7868,7 @@ tscore:
       * split these into a separate module
       * jscore format should show balungan
       * jscore --instrument=balungan to just print it
-      - support >buko as a section
+      * support >buko as a section
         . Already do?  How does it work?  Does it get integrated?
         . I think just ignored in toplevel generation.
       * retain gatra positions for the mismatch error, instead of pointing to

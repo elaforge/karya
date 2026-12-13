@@ -53,19 +53,22 @@ generate balungan sectionBlocks =
         , kenongTrack end balunganGatras
         ] ++
         [ (instTrack inst (addTimes blockDuration padding blocks), [])
-        | ((inst, blocks), padding) <- zip byInst bukoPadding
+        | ((inst, blocks), padding) <- zip byInst (map (maxBukoDur -) bukoDurs)
         ]
     , end
     )
     where
     isEmpty = null . Convert.trackEvents . fst
-    balunganGatras = addTimes gatraDuration maxBukoDur $ concatMap snd balungan
+    balunganGatras = addTimes gatraDuration (maxBukoDur - balunganBukoDur) $
+        concatMap snd balungan
     end = maybe 0 (\(t, g) -> t + gatraDuration g) (Lists.last balunganGatras)
     -- Bukos can be different durations, so figure out how much to add to the
-    -- beginning to line up the tracks.
-    bukoPadding = map (maxBukoDur -) bukoDurs
+    -- beginning of each track to line it up.
     bukoDurs = map (Num.sum . map blockDuration . takeWhile isBuko . snd) byInst
-    maxBukoDur = maximum $ 0 : bukoDurs
+    balunganBukoDur = Num.sum $ map gatraDuration balunganBuko
+    balunganBuko = concatMap snd $
+        takeWhile ((== Just Check.bukoName) . fst) balungan
+    maxBukoDur = maximum $ balunganBukoDur : bukoDurs
     byInst = map (second (map snd . Check.playOrder balungan)) $
         Lists.keyedGroupSort (Check.mInstrument . fst) sectionBlocks
     instTrack inst startBlocks = Convert.Track
