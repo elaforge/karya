@@ -36,7 +36,7 @@ scoreMeta inst =
 test_resolveEmpty :: Test
 test_resolveEmpty = do
     let f = fmap (extract . fst) . convertSource
-            . (scoreMeta T.GenderBarung <>) . makeLines
+            . (scoreMeta T.GenderBarung <>) . makeBlocks
         extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
     leftLike (f
@@ -115,7 +115,7 @@ test_encodeNames :: Test
 test_encodeNames = do
     let f = fmap (extract . fst) . convertSource . (scoreMeta T.GenderBarung <>)
         extract = map (map eventText . snd) . drop 1
-    let make = Text.unlines . map makeLine
+    let make = Text.unlines . map makeBlock
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
     rightEqual (f $ make
         [ ("3211", "tumurun", (5, 1))
@@ -157,40 +157,11 @@ test_events = do
         , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
         ]
 
-test_balunganTrack :: Test
-test_balunganTrack = do
-    let header =
-            "%laras = slendro-manyura\n\
-            \%irama = tanggung\n"
-    let f = fmap (extract . fst) . convertSource . (header <>) . Text.unlines
-        make balungan = makeLine (balungan, "", Just ("5", "1"))
-        extract = map (map eventText . snd) . take 1
-    let panerus = "%instrument = gender-panerus"
-        barung = "%instrument = gender-barung"
-        ompak = "%section = ompak"
-    -- A buko is on the track, even though it's not in the checked balungan.
-    rightEqual (f
-        [ barung, makeLine ("1235", "buko", Just ("5", "1"))
-        , make "5321"
-        , panerus, make "5321"
-        ])
-        [["31", "32", "33", "35", "35", "33", "32", "31"]]
-    -- The explicit balungan is used even where no part plays it, and each
-    -- section name goes after its first note.
-    rightEqual
-        (f [ "balungan [ >ompak 1235 >ngelik 5321 ]"
-           , barung, ompak, make "1235"
-           ])
-        [ [ "31 -- ompak", "32", "33", "35", "35 -- ngelik", "33", "32"
-          , "31"
-          ]
-        ]
-
 eventText :: (a, b, c) -> c
 eventText (_, _, c) = c
 
-makeLine :: (Text, Text, Maybe (Text, Text)) -> Text
-makeLine (balungan, name, mbPitches) = Text.unwords $
+makeBlock :: (Text, Text, Maybe (Text, Text)) -> Text
+makeBlock (balungan, name, mbPitches) = Text.unwords $
     balungan : name : case mbPitches of
         Nothing -> []
         Just (p1, p2) ->
@@ -201,8 +172,8 @@ makeLine (balungan, name, mbPitches) = Text.unwords $
             ]
     where pitches = mconcat . replicate 4
 
-makeLines :: [(Text, Text, Maybe (Text, Text))] -> Text
-makeLines = Text.unlines . map makeLine
+makeBlocks :: [(Text, Text, Maybe (Text, Text))] -> Text
+makeBlocks = Text.unlines . map makeBlock
 
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)

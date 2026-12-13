@@ -58,14 +58,14 @@ test_unwrapTracks = do
 
 test_checkLength :: Test
 test_checkLength = do
-    -- Lancar is 2 bars per gatra, but a buko can be longer.
+    -- Lancar is 1 bar per gatra, but a buko can be longer.
     let f source = runCheck $ Check.checkLength
             (mkMeta T.GenderBarung T.Lancar) T.fakePos
             (block { T.blockTracks = map T.trackTokens (parsedTracks block) })
             where block = parseBlock source
-    rightEqual (f "1235 [ > 1111 | 1111 ]") ()
+    rightEqual (f "1235 [ > 1111 ]") ()
     leftLike (f "1235 [ > 1111 | 1111 | 1111 ]")
-        "expected 2 bars for gender-barung in lancar but got [3]"
+        "expected 1 bars for gender-barung in lancar but got [3]"
     rightEqual (f "1235 buko [ > 1111 | 1111 | 1111 ]") ()
 
 test_checkRange :: Test

@@ -249,9 +249,9 @@ checkLength :: Meta -> T.Pos -> T.Block pitch [[T.Token pos note rest]]
     -> CheckM ()
 checkLength meta pos block
     | block.blockNames == [bukoName] = pure ()
-    | all (==gatra) bars = pure ()
+    | all (== expected) bars = pure ()
     | otherwise = warn pos $ Text.unwords
-        [ "expected", showt gatra, "bars for"
+        [ "expected", showt expected, "bars for"
         , T.instrumentEnum meta.mInstrument, "in", T.iramaEnum meta.mIrama
         , "but got " <> showt bars
         ]
@@ -259,7 +259,7 @@ checkLength meta pos block
     bars = map ((+1) . Lists.count isBarline) block.blockTracks
     isBarline (T.TBarline {}) = True
     isBarline _ = False
-    gatra = iramaBars meta.mIrama
+    expected = iramaBars meta.mIrama
 
 checkTracks :: T.Instrument -> Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
 checkTracks instrument bias = \case
@@ -586,7 +586,7 @@ posOf (T.Gatra p _ _ _ _) = p
 -- | How many bars are conventionally written for 1 gatra in the given irama.
 iramaBars :: T.Irama -> Int
 iramaBars = \case
-    T.Lancar -> 2
+    T.Lancar -> 1
     T.Tanggung -> 2
     T.Dadi -> 4
     T.Wiled -> 4

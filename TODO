@@ -67,6 +67,7 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  - in ky can I do `import ../thing.ky`?  Useful now that I use directories.
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
   * *** Cmd/Performance.hs:226 ThreadId 7782 perf:(bid "untitled/pesu1"):
@@ -7770,7 +7771,49 @@ tscore:
         But when searching, search without chord-seleh.
     * shouldn't need to line up buko gatras
     - normalize section names?
+      eg ompak vs umpak, buka vs buko
+    cengkok call:
+      . I should emit block calls that choose cengkok depending on irama.
+      . Then I emit blocks for each section, just at one irama, but
+        they are configured with realizations for each irama.
+      . The realizations go via db matching, must load it and then match on
+        (irama, piece, section, seleh, name, gatra, index).
+        Index is gatra index in the score to assure an exact match for
+        unnamed cengkok mati.
+      . DB must be loaded in same place that has IO, or reflect into
+        haskell, or send it over as score, I guess we can simply make blocks
+        with the naming scheme, and then the call searches by block name?
+      . Ugh on the last one, would have a zillion unused ones and linear
+        search based on name seems not great... but at least they are
+        shipped with the score.
+      . And I could include structured tags in block metadata, and put them
+        in their own namespace.
+      . Also don't have to replace them all on each score edit, just load
+        individual scores and replace by filename.
+      . Then have a irama control from 0-4.  Cengkok will change irama when
+        control crosses a threshold.  Gender panerus can even switch in the
+        middle of a block.
+      ? How to communicate balungan?
+        . Could extract from another track, but would need some kind of
+          staged eval?  E.g. the ability to look up eval results of another
+          track in the same way as prev/next events.
+        . Otherwise, put it in env as a list for the whole block?  Clunky.
     instrument specific tweaks:
+      gender-panerus:
+        - try out sustain control to modulate staccato in high irama
+        - try randomly omitting 1st and 2nd notes after beat
+        - gender-panerus has half dur notes in wiled and rangkep
+          . sounds kind of cool sometimes though
+          ? Looks like panerus is the same density in wiled as dadi?
+            Then doubles for rangkep.
+          . In book for Gambirsawit it does double for wiled, it uses
+            half-gatras in nibani, like ...6 ...5 ...3 ...2 for .6.5 .3.2
+          . But pangkur wiled is definitely wiled (laku 8) same as dadi.
+          . So maybe panerus is irregular here?  Do I need wiled8 back?
+
+      - I don't like how gender-barung duration inference is scattered in:
+        Check ..  ? ? ?
+        gender-panerus in inferDurations
       / siter right hand should start in upper octave
         . Like implicit ' on first note if there isn't already an octave hint.
         . Except not if it's above range: 5 6 7 should be lower.
@@ -7812,8 +7855,11 @@ tscore:
       . Because I only ever edited one sample :/
     balungan:
       * allow multiple iramas per section
-      - however, for an incomplete section, we'd really want to resume the
+      * however, for an incomplete section, we'd really want to resume the
         section at the same point as it changed.
+      - alternate parts for section changes
+        . E.g. the "to ngelik" section will replace the last N gatras, both
+          cengkok and balungan.
       * put gong and kenong track
       - peking
         . Depends on irama, and wiled and rangkep have some neighbor tone
@@ -7824,13 +7870,15 @@ tscore:
       * jscore --instrument=balungan to just print it
       - support >buko as a section
         . Already do?  How does it work?  Does it get integrated?
+        . I think just ignored in toplevel generation.
       * retain gatra positions for the mismatch error, instead of pointing to
         whole balungan
     - format could resolve empty blocks, annotate with a * to show inferred
     scores:
       pangkur:
+        - gender-barung rangkep?
         * enter reference balungan
-        - reconcile parts with balungan
+        * reconcile parts with balungan
           . Because I have ompak in both tanggung and dadi.
           . Change of irama could reset section.
           . Then I would have to explicitly missing-out bits I don't have.

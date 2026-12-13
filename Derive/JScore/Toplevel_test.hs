@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 module Derive.JScore.Toplevel_test where
+import qualified Data.List as List
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -9,7 +10,6 @@ import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.T as T
-
 import qualified Ui.Event as Event
 
 import           Global
@@ -19,69 +19,63 @@ import           Util.Test.Global
 
 test_generate :: Test
 test_generate = do
-    let f = fmap fst . generate . (scoreMeta T.GenderBarung <>)
-    -- Each balungan note lasts until the next, and the last has 0 duration.
-    let events es =
-            [ (t, if t == fromIntegral (Text.length es) then 0 else 1
-              , "3" <> Text.singleton e
-              )
-            | (t, e) <- zip (Lists.range_ 1 1) (Text.unpack es)
-            ]
-    rightEqual (f
-        "3231 dualolo [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n"
-        )
-        [ (">balungan", events "3231")
-        , (">gb", [(0, 4, "gb-t-dll-kp-1")])
+    let header = "%irama = lancar\n%laras = slendro-manyura\n"
+    let f = fmap fst . generate . (header <>)
+    let panerus = "%instrument = gender-panerus\n"
+        barung = "%instrument = gender-barung\n"
+    rightEqual (f $ barung <> mkBlock ("3231", "dualolo", [(5, 1)]))
+        [ (">balungan", mkEvents 1 "3231")
+        , (">gb", [(0, 4, "gb-l-dll-kp-1")])
         ]
-    rightEqual (f
-        "3231 dualolo [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \5321 dualolo\n"
-        )
-        [ (">balungan", events "32315321")
-        , (">gb", [(0, 4, "gb-t-dll-kp-1"), (4, 4, "gb-t-dll-kp-1")])
+    rightEqual (f $ barung <> mkBlocks
+        [("3231", "dualolo", [(5, 1)]), ("5321", "dualolo", [])])
+        [ (">balungan", mkEvents 1 "32315321")
+        , (">gb", [(0, 4, "gb-l-dll-kp-1"), (4, 4, "gb-l-dll-kp-1")])
         ]
     -- Different instruments.
-    rightEqual (f
-        "3231 dualolo [\n\
-        \    > 5653 | .6.56 1\n\
-        \    > .12_ | 6 2 321\n\
-        \]\n\
-        \%instrument = gender-panerus\n\
-        \3231 [\n\
-        \    > '161..616 | ..616.61\n\
-        \    >  ...35... | 35...5..\n\
-        \]\n"
-        )
-        [ (">balungan", events "3231")
-        , (">gb", [(0, 4, "gb-t-dll-gb-1")])
-        , (">gp", [(0, 4, "gp-t-seleh-1")])
+    rightEqual (f $ Text.unlines
+        [ barung, mkBlock ("3231", "dualolo", [(5, 1)])
+        , panerus, mkBlock ("3231", "", [(5, 1)])
+        ])
+        [ (">balungan", mkEvents 1 "3231")
+        , (">gb", [(0, 4, "gb-l-dll-kp-1")])
+        , (">gp", [(0, 4, "gp-l-seleh-1")])
         ]
-    -- A buko is optional, other instruments start after it.
-    rightEqual (f
-        ".... buko [\n\
-        \    > 5555 | 5555\n\
-        \    > 1111 | 1111\n\
-        \]\n\
-        \3231 dualolo [\n\
-        \    > 5653 | .6.56 1\n\
-        \    > .12_ | 6 2 321\n\
-        \]\n\
-        \%instrument = gender-panerus\n\
-        \3231 [\n\
-        \    > '161..616 | ..616.61\n\
-        \    >  ...35... | 35...5..\n\
-        \]\n"
-        )
-        [ (">balungan", [(t + 4, d, e) | (t, d, e) <- events "3231"])
-        , (">gb", [(0, 4, "gb-t-buko"), (4, 4, "gb-t-dll-gb-1")])
-        , (">gp", [(4, 4, "gp-t-seleh-1")])
+    -- multiple buko parts, can be different lengths
+    rightEqual (f $ Text.unlines
+        [ "balungan [ >buko 1212 >ompak 3231 ]"
+        , barung
+        , "%section = ompak"
+        , mkBlock ("....", "buko", [(5, 1)])
+        , mkBlock ("3231", "dualolo", [(5, 1)])
+        , panerus
+        , mkBlock ("....", "buko", [(3, 2), (5, 1)])
+        , mkBlock ("3231", "", [(5, 1)])
+        ])
+        -- [ (">balungan", mkEvents 5 "12123231")
+        [ (">balungan", mkEvents 9 "3231")
+        , (">gb", [(4, 4, "gb-l-buko"), (8, 4, "gb-l-dll-kp-1")])
+        , (">gp", [(0, 8, "gp-l-buko"), (8, 4, "gp-l-seleh-1")])
         ]
+
+mkEvents :: TrackTime -> [Char] -> [(TrackTime, TrackTime, Text)]
+mkEvents start es =
+    [(s, d, "3" <> Text.singleton e) | (s, d, e) <- zip3 starts durs es]
+    where
+    starts = Lists.range_ start 1
+    durs = replicate (length es - 1) 1 ++ [0]
+
+mkBlock :: (Text, Text, [(Int, Int)]) -> Text
+mkBlock (balungan, name, pitches) = Text.unwords $
+    balungan : name : if null pitches then [] else concat
+        [ ["[", ">"], List.intersperse "|" (map (mk . fst) pitches)
+        , [">"], List.intersperse "|" (map (mk . snd) pitches)
+        , ["]"]
+        ]
+    where mk = mconcat . replicate 4 . showt
+
+mkBlocks :: [(Text, Text, [(Int, Int)])] -> Text
+mkBlocks = Text.unlines . map mkBlock
 
 -- Make sure there is a valid Meta.
 scoreMeta :: T.Instrument -> Text

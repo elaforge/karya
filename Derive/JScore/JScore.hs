@@ -492,12 +492,12 @@ convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
 convertBlock key (meta, block) = ConvertedBlock
     { blockName = toName (T.blockNames block)
     , blockKey = key
-    , blockTracks = map (convertTrack meta) $
+    , blockTracks = map (instrumentTrack meta) $
         zip hands (reverse (T.blockTracks block))
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
         -- to the right.
-    , blockDuration = Toplevel.blockLength block
+    , blockDuration = Toplevel.blockDuration block
     }
     where
     hands
@@ -514,9 +514,9 @@ blockCompleteName block = Text.unwords $ filter (/="") $
 toName :: [T.Name] -> Text
 toName = Text.intercalate "-"
 
-convertTrack :: Check.Meta -> (Maybe Text, [Check.Event])
+instrumentTrack :: Check.Meta -> (Maybe Text, [Check.Event])
     -> (Convert.Track, [Convert.Track])
-convertTrack meta (mbHand, events) =
+instrumentTrack meta (mbHand, events) =
     ( Convert.Track
         { trackTitle = ">" <> T.instrumentName inst
             <> maybe "" (" | hand="<>)  mbHand
@@ -541,12 +541,19 @@ convertTrack meta (mbHand, events) =
 inferDurations :: T.Instrument -> T.Irama -> [Check.Event] -> [Check.Event]
 inferDurations inst irama = case inst of
     T.GenderPanerus -> map (second panerusDur)
-    _ -> map (uncurry getDur) . Lists.zipNexts
+    -- T.GenderPanerus -> untilNext
+    _ -> map (uncurry setLast0) . Lists.zipNexts
     where
     panerusDur :: T.Note T.Pitch T.Time -> T.Note T.Pitch T.Time
     panerusDur = modify (const stepDur)
-    getDur (t, note) [] = (t, modify (const 0) note)
-    getDur n _ = n
+    -- TODO wrong because I need merged hands
+    -- But I shouldn't need to guess, it should be available directly from
+    -- the parsing, because it knows how many columns.
+    untilNext events = case events of
+        (t1, _) : (t2, _) : _ -> map (second (modify (const (t2-t1)))) events
+        _ -> events
+    setLast0 (t, note) [] = (t, modify (const 0) note)
+    setLast0 n _ = n
     modify f note = note { T.noteDuration = f note.noteDuration }
     -- A gatra is 4t, see 'gatraDuration'.
     stepDur = 4 / fromIntegral
