@@ -4,11 +4,8 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 module Derive.JScore.Check (
-    -- * transform
-    Transform
-    , convertLaras
     -- * check
-    , CheckM
+    CheckM
     , Bias(..)
     , instrumentBias
     , iramaLaku
@@ -24,8 +21,6 @@ module Derive.JScore.Check (
     -- * Meta
     , Meta(..)
     , collectMetas
-    , filterInstruments
-    , dropBalungan
     , makeMeta
     -- * format
     , Block
@@ -46,38 +41,10 @@ import qualified Data.Text as Text
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Derive.JScore.T as T
+import qualified Derive.JScore.Transform as Transform
 
 import           Global
 
-
--- * transform
-
-type Transform = T.Pitch -> T.Pitch
-
-convertLaras :: T.Laras -> T.Laras -> Maybe Transform
-convertLaras a b = case (a, b) of
-    _ | a == b -> Just id
-    (T.PelogLima, T.PelogBarang) -> Just oneToSeven
-    (T.PelogBarang, T.PelogLima) -> Just sevenToOne
-    (T.SlendroManyura, T.PelogBarang) -> Just oneToSeven
-    (T.PelogBarang, T.SlendroManyura) -> Just sevenToOne
-
-    -- slendro-manyura -> pelog-barang -> pelog-lima
-    (T.SlendroManyura, T.PelogLima) -> Just id
-    (T.PelogLima, T.SlendroManyura) -> Just id
-
-    -- TODO pelog-nem to lima by transposing down one, not sure.
-    -- can I go lima to nem by going back up one?
-    (T.PelogNem, T.PelogLima) -> Just $ T.addPc T.PelogLima (-1)
-    -- TODO maybe?
-    (T.SlendroManyura, T.SlendroSanga) -> Just $ T.addPc T.SlendroSanga (-1)
-    (T.SlendroSanga, T.PelogNem) -> Just id -- TODO maybe?
-    _ -> Nothing
-    where
-    oneToSeven p@(T.Pitch _ T.P1) = T.addPcAbs (-1) p
-    oneToSeven p = p
-    sevenToOne p@(T.Pitch _ T.P7) = T.addPcAbs 1 p
-    sevenToOne p = p
 
 -- * check
 
@@ -201,14 +168,15 @@ checkConversions (Just to) (T.Score tops) = sequence_
     [ warn pos $ "no conversion from " <> T.larasEnum from <> " to "
         <> T.larasEnum to
     | (pos, T.ToplevelMeta (T.Laras from)) <- tops
-    , Maybe.isNothing (convertLaras from to)
+    , Maybe.isNothing (Transform.convertLaras from to)
     ]
 
 -- | Convert to the given laras, if possible, otherwise leave it alone, and
 -- 'checkConversions' will have warned.  Return the resulting laras.
-convertFrom :: Maybe T.Laras -> T.Laras -> (T.Laras, Transform)
+convertFrom :: Maybe T.Laras -> T.Laras -> (T.Laras, T.Pitch -> T.Pitch)
 convertFrom Nothing from = (from, id)
-convertFrom (Just to) from = maybe (from, id) (to,) (convertLaras from to)
+convertFrom (Just to) from =
+    maybe (from, id) (to,) (Transform.convertLaras from to)
 
 convertBlock :: Maybe T.Laras -> Meta -> Block -> (Meta, Block)
 convertBlock toLaras meta block =
@@ -642,25 +610,6 @@ collectMetas (T.Score tops) = go [] tops
         (_, T.ToplevelBalungan {}) : toplevels -> go metas toplevels
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
-
--- | Keep only the blocks of the given instruments.  Metas and the balungan are
--- kept, since they apply to the remaining blocks.
-filterInstruments :: [T.Instrument] -> T.Score a -> T.Score a
-filterInstruments insts (T.Score tops) = T.Score $ go Nothing tops
-    where
-    go current = \case
-        [] -> []
-        top@(_, T.ToplevelMeta (T.Instrument inst)) : tops ->
-            top : go (Just inst) tops
-        (_, T.BlockDefinition {}) : tops
-            | maybe True (`notElem` insts) current -> go current tops
-        top : tops -> top : go current tops
-
-dropBalungan :: T.Score a -> T.Score a
-dropBalungan (T.Score tops) = T.Score $ filter (not . isBalungan . snd) tops
-    where
-    isBalungan (T.ToplevelBalungan {}) = True
-    isBalungan _ = False
 
 makeMeta :: [T.Meta] -> Either Text Meta
 makeMeta metas = do

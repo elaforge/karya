@@ -170,7 +170,7 @@ formatTitleBlock state block =
     inst = Lists.head [i | T.Instrument i <- metas]
     metas = stateMetas state
 
-transformBlock :: Check.Transform -> Block [[Token pos dur rest]]
+transformBlock :: (T.Pitch -> T.Pitch) -> Block [[Token pos dur rest]]
     -> Block [[Token pos dur rest]]
 transformBlock trans block = block
     { T.blockGatra = trans <$> block.blockGatra

@@ -23,6 +23,7 @@ import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Format as Format
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+import qualified Derive.JScore.Transform as Transform
 
 import           Global
 
@@ -192,7 +193,7 @@ convertLaras laras entry = do
     if laras == Check.mLaras meta
         then pure entry
         else do
-            trans <- Check.convertLaras (Check.mLaras meta) laras
+            trans <- Transform.convertLaras (Check.mLaras meta) laras
             pure $ updateTags $ entry
                 { eBlock = Format.transformBlock trans (eBlock entry)
                 , eMeta = Just $ meta { Check.mLaras = laras }
