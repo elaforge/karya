@@ -193,11 +193,11 @@ instance Pretty Irama where pretty = showt
 
 iramaEnum :: Irama -> Text
 iramaEnum = \case
-    Lancar -> "lancar"
-    Tanggung -> "tanggung"
-    Dadi -> "dadi"
-    Wiled -> "wiled"
-    Rangkep -> "rangkep"
+    Lancar -> "lancar"      -- 0
+    Tanggung -> "tanggung"  -- 1
+    Dadi -> "dadi"          -- 2
+    Wiled -> "wiled"        -- 3
+    Rangkep -> "rangkep"    -- 4
 
 data Instrument = Gambang | GenderBarung | GenderPanerus | Siter
     deriving (Eq, Ord, Show, Bounded, Enum)

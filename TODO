@@ -7772,6 +7772,7 @@ tscore:
     * shouldn't need to line up buko gatras
     - normalize section names?
       eg ompak vs umpak, buka vs buko
+    - allow errors for integrate for jscore play
     cengkok call:
       . I should emit block calls that choose cengkok depending on irama.
       . Then I emit blocks for each section, just at one irama, but
@@ -7798,6 +7799,8 @@ tscore:
           staged eval?  E.g. the ability to look up eval results of another
           track in the same way as prev/next events.
         . Otherwise, put it in env as a list for the whole block?  Clunky.
+      . For this I should emit section blocks, so I can repeat them.
+      . But then also have to solve the to-ngelik transitions?
     instrument specific tweaks:
       gender-panerus:
         - try out sustain control to modulate staccato in high irama
@@ -7810,7 +7813,6 @@ tscore:
             half-gatras in nibani, like ...6 ...5 ...3 ...2 for .6.5 .3.2
           . But pangkur wiled is definitely wiled (laku 8) same as dadi.
           . So maybe panerus is irregular here?  Do I need wiled8 back?
-
       - I don't like how gender-barung duration inference is scattered in:
         Check ..  ? ? ?
         gender-panerus in inferDurations
@@ -7876,12 +7878,21 @@ tscore:
     - format could resolve empty blocks, annotate with a * to show inferred
     scores:
       pangkur:
-        - gender-barung rangkep?
+        * gender-barung rangkep
         * enter reference balungan
         * reconcile parts with balungan
           . Because I have ompak in both tanggung and dadi.
           . Change of irama could reset section.
           . Then I would have to explicitly missing-out bits I don't have.
+        - do I have gender-panerus rangkep for wiled?
+        - probably goes back to wiled:
+          . buko
+          . ompak tanggung, ompak dadi
+          . wiled wiled, ngelik wiled
+          . wiled rangkep, ngelik rangkep
+          . But probably also doesn't always transition at gong, e.g.
+            buko, ompak 1, ompak 1->2, ompak 2, ompak 2->3,
+            wiled 3, ngelik 3, wiled 3->4, ngelik 4, wiled 4->3
       pangkur-ngrenas:
         - missing parts
         - missing siter

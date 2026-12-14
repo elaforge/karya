@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Standalone driver for jscore.
 module Derive.JScore.JScoreMain (main) where
 import qualified Data.Either as Either
@@ -46,34 +47,25 @@ import           Global
 import           Types
 
 
+type Error = Text
+
 main :: IO ()
 main = do
     Encoding.setLocaleEncoding Encoding.utf8
     (flags, args, errors) <- GetOpt.getOpt GetOpt.Permute options <$>
         Environment.getArgs
     unless (null errors) $ usage errors
-    toLaras <- traverse parseLaras $ Lists.last [t | Transform t <- flags]
-    filterInst <- case [i | Instrument i <- flags] of
-        [] -> pure Nothing
-        insts -> Just . bimap concat concat . unzip <$>
-            mapM (parseInstrument . txt) insts
-    withSection <- maybe (pure id)
-        (fmap (uncurry Transform.dropUntilSection) . parseSection . txt)
-        (Lists.last [s | Section s <- flags])
+    config <- either die pure $ parseConfig flags
     ok <- case args of
         [] -> usage []
-        "check" : scores -> and <$> mapM (checkScore withSection) scores
-        "format" : scores ->
-            and <$> mapM (formatScore withSection filterInst toLaras) scores
-        "dump" : scores -> and <$> mapM
-            (dumpScore withSection filterInst toLaras (Pretty `elem` flags))
-            scores
-        "db" : scores -> searchDb scores
+        "check" : scores -> and <$> mapM (checkScore config) scores
+        "format" : scores -> and <$> mapM (formatScore config) scores
+        "dump" : scores -> and <$>
+            mapM (dumpScore config (Pretty `elem` flags)) scores
+        "db" : scores -> searchDb config scores
         ["play", score] -> playScore
             (fromMaybe 1 (Lists.last [t | Tempo t <- flags]))
-            withSection
-            filterInst
-            toLaras
+            config
             (Lists.last [d | Device d <- flags])
             score
         "play" : _ -> usage ["play takes one score"]
@@ -107,7 +99,7 @@ options =
         \ dadi"
     , GetOpt.Option [] ["tempo"] (GetOpt.ReqArg (Tempo . read) "n")
         "set tempo"
-    , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
+    , GetOpt.Option [] ["laras"] (GetOpt.ReqArg Transform "laras")
         "convert all parts to this laras"
     , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
         "pretty print output"
@@ -116,22 +108,56 @@ options =
 die :: Text -> IO a
 die = Exit.die . untxt
 
-parseLaras :: String -> IO T.Laras
-parseLaras arg = maybe (die err) pure $
+-- * Config
+
+data Config = Config
+    { configSection :: Maybe T.Section
+    , configIrama :: Maybe T.Irama
+    , configInstrument :: Instruments
+    , configLaras :: Maybe T.Laras
+    } deriving (Show, Eq)
+
+type Instruments = ([T.Instrument], [Toplevel.Instrument])
+
+parseConfig :: [Flag] -> Either Error Config
+parseConfig flags = do
+    configLaras <- traverse parseLaras $ Lists.last [t | Transform t <- flags]
+    (configSection, configIrama) <- maybe
+        (Right (Nothing, Nothing)) parseSection $
+        Lists.last [txt s | Section s <- flags]
+    (insts, topInsts) <- unzip <$>
+        mapM parseInstrument [txt i | Instrument i <- flags]
+    let configInstrument = (concat insts, concat topInsts)
+    pure $ Config { configSection, configIrama, configInstrument, configLaras }
+
+parseLaras :: String -> Either Error T.Laras
+parseLaras arg = maybe (Left err) Right $
     lookup (txt arg) [(T.larasEnum l, l) | l <- [minBound ..]]
     where
     err = "unknown laras: " <> txt arg <> ", expected one of: "
         <> Text.unwords (map T.larasEnum [minBound ..])
 
--- | Instruments with parts in the score, and instruments only in the
--- toplevel.
-type Instruments = ([T.Instrument], [Toplevel.Instrument])
+parseSection :: Text -> Either Error (Maybe T.Section, Maybe T.Irama)
+parseSection arg = case Text.splitOn "," arg of
+    [section] -> Right (Just section, Nothing)
+    [section, irama] -> (Just section,) . Just <$>
+        maybe (Left err) Right (lookup irama iramas)
+        where
+        err = "unknown irama: " <> irama <> ", expected one of: "
+            <> Text.unwords (map fst iramas)
+    _ -> Left $ "expected section or section,irama: " <> arg
+    where iramas = [(T.iramaEnum irama, irama) | irama <- [minBound ..]]
 
-parseInstrument :: Text -> IO Instruments
+withSection :: Config -> T.Score a -> T.Score a
+withSection config = case config.configSection of
+    Nothing -> id
+    Just section -> Transform.dropUntilSection section config.configIrama
+
+parseInstrument :: Text -> Either Error Instruments
 parseInstrument arg =
     Either.partitionEithers <$> mapM parse (Text.splitOn "," arg)
     where
-    parse name = maybe (die (err name)) pure $ Map.lookup name names
+    parse name = maybe (Left (err name)) Right $ Map.lookup name names
     names = Map.fromList $ concat
         [ [(T.instrumentEnum inst, Left inst) | inst <- [minBound ..]]
         , [ (Toplevel.instrumentName inst, Right inst)
@@ -141,23 +167,11 @@ parseInstrument arg =
     err name = "unknown instrument: " <> name <> ", expected one of: "
         <> Text.unwords (Map.keys names)
 
-parseSection :: Text -> IO (T.Section, Maybe T.Irama)
-parseSection arg = case Text.splitOn "," arg of
-    [section] -> pure (section, Nothing)
-    [section, irama] -> (section,) . Just <$>
-        maybe (die err) pure (lookup irama iramas)
-        where
-        err = "unknown irama: " <> irama <> ", expected one of: "
-            <> Text.unwords (map fst iramas)
-    _ -> die $ "expected section or section,irama: " <> arg
-    where iramas = [(T.iramaEnum irama, irama) | irama <- [minBound ..]]
-
 -- * play
 
 -- | Integrate the score, and derive and play it.
-playScore :: Double -> (T.ParsedScore -> T.ParsedScore) -> Maybe Instruments
-    -> Maybe T.Laras -> Maybe String -> FilePath -> IO Bool
-playScore tempo withSection filterInst toLaras mbDevice fname =
+playScore :: Double -> Config -> Maybe String -> FilePath -> IO Bool
+playScore tempo config mbDevice fname =
         PlayScore.initialize "jscore" $ \midiInterface -> do
     cmdConfig <- PlayScore.loadCmdConfig midiInterface
     ky <- either (die . ParseM.showError) pure
@@ -167,11 +181,11 @@ playScore tempo withSection filterInst toLaras mbDevice fname =
             Cmd.initialState cmdConfig
     source <- Text.IO.readFile fname
     score <- either (die . ((txt fname <> ": ") <>)) pure $
-        maybe id (Transform.filterInstruments . fst) filterInst . withSection
-            <$> Parse.parseScore source
+        (if null insts then id else Transform.filterInstruments insts)
+        . withSection config <$> Parse.parseScore source
     uiState <- either (die . pretty) pure $ Ui.exec Ui.empty $ do
-        result <- JScore.integrateScore toLaras
-            (maybe [minBound ..] snd filterInst)
+        result <- JScore.integrateScore config.configLaras
+            (if null toplevelInsts then [minBound ..] else toplevelInsts)
             fname source score
         val <- Ui.requireRight Text.unlines result
         case val of
@@ -183,6 +197,8 @@ playScore tempo withSection filterInst toLaras mbDevice fname =
     PlayScore.play "jscore" mbDevice midiInterface fname uiState cmdState
         blockId
     pure True
+    where
+    (insts, toplevelInsts) = config.configInstrument
 
 defaultKy :: Double -> Ky.Code
 defaultKy tempo =
@@ -201,26 +217,28 @@ defaultKy tempo =
 -- * check
 
 -- | Parse and check, and print errors.  Return False if there were any.
-checkScore :: (T.ParsedScore -> T.ParsedScore) -> FilePath -> IO Bool
-checkScore withSection fname = do
+checkScore :: Config -> FilePath -> IO Bool
+checkScore config fname = do
     source <- Text.IO.readFile fname
     let errs = either id (const []) $ do
             score <- first (:[]) $ Parse.parseScore source
+            -- TODO other flags?
             JScore.convertScore Nothing [minBound ..] fname source $
-                withSection score
+                (withSection config) score
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
 
 -- * format
 
-formatScore :: (T.ParsedScore -> T.ParsedScore) -> Maybe Instruments
-    -> Maybe T.Laras -> FilePath -> IO Bool
-formatScore withSection filterInst toLaras fname = do
+formatScore :: Config -> FilePath -> IO Bool
+formatScore config fname = do
     source <- Text.IO.readFile fname
-    case withInst . withSection <$> Parse.parseScore source of
+    case withInst . withSection config <$> Parse.parseScore source of
         Left err -> onError $ txt fname <> ": " <> err
         Right score -> do
-            let (lines, errs) = Format.formatScore toLaras score
+            -- TODO resolve optionally?
+            -- metaBlocks <- resolveEmptyBlocks metaBlocks
+            let (lines, errs) = Format.formatScore config.configLaras score
             mapM_ Text.IO.putStrLn lines
             unless (null errs) $ putErrLn ""
             mapM_ (putErrLn . T.showError fname source) errs
@@ -228,27 +246,28 @@ formatScore withSection filterInst toLaras fname = do
     where
     -- Format shows the balungan as written, which is only the balungan
     -- instrument.
-    withInst = case filterInst of
-        Nothing -> id
-        Just (insts, toplevelInsts) -> Transform.filterInstruments insts
+    withInst = case config.configInstrument of
+        ([], []) -> id
+        (insts, toplevelInsts) -> Transform.filterInstruments insts
             . if Toplevel.Balungan `elem` toplevelInsts then id
                 else Transform.dropBalungan
 
 -- * dump
 
 -- | Integrate into an empty Ui.State, and print the blocks it creates.
-dumpScore :: (T.ParsedScore -> T.ParsedScore) -> Maybe Instruments
-    -> Maybe T.Laras -> Bool -> FilePath -> IO Bool
-dumpScore withSection filterInst toLaras prettyScore fname = do
+dumpScore :: Config -> Bool -> FilePath -> IO Bool
+dumpScore config prettyScore fname = do
     source <- Text.IO.readFile fname
     let unerror = either (Left . pretty) (either (Left . Text.unlines) Right)
     result <- pure $ unerror $ Ui.eval Ui.empty $
         -- TODO use exceptions to avoid nesting?
-        case withInst . withSection <$> Parse.parseScore source of
+        case withInst . withSection config <$> Parse.parseScore source of
             Left err -> pure $ Left [txt fname <> ": " <> err]
             Right score -> do
-                result <- JScore.integrateScore toLaras
-                    (maybe [minBound ..] snd filterInst) fname source score
+                result <- JScore.integrateScore config.configLaras
+                    (if null toplevelInsts then [minBound ..]
+                        else toplevelInsts)
+                    fname source score
                 case result of
                     Left errs -> pure $ Left errs
                     Right _ -> Right <$> Simple.dumpState
@@ -266,7 +285,8 @@ dumpScore withSection filterInst toLaras prettyScore fname = do
                 else Pretty.pprint blocks
             pure True
     where
-    withInst = maybe id (Transform.filterInstruments . fst) filterInst
+    (insts, toplevelInsts) = config.configInstrument
+    withInst = if null insts then id else Transform.filterInstruments insts
     simplify (idName, title, tracks, _skeleton) =
         ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
         , map simplifyTrack $ Maybe.catMaybes tracks
@@ -292,8 +312,8 @@ inferStepDur tracks =
 
 -- * db
 
-searchDb :: [FilePath] -> IO Bool
-searchDb fnames = do
+searchDb :: Config -> [FilePath] -> IO Bool
+searchDb config fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
         mapM Db.load fnames
     Db.printEntries entries
