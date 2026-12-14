@@ -26,6 +26,7 @@ import qualified App.PlayScore as PlayScore
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Ky
 import qualified Cmd.Simple as Simple
+
 import qualified Derive.DeriveSaved as DeriveSaved
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Db as Db
@@ -35,6 +36,7 @@ import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.JScore.Toplevel as Toplevel
 import qualified Derive.Parse.Ky as Ky
+import qualified Derive.ShowVal as ShowVal
 
 import qualified Ui.ScoreTime as ScoreTime
 import qualified Ui.Ui as Ui
@@ -63,8 +65,12 @@ main = do
         "dump" : scores -> and <$>
             mapM (dumpScore filterInst toLaras (Pretty `elem` flags)) scores
         "db" : scores -> searchDb scores
-        ["play", score] -> playScore filterInst toLaras
-            (Lists.last [d | Device d <- flags]) score
+        ["play", score] -> playScore
+            (fromMaybe 1 (Lists.last [t | Tempo t <- flags]))
+            filterInst
+            toLaras
+            (Lists.last [d | Device d <- flags])
+            score
         "play" : _ -> usage ["play takes one score"]
         cmd : _ -> usage ["unknown cmd: " <> cmd]
     unless ok Exit.exitFailure
@@ -75,20 +81,27 @@ main = do
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
 
-data Flag = Transform String | Pretty | Instrument String | Device String
+data Flag
+    = Device String
+    | Instrument String
+    | Tempo Double
+    | Transform String
+    | Pretty
     deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]
 options =
-    [ GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
-        "convert all parts to this laras"
-    , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
-        "pretty print output"
+    [ GetOpt.Option [] ["device"] (GetOpt.ReqArg Device "dev")
+        "play on this audio device"
     , GetOpt.Option [] ["instrument"] (GetOpt.ReqArg Instrument "inst,...")
         "only include these instruments, e.g. gambang,gender-barung, or\
         \ balungan, gong, kenong"
-    , GetOpt.Option [] ["device"] (GetOpt.ReqArg Device "dev")
-        "play on this audio device"
+    , GetOpt.Option [] ["tempo"] (GetOpt.ReqArg (Tempo . read) "n")
+        "set tempo"
+    , GetOpt.Option [] ["transform"] (GetOpt.ReqArg Transform "laras")
+        "convert all parts to this laras"
+    , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
+        "pretty print output"
     ]
 
 die :: Text -> IO a
@@ -121,14 +134,14 @@ parseInstrument arg =
 
 -- * play
 
--- | Integrate the score, and derive and play it with 'defaultKy'.
-playScore :: Maybe Instruments -> Maybe T.Laras -> Maybe String -> FilePath
-    -> IO Bool
-playScore filterInst toLaras mbDevice fname =
+-- | Integrate the score, and derive and play it.
+playScore :: Double -> Maybe Instruments -> Maybe T.Laras -> Maybe String
+    -> FilePath -> IO Bool
+playScore tempo filterInst toLaras mbDevice fname =
         PlayScore.initialize "jscore" $ \midiInterface -> do
     cmdConfig <- PlayScore.loadCmdConfig midiInterface
     ky <- either (die . ParseM.showError) pure
-        =<< Ky.loadKyCode (Cmd.configKyPaths cmdConfig) defaultKy
+        =<< Ky.loadKyCode (Cmd.configKyPaths cmdConfig) (defaultKy tempo)
     let (builtins, aliases, allocs) = Cmd.Ky.compile ky
         cmdState = DeriveSaved.addLibrary builtins aliases $
             Cmd.initialState cmdConfig
@@ -151,10 +164,11 @@ playScore filterInst toLaras mbDevice fname =
         blockId
     pure True
 
-defaultKy :: Ky.Code
-defaultKy =
+defaultKy :: Double -> Ky.Code
+defaultKy tempo =
     "note transformer:\n\
     \GLOBAL = scale = pelog-lima | dyn = .75\n\
+    \    | tempo = " <> ShowVal.showVal tempo <> "\n\
     \instrument:\n\
     \>gam pianoteq/                   [ms] loop1 1..16\n\
     \>gb sampler/gender-panerus       [ms] im { env: { pan: -.2 } }\n\
