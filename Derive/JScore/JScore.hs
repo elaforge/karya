@@ -103,28 +103,30 @@ integrateFile fname = integrate fname =<< liftIO (Text.IO.readFile fname)
 integrate :: Ui.M m => FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
 integrate fname source =
-    either (pure . Left . (:[])) (integrateScore Nothing fname source)
+    either (pure . Left . (:[]))
+        (integrateScore Nothing [minBound ..] fname source)
         (Parse.parseScore source)
 
 -- | Like 'integrate', but with an already parsed score.  The source is still
 -- needed for error positions.  Parts are converted to the given laras, or the
--- score's first one.
-integrateScore :: Ui.M m => Maybe T.Laras -> FilePath -> Text -> T.ParsedScore
+-- score's first one.  The toplevel only has the given instruments.
+integrateScore :: Ui.M m => Maybe T.Laras -> [Toplevel.Instrument]
+    -> FilePath -> Text -> T.ParsedScore
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrateScore toLaras fname source score =
-    case convertScore toLaras fname source score of
-    Left errors -> pure $ Left errors
-    Right (toplevel, blocks) -> do
-        ns <- Ui.getNamespace
-        renameBlocks ns blocks
-        let toplevelId = blockIdOf ns toplevel
-        toplevelRid <- toplevelRuler toplevelId $
-            ceiling (blockDuration toplevel / 4)
-        toplevelBid <- integrateBlock toplevelTitle toplevelRid toplevel
-        gatraBids <- forM blocks $ \b -> do
-            rulerId <- gatraRuler ns (blockDuration b)
-            integrateBlock "" rulerId b
-        pure $ Right (toplevelBid, Maybe.catMaybes gatraBids)
+integrateScore toLaras insts fname source score =
+    case convertScore toLaras insts fname source score of
+        Left errors -> pure $ Left errors
+        Right (toplevel, blocks) -> do
+            ns <- Ui.getNamespace
+            renameBlocks ns blocks
+            let toplevelId = blockIdOf ns toplevel
+            toplevelRid <- toplevelRuler toplevelId $
+                ceiling (blockDuration toplevel / 4)
+            toplevelBid <- integrateBlock toplevelTitle toplevelRid toplevel
+            gatraBids <- forM blocks $ \b -> do
+                rulerId <- gatraRuler ns (blockDuration b)
+                integrateBlock "" rulerId b
+            pure $ Right (toplevelBid, Maybe.catMaybes gatraBids)
 
 getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
 getRuler rulerId meter = Ui.lookupRuler (Id.RulerId rulerId) >>= \case
@@ -236,12 +238,12 @@ type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
 convertSource :: FilePath -> Text
     -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertSource fname code =
-    convertScore Nothing fname code =<< first (:[]) (Parse.parseScore code)
+convertSource fname code = convertScore Nothing [minBound ..] fname code
+    =<< first (:[]) (Parse.parseScore code)
 
-convertScore :: Maybe T.Laras -> FilePath -> Text -> T.ParsedScore
-    -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertScore toLaras fname code score = do
+convertScore :: Maybe T.Laras -> [Toplevel.Instrument] -> FilePath -> Text
+    -> T.ParsedScore -> Either [Error] (ConvertedBlock, [ConvertedBlock])
+convertScore toLaras insts fname code score = do
     let ((metaBlocks, balungan), errors) = Logger.runId $
             Check.forIntegrate (toLaras <|> Check.firstLaras score) score
     unless (null errors) $ Left $ map (T.showError fname code) errors
@@ -249,7 +251,7 @@ convertScore toLaras fname code score = do
         explicit = map (not . null . T.blockTracks . snd) metaBlocks
     metaBlocks <- first (map mkError) $ resolveBlocks metaBlocks
     let (blockTracks, blockDuration) =
-            Toplevel.generate (fromMaybe [] balungan) metaBlocks
+            Toplevel.generate insts (fromMaybe [] balungan) metaBlocks
     pure
         ( ConvertedBlock
             { blockName = toplevelName

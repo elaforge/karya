@@ -24,8 +24,8 @@ module Derive.JScore.Check (
     -- * Meta
     , Meta(..)
     , collectMetas
-    , Part(..)
-    , filterPart
+    , filterInstruments
+    , dropBalungan
     , makeMeta
     -- * format
     , Block
@@ -643,23 +643,24 @@ collectMetas (T.Score tops) = go [] tops
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
 
--- | A part of the score to show: an instrument, or the balungan.
-data Part = PartInstrument T.Instrument | PartBalungan
-    deriving (Eq, Show)
-
--- | Keep only the given part.  Metas are kept, since they apply to it.
-filterPart :: Part -> T.Score a -> T.Score a
-filterPart part (T.Score tops) = T.Score $ go Nothing tops
+-- | Keep only the blocks of the given instruments.  Metas and the balungan are
+-- kept, since they apply to the remaining blocks.
+filterInstruments :: [T.Instrument] -> T.Score a -> T.Score a
+filterInstruments insts (T.Score tops) = T.Score $ go Nothing tops
     where
     go current = \case
         [] -> []
         top@(_, T.ToplevelMeta (T.Instrument inst)) : tops ->
             top : go (Just inst) tops
         (_, T.BlockDefinition {}) : tops
-            | (PartInstrument <$> current) /= Just part -> go current tops
-        (_, T.ToplevelBalungan {}) : tops
-            | part /= PartBalungan -> go current tops
+            | maybe True (`notElem` insts) current -> go current tops
         top : tops -> top : go current tops
+
+dropBalungan :: T.Score a -> T.Score a
+dropBalungan (T.Score tops) = T.Score $ filter (not . isBalungan . snd) tops
+    where
+    isBalungan (T.ToplevelBalungan {}) = True
+    isBalungan _ = False
 
 makeMeta :: [T.Meta] -> Either Text Meta
 makeMeta metas = do

@@ -5,6 +5,8 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 module Derive.JScore.Toplevel (
     generate
+    , Instrument(..)
+    , instrumentName
     -- * util
     , convertPitch
     , toName
@@ -32,25 +34,31 @@ type Gatra = (T.Time, T.Gatra T.Pitch)
 
 -- | Like T.Instrument, except they don't have separate parts, and are entirely
 -- generated here.
-data Part = Balungan | Gong | Kenong
+data Instrument = Balungan | Gong | Kenong
+    deriving (Eq, Show, Enum, Bounded)
 
 -- | Like 'T.instrumentName', should correspond to standard instrument
 -- allocation.
-partName :: Part -> Text
-partName = \case
+instrumentName :: Instrument -> Text
+instrumentName = \case
     Balungan -> "balungan"
     Gong -> "gong"
     Kenong -> "kenong"
 
 -- | The balungan has been checked against the instruments by
--- 'Check.forIntegrate', so it can be trusted to line up with them.
-generate :: [(Maybe T.Section, [T.Gatra T.Pitch])]
+-- 'Check.forIntegrate', so it can be trusted to line up with them.  Only
+-- include the given instruments.
+generate :: [Instrument] -> [(Maybe T.Section, [T.Gatra T.Pitch])]
     -> [(Check.Meta, Block)] -> (Convert.Tracks, T.Time)
-generate balungan sectionBlocks =
+generate insts balungan sectionBlocks =
     ( filter (not . isEmpty) $
-        [ balunganTrack balunganGatras
-        , gongTrack balunganGatras
-        , kenongTrack end balunganGatras
+        [ track
+        | (inst, track) <-
+            [ (Balungan, balunganTrack balunganGatras)
+            , (Gong, gongTrack balunganGatras)
+            , (Kenong, kenongTrack end balunganGatras)
+            ]
+        , inst `elem` insts
         ] ++
         [ (instTrack inst (addTimes blockDuration padding blocks), [])
         | ((inst, blocks), padding) <- zip byInst (map (maxBukoDur -) bukoDurs)
@@ -97,7 +105,7 @@ addTimes durOf start xs = zip (scanl (+) start (map durOf xs)) xs
 balunganTrack :: [Gatra] -> (Convert.Track, [Convert.Track])
 balunganTrack gatras =
     ( Convert.Track
-        { trackTitle = ">" <> partName Balungan
+        { trackTitle = ">" <> instrumentName Balungan
         , trackEvents = map note (Lists.zipNext notes)
         }
     , (:[]) $ Convert.Track
@@ -126,7 +134,7 @@ balunganTrack gatras =
 gongTrack :: [Gatra] -> (Convert.Track, [Convert.Track])
 gongTrack gatras =
     ( Convert.Track
-        { trackTitle = ">" <> partName Gong
+        { trackTitle = ">" <> instrumentName Gong
         , trackEvents =
             [ Event.event (trackTime t) 0 "O"
             | (t, T.BNote _ (Just T.Gong)) <- annotatedNotes gatras
@@ -141,7 +149,7 @@ gongTrack gatras =
 kenongTrack :: T.Time -> [Gatra] -> (Convert.Track, [Convert.Track])
 kenongTrack end gatras =
     ( Convert.Track
-        { trackTitle = ">" <> partName Kenong
+        { trackTitle = ">" <> instrumentName Kenong
         , trackEvents =
             [ Event.event (trackTime t) (trackTime (next - t)) ""
             | ((t, _), next) <- zip notes (drop 1 (map fst notes) ++ [end])

@@ -325,7 +325,7 @@ test_laras = do
             \%laras = pelog-barang\n%instrument = gender-panerus\n\
             \3237 [ > 27272727 | 27272727 ]\n"
         f toLaras = bimap (Text.intercalate "; ") (balungan . fst) $
-            JScore.convertScore toLaras "fn" source $
+            JScore.convertScore toLaras [minBound ..] "fn" source $
             expectRight (Parse.parseScore source)
         balungan top =
             [ Event.text e
