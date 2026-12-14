@@ -382,3 +382,17 @@ dorai_endings1 = korvaiV adi
     , (__D 2 .) $ tri "D_k" (su (stride 3 "koDk")) . od
     , (__D 2 .) $ tri "D_k" "ko_Dk_" . od
     ]
+
+residency :: Korvai
+residency = date 2026 12 13 $ korvaiV adi $ map (nadai 6)
+    [ r3 $ reduce3 2 ø seq1.r3 (g "Nktknook") . tri (sd "p_p_D_D_") ("k_t_".p6)
+    -- chatusra pattern, play in tisram 3x, like chatusra tisram
+    , nadai 4 $ "k_oTkN".ktok.od.__4 . "kkoTk" . tri "D__" (on.ktok)
+    , r3 $ "k_oTkN".ktok.od.__4 . "kkoTk" . tri (od.__3) (on.ktok)
+    ,      "k_oTkN".ktok.od.__4 . "kkoTk" . on.ktok.od.__4
+         . "k_oTkN".ktok.od.__."kkoTk" . tri (od.__6) (tri (od.__3) (on.ktok))
+    , tri (o.__6) ("N__knookNktknooko_k_".o.__7.k)
+    ]
+    where
+    seq1 = "p_k_kooko_k_o___"
+    ktok = su "ktok"
