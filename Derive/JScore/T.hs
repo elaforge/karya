@@ -176,6 +176,8 @@ data Laras
     | PelogNem | PelogLima | PelogBarang
     deriving (Eq, Show, Bounded, Enum)
 
+instance Pretty Laras where pretty = larasEnum
+
 larasEnum :: Laras -> Text
 larasEnum = \case
     PelogNem -> "pelog-nem"
@@ -189,7 +191,7 @@ larasEnum = \case
 data Irama = Lancar | Tanggung | Dadi | Wiled | Rangkep
     deriving (Eq, Ord, Enum, Bounded, Show)
 
-instance Pretty Irama where pretty = showt
+instance Pretty Irama where pretty = iramaEnum
 
 iramaEnum :: Irama -> Text
 iramaEnum = \case
@@ -218,7 +220,7 @@ instrumentName = \case
     GenderPanerus -> "gp"
     Siter -> "si"
 
-instance Pretty Instrument where pretty = showt
+instance Pretty Instrument where pretty = instrumentEnum
 
 data Form = Gendhing | Ketawang | Ladrang | Lancaran
     deriving (Show, Eq, Ord, Enum, Bounded)

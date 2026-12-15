@@ -82,6 +82,14 @@ test_checkPitch = do
     rightEqual (f "1235") ()
     leftLike (f "1234") "GenderPanerus doesn't have 4"
     leftLike (f "1271") "PelogLima doesn't have 7"
+    -- The block's gatra is also checked.
+    let resolve laras = fmap (const ())
+            . runCheck . Check.resolveBlock
+                ((mkMeta T.GenderPanerus T.Tanggung) { Check.mLaras = laras })
+            . parseBlock
+    rightEqual (resolve T.PelogBarang "6756 [ > 6756 | 6756 ]") ()
+    leftLike (resolve T.PelogBarang "6156 [ > 6756 | 6756 ]")
+        "pelog-barang doesn't have 1"
 
 test_balungan :: Test
 test_balungan = do

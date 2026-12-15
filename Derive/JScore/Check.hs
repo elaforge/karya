@@ -195,11 +195,9 @@ resolveBlock meta block = do
     blockTracks <- checkTracks meta.mInstrument (metaBias meta)
         =<< unwrapTracks (parsedTracks block)
     checkPitch meta.mInstrument meta.mLaras blockTracks
-    pure $ block
-        { T.blockGatra =
-            snd (resolveGatraPitch noPrevPitch (T.blockGatra block))
-        , T.blockTracks
-        }
+    let blockGatra = snd $ resolveGatraPitch noPrevPitch (T.blockGatra block)
+    checkGatraPitch meta.mLaras blockGatra
+    pure $ block { T.blockGatra, T.blockTracks }
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
@@ -1066,12 +1064,22 @@ checkPitch inst laras = mapM_ (mapM_ check)
         T.TNote pos note -> do
             when (not (has4 inst) && pc == T.P4) $
                 warn pos $ showt inst <> " doesn't have 4"
-            when (not (has1 laras) && pc == T.P1) $
-                warn pos $ showt laras <> " doesn't have 1"
-            when (not (has7 laras) && pc == T.P7) $
-                warn pos $ showt laras <> " doesn't have 7"
+            whenJust (larasError laras pc) (warn pos)
             where pc = T.pitchPc $ T.notePitch note
         _ -> pure ()
+
+-- | The gatra's pitches must be in the laras.  Like the tracks, this is
+-- checked in the laras it's written in, before conversion.
+checkGatraPitch :: T.Laras -> T.Gatra T.Pitch -> CheckM ()
+checkGatraPitch laras gatra@(T.Gatra pos _ _ _ _) =
+    mapM_ (warn pos) $ Lists.unique $ Maybe.mapMaybe (larasError laras)
+        [pc | T.BNote (Just (T.Pitch _ pc)) _ <- T.gatraNotes gatra]
+
+larasError :: T.Laras -> T.PitchClass -> Maybe Text
+larasError laras pc
+    | not (has1 laras) && pc == T.P1 = Just $ pretty laras <> " doesn't have 1"
+    | not (has7 laras) && pc == T.P7 = Just $ pretty laras <> " doesn't have 7"
+    | otherwise = Nothing
 
 checkHands :: [Token] -> [Token] -> CheckM ()
 checkHands lefts rights = mapM_ check $ Lists.zipPadded lefts rights
