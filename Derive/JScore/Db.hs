@@ -2,9 +2,12 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE OverloadedRecordDot #-}
 -- | Treat jscores as a DB of patterns.
 module Derive.JScore.Db where
+import qualified Data.List as List
 import qualified Data.Map as Map
+import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
@@ -28,7 +31,7 @@ type Error = Text
 
 data Entry = Entry
     { eTags :: Tags
-    , eMeta :: Maybe Check.Meta
+    , eMeta :: Check.Meta
     , eBlock :: Block (Token ())
     } deriving (Show, Eq)
 
@@ -49,12 +52,10 @@ formatEntry (Entry { eTags, eMeta, eBlock }) =
         : formatBlock fmtPos eMeta eBlock
     where fmtPos = const id
 
-formatBlock :: (pos -> Text -> Text) -> Maybe Check.Meta -> Block (Token pos)
+formatBlock :: (pos -> Text -> Text) -> Check.Meta -> Block (Token pos)
     -> [Text]
-formatBlock fmtPos meta block =
-    Format.formatBlock fmtPos
-        (Check.mIrama <$> meta) (Check.mInstrument <$> meta)
-        block
+formatBlock fmtPos meta =
+    Format.formatBlock fmtPos (Just meta.mIrama) (Just meta.mInstrument)
 
 formatGroups :: [Entry] -> [Text]
 formatGroups = map formatGroup . Lists.groupSort (T.blockTracks . eBlock)
@@ -76,50 +77,53 @@ formatTags = Text.unwords . map format . Map.toList
 search :: Tags -> [Entry] -> [Entry]
 search tags = filter ((tags `Map.isSubmapOf`) . eTags)
 
-load :: Maybe T.Laras -> FilePath -> IO (Either Error [Entry])
-load toLaras fname = parse toLaras fname <$> Text.IO.readFile fname
+load :: FilePath -> IO (Either Error [Entry])
+load fname = parse fname <$> Text.IO.readFile fname
 
-parse :: Maybe T.Laras -> FilePath -> Text -> Either Error [Entry]
-parse toLaras fname source = first ((txt fname <> ": ") <>) $ do
+parse :: FilePath -> Text -> Either Error [Entry]
+parse fname source = first ((txt fname <> ": ") <>) $ do
     score <- Parse.parseScore source
-    let laras = toLaras <|> Check.firstLaras score
-    let (checked, errs) = Logger.runId $ Check.forFormat laras score
+    let (metaBlocks, errs) = Logger.runId $ Check.forDb score
     unless (null errs) $
         Left $ Text.unlines $ map (T.showError fname source) errs
-    pure $ scoreEntries fname source checked
+    pure $ scoreEntries fname source metaBlocks
 
-scoreEntries :: FilePath -> Text -> T.Score Check.Block -> [Entry]
-scoreEntries fname source (T.Score toplevels) = go [] (map snd toplevels)
+scoreEntries :: FilePath -> Text -> [Either T.Meta (Check.Meta, Check.Block)]
+    -> [Entry]
+scoreEntries fname source =
+    Maybe.catMaybes . snd . List.mapAccumL make mempty
     where
-    go metas (T.ToplevelBalungan {} : toplevels) = go metas toplevels
-    go metas (T.ToplevelMeta meta : toplevels) = go (meta:metas) toplevels
-    go metas (T.BlockDefinition block : toplevels)
-        | null (T.blockTracks block) = go metas toplevels
-        | otherwise = entry metas block : go metas toplevels
-    go _ [] = []
-    entry eMetas eBlock = Entry
-        { eTags = makeTags (fname <> ":" <> show line) eMetas eBlock
-        , eMeta
-        -- Strip out T.Pos, I no longer need the original position and it'll
-        -- complicate comparing tracks.
-        , eBlock = map (map (T.setTokenPos ())) <$> eBlock
-        }
+    make tags (Left meta) =
+        (uncurry Map.insert (metaToTag meta) tags, Nothing)
+    make tags (Right (eMeta, block))
+        -- TODO keep it if I can find a match to document the gatra?
+        | null block.blockTracks = (tags, Nothing)
+        | otherwise = (tags,) $ Just $ Entry
+            { eTags = makeTags (fname <> ":" <> line) block <> tags
+            , eMeta
+            -- Strip out T.Pos, I no longer need the original position and
+            -- it'll complicate comparing tracks.
+            , eBlock = map (map (T.setTokenPos ())) <$> block
+            }
         where
-        eMeta = either (const Nothing) Just $ Check.makeMeta eMetas
-        Just (_, (line, _)) = T.findPos source  (T.blockPos eBlock)
+        line = case T.findPos source  block.blockPos of
+            Just (_, (line, _)) -> show line
+            Nothing -> "?"
 
-makeTags :: FilePath -> [T.Meta] -> Check.Block -> Tags
-makeTags fname metas block = Map.unions
-    [ blockTags block
-    , Map.fromListWith (\_ a -> a) (map metaToTag metas)
-    , Map.fromList [("file", txt (FilePath.takeFileName fname))]
-    ]
+makeTags :: FilePath -> Check.Block -> Tags
+makeTags fname block =
+    Map.insert "file" (txt (FilePath.takeFileName fname)) $
+    blockTags block
 
-metaTags :: Check.Meta -> Tags
-metaTags (Check.Meta { mLaras, mIrama, mInstrument }) = Map.fromList
-    [ ("laras", T.larasEnum mLaras)
-    , ("irama", T.iramaEnum mIrama)
-    , ("instrument", T.instrumentEnum mInstrument)
+blockTags :: Block pos -> Tags
+blockTags block = Map.fromList $ concat
+    [ [("seleh", pretty pc) | Just pc <- [T.seleh (T.blockGatra block)]]
+    , [("final", pretty p.pitchPc) | Just p <- [block.blockSeleh]]
+    , [("chord", pretty chord) | Just chord <- [block.blockChord]]
+    -- TODO it should be multiple name= tags?
+    , [ ("name", Text.unwords (T.blockNames block))
+      | not (null (T.blockNames block))
+      ]
     ]
 
 metaToTag :: T.Meta -> (Tag, Text)
@@ -127,35 +131,30 @@ metaToTag = \case
     T.Form a -> ("form", T.formEnum a)
     T.Instrument a -> ("instrument", T.instrumentEnum a)
     T.Irama a -> ("irama", T.iramaEnum a)
-    -- TODO broken since toLaras happens in parse
     T.Laras a -> ("orig-laras", T.larasEnum a)
     T.Piece a -> ("piece", a)
     T.Section a -> ("section", a)
     T.Source a -> ("source", a)
 
-blockTags :: Block pos -> Tags
-blockTags block = Map.fromList $ concat
-    [ [ ("seleh", Text.singleton (T.pcChar pc))
-      | Just pc <- [T.seleh (T.blockGatra block)]
-      ]
-    -- TODO it should be multiple name= tags?
-    , [ ("name", Text.unwords (T.blockNames block))
-      | not (null (T.blockNames block))
-      ]
-    ]
+-- * convert laras
 
 -- | Try to convert an Entry to a different T.Laras.
 convertLaras :: T.Laras -> Entry -> Maybe Entry
-convertLaras laras entry = do
-    meta <- eMeta entry
-    if laras == Check.mLaras meta
-        then pure entry
-        else do
-            trans <- Transform.convertLaras (Check.mLaras meta) laras
-            pure $ entry
-                { eBlock = Format.transformBlock trans (eBlock entry)
-                , eMeta = Just $ meta { Check.mLaras = laras }
-                }
+convertLaras laras entry
+    | laras == Check.mLaras meta = pure entry
+    | otherwise = do
+        trans <- Transform.convertLaras (Check.mLaras meta) laras
+        pure $ updatePitchTags $ entry
+            { eBlock = Format.transformBlock trans (eBlock entry)
+            , eMeta = meta { Check.mLaras = laras }
+            }
+    where meta = eMeta entry
+
+-- | Scale convert may have changed seleh and names.
+-- TODO but ones hardcoded in the name gantung-1 seleh-1 etc. won't change
+updatePitchTags :: Entry -> Entry
+updatePitchTags entry =
+    entry { eTags = blockTags (eBlock entry) <> eTags entry }
 
 -- * diff
 

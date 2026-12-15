@@ -190,7 +190,7 @@ formatTitle block = Text.unwords $ filter (/="")
     ]
     where
     inferred = Text.unwords $ filter (/="")
-        [ maybe "" T.showChord blockChord
+        [ maybe "" pretty blockChord
         , maybe "" (Text.singleton . T.pcChar . T.pitchPc) blockSeleh
         ]
     T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block

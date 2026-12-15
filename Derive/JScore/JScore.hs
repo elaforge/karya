@@ -509,8 +509,8 @@ convertBlock key (meta, block) = ConvertedBlock
 blockCompleteName :: T.Block pitch tracks -> Text
 blockCompleteName block = Text.unwords $ filter (/="") $
     toName block.blockNames :
-        [ maybe "" T.showChord block.blockChord
-        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) block.blockSeleh
+        [ maybe "" pretty block.blockChord
+        , maybe "" (pretty . T.pitchPc) block.blockSeleh
         ]
 
 toName :: [T.Name] -> Text

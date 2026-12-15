@@ -54,7 +54,7 @@ charPc = \case
     _ -> Nothing
 
 instance Pretty Pitch where pretty = prettyPitch
-instance Pretty PitchClass where pretty = txt . drop 1 . show
+instance Pretty PitchClass where pretty = Text.singleton . pcChar
 
 addOct :: Octave -> Pitch -> Pitch
 addOct oct (Pitch o pc) = Pitch (oct+o) pc
@@ -240,7 +240,7 @@ data Block pitch tracks = Block
     , blockNames :: [Name]
     -- | Inferred from the notes if possible.  Gatra has a seleh, but the
     -- pattern seleh may be different!  This is just the final note of the left
-    -- hand.
+    -- hand.  TODO rename to final
     , blockSeleh :: Maybe Pitch
     , blockChord :: Maybe Chord
     , blockTracks :: tracks
@@ -252,8 +252,7 @@ type Name = Text
 data Chord = Kempyung | Gembyang
     deriving (Eq, Show)
 
-showChord :: Chord -> Text
-showChord = Text.toLower . showt
+instance Pretty Chord where pretty = Text.toLower . showt
 
 instance Pretty tracks => Pretty (Block Pitch tracks) where
     pretty b = "Block " <> Text.intercalate "-" (blockNames b)

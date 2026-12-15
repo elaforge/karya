@@ -323,12 +323,16 @@ inferStepDur tracks =
 searchDb :: Config -> Db.Tags -> [FilePath] -> IO Bool
 searchDb config tags fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
-        mapM (Db.load config.configLaras) fnames
-    Db.printEntries $ Db.search tags entries
+        mapM Db.load fnames
+    Db.printEntries $ Db.search tags $ convertLaras entries
     when (not (null errors)) $ do
         putErrLn ""
         mapM_ putErrLn errors
     pure (null errors)
+    where
+    convertLaras entries = case config.configLaras of
+        Nothing -> entries
+        Just laras -> mapMaybe (Db.convertLaras laras) entries
 
 -- * util
 

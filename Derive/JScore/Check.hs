@@ -4,15 +4,22 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 module Derive.JScore.Check (
-    -- * check
-    CheckM
+    Block
+    , CheckM
     , Bias(..)
     , instrumentBias
     , iramaLaku
     , instrumentMultiplier
+    -- * db
+    , forDb
+    -- * format
+    , forFormat
     -- * integrate
     , Event
     , forIntegrate
+    -- * misc
+    , scoreBalungan
+    , convertBalungan
     , firstLaras
     , standardNames
     , specialNames
@@ -22,11 +29,6 @@ module Derive.JScore.Check (
     , Meta(..)
     , collectMetas
     , makeMeta
-    -- * format
-    , Block
-    , forFormat
-    , scoreBalungan
-    , convertBalungan
 #ifdef TESTING
     , module Derive.JScore.Check
 #endif
@@ -46,7 +48,8 @@ import qualified Derive.JScore.Transform as Transform
 import           Global
 
 
--- * check
+type Block = T.Block T.Pitch [[Token]]
+type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
 
 type CheckM a = Logger.Logger T.Error a
 
@@ -70,10 +73,23 @@ instrumentBias inst irama
 metaBias :: Meta -> Bias
 metaBias meta = instrumentBias (mInstrument meta) (mIrama meta)
 
--- * format
+-- * db
 
-type Block = T.Block T.Pitch [[Token]]
-type Token = T.Token T.Pos (T.Note T.Pitch ()) T.Rest
+forDb :: T.ParsedScore -> CheckM [Either T.Meta (Meta, Block)]
+forDb score = do
+    metaBlocks <- mapMaybeM toplevel (collectMetas score)
+    pure metaBlocks
+    where
+    toplevel (_, Left meta) = pure $ Just $ Left meta
+    toplevel (pos, Right (Left err, _)) = do
+        warn pos $ "skipping block with incomplete meta: " <> err
+        pure Nothing
+    toplevel (pos, Right (Right meta, block)) = do
+        block <- resolveBlock meta block
+        block <- checkBlock pos meta block
+        pure $ Just $ Right (meta, block)
+
+-- * format
 
 -- | This takes the parsed score to a somewhat more normalized version.  So not
 -- the same as converting to tracklang, because I don't need actual times and
@@ -88,7 +104,7 @@ forFormat :: Maybe T.Laras -> T.ParsedScore -> CheckM (T.Score Block)
 forFormat toLaras score = do
     checkConversions toLaras score
     checkBalungan score
-    metaBlocks <- mapMaybeM forBlock (collectMetas score)
+    metaBlocks <- mapMaybeM toplevel (collectMetas score)
     -- The balungan is formatted separately, see 'scoreBalungan', so this is
     -- just for the checks.
     _ <- extractBalunganM (convertBalungan toLaras (scoreBalungan score))
@@ -105,14 +121,14 @@ forFormat toLaras score = do
                 ]
     where
     -- Similar to forIntegrate, except retain ToplevelMeta.
-    forBlock (pos, Left meta) =
+    toplevel (pos, Left meta) =
         pure $ Just (Nothing, (pos, T.ToplevelMeta meta))
-    forBlock (pos, (Right (Left err, _))) = do
-        warn pos $ "skipping, incomplete meta: " <> err
+    toplevel (pos, (Right (Left err, _))) = do
+        warn pos $ "skipping block with incomplete meta: " <> err
         pure Nothing
-    forBlock (pos, (Right (Right written, parsed))) = do
-        (meta, block) <- convertBlock toLaras written <$>
-            resolveBlock written parsed
+    toplevel (pos, Right (Right meta, block)) = do
+        (meta, block) <- convertBlock toLaras meta <$>
+            resolveBlock meta block
         block <- checkBlock pos meta block
         pure $ Just (Just meta, (pos, T.BlockDefinition block))
     -- Replace first laras, drop the rest.
@@ -140,18 +156,17 @@ forIntegrate :: Maybe T.Laras -> T.ParsedScore
 forIntegrate toLaras score = do
     checkConversions toLaras score
     checkBalungan score
-    metaBlocks <- mapMaybeM forBlock (collectMetas score)
+    metaBlocks <- mapMaybeM toplevel (collectMetas score)
     mbBalungan <- extractBalunganM
         (convertBalungan toLaras (scoreBalungan score)) metaBlocks
     pure (metaBlocks, mbBalungan)
     where
-    forBlock (_, Left _) = pure Nothing
-    forBlock (pos, Right (Left err, _)) = do
-        warn pos $ "skipping, incomplete meta: " <> err
+    toplevel (_, Left _) = pure Nothing
+    toplevel (pos, Right (Left err, _)) = do
+        warn pos $ "skipping block with incomplete meta: " <> err
         pure Nothing
-    forBlock (pos, Right (Right written, parsed)) = do
-        (meta, block) <- convertBlock toLaras written <$>
-            resolveBlock written parsed
+    toplevel (pos, Right (Right meta, block)) = do
+        (meta, block) <- convertBlock toLaras meta <$> resolveBlock meta block
         block <- checkBlock pos meta block
         let blockTracks = resolveTokens meta block.blockTracks
         pure $ Just (meta, block { T.blockTracks })
@@ -678,8 +693,11 @@ normalizeBlockName meta pos block = do
     shouldInfer = meta.mInstrument == T.GenderBarung
         && block.blockNames /= [bukoName]
     (mbInferred, blockSeleh)
-        | shouldInfer = inferChord meta.mLaras (T.blockTracks block)
+        | shouldInfer = inferChord meta.mLaras block.blockTracks
         | otherwise = (Nothing, Nothing)
+        -- TODO get the final pitch
+        -- | otherwise = (Nothing, ) $ case map finalPitch block.blockTracks of
+        --     [Just p] ->
     -- TODO I just look in names for chord, not for seleh, but seleh might
     -- go there too?
     checkChord names
@@ -1063,7 +1081,7 @@ checkPitch inst laras = mapM_ (mapM_ check)
     check = \case
         T.TNote pos note -> do
             when (not (has4 inst) && pc == T.P4) $
-                warn pos $ showt inst <> " doesn't have 4"
+                warn pos $ pretty inst <> " doesn't have 4"
             whenJust (larasError laras pc) (warn pos)
             where pc = T.pitchPc $ T.notePitch note
         _ -> pure ()

@@ -80,8 +80,8 @@ test_checkPitch = do
     let f = runCheck . Check.checkPitch T.GenderPanerus T.PelogLima . (:[])
             . tokens
     rightEqual (f "1235") ()
-    leftLike (f "1234") "GenderPanerus doesn't have 4"
-    leftLike (f "1271") "PelogLima doesn't have 7"
+    leftLike (f "1234") "gender-panerus doesn't have 4"
+    leftLike (f "1271") "pelog-lima doesn't have 7"
     -- The block's gatra is also checked.
     let resolve laras = fmap (const ())
             . runCheck . Check.resolveBlock
