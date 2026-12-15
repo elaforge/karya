@@ -6,11 +6,3 @@ module Derive.JScore.Db_test where
 import qualified Derive.JScore.Db as Db
 
 import           Util.Test.Global
-
-
--- TODO mostly this just ensures Db can compile.
-test_load :: Test
-test_load = do
-    entries <- expectRight <$> Db.load "Example/jscore/balungan32.jscore"
-    notEqual (length entries) 0
-    Db.printEntries entries

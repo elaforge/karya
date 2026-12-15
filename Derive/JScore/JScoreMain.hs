@@ -62,7 +62,9 @@ main = do
         "format" : scores -> and <$> mapM (formatScore config) scores
         "dump" : scores -> and <$>
             mapM (dumpScore config (Pretty `elem` flags)) scores
-        "db" : scores -> searchDb config scores
+        "db" : scores -> searchDb config tags scores
+            where
+            tags = Map.fromList $ map parseTag $ concat [ts | Tags ts <- flags]
         ["play", score] -> playScore
             (fromMaybe 1 (Lists.last [t | Tempo t <- flags]))
             config
@@ -77,11 +79,14 @@ main = do
         , "       jscore play input.jscore"
         , txt $ dropWhile (=='\n') $ GetOpt.usageInfo "" options
         ]
+    parseTag w = (pre, Text.drop 1 post)
+        where (pre, post) = Text.break (=='=') w
 
 data Flag
     = Device String
     | Instrument String
     | Section String
+    | Tags [Text]
     | Tempo Double
     | Transform String
     | Pretty
@@ -97,6 +102,9 @@ options =
     , GetOpt.Option [] ["section"] (GetOpt.ReqArg Section "section[,irama]")
         "start at this section, e.g. ompak, or ompak,dadi for ompak in irama\
         \ dadi"
+    , GetOpt.Option [] ["tags"]
+        (GetOpt.ReqArg (Tags . Text.splitOn "," . txt) "a=b,c=d")
+        "search tags for db"
     , GetOpt.Option [] ["tempo"] (GetOpt.ReqArg (Tempo . read) "n")
         "set tempo"
     , GetOpt.Option [] ["laras"] (GetOpt.ReqArg Transform "laras")
@@ -312,15 +320,15 @@ inferStepDur tracks =
 
 -- * db
 
-searchDb :: Config -> [FilePath] -> IO Bool
-searchDb config fnames = do
+searchDb :: Config -> Db.Tags -> [FilePath] -> IO Bool
+searchDb config tags fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
-        mapM Db.load fnames
-    Db.printEntries entries
+        mapM (Db.load config.configLaras) fnames
+    Db.printEntries $ Db.search tags entries
     when (not (null errors)) $ do
         putErrLn ""
         mapM_ putErrLn errors
-    pure $ not (null errors)
+    pure (null errors)
 
 -- * util
 

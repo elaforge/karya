@@ -4,8 +4,6 @@
 
 -- | Treat jscores as a DB of patterns.
 module Derive.JScore.Db where
-import qualified Data.Either as Either
-import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -13,11 +11,9 @@ import qualified Data.Text.IO as Text.IO
 
 import qualified System.FilePath as FilePath
 
-import qualified Util.Files as Files
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Num as Num
-import qualified Util.Thread as Thread
 
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.Format as Format
@@ -73,65 +69,26 @@ formatGroup entries@(entry0 : _) = Text.unlines $
     (common, _tags) = extractCommon $ map eTags entries
 formatGroup [] = "<empty>\n"
 
-parseTags :: Text -> Tags
-parseTags = Map.fromList . map split . Text.words
-    where
-    split w = case Text.splitOn "=" w of
-        [k, v] -> (k, v)
-        _ -> error $ "expected k=v: " <> untxt w
-
 formatTags :: Tags -> Text
 formatTags = Text.unwords . map format . Map.toList
     where format (k, v) = k <> "=" <> v
 
-_seleh1 = search T.PelogLima
-    "instrument=gender-panerus irama=dadi seleh=1"
+search :: Tags -> [Entry] -> [Entry]
+search tags = filter ((tags `Map.isSubmapOf`) . eTags)
 
-search :: T.Laras -> Text -> IO ()
-search laras tags = do
-    -- entries <- _load1
-    (entries, taken) <- Thread.timeAction loadDb
-    Text.IO.putStrLn $ "load took " <> Thread.showMetric taken
-    mapM_ Text.IO.putStrLn $ formatGroups $
-        mapMaybe (entryMatches laras (parseTags tags)) entries
+load :: Maybe T.Laras -> FilePath -> IO (Either Error [Entry])
+load toLaras fname = parse toLaras fname <$> Text.IO.readFile fname
 
-_load1 = either (error . untxt) id <$>
-    load "Example/jscore/balungan32.jscore"
-
-entryMatches :: T.Laras -> Tags -> Entry -> Maybe Entry
-entryMatches laras tags entry
-    | Just entry <- convertLaras laras entry, match (eTags entry) =
-        Just entry
-    | otherwise = Nothing
-    where match = (tags `Map.isSubmapOf`)
-
-loadDb :: IO [Entry]
-loadDb = do
-    (errors, entries) <- loadDir "Example/jscore"
-    unless (null errors) $
-        error $ "errors: " <> unlines (map untxt errors)
-    pure entries
-
-type Score = T.Score Check.Block
-
-loadDir :: FilePath -> IO ([Error], [Entry])
-loadDir dir = do
-    fnames <- filter (".jscore" `List.isSuffixOf`) <$> Files.list dir
-    entries <- mapM load fnames
-    pure $ second concat $ Either.partitionEithers entries
-
-load :: FilePath -> IO (Either Error [Entry])
-load fname = parse fname <$> Text.IO.readFile fname
-
-parse :: FilePath -> Text -> Either Error [Entry]
-parse fname source = first ((txt fname <> ": ") <>) $ do
+parse :: Maybe T.Laras -> FilePath -> Text -> Either Error [Entry]
+parse toLaras fname source = first ((txt fname <> ": ") <>) $ do
     score <- Parse.parseScore source
-    let (checked, errs) = Logger.runId $ Check.forFormat Nothing score
+    let laras = toLaras <|> Check.firstLaras score
+    let (checked, errs) = Logger.runId $ Check.forFormat laras score
     unless (null errs) $
         Left $ Text.unlines $ map (T.showError fname source) errs
     pure $ scoreEntries fname source checked
 
-scoreEntries :: FilePath -> Text -> Score -> [Entry]
+scoreEntries :: FilePath -> Text -> T.Score Check.Block -> [Entry]
 scoreEntries fname source (T.Score toplevels) = go [] (map snd toplevels)
     where
     go metas (T.ToplevelBalungan {} : toplevels) = go metas toplevels
@@ -170,7 +127,8 @@ metaToTag = \case
     T.Form a -> ("form", T.formEnum a)
     T.Instrument a -> ("instrument", T.instrumentEnum a)
     T.Irama a -> ("irama", T.iramaEnum a)
-    T.Laras a -> ("laras-orig", T.larasEnum a)
+    -- TODO broken since toLaras happens in parse
+    T.Laras a -> ("orig-laras", T.larasEnum a)
     T.Piece a -> ("piece", a)
     T.Section a -> ("section", a)
     T.Source a -> ("source", a)
@@ -194,31 +152,12 @@ convertLaras laras entry = do
         then pure entry
         else do
             trans <- Transform.convertLaras (Check.mLaras meta) laras
-            pure $ updateTags $ entry
+            pure $ entry
                 { eBlock = Format.transformBlock trans (eBlock entry)
                 , eMeta = Just $ meta { Check.mLaras = laras }
                 }
 
-updateTags :: Entry -> Entry
-updateTags entry = entry
-    { eTags = maybe mempty metaTags (eMeta entry)
-        <> blockTags (eBlock entry)
-        <> eTags entry
-    }
-
 -- * diff
-
--- d0 = do
---     es <- _load1
---     Text.IO.putStr $ diffEntries (es !! 54) (es !! 56)
--- d1 = do
---     es <- _load1
---     Text.IO.putStr $ diffEntries (es !! 53) (es !! 56)
-
-d2 = do
-    es <- _load1
-    mapM_ Text.IO.putStr $ map snd $ takeWhile ((<=20) . fst) $
-        findClosest es (es !! 54)
 
 findClosest :: [Entry] -> Entry -> [(Int, Text)]
 findClosest entries entry =
