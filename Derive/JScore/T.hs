@@ -240,8 +240,8 @@ data Block pitch tracks = Block
     , blockNames :: [Name]
     -- | Inferred from the notes if possible.  Gatra has a seleh, but the
     -- pattern seleh may be different!  This is just the final note of the left
-    -- hand.  TODO rename to final
-    , blockSeleh :: Maybe Pitch
+    -- hand.
+    , blockFinal :: Maybe Pitch
     , blockChord :: Maybe Chord
     , blockTracks :: tracks
     , blockPos :: Pos

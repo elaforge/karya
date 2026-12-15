@@ -393,7 +393,7 @@ find block =
     . narrowIf (gatraGantung . (.blockGatra))
     . narrowIf (T.seleh . (.blockGatra))
     -- If block has chord or seleh, insist match on those.
-    . filterIf (.blockSeleh) . filterIf (.blockChord)
+    . filterIf (.blockFinal) . filterIf (.blockChord)
     . filter ((block.blockNames ==) . (.blockNames))
     where
     filterIf get = maybe id (\a -> filter ((Just a ==) . get)) (get block)
@@ -432,7 +432,7 @@ encodeName (Check.Meta { mIrama, mInstrument }) block
     prefix = [T.instrumentName mInstrument, iramaPrefix mIrama]
     suffix = filter (/= "")
         [ maybe "" encodeChord block.blockChord
-        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) block.blockSeleh
+        , maybe "" (pretty . T.pitchPc) block.blockFinal
         ]
     seleh = Text.singleton . T.pcChar <$> T.seleh block.blockGatra
 
@@ -510,7 +510,7 @@ blockCompleteName :: T.Block pitch tracks -> Text
 blockCompleteName block = Text.unwords $ filter (/="") $
     toName block.blockNames :
         [ maybe "" pretty block.blockChord
-        , maybe "" (pretty . T.pitchPc) block.blockSeleh
+        , maybe "" (pretty . T.pitchPc) block.blockFinal
         ]
 
 toName :: [T.Name] -> Text

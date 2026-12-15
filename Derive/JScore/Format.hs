@@ -171,7 +171,7 @@ transformBlock :: (T.Pitch -> T.Pitch) -> Block [[Token pos dur rest]]
     -> Block [[Token pos dur rest]]
 transformBlock trans block = block
     { T.blockGatra = trans <$> block.blockGatra
-    , T.blockSeleh = trans <$> block.blockSeleh
+    , T.blockFinal = trans <$> block.blockFinal
     , T.blockTracks = map (T.mapPitch trans) (T.blockTracks block)
     }
 
@@ -191,9 +191,9 @@ formatTitle block = Text.unwords $ filter (/="")
     where
     inferred = Text.unwords $ filter (/="")
         [ maybe "" pretty blockChord
-        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) blockSeleh
+        , maybe "" (Text.singleton . T.pcChar . T.pitchPc) blockFinal
         ]
-    T.Block { blockGatra, blockNames, blockChord, blockSeleh } = block
+    T.Block { blockGatra, blockNames, blockChord, blockFinal } = block
 
 formatGatra :: T.Gatra T.Pitch -> Text
 formatGatra = mconcatMap T.prettyBalunganNote . T.gatraNotes

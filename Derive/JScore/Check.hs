@@ -688,16 +688,12 @@ normalizeBlockName meta pos block = do
             Nothing -> do
                 warn pos $ "unknown name: " <> name
                 pure $ name : names
-    pure $ block { T.blockNames, T.blockSeleh, T.blockChord }
+    pure $ block { T.blockNames, T.blockFinal, T.blockChord }
     where
-    shouldInfer = meta.mInstrument == T.GenderBarung
-        && block.blockNames /= [bukoName]
-    (mbInferred, blockSeleh)
+    shouldInfer = block.blockNames /= [bukoName]
+    (mbInferred, blockFinal)
         | shouldInfer = inferChord meta.mLaras block.blockTracks
         | otherwise = (Nothing, Nothing)
-        -- TODO get the final pitch
-        -- | otherwise = (Nothing, ) $ case map finalPitch block.blockTracks of
-        --     [Just p] ->
     -- TODO I just look in names for chord, not for seleh, but seleh might
     -- go there too?
     checkChord names
@@ -714,6 +710,12 @@ normalizeBlockName meta pos block = do
         where
         (chords, rest) = Lists.partitionOn (`Map.lookup` chordNames) names
 
+-- TODO maybe a bit wrong for panerus and siter, which might end like:
+-- .53
+-- 12.
+-- which sounds like 3.  But they do also nominally have chords, but maybe it's
+-- simply ending on the kempyung note of the seleh?  It should be whatever I
+-- want to search on.
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> (Maybe T.Chord, Maybe T.Pitch)
 inferChord laras tracks = case map finalPitch tracks of

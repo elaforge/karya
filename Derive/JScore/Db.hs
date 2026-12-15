@@ -118,7 +118,7 @@ makeTags fname block =
 blockTags :: Block pos -> Tags
 blockTags block = Map.fromList $ concat
     [ [("seleh", pretty pc) | Just pc <- [T.seleh (T.blockGatra block)]]
-    , [("final", pretty p.pitchPc) | Just p <- [block.blockSeleh]]
+    , [("final", pretty p.pitchPc) | Just p <- [block.blockFinal]]
     , [("chord", pretty chord) | Just chord <- [block.blockChord]]
     -- TODO it should be multiple name= tags?
     , [ ("name", Text.unwords (T.blockNames block))
