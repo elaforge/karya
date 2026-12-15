@@ -7848,14 +7848,26 @@ tscore:
       - Write panerus as one part and infer lh/rh?
     db:
       * incorporate into cli
-      - add search to cli
-      - db adapt to desired laras, can use --laras
-      - tags should get chord and note seleh
+      * add search to cli
+      * db adapt to desired laras, can use --laras
+      * tags should get chord and note seleh
+      * group identical entries
+      - diff close entries
+        . Maybe do as a search for one, and then show close ones?
       - allow format and integrate to search by tags
       - make a cengkok call that does the search by tags
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
     balungan:
+      - I now check balungan for in-laras, but it doesn't have to be!
+        . I got this because gatra mismatch after changing
+          laras.  It's unclear what happens with accidentals in that case.
+        . But there are other cases where gatra changes specially.
+        . So I could 567!6, which marks 7 as accidental.
+        . I know 4 is always accidental.  7 is accidental in pelog-lima.
+          I think 1 is never accidental?
+        . checkPitch was originally for notes physically not on the
+          instrument.  Balungan instruments have them all.
       * allow multiple iramas per section
       * however, for an incomplete section, we'd really want to resume the
         section at the same point as it changed.

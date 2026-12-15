@@ -7,10 +7,8 @@ module Derive.JScore.Parse (
     , parseText
     , unparse
 ) where
-import qualified Data.Map as Map
 import qualified Data.Text as Text
 
-import qualified Util.Lists as Lists
 import qualified Util.P as P
 import qualified Derive.JScore.T as T
 import qualified Derive.TScore.Parse as Parse
@@ -73,10 +71,8 @@ instance Parse.Element T.Meta where
 parseEnum :: (Bounded a, Enum a, MonadFail m) => Text -> (a -> val)
     -> (a -> Text) -> Text -> m val
 parseEnum key make unparse val =
-    maybe unknown (pure . make) $ Map.lookup val m
-    where
-    unknown = fail $ "unknown " <> untxt key <> ": " <> untxt val
-    m = Map.fromList $ Lists.keyOn unparse [minBound ..]
+    either (fail . untxt . (unknown<>)) (pure . make) $ T.parseEnum unparse val
+    where unknown = "unknown " <> key <> ": "
 
 -- | 1234 name [ tracks ]
 instance Parse.Element T.ParsedBlock where

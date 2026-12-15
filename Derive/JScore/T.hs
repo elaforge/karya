@@ -5,8 +5,10 @@ module Derive.JScore.T (
     module Derive.JScore.T
     , module Derive.TScore.T
 ) where
+import qualified Data.Map as Map
 import qualified Data.Text as Text
 
+import qualified Util.Lists as Lists
 import           Derive.TScore.T
     (Error(..), Pos(..), Time(..), err, fakePos, findPos, showError, showErrors)
 
@@ -200,6 +202,17 @@ iramaEnum = \case
     Dadi -> "dadi"          -- 2
     Wiled -> "wiled"        -- 3
     Rangkep -> "rangkep"    -- 4
+
+parseIrama :: Text -> Either Text Irama
+parseIrama = parseEnum iramaEnum
+
+parseEnum :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
+parseEnum unparse val =
+    maybe (Left unknown) Right $ Map.lookup val m
+    where
+    unknown = "unknown " <> val <> ", expected: "
+        <> Text.intercalate ", " (Map.keys m)
+    m = Map.fromList $ Lists.keyOn unparse [minBound ..]
 
 data Instrument = Gambang | GenderBarung | GenderPanerus | Siter
     deriving (Eq, Ord, Show, Bounded, Enum)

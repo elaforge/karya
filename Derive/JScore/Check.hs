@@ -1092,7 +1092,7 @@ checkPitch inst laras = mapM_ (mapM_ check)
 -- checked in the laras it's written in, before conversion.
 checkGatraPitch :: T.Laras -> T.Gatra T.Pitch -> CheckM ()
 checkGatraPitch laras gatra@(T.Gatra pos _ _ _ _) =
-    mapM_ (warn pos) $ Lists.unique $ Maybe.mapMaybe (larasError laras)
+    mapM_ (warn pos) $ Lists.unique $ mapMaybe (larasError laras)
         [pc | T.BNote (Just (T.Pitch _ pc)) _ <- T.gatraNotes gatra]
 
 larasError :: T.Laras -> T.PitchClass -> Maybe Text

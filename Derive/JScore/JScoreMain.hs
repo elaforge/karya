@@ -139,22 +139,15 @@ parseConfig flags = do
     pure $ Config { configSection, configIrama, configInstrument, configLaras }
 
 parseLaras :: String -> Either Error T.Laras
-parseLaras arg = maybe (Left err) Right $
-    lookup (txt arg) [(T.larasEnum l, l) | l <- [minBound ..]]
-    where
-    err = "unknown laras: " <> txt arg <> ", expected one of: "
-        <> Text.unwords (map T.larasEnum [minBound ..])
+parseLaras = T.parseEnum T.larasEnum . txt
 
 parseSection :: Text -> Either Error (Maybe T.Section, Maybe T.Irama)
 parseSection arg = case Text.splitOn "," arg of
     [section] -> Right (Just section, Nothing)
-    [section, irama] -> (Just section,) . Just <$>
-        maybe (Left err) Right (lookup irama iramas)
-        where
-        err = "unknown irama: " <> irama <> ", expected one of: "
-            <> Text.unwords (map fst iramas)
+    [section, irama] -> do
+        irama <- T.parseIrama irama
+        pure (Just section, Just irama)
     _ -> Left $ "expected section or section,irama: " <> arg
-    where iramas = [(T.iramaEnum irama, irama) | irama <- [minBound ..]]
 
 withSection :: Config -> T.Score a -> T.Score a
 withSection config = case config.configSection of

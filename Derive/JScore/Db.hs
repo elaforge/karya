@@ -42,33 +42,41 @@ type Tags = Map Tag Text
 type Tag = Text
 
 printEntries :: [Entry] -> IO ()
-printEntries = mapM_ (Text.IO.putStrLn . fmt) . zip [0 :: Int ..]
-    where fmt (i, e) = showt i <> ": " <> formatEntry e
+printEntries = mapM_ Text.IO.putStrLn . formatGroups
 
-formatEntry :: Entry -> Text
-formatEntry (Entry { eTags, eMeta, eBlock }) =
-    Text.unlines $ formatTags eTags
-        : Format.formatTitle eBlock
-        : formatBlock fmtPos eMeta eBlock
-    where fmtPos = const id
+formatGroups :: [Entry] -> [Text]
+formatGroups = map formatGroup
+    . Lists.sortOn (sortKey . eTags . head)
+    . Lists.groupSort (T.blockTracks . eBlock)
+    where
+    -- sort by: instrument, irama, seleh, name
+    sortKey tags =
+        ( get "instrument"
+        , either (const Nothing) Just . T.parseIrama =<< get "irama"
+        , get "seleh"
+        , get "name"
+        )
+        where
+        get = (`Map.lookup` tags)
+
+-- | Format a group of entries which have the same notes.
+formatGroup :: [Entry] -> Text
+formatGroup entries@(entry0 : _) = Text.unlines $ filter (/="") $ concat
+    [ [formatTags common]
+    , map ("    "<>) $ map formatTags tags
+    , [Text.intercalate " ; " (map (Format.formatTitle . eBlock) entries)]
+    , formatBlock fmtPos (eMeta entry0) (eBlock entry0)
+    ]
+    where
+    (common, tags) = second (filter (/= mempty)) $ extractCommon $
+        map eTags entries
+    fmtPos = const id
+formatGroup [] = "<empty>\n" -- unreached
 
 formatBlock :: (pos -> Text -> Text) -> Check.Meta -> Block (Token pos)
     -> [Text]
 formatBlock fmtPos meta =
     Format.formatBlock fmtPos (Just meta.mIrama) (Just meta.mInstrument)
-
-formatGroups :: [Entry] -> [Text]
-formatGroups = map formatGroup . Lists.groupSort (T.blockTracks . eBlock)
-
-formatGroup :: [Entry] -> Text
-formatGroup entries@(entry0 : _) = Text.unlines $
-    formatTags common
-    : Text.intercalate " ; " (map (Format.formatTitle . eBlock) entries)
-    : formatBlock (const id) (eMeta entry0) (eBlock entry0)
-    where
-    -- TODO I could show the unique ones, but it takes space
-    (common, _tags) = extractCommon $ map eTags entries
-formatGroup [] = "<empty>\n"
 
 formatTags :: Tags -> Text
 formatTags = Text.unwords . map format . Map.toList
