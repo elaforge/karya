@@ -100,7 +100,7 @@ convertMap tuning = Drum.convertMap
             Plak -> 0
             Ka -> 0
             Pak -> 0
-            _ -> 4 -- raise pitched strokes, my lanang is too low
+            _ -> 3 -- raise pitched strokes, my lanang is too low
         Wadon -> const 0
     , Drum.muteTime = Just 0.05
     , Drum.getFilename = \art dyn var ->

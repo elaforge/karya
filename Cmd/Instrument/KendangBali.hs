@@ -179,6 +179,10 @@ pasangCalls =
     , ('t', "Ø", lanang Pung)
     , ('5', "ø", Lanang (Note Pung soft))
     , ('y', "+Ø", Both (Note De mempty) (Note Pung mempty))
+    -- Counting strokes, they're nominally on one or both, and would be
+    -- rh or lh depending on convenience.
+    , ('1', ".", Wadon (Note Ka soft))
+    , ('2', "^", Lanang (Note Ka soft))
     -- left
     , ('q', "k", wadon Pak) -- ka
     , ('w', "P", lanang Pak) -- pak
