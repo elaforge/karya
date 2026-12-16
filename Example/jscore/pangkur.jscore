@@ -518,22 +518,23 @@ balungan [
 
 %irama = rangkep
 
-.3.2 missing
-.3.,7 missing
-.3.2 missing
-.,7.6^ missing
-77.. missing
-6672 missing
-'32,53 missing
-.2.7^ missing
-..53 missing
-6532 missing
-3253 missing
-6532^ missing
-,6732 missing
-6327 missing
-.3.2 missing
-.,7.6) missing
+-- I don't have these, so let inference do its thing.
+.3.2
+.3.,7
+.3.2
+.,7.6^
+77..
+6672
+'32,53
+.2.7^
+..53
+6532
+3253
+6532^
+,6732
+6327
+.3.2
+.,7.6)
 
 %section = ngelik
 %irama = wiled
