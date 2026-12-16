@@ -453,7 +453,8 @@ convert :: Instrument -> Common.AttributeMap Articulation -> Note.Note
 convert inst attrMap note = do
     symPitch <- Util.symbolicPitch note
     (pitch, (noteNn, sampleNn)) <- tryRight $ findPitch tuning symPitch
-    (fname, dynVal) <- tryJust "no samples" $ case variations of
+    let notFound = "no sample for " <> showt (pitch, art)
+    (fname, dynVal) <- tryJust notFound $ case variations of
         FixedDyns fixedDyns dynamic ->
             convertFixedDyn fixedDyns dynamic pitch art note
         VarDyns varDyns -> convertVarDyn varDyns pitch art note
