@@ -41,11 +41,21 @@ type Tags = Map Tag Text
 type Tag = Text
 
 printEntries :: [Entry] -> IO ()
-printEntries = mapM_ Text.IO.putStrLn . formatGroups
+printEntries entries = do
+    mapM_ Text.IO.putStr $ List.intersperse "\n" $ map formatGroup groups
+    when (length groups > 2) $
+        putStrLn $ "\nmatches: " <> show (length groups)
+    where
+    groups = groupEntries entries
 
-formatGroups :: [Entry] -> [Text]
-formatGroups = map formatGroup
-    . Lists.sortOn (sortKey . eTags . head)
+printDiffs :: Entry -> [Entry] -> IO ()
+printDiffs entry entries = mapM_ (Text.IO.putStr . snd) close
+    where
+    close = take 4 $ takeWhile ((< 75) . fst) $ findClosest entries entry
+
+groupEntries :: [Entry] -> [[Entry]]
+groupEntries =
+    Lists.sortOn (sortKey . eTags . head)
     . Lists.groupSort (T.blockTracks . eBlock)
     where
     -- sort by: instrument, irama, seleh, name
@@ -186,10 +196,7 @@ findClosest entries entry =
 diffEntries :: Entry -> Entry -> Maybe (Int, (Text, Text))
 diffEntries e1 e2 = make <$> diffTracks (tracksOf e1) (tracksOf e2)
     where
-    make (tracks1, tracks2) =
-        ( distance tracks1
-        , fmt tracks1 tracks2
-        )
+    make (tracks1, tracks2) = (distance tracks1, fmt tracks1 tracks2)
     fmt tracks1 tracks2 =
         ( Text.unlines $ formatBlock fmtPos (eMeta e1)
             ((eBlock e1) { T.blockTracks = tracks1 })

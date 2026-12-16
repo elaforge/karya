@@ -55,15 +55,15 @@ main = do
         Environment.getArgs
     unless (null errors) $ usage errors
     config <- either die pure $ parseConfig flags
+    let tags = Map.fromList $ map parseTag $ concat [ts | Tags ts <- flags]
     ok <- case args of
         [] -> usage []
         "check" : scores -> and <$> mapM (checkScore config) scores
         "format" : scores -> and <$> mapM (formatScore config) scores
         "dump" : scores -> and <$>
             mapM (dumpScore config (Pretty `elem` flags)) scores
-        "db" : scores -> searchDb config tags scores
-            where
-            tags = Map.fromList $ map parseTag $ concat [ts | Tags ts <- flags]
+        "db" : scores -> searchDb False config tags scores
+        "db-diff" : scores -> searchDb True config tags scores
         ["play", score] -> playScore
             (fromMaybe 1 (Lists.last [t | Tempo t <- flags]))
             config
@@ -312,11 +312,14 @@ inferStepDur tracks =
 
 -- * db
 
-searchDb :: Config -> Db.Tags -> [FilePath] -> IO Bool
-searchDb config tags fnames = do
+searchDb :: Bool -> Config -> Db.Tags -> [FilePath] -> IO Bool
+searchDb diff config tags fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
         mapM Db.load fnames
-    Db.printEntries $ Db.search tags $ convertLaras entries
+    let matches = Db.search tags $ convertLaras entries
+    case matches of
+        entry : _ | diff -> Db.printDiffs entry entries
+        _ -> Db.printEntries matches
     when (not (null errors)) $ do
         putErrLn ""
         mapM_ putErrLn errors
