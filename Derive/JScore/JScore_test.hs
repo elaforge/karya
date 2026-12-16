@@ -158,6 +158,21 @@ test_events = do
         , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
         ]
 
+test_inferDurations :: Test
+test_inferDurations = do
+    let f inst = fmap (extract . extractBlocks) . convertSource
+            . (scoreMeta inst <>) . Text.unlines
+        extract = map eStartDur . concatMap snd . take 1 . concat . snd
+        eStartDur (s, d, _) = (s, d)
+    -- If sustainNeighbors = True:
+    -- In wiled, panerus notes are one step long, unless the next note is a
+    -- neighbor.
+    rightEqual (f T.GenderPanerus
+        [ "%irama = wiled"
+        , "1235 [ > 1..2.6.5 | . | . | . ]"
+        ])
+        [(0.125, 3/8), (0.5, 1/16), (0.75, 2/8), (1, 2/16)]
+
 eventText :: (a, b, c) -> c
 eventText (_, _, c) = c
 

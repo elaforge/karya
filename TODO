@@ -7830,7 +7830,8 @@ tscore:
           . But pangkur wiled is definitely wiled (laku 8) same as dadi.
           . So maybe panerus is irregular here?  Do I need wiled8 back?
       - I don't like how gender-barung duration inference is scattered in:
-        Check ..  ? ? ?
+        Check.resolveTokens: dampNeighbor
+        Check.inferDuration: repeated
         gender-panerus in inferDurations
       / siter right hand should start in upper octave
         . Like implicit ' on first note if there isn't already an octave hint.

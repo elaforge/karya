@@ -97,6 +97,9 @@ type Error = Text
 sourceKey :: Block.SourceKey
 sourceKey = "jscore"
 
+cengkokSourceKey :: Block.SourceKey
+cengkokSourceKey = "cengkok"
+
 toplevelName :: Text
 toplevelName = "score"
 
@@ -134,7 +137,7 @@ integrateCengkok fname entries = do
         }
         where
         get = (`Map.lookup` entry.eTags)
-        converted = convertBlock "cengkok"
+        converted = convertBlock cengkokSourceKey
             (meta, block { T.blockTracks = resolved })
         resolved = Check.resolveTokens meta block.blockTracks
         meta = Db.eMeta entry
@@ -569,33 +572,49 @@ instrumentTrack meta (mbHand, events) =
     )
     where
     (notes, pitches) = unzip $ map (toEvents inst) $
-        inferDurations inst meta.mIrama events
+        inferDurations meta.mLaras inst meta.mIrama events
     inst = meta.mInstrument
+
+-- | If True, a gender panerus note followed by a neighboring pitch in the same
+-- hand rings until that note, see 'inferDurations'.
+--
+-- This was originally an accident, but I thought it sounds neat, so let's try
+-- it.
+sustainNeighbors :: Bool
+sustainNeighbors = True
 
 -- | The written duration of a note is just until the next note, but how long
 -- it actually rings depends on the instrument's technique.
 --
 -- Gender panerus damps each note after one note at the irama's density.
 -- That doesn't depend on what follows, so it also applies to a final note,
--- which otherwise has 0 duration, see 'toplevelTitle'.
-inferDurations :: T.Instrument -> T.Irama -> [Check.Event] -> [Check.Event]
-inferDurations inst irama = case inst of
-    T.GenderPanerus -> map (second panerusDur)
-    -- T.GenderPanerus -> untilNext
+-- which otherwise has 0 duration, see 'toplevelTitle'.  If 'sustainNeighbors'
+-- is set, a note followed by a pitch one step up or down instead rings until
+-- that note.
+inferDurations :: T.Laras -> T.Instrument -> T.Irama -> [Check.Event]
+    -> [Check.Event]
+inferDurations laras inst irama = case inst of
+    T.GenderPanerus -> map (uncurry panerusDur) . Lists.zipNexts
     _ -> id
     where
-    panerusDur :: T.Note T.Pitch T.Time -> T.Note T.Pitch T.Time
-    panerusDur = modify (const stepDur)
-    -- TODO wrong because I need merged hands
-    -- But I shouldn't need to guess, it should be available directly from
-    -- the parsing, because it knows how many columns.
-    untilNext events = case events of
-        (t1, _) : (t2, _) : _ -> map (second (modify (const (t2-t1)))) events
-        _ -> events
+    panerusDur (start, note) nexts =
+        (start,) $ modify (const (getDur start note nexts)) note
+    getDur start note nexts
+        | sustainNeighbors, irama >= T.Wiled, (next, nextNote) : _ <- nexts = if
+            | neighbor note.notePitch nextNote.notePitch ->
+                max stepDur (next - start)
+            | irama >= T.Wiled -> stepDur / 2
+        | otherwise = stepDur
+    neighbor p n = p /= n
+        && T.addPc laras (-1) p <= n && n <= T.addPc laras 1 p
     modify f note = note { T.noteDuration = f note.noteDuration }
     -- A gatra is 4t, see 'gatraDuration'.
     stepDur = 4 / fromIntegral
-        (Check.iramaLaku irama * 4 * Check.instrumentMultiplier inst)
+        (Check.iramaLaku irama2 * 4 * Check.instrumentMultiplier inst)
+    -- The instrumentMultiplier 2 instruments are written with the same
+    -- density in Wiled as Dadi.  They may be given half-gatras or not.
+    irama2 = if inst == T.GenderPanerus && irama >= T.Wiled
+        then pred irama else irama
 
 toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
     -> (Event.Event, Event.Event)
