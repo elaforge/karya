@@ -25,19 +25,25 @@
     3. If it's omitted, and not in the dynamic environ, the default will be
     used, provided there is one.
 
-    In addition, an arg may be a 'DeriveT.VPControlRef' or
-    'DeriveT.ControlRef', which introduces yet another way to provide the
-    value.  An argument @requiredControl \"c\"@ will pass
-    a 'DeriveT.Ref'.  Technically it's then up to the call to
-    decide what to do with it, but it will likely look it up at its chosen
-    point in time, which means you can provide the value by providing a @c@
-    control track or binding it explicitly e.g. @%c = .5 | call@.
-    TODO: out of date, there is no longer Typecheck ControlRef, they are
-    resolved by Typecheck.fromVal
+    A signal is coerced into a number at the point of the call, so any numeric
+    argument can be defaulted from a control with the appropriate name.
+    If you want to control the point of control, then accept a
+    'ScoreT.Function' or 'ScoreT.TypedFunction'.
+
+    In addition, an arg's value may be a 'DeriveT.ControlRef' or
+    'DeriveT.PControlRef', which introduces yet another way to provide the
+    value.  'Typecheck.fromVal' resolves the ref at the start of the event,
+    so the call gets a plain value, e.g. a Double or Int, and never sees the
+    ref.  So an argument @defaulted \"arg\" (DeriveT.Ref \"c\" Nothing ::
+    DeriveT.ControlRef)@ can be provided with a @c@ control track, or by
+    binding it explicitly e.g. @%c = .5 | call@.  An arg that wants a value
+    over time rather than at one point can use a function type such as
+    'ScoreT.Function'.
 
     - To further complicate the matter, the control arg may itself have a
     default, to relieve the caller from always having to provide that control.
-    So an argument @control \"c\" 0.5@ or an explicitly provided control val
+    So an argument with a default of @DeriveT.Ref \"c\" (Just (ScoreT.untyped
+    (Signal.constant 0.5)))@ or an explicitly provided control val
     @call %c,.5@ will default to 0.5 if the @c@ control is not in scope.
 
     Since the arg defaulting and control defaulting are orthogonal, they can be
@@ -49,8 +55,8 @@
     2. Pass it via the dynamic environ: @call-arg1 = %c,.5 | call@.  This is
     the same as the above, only the argument is provided implicitly.
 
-    3. Fall back on the built-in default: @control \"c\" 0.5@ and then just
-    @call@.
+    3. Fall back on the built-in default: a default of @%c,.5@ as above, and
+    then just @call@.
 
     I originally envisioned the dynamic environ passing scheme to be a way to
     default certain arguments within the context of a track, to be used in
@@ -64,8 +70,9 @@
 
     On the subject of controls, controls (and numeric vals in general) have
     another layer of complexity since they carry types.  For example, here's
-    a gloriously complicated argument: @defaulted \"speed\" (typedControl
-    \"tremolo-speed\" 10 ScoreT.Real)@.  This argument defaults to
+    a gloriously complicated argument: @defaulted \"speed\" (DeriveT.Ref
+    \"tremolo-speed\" (Just (ScoreT.Typed ScoreT.Real (Signal.constant 10))))@,
+    with type 'Typecheck.DefaultReal'.  This argument defaults to
     @%tremolo-speed,10s@.  If it's not given, it will have the value @10s@.  If
     the @%tremolo-speed@ control is in scope but untyped, its values will be
     interpreted as RealTime.  If it's in scope and typed (e.g. with

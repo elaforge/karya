@@ -3,12 +3,18 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Functions to integrate javanese text score.
-module Cmd.Repl.LJScore where
+module Cmd.Repl.LJScore (
+    module Cmd.Repl.LJScore
+    , module Derive.JScore.T
+) where
 import qualified Data.Text as Text
 
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Create as Create
+import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.JScore as JScore
+import qualified Derive.JScore.T as T
+import           Derive.JScore.T (Laras(..))
 
 import           Global
 
@@ -19,3 +25,16 @@ integrateFile fname = JScore.integrateFile fname >>= \case
     Right (mbToplevel, newBlocks) -> do
         whenJust mbToplevel (void . Create.view)
         pure $ Text.unwords (map pretty (maybe id (:) mbToplevel newBlocks))
+
+-- | Load a jscore file's blocks for the cengkok call in "Derive.C.Java.Java".
+-- They are converted to the laras, and the ones that can't be are skipped.
+-- Each block's 'Db.Tags' go in its 'Block.blockMeta', so the call can find
+-- it.  Blocks previously loaded from the same file are replaced.  Block names
+-- start with the file and line, so they are unique.
+loadCengkok :: T.Laras -> FilePath -> Cmd.CmdL Text
+loadCengkok laras fname = do
+    entries <- Cmd.requireRight id =<< liftIO (Db.load fname)
+    entries <- pure $ mapMaybe (Db.convertLaras laras) entries
+    replaced <- JScore.integrateCengkok fname entries
+    pure $ "replaced " <> showt replaced <> " cengkok blocks with "
+        <> showt (length entries)

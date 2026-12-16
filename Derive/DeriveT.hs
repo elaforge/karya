@@ -769,7 +769,7 @@ instance Pretty PControlRef where pretty = ShowVal.showVal
 
 showRef :: ShowVal.ShowVal sig => (control -> Text) -> Ref control sig -> Text
 showRef refText (Ref control deflt) =
-        refText control <> maybe "" (("," <>) . ShowVal.showVal) deflt
+    refText control <> maybe "" (("," <>) . ShowVal.showVal) deflt
 
 -- * Expr
 

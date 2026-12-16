@@ -6,6 +6,7 @@
 module Derive.C.Prelude.Block (
     library
     , evalRootBlock, globalTransform
+    , cBlock
 ) where
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map

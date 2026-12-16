@@ -16,6 +16,7 @@ module Derive.JScore.Check (
     -- * integrate
     , Event
     , forIntegrate
+    , resolveTokens
     -- * misc
     , scoreBalungan
     , convertBalungan

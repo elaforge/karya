@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE CPP #-}
 {- | Similar to "Derive.TScore.Parse", but specialized for javanese notation.
 
     - Use numbers for pitches instead of letters.  Infer octave based on
@@ -33,12 +34,13 @@
 -}
 module Derive.JScore.JScore (
     integrateFile
-    , integrate
+    , integrateCengkok
+    -- * jscore
     , integrateScore
-    , convertSource
-    -- TESTING
-    , ConvertedBlock(..)
     , convertScore
+#ifdef TESTING
+    , module Derive.JScore.JScore
+#endif
 ) where
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
@@ -47,6 +49,8 @@ import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
+
+import qualified System.FilePath as FilePath
 
 import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
@@ -58,6 +62,7 @@ import qualified Cmd.Ruler.Gong as Gong
 import qualified Cmd.Ruler.RulerUtil as RulerUtil
 
 import qualified Derive.JScore.Check as Check
+import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.JScore.Toplevel as Toplevel
@@ -98,6 +103,45 @@ toplevelName = "score"
 integrateFile :: (MonadIO m, Ui.M m) => FilePath
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
 integrateFile fname = integrate fname =<< liftIO (Text.IO.readFile fname)
+
+integrateCengkok :: Ui.M m => FilePath -> [Db.Entry] -> m Int
+integrateCengkok fname entries = do
+    old <- Ui.gets (blocksFromFile . Ui.stateBlocks)
+    mapM_ Ui.destroyBlock old
+    ns <- Ui.getNamespace
+    forM_ entries $ \entry -> do
+        let block = convert entry
+        rulerId <- gatraRuler ns (blockDuration block)
+        whenJustM (integrateBlock "" rulerId block) $ \blockId ->
+            Ui.modifyBlockMeta blockId (const (Db.eTags entry))
+    pure $ length old
+    where
+    file = txt (FilePath.takeFileName fname)
+    blocksFromFile blocks =
+        [ blockId
+        | (blockId, block) <- Map.toList blocks
+        , maybe False ((== file) . fst . Text.breakOn ":") $
+            Map.lookup "file" block.blockMeta
+        ]
+    convert entry = converted
+        { blockName = Text.intercalate "-" $ filter (/="")
+            [ txt (FilePath.takeBaseName fname)
+            , line
+            , fromMaybe "" $ get "instrument"
+            , fromMaybe "" $ get "irama"
+            , blockName converted
+            ]
+        }
+        where
+        get = (`Map.lookup` entry.eTags)
+        converted = convertBlock "cengkok"
+            (meta, block { T.blockTracks = resolved })
+        resolved = Check.resolveTokens meta block.blockTracks
+        meta = Db.eMeta entry
+        block = Db.eBlock entry
+        line = maybe "" (Text.drop 1 . snd . Text.breakOn ":") $ get "file"
+
+-- * implementation
 
 integrate :: Ui.M m => FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))

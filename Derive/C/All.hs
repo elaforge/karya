@@ -19,6 +19,7 @@ import qualified Derive.C.India.Gamakam5 as Gamakam5
 import qualified Derive.C.India.Gamakam6 as Gamakam6
 import qualified Derive.C.India.Mridangam as Mridangam
 import qualified Derive.C.India.Pakhawaj as Pakhawaj
+import qualified Derive.C.Java.Java as Java
 import qualified Derive.C.Lily as Lily
 import qualified Derive.C.Post.Idiom as Idiom
 import qualified Derive.C.Post.Map as Map
@@ -77,6 +78,7 @@ shadowed :: [Library.Shadowed]
     , Import.library
     , InferTrackVoice.library
     , Integrate.library
+    , Java.library
     , Lily.library
     , Map.library
     , Mridangam.library
