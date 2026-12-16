@@ -35,7 +35,7 @@ scoreMeta inst =
 
 test_resolveEmpty :: Test
 test_resolveEmpty = do
-    let f = fmap (extract . fst) . convertSource
+    let f = fmap (extract . fst . extractBlocks) . convertSource
             . (scoreMeta T.GenderBarung <>) . makeBlocks
         extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
@@ -113,7 +113,8 @@ test_resolveEmpty = do
 
 test_encodeNames :: Test
 test_encodeNames = do
-    let f = fmap (extract . fst) . convertSource . (scoreMeta T.GenderBarung <>)
+    let f = fmap (extract . fst . extractBlocks) . convertSource
+            . (scoreMeta T.GenderBarung <>)
         extract = map (map eventText . snd) . drop 1
     let make = Text.unlines . map makeBlock
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
@@ -145,8 +146,8 @@ test_encodeNames = do
 
 test_events :: Test
 test_events = do
-    let f inst = fmap extract . convertSource . (scoreMeta inst <>)
-            . Text.unlines
+    let f inst = fmap (extract . extractBlocks) . convertSource
+            . (scoreMeta inst <>) . Text.unlines
         extract = concat . snd
     -- Gatras are 2 bars in tanggung.
     rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | . ]"])
@@ -178,11 +179,10 @@ makeBlocks = Text.unlines . map makeBlock
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)
 
-convertSource :: Text -> Either Text ([Track], [[Track]])
-convertSource =
-    bimap (Text.intercalate "; ") extract . JScore.convertSource "fn"
+extractBlocks :: (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+    -> ([Track], [[Track]])
+extractBlocks (top, bs) = (map eTop (JScore.blockTracks top), map eBlock bs)
     where
-    extract (top, bs) = (map eTop (JScore.blockTracks top), map eBlock bs)
     eBlock = map (eTrack . fst) . JScore.blockTracks
     eTrack track =
         (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
@@ -194,6 +194,13 @@ convertSource =
             (concatMap Convert.trackEvents pitches) ++ repeat Nothing
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
+
+convertSource :: Text
+    -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+convertSource code =
+    first (Text.intercalate "; ") $
+    JScore.convertScore Nothing [minBound ..] "fn" code
+    =<< first (:[]) (Parse.parseScore code)
 
 test_integrate_rename :: Test
 test_integrate_rename = do
@@ -293,7 +300,7 @@ test_buko = do
             \%instrument = gender-panerus\n\
             \.... buko [ > 12121212 | 12121212 ]\n\
             \3231 [ > 21212121 | 21212121 ]\n"
-        f = fmap extract . JScore.convertSource "fn"
+        f = fmap extract . convertSource
         extract (top, blocks) =
             ( [ (Convert.trackTitle t, map eTime (Convert.trackEvents t))
               | (t, _) <- drop 1 (JScore.blockTracks top)
@@ -340,8 +347,9 @@ test_laras = do
 
 test_gongKenong :: Test
 test_gongKenong = do
-    let f = fmap (filter ((`elem` [">gong", ">kenong"]) . fst) . fst)
-            . convertSource . (scoreMeta T.GenderBarung <>)
+    let f = fmap (extract . extractBlocks) . convertSource
+            . (scoreMeta T.GenderBarung <>)
+        extract = filter ((`elem` [">gong", ">kenong"]) . fst) . fst
     -- Kenong is pitched in octave 3, and also plays on gong.  Gong is just an
     -- O.
     rightEqual (f "2126^ [ > 5555 | 5555 > 1111 | 1111 ]\n\

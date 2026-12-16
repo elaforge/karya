@@ -9,7 +9,9 @@ import qualified Util.Lists as Lists
 import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.JScore as JScore
+import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+
 import qualified Ui.Event as Event
 
 import           Global
@@ -90,8 +92,7 @@ type Event = (TrackTime, TrackTime, Text)
 -- which are from 'Toplevel.generate'.  Each note track's pitches are shown in
 -- the text of its notes.
 generate :: Text -> Either Text ([Track], T.Time)
-generate =
-    bimap (Text.intercalate "; ") (extract . fst) . JScore.convertSource "fn"
+generate = fmap (extract . fst) . convertSource
     where
     extract top =
         (map eTrack (JScore.blockTracks top), JScore.blockDuration top)
@@ -106,3 +107,10 @@ generate =
     eEvent e = (Event.start e, Event.duration e, Event.text e)
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
+
+convertSource :: Text
+    -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+convertSource code =
+    first (Text.intercalate "; ") $
+    JScore.convertScore Nothing [minBound ..] "fn" code
+    =<< first (:[]) (Parse.parseScore code)

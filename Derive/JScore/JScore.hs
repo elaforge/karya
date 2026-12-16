@@ -279,11 +279,6 @@ findRenames ns old blocks = go candidates
 
 type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
-convertSource :: FilePath -> Text
-    -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertSource fname code = convertScore Nothing [minBound ..] fname code
-    =<< first (:[]) (Parse.parseScore code)
-
 convertScore :: Maybe T.Laras -> [Toplevel.Instrument] -> FilePath -> Text
     -> T.ParsedScore -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertScore toLaras insts fname code score = do
