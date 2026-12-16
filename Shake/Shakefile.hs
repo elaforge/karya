@@ -3,13 +3,10 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DisambiguateRecordFields #-}
-{-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE MultiWayIf #-}
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE ScopedTypeVariables #-}
-{-# LANGUAGE TupleSections #-}
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE ViewPatterns #-}
 -- | Shakefile for seq and associated binaries.
@@ -907,36 +904,19 @@ ghcGlobalFlags =
 -- | Language extensions which are globally enabled.
 ghcLanguageFlags :: [Flag]
 ghcLanguageFlags = map ("-X"++)
-    -- Pretty conservative, and useful.
-    [ "BangPatterns"
-    , "DeriveGeneric"
+    [ "GHC2021"
     -- This enables slightly more concise record initialization and doesn't
     -- seem to hurt anything.
     , "DisambiguateRecordFields"
-    -- ghc-7.10 adds a new rule where you can't infer a signature you can't
-    -- type.  OverloadedStrings combined with local definitions results in
-    -- a lot of types like "IsString [a] => [a] -> ...", which results in
-    -- "Non type-variable argument in the constraint: IsString [a]".
-    , "FlexibleContexts"
-    -- Allow instances on nested types
-    , "FlexibleInstances"
-    -- Just too useful.
-    , "GeneralizedNewtypeDeriving"
     , "LambdaCase"
     , "MultiWayIf"
     -- Used to be standard, 9.2 removed it
     , "NondecreasingIndentation"
-    -- Allow _s in numbers. Harmless, and the _s are nice.
-    , "NumericUnderscores"
-    -- Without this, it becomes really annoying to use Text everywhere.
+    -- This is already off in GHC2021, but turned back on in GHC2024.
+    -- However, I rely on it in a few places.  TODO fix those places
+    , "NoMonoLocalBinds"
     , "OverloadedStrings"
-    , "ScopedTypeVariables"
     , "StrictData"
-    -- It's nicer than flip (,), but not worth using if you have to put in
-    -- a LANGUAGE.
-    , "TupleSections"
-    -- Allow instances on fully applied type synonyms.
-    , "TypeSynonymInstances"
     ]
 
 -- | When using gcc I get these defines automatically, but I need to add them

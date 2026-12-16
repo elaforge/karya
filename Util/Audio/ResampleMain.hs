@@ -3,8 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE ViewPatterns #-}
-{-# LANGUAGE TypeApplications #-}
-{-# LANGUAGE ExistentialQuantification #-}
 -- | This is a simple utility to resample audio files.  It keeps the format and
 -- channels the same.
 module Util.Audio.ResampleMain where

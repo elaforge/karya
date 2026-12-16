@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE TypeApplications #-}
 -- | Low level binding to patch_c.cc and the Patch c++ object, which represents
 -- any faust dsp, both instruments and effects processors.
 module Synth.Faust.PatchC where

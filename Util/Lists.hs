@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Functions to operate on lists.
-{-# LANGUAGE BangPatterns #-}
 module Util.Lists (
     NonNull
     , head, tail

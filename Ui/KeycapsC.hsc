@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE NamedFieldPuns #-}
 -- | Low level fltk binding for drawing the keycaps.
 module Ui.KeycapsC (create, destroy, update) where
 ##ifdef STUB_OUT_FLTK

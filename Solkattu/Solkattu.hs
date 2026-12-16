@@ -58,8 +58,6 @@
     \"Sequence\" is a newtype for a list of those, but is abstractly the monoid
     where you can put together notation to form a score.
 -}
-{-# LANGUAGE DeriveFunctor #-}
-{-# LANGUAGE DeriveTraversable #-}
 module Solkattu.Solkattu (
     Notation(..)
     , textNotation

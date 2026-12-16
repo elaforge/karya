@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE TypeApplications #-}
 module Util.Audio.Audio_test where
 import qualified Control.Monad.Identity as Identity
 import qualified Data.List as List

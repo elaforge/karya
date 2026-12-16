@@ -2,8 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
-{-# LANGUAGE DeriveFunctor #-}
 {-# LANGUAGE RecordWildCards #-}
 {- | Calls for gangsa techniques.  Gangsa come in polos and sangsih pairs,
     and play either kotekan patterns or play unison or parallel parts.

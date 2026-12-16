@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE MagicHash #-}
-{-# LANGUAGE OverloadedStrings #-}
 -- HasCallStack is redundant only if -O is passed.
 {-# OPTIONS_GHC -Wno-redundant-constraints #-}
 -- | Miscellaneous functions on numbers.  Things that could have gone in

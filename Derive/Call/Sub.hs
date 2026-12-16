@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE DeriveFunctor #-}
 -- | This is the basic interface for slicing.  This also includes 'inverting',
 -- which is a special case of slicing.
 module Derive.Call.Sub (

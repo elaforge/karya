@@ -265,7 +265,7 @@ requiredEnv name envDefault doc = parser argDoc $ \state1 ->
 
 -- | The argument is not required to be present, but if it is, it has to have
 -- either the right type or be VNotGiven.
-defaulted :: forall a deflt.  (Typecheck.Typecheck a, Typecheck.ToVal deflt)
+defaulted :: forall a deflt. (Typecheck.Typecheck a, Typecheck.ToVal deflt)
     => ArgName -> deflt -> Doc.Doc -> Parser a
 defaulted name = defaultedEnv name Derive.Prefixed
 

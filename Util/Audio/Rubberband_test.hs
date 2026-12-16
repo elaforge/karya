@@ -2,8 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE DataKinds, KindSignatures #-}
-{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE DataKinds #-}
 module Util.Audio.Rubberband_test where
 import qualified Control.Monad.Trans.Resource as Resource
 import qualified Data.Vector.Storable as V

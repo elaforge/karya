@@ -3,7 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE DataKinds, KindSignatures, TypeOperators, TypeApplications #-}
+{-# LANGUAGE DataKinds #-}
 -- | Low level rendering of 'Sample.Sample's.
 module Synth.Sampler.RenderSample (
     render

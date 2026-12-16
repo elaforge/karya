@@ -2,9 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE StrictData #-}
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE DeriveFunctor #-}
 -- | This ties together the lower level tscore components.
 --
 -- Parse tscore, check and postprocess it, convert to Ui.State, and integrate.

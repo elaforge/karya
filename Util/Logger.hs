@@ -3,9 +3,8 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# OPTIONS_GHC -fno-warn-warnings-deprecations #-} -- Monad.Error
-{-# LANGUAGE GeneralizedNewtypeDeriving #-}
-{-# LANGUAGE MultiParamTypeClasses, FunctionalDependencies #-}
-{-# LANGUAGE FlexibleInstances, UndecidableInstances #-}
+{-# LANGUAGE FunctionalDependencies #-}
+{-# LANGUAGE UndecidableInstances #-}
 {- | A monad like WriterT, but intended for logging.
 
     WriterT is not actually all that good for logging because its (>>=) is not

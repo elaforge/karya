@@ -2,8 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE DataKinds, KindSignatures #-}
-{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE DataKinds #-}
 -- | Functions to read and write audio files.  This should be able to read all
 -- formats supported by libsndfile.
 module Util.Audio.File (

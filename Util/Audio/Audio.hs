@@ -4,10 +4,6 @@
 
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE ExistentialQuantification #-}
-{-# LANGUAGE KindSignatures #-}
-{-# LANGUAGE TypeApplications #-}
-{-# LANGUAGE TypeOperators #-}
 {- | This is a basic library for audio streaming.  It uses the @streaming@
     package to interleave streaming and IO, and represents signals as a stream
     of Vectors of 'Sample's, which is hardcoded to Float.  There are separate

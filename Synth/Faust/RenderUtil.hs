@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE TypeApplications #-}
 -- | Functions shared between instrument and effect faust patches.
 module Synth.Faust.RenderUtil where
 import qualified Control.Monad.Trans.Resource as Resource

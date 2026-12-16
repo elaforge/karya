@@ -113,6 +113,7 @@ evalTrack config track expr ctype deriver = case ctype of
     transform :: Derive.CallableExpr d => Derive.Deriver (Stream.Stream d)
         -> Derive.Deriver (Stream.Stream d)
     transform = Eval.evalTransformers ctx expr
+    ctx :: Derive.Context a
     ctx = Derive.dummyContext 0 (TrackTree.trackEnd track) $ case ctype of
         ParseTitle.Tempo {} -> "tempo track"
         ParseTitle.Control {} -> "control track"

@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE MultiParamTypeClasses #-}
 -- | Convert Derive.Score output into Lilypond.Events.
 module Perform.Lilypond.Convert (convert, pitchToLily, quantize) where
 import qualified Control.Monad.Except as Except

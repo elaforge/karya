@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE DataKinds #-}
-{-# LANGUAGE TypeApplications #-}
 module Synth.Faust.Render_test where
 import qualified Control.Monad.Trans.Resource as Resource
 import qualified Data.List as List
