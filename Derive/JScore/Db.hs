@@ -82,7 +82,15 @@ formatTags = Text.unwords . map format . Map.toList
     where format (k, v) = k <> "=" <> v
 
 search :: Tags -> [Entry] -> [Entry]
-search tags = filter ((tags `Map.isSubmapOf`) . eTags)
+search wanted = filter (matchTags wanted . eTags)
+
+matchTags :: Tags -> Tags -> Bool
+matchTags wanted tags = all match (Map.toList wanted)
+    where
+    match (k, v) = case Map.lookup k tags of
+        Nothing -> False
+        -- "name" will be space-separated.
+        Just v2 -> v `elem` Text.words v2
 
 load :: FilePath -> IO (Either Error [Entry])
 load fname = parse fname <$> Text.IO.readFile fname
@@ -127,7 +135,6 @@ blockTags block = Map.fromList $ concat
     [ [("seleh", pretty pc) | Just pc <- [T.seleh (T.blockGatra block)]]
     , [("final", pretty p.pitchPc) | Just p <- [block.blockFinal]]
     , [("chord", pretty chord) | Just chord <- [block.blockChord]]
-    -- TODO it should be multiple name= tags?
     , [ ("name", Text.unwords (T.blockNames block))
       | not (null (T.blockNames block))
       ]

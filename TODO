@@ -259,10 +259,10 @@ UNSORTED
     if I get the derivative:
       . Have to take samples.  But I can do it easily, just look for segment.
         Just have to make a decision about discontinuities.
-  - how to use self streaming?
+  - how to use direct streaming?
     called play_im_direct
     im_play_direct <- Cmd.gets $ Cmd.config_im_play_direct . Cmd.state_config
-    LCmd.im_play_direct
+    LCmd.imPlayDirect
     How could I have found this easier?
   * OverloadedRecordDot:
     . You have to import the module in order to use the field, but fix-imports
@@ -7847,11 +7847,21 @@ tscore:
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
     db:
+      * what happens with multiple names?
+        . They are used for qualified, e.g. dualolo cilik, or for hybrid,
+          gantung-6 seleh-2
+        . Maybe just search for any names.
+      - query for without tag value, e.g. omit a source or laras-orig
+      - diff all with the same seleh
+        . To find interchangeable patterns.
+        . Also with the same name.
+      - make pattern histogram and which bar has them for gender-panerus
       * incorporate into cli
       * add search to cli
       * db adapt to desired laras, can use --laras
       * tags should get chord and note seleh
       * group identical entries
+      - diff matching names
       - diff close entries
         . Maybe do as a search for one, and then show close ones?
       - allow format and integrate to search by tags
@@ -7967,7 +7977,7 @@ tscore:
           multiple pos?
         . Can't split Gatra2 because parse depends on
           What if I just have Gatra4 and check for rests and merge?
-    - Actually this is kind of bad because it means I have to understand
+    * Actually this is kind of bad because it means I have to understand
       irama changes.
       . If I ignore irama, then I have to write switches in the middle,
         which means gong in the middle and weird repeats.
@@ -7980,14 +7990,13 @@ tscore:
     - check expected bars and density by irama + instrument
     - what to do about context dependent cengkok?
       . eg 2126) is tumurun when repeating, duduk when going to ngelik.
-    - infer damping for gender?  I recall the main problem is inferring
+    * infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
       . I need this for instruments for standalone
       . Could have a standard declaration
       . Also standard scale
       . Sort of a hassle though,
-    - tracklang call to try to figure out cengkok
     * standalone executable to validate, format, etc?
     * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed
@@ -8045,14 +8054,7 @@ tscore:
         So gb is missing dadi part of ompak.
       missing scores:
         . pangkur rangkep gender barung
-    db:
-      - query for without tag value, e.g. omit a source or laras-orig
-      - diff all with the same seleh
-        . To find interchangeable patterns.
-        . Also with the same name.
-      - make pattern histogram and which bar has them for gender-panerus
     - get a more complete set of rules for convertLaras
-    - diff matching names
   observations about tscore:
     . I really have to be able to read and hear the notation in my head, which
       means I really have to internalize the the solfege, whether it be sa ri
