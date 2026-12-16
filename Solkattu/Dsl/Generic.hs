@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE NoOverloadedRecordDot #-}
 {- | Provide short names and operators for writing korvais in haskell.  This
     module is the shared global namespace between "Solkattu.Dsl.Solkattu" and
     "Solkattu.Dsl.Mridangam".

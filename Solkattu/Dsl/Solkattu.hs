@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE NoOverloadedRecordDot #-}
 {-# LANGUAGE RecordWildCards #-}
 -- | Global imports for solkattu score modules.
 module Solkattu.Dsl.Solkattu (

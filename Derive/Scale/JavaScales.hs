@@ -4,7 +4,6 @@
 
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE NoFieldSelectors #-}
-{-# LANGUAGE OverloadedRecordDot #-}
 module Derive.Scale.JavaScales (
     ScaleMap(..)
     , Instrument(..)

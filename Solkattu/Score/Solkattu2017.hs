@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE NoMonomorphismRestriction #-}
+{-# LANGUAGE NoOverloadedRecordDot #-}
 {-# LANGUAGE RecordWildCards #-}
 -- | Solkattu scores from 2017.
 module Solkattu.Score.Solkattu2017 where

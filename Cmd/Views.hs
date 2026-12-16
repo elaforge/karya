@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE OverloadedRecordDot #-}
 -- | Lower level 'Block.View' utilities.  Specifically, this has support for
 -- "Cmd.ViewConfig" and "Cmd.Create", so they don't have to import each other.
 module Cmd.Views (

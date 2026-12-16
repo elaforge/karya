@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE OverloadedRecordDot #-}
 -- | Load ky files, which are separate files containing call definitions.
 -- The syntax is defined by 'Ky.parseKy'.
 module Cmd.Ky (

@@ -2,7 +2,6 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
-{-# LANGUAGE OverloadedRecordDot #-}
 {- | Parsing support for the "instrument:" section of the ky file.
 
     This is an awkward hybrid.  Firstly, the name is inconsistent, internally

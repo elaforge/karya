@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE NoMonomorphismRestriction #-}
+{-# LANGUAGE NoOverloadedRecordDot #-}
 module Solkattu.Score.MridangamRohan where
 import           Prelude hiding ((.), repeat)
 import           GHC.Stack (HasCallStack)

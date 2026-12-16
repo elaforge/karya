@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
+{-# LANGUAGE NoOverloadedRecordDot #-}
 -- TODO otherwise ghc >=8.4.1 complains about extra Semigroup
 -- Remove when I can drop 8.0.2 compatibility.
 {-# OPTIONS_GHC -Wno-redundant-constraints #-}

@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE NoMonomorphismRestriction #-}
+{-# LANGUAGE NoOverloadedRecordDot #-}
 {-# LANGUAGE RecordWildCards #-}
 -- | Korvais expressed in "Solkattu.Dsl".
 module Solkattu.Score.Solkattu2013 where

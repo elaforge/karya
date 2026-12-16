@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE OverloadedRecordDot #-}
 {- | Cmds to create and destroy blocks, views, tracks, and rulers.
 
     IDs are automatically created from the stateNamespace and the other IDs in

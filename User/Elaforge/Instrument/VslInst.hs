@@ -2,6 +2,7 @@
 -- This program is distributed under the terms of the GNU General Public
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
+{-# LANGUAGE NoOverloadedRecordDot #-}
 module User.Elaforge.Instrument.VslInst (
     module User.Elaforge.Instrument.VslInst, module Derive.Attrs
     -- User.Elaforge.Instrument.Vsl uses a lot of attributes, but it shouldn't

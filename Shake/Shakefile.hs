@@ -915,6 +915,7 @@ ghcLanguageFlags = map ("-X"++)
     -- This is already off in GHC2021, but turned back on in GHC2024.
     -- However, I rely on it in a few places.  TODO fix those places
     , "NoMonoLocalBinds"
+    , "OverloadedRecordDot"
     , "OverloadedStrings"
     , "StrictData"
     ]
