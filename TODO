@@ -7815,7 +7815,7 @@ tscore:
         - Complete Derive/C/Java/Java.hs cCengkok call to search the blocks
           and delegate as described in its haddock.
         - If you run into architectural problems or questions, stop to ask.
-    - gender-barung emits zero dur notes, e.g.
+    * gender-barung emits zero dur notes, e.g.
       . pangkur.jscore "dualolo kecil"
     instrument specific tweaks:
       gender-panerus:

@@ -151,7 +151,7 @@ test_events = do
         extract = concat . snd
     -- Gatras are 2 bars in tanggung.
     rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | . ]"])
-        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 0, "")])]
+        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 2, "")])]
     rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 | . ]"])
         [ (">gam | hand=l",
             [(0.5, 0, ""), (1, 0, ""), (1.5, 0, ""), (2, 0, "")])

@@ -582,7 +582,7 @@ inferDurations :: T.Instrument -> T.Irama -> [Check.Event] -> [Check.Event]
 inferDurations inst irama = case inst of
     T.GenderPanerus -> map (second panerusDur)
     -- T.GenderPanerus -> untilNext
-    _ -> map (uncurry setLast0) . Lists.zipNexts
+    _ -> id
     where
     panerusDur :: T.Note T.Pitch T.Time -> T.Note T.Pitch T.Time
     panerusDur = modify (const stepDur)
@@ -592,8 +592,6 @@ inferDurations inst irama = case inst of
     untilNext events = case events of
         (t1, _) : (t2, _) : _ -> map (second (modify (const (t2-t1)))) events
         _ -> events
-    setLast0 (t, note) [] = (t, modify (const 0) note)
-    setLast0 n _ = n
     modify f note = note { T.noteDuration = f note.noteDuration }
     -- A gatra is 4t, see 'gatraDuration'.
     stepDur = 4 / fromIntegral
