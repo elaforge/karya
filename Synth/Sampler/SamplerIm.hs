@@ -265,12 +265,14 @@ dump :: Bool -> Maybe (RealTime, RealTime) -> Maybe (Set Id.TrackId)
 dump useShow range tracks db notes = do
     samples <- convertNotes db notes
     forM_ samples $ \(patch, (inst, sampleNotes)) -> do
-        Text.IO.putStrLn $ "patch: " <> Patch._name patch
-            <> ", inst: " <> pretty inst <> ":"
-        when False $ -- maybe I'll want this again someday
-            mapM_ putHash $ dumpHashes $ map snd sampleNotes
-        mapM_ putNote $
-            maybe id inTracks tracks $ maybe id inRange range sampleNotes
+        let selected = maybe id inTracks tracks $
+                maybe id inRange range sampleNotes
+        unless (null selected) $ do
+            Text.IO.putStrLn $ "patch: " <> Patch._name patch
+                <> ", inst: " <> pretty inst <> ":"
+            when False $ -- maybe I'll want this again someday
+                mapM_ putHash $ dumpHashes $ map snd selected
+            mapM_ putNote selected
     where
     putNote (note, sample)
         | useShow = PPrint.pprint sample
