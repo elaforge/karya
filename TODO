@@ -7821,7 +7821,7 @@ tscore:
       gender-panerus:
         - try out sustain control to modulate staccato in high irama
         - try randomly omitting 1st and 2nd notes after beat
-        - gender-panerus has half dur notes in wiled and rangkep
+        * gender-panerus has half dur notes in wiled and rangkep
           . sounds kind of cool sometimes though
           ? Looks like panerus is the same density in wiled as dadi?
             Then doubles for rangkep.
@@ -7903,13 +7903,14 @@ tscore:
           cengkok and balungan.
       * put gong and kenong track
       + peking
+        - do something cool for rangkep
         . Depends on irama, and wiled and rangkep have some neighbor tone
           improv.
-        - Don't put it for buko.
+        * Don't put it for buko.
         * It gets octave 8 instead of 5
-        - Neighbors are not graceful, don't repeat previous pitch on
+        * Neighbors are not graceful, don't repeat previous pitch on
           descending line.
-        - Use neighbor on gantung.
+        * Use neighbor on gantung.
         - Also what about wiled?  It should expect nampani?
         - This seems to be Jogja style, do Solo style too?
         - peking samples are way loud
@@ -7924,6 +7925,8 @@ tscore:
     - format could resolve empty blocks, annotate with a * to show inferred
     scores:
       pangkur:
+        - pipe organ for balungan?
+          add hand written decorations?
         * gender-barung rangkep
         * enter reference balungan
         * reconcile parts with balungan

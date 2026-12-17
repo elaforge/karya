@@ -94,10 +94,11 @@ test_peking = do
         , block "6532" ""
         ])
         $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
-    -- A rest is the previous pitch.
+    -- A rest is the previous pitch, so .3.2 is 2332.  Each A repeats the
+    -- previous B, so it's replaced with a neighbor.
     rightEqual (ePitch $ f [block "6532" "", block ".3.2" ""])
         [ 56, 56, 55, 55, 53, 53, 52, 52
-        , 52, 52, 53, 53, 53, 53, 52, 52
+        , 55, 55, 53, 53, 51, 51, 52, 52
         ]
     -- .3.2 is lost
     rightEqual (eStartPitch $ f [block ".3.2" "", block "6532" ""])
@@ -107,19 +108,33 @@ test_pekingPattern :: Test
 test_pekingPattern = do
     let f irama = map (T.pcChar . T.pitchPc)
             . Toplevel.pekingPattern T.SlendroManyura irama
-            . map (T.Pitch 0) . Maybe.mapMaybe T.charPc
+            . map (T.Pitch 0 . fromMaybe (error "bad pitch") . T.charPc)
     equal (f T.Lancar "6532") "6532"
     equal (f T.Tanggung "6532") "66553322"
-    equal (f T.Dadi "6532") "6655665533223322"
+    equal (skip $ f T.Dadi "6532") "65653232"
     -- 'a' and 'c' are the neighbors on the other side of B and D.
-    equal (f T.Wiled "6532") "6655335533221122"
-    equal (f T.Wiled "1235") "1122332233556655"
+    equal (skip $ f T.Wiled "6532") "65353212"
+    equal (skip $ f T.Wiled "1235") "12323565"
     -- nibani wiled, use neighbors but avoid repeating pitches
-    equal (f T.Wiled "22332211") "11223322553322331122332266116611"
-    equal (f T.Rangkep "6532") "66556655335533553322332211221122"
+    equal (skip $ f T.Wiled "22332211") "1232532312326121"
+
+    -- TODO actual score, why doesn't it match?
+    equal (skip $ f T.Wiled "33223311")
+        -- "6353321223533161"
+        "5323123253232161"
+    -- Octaves are ignored, so 6 is above 3 and below 1.  Each A after the
+    -- first repeats the previous B, so it's replaced with a neighbor.
+    equal (skip $ f T.Wiled "6332233113322116")
+        "63231232532321615323123261215616"
+
+    equal (skip $ f T.Rangkep "6532") "6565353532321212"
     -- Use neighbors for repeated notes.
     equal (f T.Tanggung "1111") "22112211"
-    equal (f T.Wiled "2232") "1122332233221122"
+    equal (skip $ f T.Wiled "2232") "12323212"
+
+skip :: [a] -> [a]
+skip (x:_:xs) = x : skip xs
+skip xs =  xs
 
 mkEvents :: TrackTime -> [Char] -> [(TrackTime, TrackTime, Text)]
 mkEvents start es =

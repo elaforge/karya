@@ -169,71 +169,107 @@ annotatedNotes gatras =
 
 -- ** peking
 
-{- | Peking patterns, if balungan gatra is ABCD:
-    lancar: ABCD
-    tanggung: AABBCCDD
-    dadi: AABBAABBCCDDCCDD
-    wiled: AABBaaBBCCDDccDD
-    where 'a' and 'c' are the neighbors on the other side of B and D, so e.g.
-    6532 -> 6655335533221122
-
-    rangkep: double wiled, so 66556655335533553322332211221122
-
-    When choosing neighbors, try to not repeat pitches.
-    3231 => 66335533 33221122 22335533 33116611
-    ABCD =>   AA  AA   BB  BB   CC  CC   DD  DD
-
-    A rest is the previous pitch, as in 'kenongTrack'.  A gatra with a rest
-    before any pitch has nothing to sustain, so it's skipped.
-
-    On gantung notes, where the pitches remain the same, alternate with a
-    neighbor, so e.g. 33.. could be 22332233 in tanggung.
-
-    This is generated here rather than with a tracklang call because it needs
-    the whole gatra.
--}
 pekingTrack :: T.Time -> [(Check.Meta, Gatra)]
     -> (Convert.Track, [Convert.Track])
-pekingTrack end =
-    noteTrack Peking end . concat . snd . List.mapAccumL gatraNotes Nothing
+pekingTrack end = noteTrack Peking end . concatMap group
+    . Lists.keyedGroupAdjacent (\(meta, _, _) -> (meta.mLaras, meta.mIrama))
+    . Maybe.catMaybes . snd . List.mapAccumL fill Nothing
     where
-    gatraNotes prev (meta, (start, gatra)) =
-        ( List.last mbPitches
-        , zip (Lists.range_ (start + step) step) notes
-        )
+    fill prev (meta, gatra) =
+        (List.last mbPitches, (meta, gatra,) <$> sequence mbPitches)
         where
         mbPitches = drop 1 $ scanl (\p (T.BNote mbPitch _) -> mbPitch <|> p)
-            prev (T.gatraNotes gatra)
-        -- Drop a gatra with any Nothing.  This means a leading .3.2 will
-        -- be totally dropped.  Should be fine, I think we don't get those?
-        notes = maybe [] (pekingPattern meta.mLaras meta.mIrama) $
-            sequence mbPitches
-        step = gatraDuration gatra / fromIntegral (length notes)
-
-pekingPattern :: T.Laras -> T.Irama -> [T.Pitch] -> [T.Pitch]
-pekingPattern laras irama abcd = case abcd of
-    [a, b, c, d] -> case irama of
-        T.Lancar -> [a, b, c, d]
-        T.Tanggung -> twice [a, b, c, d]
-        T.Dadi -> twice [a, b] ++ twice [a, b] ++ twice [c, d] ++ twice [c, d]
-        T.Wiled -> wiled a b c d
-        -- TODO I think not actually, they are fancier.
-        T.Rangkep -> concatMap (concat . replicate 2) $
-            Lists.chunked 4 (wiled a b c d)
-    _ -> []
-    where
-    wiled a b c d = concat
-        [ twice [a, b]
-        , twice [other a b, b]
-        , twice [c, d]
-        , twice [other c d, d]
+            prev (T.gatraNotes (snd gatra))
+    -- Gatras with the same laras and irama go to 'pekingPattern' together,
+    -- so it can avoid repeats between them.
+    group ((laras, irama), gatras) = concat
+        [ zip (Lists.range_ (start + step) step) notes
+        | ((_, (start, gatra), _), notes)
+            <- zip gatras (Lists.chunked perGatra pattern)
+        , let step = gatraDuration gatra / fromIntegral perGatra
         ]
+        where
+        pattern = pekingPattern laras irama
+            (concatMap (\(_, _, pitches) -> pitches) gatras)
+        perGatra = length pattern `div` length gatras
+
+{- | Realize the pitches of whole gatras.  If a gatra's notes are ABCD,
+    neighbors are chosen in two separate ways:
+
+    - Repeated pitches, e.g. on gantung notes, are replaced before the
+    pattern is applied.  If A is the same as B, or the same as the note
+    before it, which is the previous gatra's D, A is replaced by a neighbor
+    of B.  That's the one on the other side from C, or above if there is no
+    C, unless it repeats the note before, in which case it's the other one.
+    C is replaced the same way, where the note before is B, the neighbor is
+    of D, and the next note is the next gatra's A.
+
+    - Wiled and rangkep add extra notes 'b' and 'd', where 'b' is the
+    neighbor of B on the other side from A, and the same for 'd'.
+
+    All notes except lancar are doubled:
+
+    lancar:     ABCD        (play balungan exactly, gantung and all)
+    tanggung:   ABCD        (doubled: AABBCCDD)
+    dadi:       ABABCDCD    (doubled, etc.)
+    wiled:      ABbBCDdD
+    rangkep:    ABABbBbB CDCDdDdD (wiled doubled)
+
+    TODO I think wiled has an implicit nampani, so we actually expect
+    .6.5.3.2 and get something like 65353565 23531232.  However, balungan
+    doesn't necessarily do that, but it may be elaborating an a "real" balungan
+    that is implicit.  In any case, this seems to give good results so let's
+    keep it until I learn more.
+
+    TODO I think this is not really how rangkep is done, it's something more
+    fancier.
+-}
+pekingPattern :: T.Laras -> T.Irama -> [T.Pitch] -> [T.Pitch]
+pekingPattern laras irama pitches = case irama of
+    T.Lancar -> pitches
+    T.Tanggung -> concatMap (\(a, b) -> twice [a, b]) halves
+    T.Dadi -> concatMap (\(a, b) -> concat $ replicate 2 $ twice [a, b]) halves
+    T.Wiled -> concatMap wiled halves
+    T.Rangkep ->
+        concatMap (concatMap (concat . replicate 2) . Lists.chunked 4 . wiled)
+            halves
+    where
+    wiled (a, b) = twice [a, b] ++ twice [other a b, b]
     twice = concatMap (replicate 2)
+    halves = zipWith3 avoidRepeat
+        (Nothing : map (Just . snd) written) written
+        (map (Just . fst) (drop 1 written) ++ [Nothing])
+    written = [(a, b) | [a, b] <- Lists.chunked 2 pitches]
+    avoidRepeat prev (a, b) next
+        | compare_ a b /= EQ && unrepeated a = (a, b)
+        | otherwise = (fromMaybe (head order) (List.find unrepeated order), b)
+        where
+        unrepeated n = maybe True ((/= EQ) . compare_ n) prev
+        order = case next of
+            Just n | compare_ n b == GT -> [down, up]
+            _ -> [up, down]
+        up = T.addPc laras 1 b
+        down = T.addPc laras (-1) b
     -- The neighbor of n on the other side from p.
-    other p n = case compare p n of
+    other p n = case compare_ p n of
         GT -> T.addPc laras (-1) n
         LT -> T.addPc laras 1 n
         EQ -> p
+    compare_ = compareCircular laras
+
+-- | Compare pitches as on an instrument with only one octave, so the octave
+-- is ignored.  A pitch is below another if going up the laras reaches it in
+-- fewer steps than going down.  If it's the same either way, it's below.
+compareCircular :: T.Laras -> T.Pitch -> T.Pitch -> Ordering
+compareCircular laras p n
+    | T.pitchPc p == T.pitchPc n = EQ
+    | stepsUp p n <= stepsUp n p = LT
+    | otherwise = GT
+    where
+    -- A pitch class not in the laras is never reached, but the laras never
+    -- has more than 7.
+    stepsUp from to = length $ takeWhile ((/= T.pitchPc to) . T.pitchPc) $
+        take 7 $ iterate (T.addPc laras 1) from
 
 -- * util
 
