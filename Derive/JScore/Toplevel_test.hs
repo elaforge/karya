@@ -3,7 +3,6 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 module Derive.JScore.Toplevel_test where
 import qualified Data.List as List
-import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -133,6 +132,34 @@ test_peking = do
         at 0.5 0.25 "2233223322112211553355332211221"
         ++ at 8.5 0.5 "13322331"
 
+test_instrumentTrack :: Test
+test_instrumentTrack = do
+    let f inst = fmap concat . blockTracks . (scoreMeta inst <>)
+            . Text.unlines
+    -- Gatras are 2 bars in tanggung.
+    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | . ]"])
+        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 2, "")])]
+    rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 | . ]"])
+        [ (">gam | hand=l",
+            [(0.5, 0, ""), (1, 0, ""), (1.5, 0, ""), (2, 0, "")])
+        , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
+        ]
+
+test_inferDurations :: Test
+test_inferDurations = do
+    let f inst = fmap extract . blockTracks . (scoreMeta inst <>)
+            . Text.unlines
+        extract = map eStartDur . concatMap snd . take 1 . concat
+        eStartDur (s, d, _) = (s, d)
+    -- If sustainNeighbors = True:
+    -- In wiled, panerus notes are one step long, unless the next note is a
+    -- neighbor.
+    rightEqual (f T.GenderPanerus
+        [ "%irama = wiled"
+        , "1235 [ > 1..2.6.5 | . | . | . ]"
+        ])
+        [(0.125, 3/8), (0.5, 1/16), (0.75, 2/8), (1, 2/16)]
+
 test_pekingPattern :: Test
 test_pekingPattern = do
     let f irama = map (T.pcChar . T.pitchPc)
@@ -209,9 +236,20 @@ generate insts = fmap (extract . fst) . convertSource insts
         pitchTexts =
             map (Just . Event.text) (concatMap Convert.trackEvents pitches)
             ++ repeat Nothing
-    eEvent e = (Event.start e, Event.duration e, Event.text e)
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
+
+-- | Convert the score, and return the tracks of each of its blocks, which
+-- are from 'Toplevel.instrumentTrack'.
+blockTracks :: Text -> Either Text [[Track]]
+blockTracks = fmap (map extract . snd) . convertSource []
+    where
+    extract = map (eTrack . fst) . JScore.blockTracks
+    eTrack track =
+        (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
+
+eEvent :: Event.Event -> Event
+eEvent e = (Event.start e, Event.duration e, Event.text e)
 
 convertSource :: [Toplevel.Instrument] -> Text
     -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])

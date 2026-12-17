@@ -7821,6 +7821,8 @@ tscore:
       gender-panerus:
         - try out sustain control to modulate staccato in high irama
         - try randomly omitting 1st and 2nd notes after beat
+          . Do it by putting `? = omit` call
+          . Will that extend the previous note?
         * gender-panerus has half dur notes in wiled and rangkep
           . sounds kind of cool sometimes though
           ? Looks like panerus is the same density in wiled as dadi?

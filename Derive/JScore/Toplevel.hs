@@ -8,6 +8,8 @@ module Derive.JScore.Toplevel (
     , Instrument(..)
     , PekingStyle(..)
     , instrumentName
+    -- * panerusan instruments
+    , instrumentTrack
     -- * util
     , convertPitch
     , toName
@@ -123,11 +125,92 @@ generate insts balungan sectionBlocks =
 addTimes :: Num t => (a -> t) -> t -> [a] -> [(t, a)]
 addTimes durOf start xs = zip (scanl (+) start (map durOf xs)) xs
 
--- * instruments
+-- * panerusan instruments
+
+instrumentTrack :: Check.Meta -> (Maybe Text, [Check.Event])
+    -> (Convert.Track, [Convert.Track])
+instrumentTrack meta (mbHand, events) =
+    ( Convert.Track
+        { trackTitle = ">" <> T.instrumentName inst
+            <> maybe "" (" | hand="<>)  mbHand
+        , trackEvents = notes
+        }
+    , (:[]) $ Convert.Track { trackTitle = "*", trackEvents = pitches }
+    )
+    where
+    (notes, pitches) = unzip $ toEvents inst $
+        inferDurations meta.mLaras inst meta.mIrama events
+    inst = meta.mInstrument
+
+-- | If True, a gender panerus note followed by a neighboring pitch in the same
+-- hand rings until that note, see 'inferDurations'.
+--
+-- This was originally an accident, but I thought it sounds neat, so let's try
+-- it.
+sustainNeighbors :: Bool
+sustainNeighbors = True
+
+-- | The written duration of a note is just until the next note, but how long
+-- it actually rings depends on the instrument's technique.
+--
+-- Gender panerus damps each note after one note at the irama's density.
+-- That doesn't depend on what follows, so it also applies to a final note,
+-- which otherwise has 0 duration, see 'toplevelTitle'.  If 'sustainNeighbors'
+-- is set, a note followed by a pitch one step up or down instead rings until
+-- that note.
+inferDurations :: T.Laras -> T.Instrument -> T.Irama -> [Check.Event]
+    -> [Check.Event]
+inferDurations laras inst irama = case inst of
+    T.GenderPanerus -> map (uncurry panerusDur) . Lists.zipNexts
+    _ -> id
+    where
+    panerusDur (start, note) nexts =
+        (start,) $ modify (const (getDur start note nexts)) note
+    getDur start note nexts
+        | sustainNeighbors, irama >= T.Wiled, (next, nextNote) : _ <- nexts = if
+            | neighbor note.notePitch nextNote.notePitch ->
+                max stepDur (next - start)
+            | irama >= T.Wiled -> stepDur / 2
+        | otherwise = stepDur
+    neighbor p n = p /= n
+        && T.addPc laras (-1) p <= n && n <= T.addPc laras 1 p
+    modify f note = note { T.noteDuration = f note.noteDuration }
+    -- A gatra is 4t, see 'gatraDuration'.
+    stepDur = 4 / fromIntegral
+        (Check.iramaLaku irama2 * 4 * Check.instrumentMultiplier inst)
+    -- The instrumentMultiplier 2 instruments are written with the same
+    -- density in Wiled as Dadi.  They may be given half-gatras or not.
+    irama2 = if inst == T.GenderPanerus && irama >= T.Wiled
+        then pred irama else irama
+
+toEvents :: T.Instrument -> [Check.Event] -> [(Event.Event, Event.Event)]
+toEvents inst = map (toEvent inst)
+
+toEvent :: T.Instrument -> Check.Event -> (Event.Event, Event.Event)
+toEvent inst (start, note) =
+    ( Event.event (trackTime start) dur text
+    , Event.event (trackTime start) 0 $ convertPitch note.notePitch
+    )
+    where
+    dur
+        | undamped inst || note.noteZeroDuration = 0
+        | otherwise = trackTime (T.noteDuration note)
+    -- If it's always zero dur, I need the / to disambiguate.
+    text
+        | undamped inst && T.noteZeroDuration note = "/"
+        -- Sounds dumb, panerus doesn't extend the pitch, also
+        -- it should apply to first 2 notes across both hands.
+        -- | inst == T.GenderPanerus && idx <= 1 = "? |"
+        | otherwise = ""
+
+undamped :: T.Instrument -> Bool
+undamped = (`elem` [T.Gambang, T.Siter])
+
+-- * balungan instruments
 
 -- | The balungan as a note track and its pitch track.
 balunganTrack :: T.Time -> [Gatra] -> (Convert.Track, [Convert.Track])
-balunganTrack end gatras = noteTrack Balungan end
+balunganTrack end gatras = balunganInstTrack Balungan end
     [ (t, p)
     | (t, T.BNote (Just p) _) <- annotatedNotes gatras
     ]
@@ -149,7 +232,7 @@ gongTrack gatras =
 -- balungan's pitch class in the kenong's octave.  If the note is a rest, it's
 -- the previous pitch.
 kenongTrack :: T.Time -> [Gatra] -> (Convert.Track, [Convert.Track])
-kenongTrack end gatras = noteTrack Kenong end $ Maybe.catMaybes $ snd $
+kenongTrack end gatras = balunganInstTrack Kenong end $ Maybe.catMaybes $ snd $
     List.mapAccumL note Nothing (annotatedNotes gatras)
     where
     note prev (t, T.BNote mbPitch annot) = (pc, (t,) . T.Pitch 0 <$> hit)
@@ -184,7 +267,7 @@ data PekingStyle = Yogya | Solo
 pekingTrack :: PekingStyle -> T.Time -> [(Check.Meta, Gatra)]
     -> (Convert.Track, [Convert.Track])
 pekingTrack style end =
-    noteTrack (Peking style) end . shift . concatMap group
+    balunganInstTrack (Peking style) end . shift . concatMap group
     . Lists.keyedGroupAdjacent (\(meta, _, _) -> (meta.mLaras, meta.mIrama))
     . Maybe.catMaybes . snd . List.mapAccumL fill Nothing
     where
@@ -292,9 +375,9 @@ compareCircular laras p n
 -- | A note track and its pitch track, with pitches relative to the
 -- 'instrumentOctave'.  Each note lasts until the next, and the last until the
 -- end of the block.
-noteTrack :: Instrument -> T.Time -> [(T.Time, T.Pitch)]
+balunganInstTrack :: Instrument -> T.Time -> [(T.Time, T.Pitch)]
     -> (Convert.Track, [Convert.Track])
-noteTrack inst end notes =
+balunganInstTrack inst end notes =
     ( Convert.Track
         { trackTitle = ">" <> instrumentName inst
         , trackEvents =

@@ -69,7 +69,6 @@ import qualified Derive.JScore.T as T
 import qualified Derive.JScore.Toplevel as Toplevel
 
 import qualified Ui.Block as Block
-import qualified Ui.Event as Event
 import qualified Ui.Id as Id
 import qualified Ui.Meter.Meter as Meter
 import qualified Ui.Ruler as Ruler
@@ -543,7 +542,7 @@ convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
 convertBlock key (meta, block) = ConvertedBlock
     { blockName = toName (T.blockNames block)
     , blockKey = key
-    , blockTracks = map (instrumentTrack meta) $
+    , blockTracks = map (Toplevel.instrumentTrack meta) $
         zip hands (reverse (T.blockTracks block))
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
@@ -564,85 +563,6 @@ blockCompleteName block = Text.unwords $ filter (/="") $
 
 toName :: [T.Name] -> Text
 toName = Text.intercalate "-"
-
-instrumentTrack :: Check.Meta -> (Maybe Text, [Check.Event])
-    -> (Convert.Track, [Convert.Track])
-instrumentTrack meta (mbHand, events) =
-    ( Convert.Track
-        { trackTitle = ">" <> T.instrumentName inst
-            <> maybe "" (" | hand="<>)  mbHand
-        , trackEvents = notes
-        }
-    , (:[]) $ Convert.Track
-        { trackTitle = "*" -- pitch
-        , trackEvents = pitches
-        }
-    )
-    where
-    (notes, pitches) = unzip $ map (toEvents inst) $
-        inferDurations meta.mLaras inst meta.mIrama events
-    inst = meta.mInstrument
-
--- | If True, a gender panerus note followed by a neighboring pitch in the same
--- hand rings until that note, see 'inferDurations'.
---
--- This was originally an accident, but I thought it sounds neat, so let's try
--- it.
-sustainNeighbors :: Bool
-sustainNeighbors = True
-
--- | The written duration of a note is just until the next note, but how long
--- it actually rings depends on the instrument's technique.
---
--- Gender panerus damps each note after one note at the irama's density.
--- That doesn't depend on what follows, so it also applies to a final note,
--- which otherwise has 0 duration, see 'toplevelTitle'.  If 'sustainNeighbors'
--- is set, a note followed by a pitch one step up or down instead rings until
--- that note.
-inferDurations :: T.Laras -> T.Instrument -> T.Irama -> [Check.Event]
-    -> [Check.Event]
-inferDurations laras inst irama = case inst of
-    T.GenderPanerus -> map (uncurry panerusDur) . Lists.zipNexts
-    _ -> id
-    where
-    panerusDur (start, note) nexts =
-        (start,) $ modify (const (getDur start note nexts)) note
-    getDur start note nexts
-        | sustainNeighbors, irama >= T.Wiled, (next, nextNote) : _ <- nexts = if
-            | neighbor note.notePitch nextNote.notePitch ->
-                max stepDur (next - start)
-            | irama >= T.Wiled -> stepDur / 2
-        | otherwise = stepDur
-    neighbor p n = p /= n
-        && T.addPc laras (-1) p <= n && n <= T.addPc laras 1 p
-    modify f note = note { T.noteDuration = f note.noteDuration }
-    -- A gatra is 4t, see 'gatraDuration'.
-    stepDur = 4 / fromIntegral
-        (Check.iramaLaku irama2 * 4 * Check.instrumentMultiplier inst)
-    -- The instrumentMultiplier 2 instruments are written with the same
-    -- density in Wiled as Dadi.  They may be given half-gatras or not.
-    irama2 = if inst == T.GenderPanerus && irama >= T.Wiled
-        then pred irama else irama
-
-toEvents :: T.Instrument -> (T.Time, T.Note T.Pitch T.Time)
-    -> (Event.Event, Event.Event)
-toEvents inst (start, note) =
-    ( Event.event
-        (trackTime start)
-        (if undamped inst || note.noteZeroDuration
-            then 0
-            else trackTime (T.noteDuration note))
-        -- If it's always zero dur, I need the / to disambiguate.
-        (if undamped inst && T.noteZeroDuration note then "/" else "")
-    , Event.event (trackTime start) 0
-        (Toplevel.convertPitch (T.notePitch note))
-    )
-
-undamped :: T.Instrument -> Bool
-undamped = (`elem` [T.Gambang, T.Siter])
-
-trackTime :: T.Time -> TrackTime
-trackTime = realToFrac
 
 iramaPrefix :: T.Irama -> Text
 iramaPrefix = \case
