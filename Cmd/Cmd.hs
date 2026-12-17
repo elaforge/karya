@@ -1481,11 +1481,13 @@ setStatus_ toLogview key mbVal = do
                 Just val -> Map.insert key val statusMap
                 Nothing -> Map.delete key statusMap
             }
-        -- For now let's put it in both logview and global status.
-        when toLogview $ Log.debug $
-            "global status: " <> snd key <> " -- " <> fromMaybe "" mbVal
-        Ui.damage $ mempty
-            { Update._globalStatus = Map.singleton key mbVal }
+        -- I used to put logview ones in the tilebar too, but OSX starts using
+        -- tiny font to try to fit everything in, when I'd rather just omit it.
+        if toLogview
+            then Log.debug $
+                "global status: " <> snd key <> " -- " <> fromMaybe "" mbVal
+            else Ui.damage $ mempty
+                { Update._globalStatus = Map.singleton key mbVal }
 
 -- ** lookup instrument
 
