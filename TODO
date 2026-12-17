@@ -7888,7 +7888,7 @@ tscore:
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
     balungan:
-      - I now check balungan for in-laras, but it doesn't have to be!
+      / I now check balungan for in-laras, but it doesn't have to be!
         . I got this because gatra mismatch after changing
           laras.  It's unclear what happens with accidentals in that case.
         . But there are other cases where gatra changes specially.

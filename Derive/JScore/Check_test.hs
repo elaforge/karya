@@ -88,8 +88,9 @@ test_checkPitch = do
                 ((mkMeta T.GenderPanerus T.Tanggung) { Check.mLaras = laras })
             . parseBlock
     rightEqual (resolve T.PelogBarang "6756 [ > 6756 | 6756 ]") ()
-    leftLike (resolve T.PelogBarang "6156 [ > 6756 | 6756 ]")
-        "pelog-barang doesn't have 1"
+    -- TODO I no longer checkGatraPitch.
+    -- leftLike (resolve T.PelogBarang "6156 [ > 6756 | 6756 ]")
+    --     "pelog-barang doesn't have 1"
 
 test_balungan :: Test
 test_balungan = do

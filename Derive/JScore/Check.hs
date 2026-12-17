@@ -211,6 +211,10 @@ resolveBlock meta block = do
         =<< unwrapTracks (parsedTracks block)
     checkPitch meta.mInstrument meta.mLaras blockTracks
     let blockGatra = snd $ resolveGatraPitch noPrevPitch (T.blockGatra block)
+    -- TODO balungan can indeed have notes outside the laras, as accidentals.
+    -- But the score could also have a mistake.  Let's leave this off for now,
+    -- and if there are future mistakes, think of a way to distiguish between
+    -- mistakes and purposeful accidentals.
     -- checkGatraPitch meta.mLaras blockGatra
     pure $ block { T.blockGatra, T.blockTracks }
     where
@@ -1088,8 +1092,6 @@ checkPitch inst laras = mapM_ (mapM_ check)
             where pc = T.pitchPc $ T.notePitch note
         _ -> pure ()
 
--- | The gatra's pitches must be in the laras.  Like the tracks, this is
--- checked in the laras it's written in, before conversion.
 checkGatraPitch :: T.Laras -> T.Gatra T.Pitch -> CheckM ()
 checkGatraPitch laras gatra@(T.Gatra pos _ _ _ _) =
     mapM_ (warn pos) $ Lists.unique $ mapMaybe (larasError laras)
