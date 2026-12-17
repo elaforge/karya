@@ -15,11 +15,16 @@ import qualified Util.Maps as Maps
 import qualified Util.Num as Num
 
 import qualified Cmd.Instrument.ImInst as ImInst
+import qualified Derive.Args as Args
 import qualified Derive.Attrs as Attrs
+import qualified Derive.Call as Call
+import qualified Derive.Controls as Controls
+import qualified Derive.Derive as Derive
 import qualified Derive.Instrument.DUtil as DUtil
 import qualified Derive.Scale as Scale
 
 import qualified Instrument.Common as Common
+import qualified Perform.Im.Patch as Im.Patch
 import qualified Perform.Pitch as Pitch
 import qualified Synth.Lib.AUtil as AUtil
 import qualified Synth.Sampler.Patch as Patch
@@ -233,7 +238,13 @@ peking = Instrument
         , 82.48 + 12 -- 46
         , 84.14 + 12 -- 47
         ]
-    , dynamicTweaks = mempty
+    , dynamicTweaks = Map.fromList
+        [ ("character/56-mf-v1.wav", -6)
+        , ("character/56-mf-v2.wav", -6)
+        , ("character/56-mf-v3.wav", -6)
+        , ("character/56-mf-v4.wav", -6)
+        , ("character/56-mf-v5.wav", -6)
+        ]
     , articulations = Set.fromList [Open, Mute, Character]
     }
     where
@@ -244,7 +255,6 @@ peking = Instrument
     variationsOf Character = \(Pitch _ p, dyn) ->
         fromMaybe 0 $ Map.lookup dyn =<< Map.lookup p byPitch
         where
-        -- Character works with +character, calls have to add it or not.
         byPitch = Map.fromList $ zip [P1 ..] $ map Map.fromList
             [ [(MP, 2), (MF, 2), (FF, 2)]
             , [(MP, 1), (MF, 4)]
@@ -256,7 +266,36 @@ peking = Instrument
             ]
     variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case
-        _ -> (-10, -4)
+        _ -> (-11, -4)
+
+characterControl :: Control.Control
+characterControl = "peking-character"
+
+characterAttr :: Attrs.Attributes
+characterAttr = Attrs.attr "character"
+
+supportCharacter :: Im.Patch.Patch -> Im.Patch.Patch
+supportCharacter patch = patch
+    { Im.Patch.patchControls = Im.Patch.patchControls patch
+        <> Map.singleton characterControl
+            "Chance to add +character to a note without other attributes.\
+            \ At 0, never add it, at 1, always add it."
+    }
+
+-- | Add +character to a note with the chance in 'characterControl', unless
+-- it already has attributes, e.g. +mute.
+addCharacter :: Derive.NoteArgs -> Derive.NoteDeriver -> Derive.NoteDeriver
+addCharacter args deriver = do
+    chance :: Double <- fromMaybe 0 <$>
+        (Derive.untypedControlAt control =<< Args.realStart args)
+    -- Skip the first random number, since 'Code.withVariation' uses it,
+    -- and the character shouldn't depend on the variation.
+    rnd <- (!! 1) <$> Call.randoms
+    if rnd < chance
+        then Call.addAttributes characterAttr deriver
+        else deriver
+    where
+    control = Controls.fromShared characterControl
 
 {-
 calibrateSine :: Instrument
@@ -397,6 +436,7 @@ makePatch inst = (Patch.patch name)
         ImInst.code #= code $
         ImInst.range (makeRange tuning) $
         ImInst.makePatch $
+        (if hasCharacter then supportCharacter else id) $
         Lib.Bali.supportVariableMute $
         Util.patchPitchDynVar attributeMap
     , Patch._allFilenames = Set.fromList $ allFilenames inst
@@ -404,15 +444,16 @@ makePatch inst = (Patch.patch name)
     where
     dir = "java" </> untxt name
     -- TODO copy paste with Rambat
-    code = Lib.Bali.zeroDurMute 0.65
+    code = Lib.Bali.zeroDurMuteTransform
+            (if hasCharacter then addCharacter else const id) 0.65
         <> Util.thru dir (convert inst attributeMap)
         <> ImInst.postproc DUtil.withSymbolicPitch
-    -- %character at 0 never adds +character, at 1 always adds it
+    hasCharacter = Character `Set.member` articulations
     attributeMap = Common.attributeMap $
         filter ((`Set.member` articulations) . snd)
             [ (Attrs.mute <> Attrs.loose, MuteLoose)
             , (Attrs.mute, Mute)
-            , (Attrs.attr "character", Character)
+            , (characterAttr, Character)
             , (mempty, Open)
             ]
     Instrument { name, tuning, articulations } = inst

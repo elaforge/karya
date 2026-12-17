@@ -14,7 +14,7 @@ import qualified Util.Serialize as Serialize
 import           Global
 
 
--- | Unlike 'Derive.ScoreTypes.Control', pitch is just another control.
+-- | Unlike 'Derive.ScoreT.Control', pitch is just another control.
 newtype Control = Control Text
     deriving (Eq, Ord, Show, String.IsString, Serialize.Serialize)
 

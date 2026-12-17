@@ -36,7 +36,7 @@
     so the call gets a plain value, e.g. a Double or Int, and never sees the
     ref.  So an argument @defaulted \"arg\" (DeriveT.Ref \"c\" Nothing ::
     DeriveT.ControlRef)@ can be provided with a @c@ control track, or by
-    binding it explicitly e.g. @%c = .5 | call@.  An arg that wants a value
+    binding it explicitly e.g. @c = .5 | call@.  An arg that wants a value
     over time rather than at one point can use a function type such as
     'ScoreT.Function'.
 

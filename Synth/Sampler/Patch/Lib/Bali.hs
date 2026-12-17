@@ -52,9 +52,15 @@ parsePitch _ = Nothing
 -- * code
 
 zeroDurMute :: Util.Dyn -> ImInst.Code
-zeroDurMute dyn = Bali.zeroDurMuteWith ""
+zeroDurMute = zeroDurMuteTransform (const id)
+
+-- | Like 'zeroDurMute', but also transform notes that aren't muted.
+zeroDurMuteTransform
+    :: (Derive.NoteArgs -> Derive.NoteDeriver -> Derive.NoteDeriver)
+    -> Util.Dyn -> ImInst.Code
+zeroDurMuteTransform transformNote dyn = Bali.zeroDurMuteWith ""
     (\_args -> transform . Call.multiplyDynamic dyn)
-    (\args -> transform $
+    (\args -> transform $ transformNote args $
         Prelude.Note.defaultNote Prelude.Note.useAttributes args)
     where transform = Code.withVariation
 
