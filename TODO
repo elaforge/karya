@@ -7911,8 +7911,9 @@ tscore:
         * Neighbors are not graceful, don't repeat previous pitch on
           descending line.
         * Use neighbor on gantung.
-        - Also what about wiled?  It should expect nampani?
-        - This seems to be Jogja style, do Solo style too?
+        / Also what about wiled?  It should expect nampani?
+          . Unclear, but it sounds good as is.
+        * This seems to be Jogja style, do Solo style too?
         - peking samples are way loud
       * split these into a separate module
       * jscore format should show balungan
@@ -7925,8 +7926,6 @@ tscore:
     - format could resolve empty blocks, annotate with a * to show inferred
     scores:
       pangkur:
-        - pipe organ for balungan?
-          add hand written decorations?
         * gender-barung rangkep
         * enter reference balungan
         * reconcile parts with balungan

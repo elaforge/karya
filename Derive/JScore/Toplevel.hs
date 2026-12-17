@@ -6,6 +6,7 @@
 module Derive.JScore.Toplevel (
     generate
     , Instrument(..)
+    , PekingStyle(..)
     , instrumentName
     -- * util
     , convertPitch
@@ -37,8 +38,8 @@ type Gatra = (T.Time, T.Gatra T.Pitch)
 
 -- | Like T.Instrument, except they don't have separate parts, and are entirely
 -- generated here.
-data Instrument = Balungan | Gong | Kenong | Peking
-    deriving (Eq, Show, Enum, Bounded)
+data Instrument = Balungan | Gong | Kenong | Peking PekingStyle
+    deriving (Eq, Ord, Show)
 
 -- | Like 'T.instrumentName', should correspond to standard instrument
 -- allocation.
@@ -47,14 +48,14 @@ instrumentName = \case
     Balungan -> "balungan"
     Gong -> "gong"
     Kenong -> "kenong"
-    Peking -> "peking"
+    Peking _ -> "peking"
 
 instrumentOctave :: Instrument -> T.Octave
 instrumentOctave = \case
     Balungan -> 3
     Gong -> 0
     Kenong -> 3
-    Peking -> 5
+    Peking _ -> 5
 
 -- | The balungan has been checked against the instruments by
 -- 'Check.forIntegrate', so it can be trusted to line up with them.  Only
@@ -63,15 +64,13 @@ generate :: [Instrument] -> [(Maybe T.Section, [T.Gatra T.Pitch])]
     -> [(Check.Meta, Block)] -> (Convert.Tracks, T.Time)
 generate insts balungan sectionBlocks =
     ( filter (not . isEmpty) $
-        [ track
-        | (inst, track) <-
-            [ (Balungan, balunganTrack end balunganGatras)
-            , (Gong, gongTrack balunganGatras)
-            , (Kenong, kenongTrack end balunganGatras)
-            , (Peking, pekingTrack end $
-                zip metas (drop (length balunganBuko) balunganGatras))
-            ]
-        , inst `elem` insts
+        [ case inst of
+            Balungan -> balunganTrack end balunganGatras
+            Gong -> gongTrack balunganGatras
+            Kenong -> kenongTrack end balunganGatras
+            Peking style -> pekingTrack style end $
+                zip metas (drop (length balunganBuko) balunganGatras)
+        | inst <- Lists.uniqueSort insts
         ] ++
         [ ( instTrack inst
             (addTimes blockDuration padding (map snd metaBlocks))
@@ -169,9 +168,23 @@ annotatedNotes gatras =
 
 -- ** peking
 
-pekingTrack :: T.Time -> [(Check.Meta, Gatra)]
+{- | In Yogya style, the peking anticipates the balungan, so each pattern
+    ends on its balungan note, e.g. 2321 in tanggung is 22332211.
+
+    In Solo style, each note is one step later, so the peking changes notes
+    with the balungan, or after it.  The last note of each gatra moves to the
+    first step of the next one, at the next gatra's irama, so on an irama
+    change it's played faster or slower than the rest of its pattern.  The
+    first step of the first gatra is empty, and the last note of the last
+    gatra is dropped.
+-}
+data PekingStyle = Yogya | Solo
+    deriving (Eq, Ord, Show)
+
+pekingTrack :: PekingStyle -> T.Time -> [(Check.Meta, Gatra)]
     -> (Convert.Track, [Convert.Track])
-pekingTrack end = noteTrack Peking end . concatMap group
+pekingTrack style end =
+    noteTrack (Peking style) end . shift . concatMap group
     . Lists.keyedGroupAdjacent (\(meta, _, _) -> (meta.mLaras, meta.mIrama))
     . Maybe.catMaybes . snd . List.mapAccumL fill Nothing
     where
@@ -180,6 +193,9 @@ pekingTrack end = noteTrack Peking end . concatMap group
         where
         mbPitches = drop 1 $ scanl (\p (T.BNote mbPitch _) -> mbPitch <|> p)
             prev (T.gatraNotes (snd gatra))
+    shift = case style of
+        Yogya -> id
+        Solo -> \notes -> zip (drop 1 (map fst notes)) (map snd notes)
     -- Gatras with the same laras and irama go to 'pekingPattern' together,
     -- so it can avoid repeats between them.
     group ((laras, irama), gatras) = concat

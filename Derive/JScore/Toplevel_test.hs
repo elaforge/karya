@@ -66,43 +66,72 @@ test_generate_balungan = do
     let header =
             "%irama = lancar\n%laras = slendro-manyura\n\
             \%instrument = gender-barung\n"
-    let f = generate [minBound ..] . (header <>)
+    let f = generate
+            [ Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong
+            , Toplevel.Peking Toplevel.Yogya
+            ] . (header <>)
     pprint (f $ mkBlocks [("3231^", "", [(5, 1)])])
 
 test_peking :: Test
 test_peking = do
-    -- 'test_pekingPattern' has the patterns for each irama.
-    let f = fmap (concatMap snd . filter ((== ">peking") . fst))
-            . generate [Toplevel.Peking] . (header <>) . Text.unlines
+    -- 'test_pekingPattern' has the patterns for each irama.  Solo is the
+    -- same notes as Yogya, each one step later, so the first step is empty
+    -- and the last note is dropped.
+    let f style = fmap (map (\(s, _, p) -> (s, Text.last p))
+                . concatMap snd . filter ((== ">peking") . fst))
+            . generate [Toplevel.Peking style] . (header <>) . Text.unlines
+        yogya = f Toplevel.Yogya
+        solo = f Toplevel.Solo
         header =
             "%irama = tanggung\n\
             \%laras = slendro-manyura\n\
             \%instrument = gender-barung\n"
-        -- pitches = fmap $ Text.concat . map (\(_, _, p) -> Text.drop 1 p)
-        eStartPitch = fmap $ map (\(s, _, p) -> (s, read @Int (untxt p)))
-        ePitch = fmap (map snd) . eStartPitch
-    let block gatra name = mkBlock (gatra, name, [(5, 1), (5, 1)])
+        at start step = zip (Lists.range_ start step)
+        block gatra name = mkBlock (gatra, name, [(5, 1), (5, 1)])
+        dadiBlock gatra = mkBlock (gatra, "", replicate 4 (5, 1))
     -- Don't play buko.
-    rightEqual (eStartPitch $ f
-        [ "balungan [ >buko 5321 >ompak 6532 ]"
-        , "%section = ompak"
-        , block "6532" ""
-        ])
-        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
-    rightEqual (eStartPitch $ f
-        [ block "...." "buko"
-        , block "6532" ""
-        ])
-        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
+    let withBuko =
+            [ "balungan [ >buko 5321 >ompak 6532 ]"
+            , "%section = ompak"
+            , block "6532" ""
+            ]
+    rightEqual (yogya withBuko) (at 4.5 0.5 "66553322")
+    rightEqual (solo withBuko) (at 5 0.5 "6655332")
+    let bukoBlock = [block "...." "buko", block "6532" ""]
+    rightEqual (yogya bukoBlock) (at 4.5 0.5 "66553322")
+    rightEqual (solo bukoBlock) (at 5 0.5 "6655332")
     -- A rest is the previous pitch, so .3.2 is 2332.  Each A repeats the
     -- previous B, so it's replaced with a neighbor.
-    rightEqual (ePitch $ f [block "6532" "", block ".3.2" ""])
-        [ 56, 56, 55, 55, 53, 53, 52, 52
-        , 55, 55, 53, 53, 51, 51, 52, 52
-        ]
+    let rest = [block "6532" "", block ".3.2" ""]
+    rightEqual (yogya rest) (at 0.5 0.5 "6655332255331122")
+    rightEqual (solo rest) (at 1 0.5 "665533225533112")
     -- .3.2 is lost
-    rightEqual (eStartPitch $ f [block ".3.2" "", block "6532" ""])
-        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
+    let lost = [block ".3.2" "", block "6532" ""]
+    rightEqual (yogya lost) (at 4.5 0.5 "66553322")
+    rightEqual (solo lost) (at 5 0.5 "6655332")
+
+    -- In Solo, on an irama change, the last note of the gatra before goes
+    -- at the new speed.  The irama changes with the section, otherwise the
+    -- new irama would continue the section.
+    let toDadi =
+            [ "%section = a", block "2321" "", block "5321" ""
+            , "%section = b", "%irama = dadi", dadiBlock "3231"
+            ]
+    rightEqual (yogya toDadi) $
+        at 0.5 0.5 "2233221155332211" ++ at 8.25 0.25 "3322332233113311"
+    rightEqual (solo toDadi) $
+        at 1 0.5 "223322115533221" ++ at 8.25 0.25 "1332233223311331"
+    let toTanggung =
+            [ "%section = a", "%irama = dadi", dadiBlock "2321"
+            , dadiBlock "5321"
+            , "%section = b", "%irama = tanggung", block "3231" ""
+            ]
+    rightEqual (yogya toTanggung) $
+        at 0.25 0.25 "22332233221122115533553322112211"
+        ++ at 8.5 0.5 "33223311"
+    rightEqual (solo toTanggung) $
+        at 0.5 0.25 "2233223322112211553355332211221"
+        ++ at 8.5 0.5 "13322331"
 
 test_pekingPattern :: Test
 test_pekingPattern = do

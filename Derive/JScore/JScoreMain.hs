@@ -161,7 +161,7 @@ parseInstrument arg =
     names = Map.fromList $ concat
         [ [(T.instrumentEnum inst, Left inst) | inst <- [minBound ..]]
         , [ (Toplevel.instrumentName inst, Right inst)
-          | inst <- [minBound ..]
+          | inst <- JScore.toplevelInstruments
           ]
         ]
     err name = "unknown instrument: " <> name <> ", expected one of: "
@@ -185,7 +185,8 @@ playScore tempo config mbDevice fname =
         . withSection config <$> Parse.parseScore source
     uiState <- either (die . pretty) pure $ Ui.exec Ui.empty $ do
         result <- JScore.integrateScore config.configLaras
-            (if null toplevelInsts then [minBound ..] else toplevelInsts)
+            (if null toplevelInsts then JScore.toplevelInstruments
+                else toplevelInsts)
             fname source score
         val <- Ui.requireRight Text.unlines result
         case val of
@@ -223,8 +224,8 @@ checkScore config fname = do
     let errs = either id (const []) $ do
             score <- first (:[]) $ Parse.parseScore source
             -- TODO other flags?
-            JScore.convertScore Nothing [minBound ..] fname source $
-                (withSection config) score
+            JScore.convertScore Nothing JScore.toplevelInstruments fname
+                source (withSection config score)
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
 
@@ -265,7 +266,7 @@ dumpScore config prettyScore fname = do
             Left err -> pure $ Left [txt fname <> ": " <> err]
             Right score -> do
                 result <- JScore.integrateScore config.configLaras
-                    (if null toplevelInsts then [minBound ..]
+                    (if null toplevelInsts then JScore.toplevelInstruments
                         else toplevelInsts)
                     fname source score
                 case result of

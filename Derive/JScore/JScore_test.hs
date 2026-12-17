@@ -216,8 +216,8 @@ convertSource :: Text
 convertSource code =
     first (Text.intercalate "; ") $
     -- Peking has its own test in Toplevel_test.
-    JScore.convertScore Nothing (filter (/= Toplevel.Peking) [minBound ..])
-        "fn" code
+    JScore.convertScore Nothing
+        [Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong] "fn" code
     =<< first (:[]) (Parse.parseScore code)
 
 test_integrate_rename :: Test
@@ -350,7 +350,7 @@ test_laras = do
             \%laras = pelog-barang\n%instrument = gender-panerus\n\
             \3237 [ > 27272727 | 27272727 ]\n"
         f toLaras = bimap (Text.intercalate "; ") (balungan . fst) $
-            JScore.convertScore toLaras [minBound ..] "fn" source $
+            JScore.convertScore toLaras [Toplevel.Balungan] "fn" source $
             expectRight (Parse.parseScore source)
         balungan top =
             [ Event.text e

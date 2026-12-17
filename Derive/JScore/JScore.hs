@@ -38,6 +38,7 @@ module Derive.JScore.JScore (
     -- * jscore
     , integrateScore
     , convertScore
+    , toplevelInstruments
 #ifdef TESTING
     , module Derive.JScore.JScore
 #endif
@@ -150,8 +151,15 @@ integrate :: Ui.M m => FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
 integrate fname source =
     either (pure . Left . (:[]))
-        (integrateScore Nothing [minBound ..] fname source)
+        (integrateScore Nothing toplevelInstruments fname source)
         (Parse.parseScore source)
+
+-- | All the toplevel instruments.  The peking style is hardcoded for now.
+toplevelInstruments :: [Toplevel.Instrument]
+toplevelInstruments =
+    [ Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong
+    , Toplevel.Peking Toplevel.Solo
+    ]
 
 -- | Like 'integrate', but with an already parsed score.  The source is still
 -- needed for error positions.  Parts are converted to the given laras, or the
