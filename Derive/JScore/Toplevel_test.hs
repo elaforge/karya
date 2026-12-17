@@ -3,6 +3,7 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 module Derive.JScore.Toplevel_test where
 import qualified Data.List as List
+import qualified Data.Maybe as Maybe
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
@@ -11,6 +12,7 @@ import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+import qualified Derive.JScore.Toplevel as Toplevel
 
 import qualified Ui.Event as Event
 
@@ -22,7 +24,7 @@ import           Util.Test.Global
 test_generate :: Test
 test_generate = do
     let header = "%irama = lancar\n%laras = slendro-manyura\n"
-    let f = fmap fst . generate . (header <>)
+    let f = generate [Toplevel.Balungan] . (header <>)
     let panerus = "%instrument = gender-panerus\n"
         barung = "%instrument = gender-barung\n"
     rightEqual (f $ barung <> mkBlock ("3231", "dualolo", [(5, 1)]))
@@ -59,6 +61,66 @@ test_generate = do
         , (">gp", [(0, 8, "gp-l-buko"), (8, 4, "gp-l-seleh-1")])
         ]
 
+test_generate_balungan :: Test
+test_generate_balungan = do
+    let header =
+            "%irama = lancar\n%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n"
+    let f = generate [minBound ..] . (header <>)
+    pprint (f $ mkBlocks [("3231^", "", [(5, 1)])])
+
+test_peking :: Test
+test_peking = do
+    -- 'test_pekingPattern' has the patterns for each irama.
+    let f = fmap (concatMap snd . filter ((== ">peking") . fst))
+            . generate [Toplevel.Peking] . (header <>) . Text.unlines
+        header =
+            "%irama = tanggung\n\
+            \%laras = slendro-manyura\n\
+            \%instrument = gender-barung\n"
+        -- pitches = fmap $ Text.concat . map (\(_, _, p) -> Text.drop 1 p)
+        eStartPitch = fmap $ map (\(s, _, p) -> (s, read @Int (untxt p)))
+        ePitch = fmap (map snd) . eStartPitch
+    let block gatra name = mkBlock (gatra, name, [(5, 1), (5, 1)])
+    -- Don't play buko.
+    rightEqual (eStartPitch $ f
+        [ "balungan [ >buko 5321 >ompak 6532 ]"
+        , "%section = ompak"
+        , block "6532" ""
+        ])
+        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
+    rightEqual (eStartPitch $ f
+        [ block "...." "buko"
+        , block "6532" ""
+        ])
+        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
+    -- A rest is the previous pitch.
+    rightEqual (ePitch $ f [block "6532" "", block ".3.2" ""])
+        [ 56, 56, 55, 55, 53, 53, 52, 52
+        , 52, 52, 53, 53, 53, 53, 52, 52
+        ]
+    -- .3.2 is lost
+    rightEqual (eStartPitch $ f [block ".3.2" "", block "6532" ""])
+        $ zip (Lists.range_ 4.5 0.5) [56, 56, 55, 55, 53, 53, 52, 52]
+
+test_pekingPattern :: Test
+test_pekingPattern = do
+    let f irama = map (T.pcChar . T.pitchPc)
+            . Toplevel.pekingPattern T.SlendroManyura irama
+            . map (T.Pitch 0) . Maybe.mapMaybe T.charPc
+    equal (f T.Lancar "6532") "6532"
+    equal (f T.Tanggung "6532") "66553322"
+    equal (f T.Dadi "6532") "6655665533223322"
+    -- 'a' and 'c' are the neighbors on the other side of B and D.
+    equal (f T.Wiled "6532") "6655335533221122"
+    equal (f T.Wiled "1235") "1122332233556655"
+    -- nibani wiled, use neighbors but avoid repeating pitches
+    equal (f T.Wiled "22332211") "11223322553322331122332266116611"
+    equal (f T.Rangkep "6532") "66556655335533553322332211221122"
+    -- Use neighbors for repeated notes.
+    equal (f T.Tanggung "1111") "22112211"
+    equal (f T.Wiled "2232") "1122332233221122"
+
 mkEvents :: TrackTime -> [Char] -> [(TrackTime, TrackTime, Text)]
 mkEvents start es =
     [(s, d, "3" <> Text.singleton e) | (s, d, e) <- zip3 starts durs es]
@@ -88,14 +150,13 @@ scoreMeta inst =
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)
 
--- | Convert the score, and return the toplevel block's tracks and duration,
--- which are from 'Toplevel.generate'.  Each note track's pitches are shown in
--- the text of its notes.
-generate :: Text -> Either Text ([Track], T.Time)
-generate = fmap (extract . fst) . convertSource
+-- | Convert the score, and return the toplevel block's tracks, which are
+-- from 'Toplevel.generate'.  Each note track's pitches are shown in the text
+-- of its notes.
+generate :: [Toplevel.Instrument] -> Text -> Either Text [Track]
+generate insts = fmap (extract . fst) . convertSource insts
     where
-    extract top =
-        (map eTrack (JScore.blockTracks top), JScore.blockDuration top)
+    extract top = map eTrack (JScore.blockTracks top)
     eTrack (note, pitches) =
         ( Convert.trackTitle note
         , zipWith addPitch pitchTexts (map eEvent (Convert.trackEvents note))
@@ -108,9 +169,9 @@ generate = fmap (extract . fst) . convertSource
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
 
-convertSource :: Text
+convertSource :: [Toplevel.Instrument] -> Text
     -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
-convertSource code =
+convertSource insts code =
     first (Text.intercalate "; ") $
-    JScore.convertScore Nothing [minBound ..] "fn" code
-    =<< first (:[]) (Parse.parseScore code)
+    JScore.convertScore Nothing insts "fn" code
+        =<< first (:[]) (Parse.parseScore code)

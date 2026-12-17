@@ -13,6 +13,7 @@ import qualified Derive.EnvKey as EnvKey
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
+import qualified Derive.JScore.Toplevel as Toplevel
 import qualified Derive.Score as Score
 
 import qualified Ui.Block as Block
@@ -214,7 +215,9 @@ convertSource :: Text
     -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
 convertSource code =
     first (Text.intercalate "; ") $
-    JScore.convertScore Nothing [minBound ..] "fn" code
+    -- Peking has its own test in Toplevel_test.
+    JScore.convertScore Nothing (filter (/= Toplevel.Peking) [minBound ..])
+        "fn" code
     =<< first (:[]) (Parse.parseScore code)
 
 test_integrate_rename :: Test
@@ -293,10 +296,10 @@ test_final_duration = do
             pure top
         (top, state) = UiTest.run Ui.empty create
         result = DeriveTest.deriveBlockSetup
-            (DeriveTest.withPatches ["gb", "balungan"]) state top
+            (DeriveTest.withPatches ["gb", "balungan", "peking"]) state top
         extract e = (Score.eventStart e, Score.eventDuration e,
             DeriveTest.eEnviron EnvKey.hand e)
-        -- The balungan track also has notes, but without a hand.
+        -- The balungan and peking tracks also have notes, but without a hand.
         finals = filter (\(s, _, hand) -> s `elem` [4, 8] && hand /= Nothing)
     equal (first finals (DeriveTest.extract extract result))
         ( [ (4, 0.5, Just "l"), (4, 0.5, Just "r")

@@ -7902,10 +7902,17 @@ tscore:
         . E.g. the "to ngelik" section will replace the last N gatras, both
           cengkok and balungan.
       * put gong and kenong track
-      - peking
+      + peking
         . Depends on irama, and wiled and rangkep have some neighbor tone
           improv.
-        . Maybe this should wait for proper calls.
+        - Don't put it for buko.
+        * It gets octave 8 instead of 5
+        - Neighbors are not graceful, don't repeat previous pitch on
+          descending line.
+        - Use neighbor on gantung.
+        - Also what about wiled?  It should expect nampani?
+        - This seems to be Jogja style, do Solo style too?
+        - peking samples are way loud
       * split these into a separate module
       * jscore format should show balungan
       * jscore --instrument=balungan to just print it

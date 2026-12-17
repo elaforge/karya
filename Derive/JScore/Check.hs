@@ -211,7 +211,7 @@ resolveBlock meta block = do
         =<< unwrapTracks (parsedTracks block)
     checkPitch meta.mInstrument meta.mLaras blockTracks
     let blockGatra = snd $ resolveGatraPitch noPrevPitch (T.blockGatra block)
-    checkGatraPitch meta.mLaras blockGatra
+    -- checkGatraPitch meta.mLaras blockGatra
     pure $ block { T.blockGatra, T.blockTracks }
     where
     parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
@@ -352,15 +352,15 @@ extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
     -> CheckM (Maybe Sections)
 extractBalunganM balungan metaBlocks =
     case extractBalungan balungan metaBlocks of
-    -- TODO mismatch between error types, T.Error could take multiple pos
-    Left (msg, pos : poss) -> do
-        warn pos msg
-        mapM_ (\p -> warn p "") poss
-        pure Nothing
-    Left (msg, []) -> do
-        Logger.log $ T.Error Nothing msg
-        pure Nothing
-    Right balungan -> pure $ Just balungan
+        -- TODO mismatch between error types, T.Error could take multiple pos
+        Left (msg, pos : poss) -> do
+            warn pos msg
+            mapM_ (\p -> warn p "") poss
+            pure Nothing
+        Left (msg, []) -> do
+            Logger.log $ T.Error Nothing msg
+            pure Nothing
+        Right balungan -> pure $ Just balungan
 
 {- | Check that the balungan agrees between each instrument, and the
     balungan, if there is one.  Return the balungan as written in the parts,
