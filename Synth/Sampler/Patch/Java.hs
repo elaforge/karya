@@ -166,7 +166,7 @@ genderPanerus = Instrument
     variationsOf Character = const 0
     variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case -- TODO
-        _ -> (0, 0)
+        _ -> (-6, 0)
 
 slenthem :: Instrument
 slenthem = Instrument
@@ -185,22 +185,25 @@ slenthem = Instrument
     -- TODO: 22-ff-v[1-4].wav are distorted
     , dynamicTweaks = Map.fromList
         [ ("open/21-pp-v3.wav", -3)
-        , ("open/21-mf-v4.wav", -2)
         , ("open/21-ff-v4.wav", 4)
-        , ("open/22-pp-v3.wav", 1)
+        , ("open/21-mf-v4.wav", -2)
         , ("open/22-mp-v1.wav", -3)
         , ("open/22-mp-v2.wav", -3)
-        , ("open/24-pp-v2.wav", -5)
-        , ("open/24-mp-v1.wav", -3)
+        , ("open/22-pp-v3.wav", 1)
+        , ("open/24-ff-v3.wav", -2)
+        , ("open/24-ff-v4.wav", -3)
         , ("open/24-mf-v1.wav", 2)
         , ("open/24-mf-v2.wav", 2)
         , ("open/24-mf-v3.wav", -3)
         , ("open/24-mf-v4.wav", -3)
-        , ("open/24-ff-v3.wav", -2)
-        , ("open/24-ff-v4.wav", -3)
-        , ("open/25-pp-v1.wav", 2)
-        , ("open/25-mf-v1.wav", -3)
+        , ("open/24-mp-v1.wav", -3)
+        , ("open/24-pp-v2.wav", -5)
         , ("open/25-ff-v1.wav", 2)
+        , ("open/25-mf-v1.wav", -3)
+        , ("open/25-mf-v3.wav", -5)
+        , ("open/25-mf-v3.wav", -5)
+        , ("open/25-mf-v4.wav", -5)
+        , ("open/25-pp-v1.wav", 2)
         , ("open/26-mp-v2.wav", 2)
         , ("open/26-ff-v4.wav", -2)
         , ("open/27-pp-v4.wav", 2)
