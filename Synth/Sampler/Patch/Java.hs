@@ -51,9 +51,13 @@ data Instrument = Instrument
     }
 
 data Variations
-    = FixedDyns FixedDyns (Dynamic -> (Util.Dyn, (Util.Db, Util.Db)))
+    -- | Samples recorded in standard Dynamic levels.
+    -- Give how many samples at each level, and
+    = FixedDyns VariationsOf (Dynamic -> (Util.Dyn, (Util.Db, Util.Db)))
     | VarDyns VarDyns
-type FixedDyns = Articulation -> (Pitch, Util.Dynamic) -> Util.Variation
+
+-- | How many variation samples are available on each axis.
+type VariationsOf = Articulation -> (Pitch, Util.Dynamic) -> Util.Variation
 
 -- TODO convert from Dyn to Db
 type VarDyns = Map Pitch (Map Articulation (Map Util.Dyn [Sample.SamplePath]))
@@ -74,7 +78,7 @@ type Tuning = Map Pitch Pitch.NoteNumber
 genderPanerus :: Instrument
 genderPanerus = Instrument
     { name = "gender-panerus"
-    , variations = FixedDyns fixedDyns dynamic
+    , variations = FixedDyns variationsOf dynamic
     , tuning = Map.fromList $ zip (filter (not . is4) [Pitch 2 P6 ..])
         [ 58.68 -- 26
         , 60.13 -- 27
@@ -124,7 +128,7 @@ genderPanerus = Instrument
     , articulations = Set.fromList [Open, Mute]
     }
     where
-    fixedDyns Open = \case
+    variationsOf Open = \case
         (Pitch 2 P6, MP) -> 3
         (Pitch 3 P2, MF) -> 3
         (Pitch 3 P2, FF) -> 3
@@ -150,19 +154,19 @@ genderPanerus = Instrument
         (Pitch 5 P3, MF) -> 5
         (Pitch 5 P3, FF) -> 5
         _ -> 4
-    fixedDyns Mute = \case
+    variationsOf Mute = \case
         -- TODO
         _ -> 0
         -- _ -> 6
-    fixedDyns Character = const 0
-    fixedDyns MuteLoose = const 0
+    variationsOf Character = const 0
+    variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case -- TODO
         _ -> (0, 0)
 
 slenthem :: Instrument
 slenthem = Instrument
     { name = "slenthem"
-    , variations = FixedDyns fixedDyns dynamic
+    , variations = FixedDyns variationsOf dynamic
     , tuning = Map.fromList $ zip (map (Pitch 2) [P1 ..])
         -- TODO copy pasted from Scale.Java
         [ 50.18 -- 21
@@ -199,16 +203,16 @@ slenthem = Instrument
     , articulations = Set.fromList [Open, Mute]
     }
     where
-    fixedDyns Open = \case
+    variationsOf Open = \case
         (Pitch 2 P6, PP) -> 3
         (Pitch 2 P6, MF) -> 5
         (Pitch 2 P7, FF) -> 3
         _ -> 4
-    fixedDyns Mute = \case
+    variationsOf Mute = \case
         (Pitch 2 P5, PP) -> 5
         _ -> 6
-    fixedDyns Character = const 0
-    fixedDyns MuteLoose = const 0
+    variationsOf Character = const 0
+    variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case
         PP -> (-9, 1)
         MP -> (-6, 1)
@@ -218,7 +222,7 @@ slenthem = Instrument
 peking :: Instrument
 peking = Instrument
     { name = "peking"
-    , variations = FixedDyns fixedDyns dynamic
+    , variations = FixedDyns variationsOf dynamic
     , tuning = Map.fromList $ zip (map (Pitch 5) [P1 ..])
         -- TODO copy pasted from Scale.Java, retune from samples
         [ 86.4  -- 51
@@ -233,11 +237,11 @@ peking = Instrument
     , articulations = Set.fromList [Open, Mute, Character]
     }
     where
-    fixedDyns Open = const 4
-    fixedDyns Mute = \case
+    variationsOf Open = const 4
+    variationsOf Mute = \case
         (Pitch 5 P3, MF) -> 5
         _ -> 6
-    fixedDyns Character = \(Pitch _ p, dyn) ->
+    variationsOf Character = \(Pitch _ p, dyn) ->
         fromMaybe 0 $ Map.lookup dyn =<< Map.lookup p byPitch
         where
         -- Character works with +character, calls have to add it or not.
@@ -250,14 +254,9 @@ peking = Instrument
             , [(MF, 5)]
             , [(MP, 4), (MF, 4)]
             ]
-    fixedDyns MuteLoose = const 0
-    -- TODO
+    variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case
-        _ -> (0, 0)
-        -- PP -> (0.25, (-8, 4))
-        -- MP -> (0.5, (-4, 4))
-        -- MF -> (0.75, (-4, 6))
-        -- FF -> (1, (-4, 2))
+        _ -> (-10, -4)
 
 {-
 calibrateSine :: Instrument
@@ -380,6 +379,7 @@ kenong = Instrument
             [])
         ]
 
+-- | Given a dB range for each Dynamic, to smooth the jump between each layer.
 standardDyns :: (Dynamic -> range) -> Dynamic -> (Util.Dyn, range)
 standardDyns f = \case
     PP -> (0.25, f PP)
@@ -426,7 +426,7 @@ allFilenames (Instrument { tuning, variations }) =
     , pitch <- Map.keys tuning
     , dyn <- Util.enumAll
     , fname <- case variations of
-        FixedDyns fixedDyns _ -> toFilenames fixedDyns art pitch dyn
+        FixedDyns variationsOf _ -> toFilenames variationsOf art pitch dyn
         VarDyns varDyns -> toFilenamesVarDyn varDyns art pitch
     ]
 
@@ -455,8 +455,8 @@ convert inst attrMap note = do
     (pitch, (noteNn, sampleNn)) <- tryRight $ findPitch tuning symPitch
     let notFound = "no sample for " <> showt (pitch, art)
     (fname, dynVal) <- tryJust notFound $ case variations of
-        FixedDyns fixedDyns dynamic ->
-            convertFixedDyn fixedDyns dynamic pitch art note
+        FixedDyns variationsOf dynamic ->
+            convertFixedDyn variationsOf dynamic pitch art note
         VarDyns varDyns -> convertVarDyn varDyns pitch art note
     dynVal <- pure $ dynVal
         + Util.dbToDyn (Map.findWithDefault 0 fname dynamicTweaks)
@@ -470,12 +470,12 @@ convert inst attrMap note = do
     Instrument { tuning, variations, dynamicTweaks } = inst
     art = Util.articulationDefault Open attrMap $ Note.attributes note
 
-convertFixedDyn :: FixedDyns -> (Dynamic -> (Util.Dyn, (Util.Db, Util.Db)))
+convertFixedDyn :: VariationsOf -> (Dynamic -> (Util.Dyn, (Util.Db, Util.Db)))
     -> Pitch -> Articulation -> Note.Note
     -> Maybe (Sample.SamplePath, Util.Dyn)
-convertFixedDyn fixedDyns dynamic pitch art note =
+convertFixedDyn variationsOf dynamic pitch art note =
     (, dynVal) <$>
-        Util.noteVariation (findFilenames fixedDyns art pitch dyn) note
+        Util.noteVariation (findFilenames variationsOf art pitch dyn) note
     where
     (dyn, dynVal) = Util.dynamic dynamic note
 
@@ -511,7 +511,7 @@ findPitch tuning = either findSymPitch findNnPitch
     nnToPitch = Maps.invert tuning
 
 -- If 0 variations, choose from next dyn up
-findFilenames :: FixedDyns -> Articulation -> Pitch -> Util.Dynamic
+findFilenames :: VariationsOf -> Articulation -> Pitch -> Util.Dynamic
     -> [Sample.SamplePath]
 findFilenames variation art pitch dyn = nonNull
     [ toFilenames variation art pitch dyn
@@ -524,10 +524,10 @@ findFilenames variation art pitch dyn = nonNull
     nonNull [] = []
 
 -- | Find variation samples: {open,mute}/2{1..7}-{pp,mp,mf,ff}-v{1..n}
-toFilenames :: FixedDyns -> Articulation -> Pitch -> Util.Dynamic
+toFilenames :: VariationsOf -> Articulation -> Pitch -> Util.Dynamic
     -> [Sample.SamplePath]
-toFilenames fixedDyns art pitch dyn =
-    map (unparseFilename pitch art dyn) [1 .. fixedDyns art (pitch, dyn)]
+toFilenames variationsOf art pitch dyn =
+    map (unparseFilename pitch art dyn) [1 .. variationsOf art (pitch, dyn)]
 
 unparseFilename :: Pitch -> Articulation -> Util.Dynamic -> Util.Variation
     -> Sample.SamplePath
