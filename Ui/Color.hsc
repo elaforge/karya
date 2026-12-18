@@ -90,7 +90,7 @@ alpha a' (Color r g b _a) = rgba r g b a'
 
 instance CStorable Color where
     sizeOf _ = #size Color
-    alignment _ = alignment (0 :: CUChar)
+    alignment _ = #alignment Color
     peek colorp = do
         r <- (#peek Color, r) colorp :: IO CUChar
         g <- (#peek Color, g) colorp :: IO CUChar

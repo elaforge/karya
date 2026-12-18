@@ -37,7 +37,7 @@ module Ui.BlockC (
     getScreens
     , setGlobalStatus
     -- * view creation
-    , createView, destroyView, getViewStatus
+    , createView, destroyView
     -- ** set other attributes
     , setSize
     , setZoom
@@ -124,12 +124,12 @@ getScreens :: IO [Rect.Rect]
 getScreens = alloca $ \screenspp -> do
     count <- cGetScreens screenspp
     screensp <- peek screenspp
-    screens <- peekArray count screensp
+    screens <- peekArray (fromIntegral count) screensp
     free screensp
     return screens
 
 foreign import ccall "get_screens"
-    cGetScreens :: Ptr (Ptr Rect.Rect) -> IO Int
+    cGetScreens :: Ptr (Ptr Rect.Rect) -> IO CInt
 
 -- * global
 
@@ -174,24 +174,6 @@ destroyView viewId = fltk "destroy_view" viewId $ do
         cDestroy viewp
         return $ Map.delete viewId ptrMap
 foreign import ccall "destroy" cDestroy :: Ptr CView -> IO ()
-
--- | Get various position metrics of the window.
---
--- This is unused because I sync this with UI msgs, but if they prove
--- unreliable I could use this to verify or just replace them.
-getViewStatus :: ViewId -> Fltk (Rect.Rect, Zoom.Zoom, Int, Int)
-    -- ^ (rect, zoom, time_padding, track_padding)
-getViewStatus viewId = fltk "get_view_status" viewId $ do
-    viewp <- PtrMap.get viewId
-    alloca $ \rectp -> alloca $ \zoomp ->
-        alloca $ \timep -> alloca $ \trackp -> do
-            cGetViewStatus viewp rectp zoomp timep trackp
-            (,,,) <$> peek rectp <*> peek zoomp
-                <*> (fromIntegral <$> peek timep)
-                <*> (fromIntegral <$> peek trackp)
-foreign import ccall "get_view_status"
-    cGetViewStatus :: Ptr CView -> Ptr Rect.Rect -> Ptr Zoom.Zoom
-        -> Ptr CInt -> Ptr CInt -> IO ()
 
 -- ** Set other attributes
 
@@ -472,13 +454,13 @@ foreign import ccall "dump_view" cDumpView :: Ptr CView -> IO CString
 
 instance CStorable Block.Divider where
     sizeOf _ = #size DividerConfig
-    alignment _ = alignment Color.black
+    alignment _ = #alignment DividerConfig
     poke dividerp (Block.Divider color) =
         (#poke DividerConfig, color) dividerp color
 
 instance CStorable TracklikePtr where
     sizeOf _ = #size Tracklike
-    alignment _ = alignment nullPtr
+    alignment _ = #alignment Tracklike
     poke tp tracklikePtr = do
         -- Apparently 'with' doesn't zero out the memory it allocates.
         (#poke Tracklike, track) tp nullPtr
@@ -495,7 +477,7 @@ instance CStorable TracklikePtr where
 
 instance CStorable Block.Config where
     sizeOf _ = #size BlockConfig
-    alignment _ = alignment Color.black
+    alignment _ = #alignment BlockConfig
     poke configp config = do
         (#poke BlockConfig, skel_box) configp configSkelBox
         (#poke BlockConfig, track_box) configp configTrackBox
@@ -510,14 +492,14 @@ instance CStorable Block.Config where
 
 instance CStorable Block.Box where
     sizeOf _ = #size BlockBox
-    alignment _ = alignment Color.black
+    alignment _ = #alignment BlockBox
     poke boxp (Block.Box color char) = do
         (#poke BlockBox, color) boxp color
         (#poke BlockBox, c) boxp (FFI.cRune char)
 
 instance CStorable Block.DisplayTrack where
     sizeOf _ = #size DisplayTrack
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment DisplayTrack
     peek = error "DisplayTrack peek unimplemented"
     poke dtrackp (Block.DisplayTrack _ width _ status bright) = do
         (#poke DisplayTrack, event_brightness) dtrackp (FFI.cDouble bright)
@@ -547,7 +529,7 @@ withSkeletonConfig edges f =
 data SkeletonConfig
 instance CStorable SkeletonConfig where
     sizeOf _ = #size SkeletonConfig
-    alignment _ = alignment nullPtr -- contains pointers and ints
+    alignment _ = #alignment SkeletonConfig
     peek = error "SkeletonConfig peek unimplemented"
     poke = error "SkeletonConfig poke unimplemented"
     -- peek and poke intentionally not implemented, due to dynamic allocation
@@ -558,7 +540,7 @@ data SkeletonEdge = SkeletonEdge TrackNum TrackNum Types.Width Color.Color
 
 instance CStorable SkeletonEdge where
     sizeOf _ = #size SkeletonEdge
-    alignment _ = alignment Color.black
+    alignment _ = #alignment SkeletonEdge
     peek _ = error "SkeletonEdge peek unimplemented"
     poke edgep (SkeletonEdge parent child width color) = do
         (#poke SkeletonEdge, parent) edgep (FFI.cInt parent)
@@ -568,7 +550,7 @@ instance CStorable SkeletonEdge where
 
 instance CStorable Block.Status where
     sizeOf _ = #size SkeletonStatus
-    alignment _ = alignment Color.black
+    alignment _ = #alignment SkeletonStatus
     peek _ = error "Block.Status peek unimplemented"
     poke statusp (Block.Status chars color) = do
         let c1 : c2 : _ = chars ++ repeat '\0'
@@ -599,7 +581,7 @@ instance Pretty SelectionOrientation where pretty = showt
 
 instance CStorable Selection where
     sizeOf _ = #size Selection
-    alignment _ = alignment (0 :: TrackTime)
+    alignment _ = #alignment Selection
     peek = error "Selection peek unimplemented"
     poke selp (Selection color start cur orientation) = do
         (#poke Selection, color) selp color

@@ -56,7 +56,7 @@ struct UiMsg {
     // pointers and is stored in a vector.  MsgCollect::clear should call this.
     void free();
 
-    enum MsgType {
+    enum MsgType : int {
         // Fltk events.
         msg_event,
         // Text input changed, has view and maybe tracknum set.

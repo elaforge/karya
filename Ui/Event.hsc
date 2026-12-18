@@ -316,7 +316,7 @@ instance Serialize.Serialize Stack where
 
 instance CStorable Event where
     sizeOf _ = #size Event
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment Event
     poke = pokeEvent
     peek = error "Event peek unimplemented"
 

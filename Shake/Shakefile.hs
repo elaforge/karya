@@ -1964,7 +1964,7 @@ hsc2hs config hs hsc =
     , concat
         [ ["hsc2hs", "-I" ++ ghcLib config </> "include"]
         -- Otherwise g++ complains about the offsetof macro hsc2hs uses.
-        , words "-c c++ --cflag -Wno-invalid-offsetof --cflag" ++ [stdCpp]
+        , words "-c c++ --cflag" ++ [stdCpp]
         -- hsc2hs comes from nix, so it does the nix magic, so
         -- cIncludeUnwrapped is not necessary.
         , cInclude flags ++ C.libCompile (_libfltk (cLibs config))

@@ -29,7 +29,7 @@ type X = RealTime.RealTime
 
 instance Storable (Sample Double) where
     sizeOf _ = #size ControlSample
-    alignment _ = alignment (0 :: C.CDouble)
+    alignment _ = #alignment ControlSample
     poke sp (Sample time val) = do
         (#poke ControlSample, time) sp time
         (#poke ControlSample, val) sp (FFI.cDouble val)

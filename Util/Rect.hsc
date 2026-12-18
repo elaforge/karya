@@ -122,7 +122,7 @@ touchesPoint rect (x_, y_) =
 
 instance CStorable Rect where
     sizeOf _ = #size IRect
-    alignment _ = alignment (0 :: CInt)
+    alignment _ = #alignment IRect
     poke p (Rect x y w h) = do
         (#poke IRect, x) p (i x)
         (#poke IRect, y) p (i y)
@@ -139,7 +139,7 @@ instance CStorable Rect where
 
 instance CStorable Point where
     sizeOf _ = #size IPoint
-    alignment _ = alignment (0 :: CInt)
+    alignment _ = #alignment IPoint
     poke p (x, y) = do
         (#poke IPoint, x) p (i x)
         (#poke IPoint, y) p (i y)

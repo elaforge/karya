@@ -39,7 +39,7 @@ withTrack track (trackBg, eventStyle) mergedEvents f =
         f trackp
     where
     size = #size EventTrackConfig
-    align = alignment (0 :: CDouble)
+    align = #alignment EventTrackConfig
 
 type EventStyle = Event.Event -> Style.StyleId
 
@@ -56,7 +56,7 @@ makeFindEvents eventStyle eventLists = FFI.makeFunPtr "find_events" $
 
 instance CStorable Track.RenderConfig where
     sizeOf _ = #size RenderConfig
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment RenderConfig
     peek _ = error "RenderConfig peek unimplemented"
     poke = pokeRenderConfig
 
@@ -67,7 +67,7 @@ pokeRenderConfig configp (Track.RenderConfig style color) = do
 
 instance CStorable Track.TrackSignal where
     sizeOf _ = #size TrackSignal
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment TrackSignal
     peek _ = error "TrackSignal peek unimplemented"
     poke = pokeTrackSignal
 
@@ -84,11 +84,11 @@ instance CStorable Track.TrackSignal where
 pokeTrackSignal :: Ptr Track.TrackSignal -> Track.TrackSignal -> IO ()
 pokeTrackSignal tsigp (Track.TrackSignal sig shift stretch) = do
     initializeTrackSignal tsigp
-    (offset, destp, len) <- if Signal.null sig then return (0, nullPtr, 0)
+    (offset, destp, len) <- if Signal.null sig then pure (0, nullPtr, 0)
         else Signal.withPtr sig $ \offset sigp len -> do
             destp <- mallocArray len
             copyArray destp sigp len
-            return (offset, destp, len)
+            pure (offset, destp, len)
     -- This TrackSignal's signal is actually in ScoreTime.
     (#poke TrackSignal, shift) tsigp (shift + RealTime.toScore offset)
     (#poke TrackSignal, stretch) tsigp stretch
@@ -117,7 +117,7 @@ encodeStyle style = case style of
 --     const ScoreTime *start_pos, const ScoreTime *end_pos,
 --     Event **ret_events, int **ret_ranks);
 type FindEvents = Ptr ScoreTime -> Ptr ScoreTime
-    -> Ptr (Ptr Event.Event) -> Ptr (Ptr CInt) -> IO Int
+    -> Ptr (Ptr Event.Event) -> Ptr (Ptr CInt) -> IO CInt
 
 cbFindEvents :: EventStyle -> [Events.Events] -> FindEvents
 cbFindEvents eventStyle eventLists startp endp retEvents retRanks = do
@@ -132,7 +132,7 @@ cbFindEvents eventStyle eventLists startp endp retEvents retRanks = do
         -- Calling c++ is responsible for freeing these.
         poke retEvents =<< newArray events
         poke retRanks =<< newArray ranks
-    return (length events)
+    pure $ FFI.cInt $ length events
     where
     -- Get everything in the inclusive range, plus one event before and after.
     -- The drawing code needs to know if the previous event text would overlap

@@ -77,7 +77,7 @@ data GlyphC = GlyphC Text.Text CFont Int Double Double Int
 
 instance Storable GlyphC where
     sizeOf _ = #size SymbolTable::Glyph
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment SymbolTable::Glyph
     peek = error "GlyphC peek"
     poke glyphp (GlyphC text font size alignX alignY rotate) = do
         encoded <- FFI.newCString0 text

@@ -32,7 +32,7 @@ foreign import ccall unsafe "clear_ui_msgs" cClearUiMsgs :: IO ()
 
 instance CStorable UiMsg.UiMsg where
     sizeOf _ = #size UiMsg
-    alignment _ = alignment nullPtr
+    alignment _ = #alignment UiMsg
     poke = error "UiMsg poke unimplemented"
     peek = peekMsg
 
@@ -165,7 +165,7 @@ int = fromIntegral
 
 instance CStorable Block.Padding where
     sizeOf _ = #size Padding
-    alignment _ = alignment (0 :: CInt)
+    alignment _ = #alignment Padding
     poke = error "Block.Padding poke unimplemented"
     peek p = do
         left <- int <$> (#peek Padding, left) p

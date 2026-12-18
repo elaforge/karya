@@ -16,6 +16,7 @@ import qualified Util.TimeVector as TimeVector
 
 import qualified Ui.Meter.Mark as Mark
 import qualified Ui.Ruler as Ruler
+import qualified Perform.RealTime as RealTime
 
 import           ForeignC
 import           Types
@@ -56,9 +57,9 @@ marklistFptr mlist = MVar.modifyMVar (extract mlist) create
 
 createMarklist :: Mark.Marklist -> IO (ForeignPtr Mark.Marklist)
 createMarklist mlist = do
-    marksp <- newArray $ map PosMark $ Mark.ascending 0 mlist
-    mlistp <- cCreateMarklist marksp $ FFI.cInt $
-        TimeVector.length $ Mark.marklistVec mlist
+    let vec = Mark.marklistVec mlist
+    marksp <- newArray $ map PosMark $ TimeVector.toPairs vec
+    mlistp <- cCreateMarklist marksp $ FFI.cInt $ TimeVector.length vec
     newForeignPtr cMarklistDecref mlistp
 
 foreign import ccall "create_marklist"
@@ -68,19 +69,19 @@ foreign import ccall "&marklist_decref"
 foreign import ccall "marklist_incref"
     cMarklistIncref :: Ptr Mark.Marklist -> IO ()
 
-newtype PosMark = PosMark (ScoreTime, Mark.Mark) deriving (Show)
+newtype PosMark = PosMark (RealTime, Mark.Mark) deriving (Show)
 
 instance CStorable PosMark where
     sizeOf _ = #size PosMark
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment PosMark
     peek = error "PosMark peek unimplemented"
     poke posmarkp (PosMark (pos, mark)) = do
-        (#poke PosMark, pos) posmarkp pos
+        (#poke PosMark, pos) posmarkp (RealTime.toScore pos)
         (#poke PosMark, mark) posmarkp mark
 
 instance CStorable Ruler.Ruler where
     sizeOf _ = #size RulerConfig
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment RulerConfig
     peek = error "Ruler peek unimplemented"
     poke = pokeRuler
 
@@ -101,7 +102,7 @@ pokeRuler rulerp ruler@(Ruler.Ruler _ bg showNames alignToBottom) = do
 
 instance CStorable Mark.Mark where
     sizeOf _ = #size Mark
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment Mark
     peek = error "Mark peek unimplemented"
     poke = pokeMark
 

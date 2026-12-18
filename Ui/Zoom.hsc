@@ -28,7 +28,7 @@ instance Pretty Zoom where
 
 instance CStorable Zoom where
     sizeOf _ = #size Zoom
-    alignment _ = alignment (0 :: CDouble)
+    alignment _ = #alignment Zoom
     peek zoomp = do
         offset <- (#peek Zoom, offset) zoomp
         factor <- (#peek Zoom, factor) zoomp :: IO CDouble

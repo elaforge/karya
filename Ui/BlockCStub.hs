@@ -41,9 +41,6 @@ createView viewId windowTitle rect blockConfig = fltk $ pure ()
 destroyView :: ViewId -> Fltk ()
 destroyView viewId = fltk $ pure ()
 
-getViewStatus :: ViewId -> Fltk (Rect.Rect, Zoom.Zoom, Int, Int)
-getViewStatus viewId = fltk $ errorIO "unimplemented"
-
 setSize :: ViewId -> Rect.Rect -> Fltk ()
 setSize viewId rect = fltk $ pure ()
 

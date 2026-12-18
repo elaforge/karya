@@ -13,6 +13,46 @@
 #include "config.h"
 #include "geom.h"
 
+#include <type_traits>
+
+
+// Haskell reads and writes these directly, using offsets that hsc2hs gets
+// from offsetof, which is only valid for standard layout types.  So no
+// virtual methods, base classes with data, or mixed public and private data.
+#define HASKELL_STRUCT(T) \
+    static_assert(std::is_standard_layout_v<T>, \
+        #T " is used from haskell, so it must have standard layout")
+
+HASKELL_STRUCT(BlockBox);
+HASKELL_STRUCT(BlockConfig);
+HASKELL_STRUCT(Color);
+HASKELL_STRUCT(ControlSample);
+HASKELL_STRUCT(DisplayTrack);
+HASKELL_STRUCT(DividerConfig);
+HASKELL_STRUCT(Event);
+HASKELL_STRUCT(EventStyle);
+HASKELL_STRUCT(EventTrackConfig);
+HASKELL_STRUCT(IPoint);
+HASKELL_STRUCT(IRect);
+HASKELL_STRUCT(Keycaps::Binding);
+HASKELL_STRUCT(Keycaps::Layout);
+HASKELL_STRUCT(Mark);
+HASKELL_STRUCT(Padding);
+HASKELL_STRUCT(PosMark);
+HASKELL_STRUCT(RenderConfig);
+HASKELL_STRUCT(RulerConfig);
+HASKELL_STRUCT(Selection);
+HASKELL_STRUCT(SkeletonConfig);
+HASKELL_STRUCT(SkeletonEdge);
+HASKELL_STRUCT(SkeletonStatus);
+HASKELL_STRUCT(SymbolTable::Glyph);
+HASKELL_STRUCT(TrackSignal);
+HASKELL_STRUCT(Tracklike);
+HASKELL_STRUCT(UiMsg);
+HASKELL_STRUCT(Zoom);
+
+#undef HASKELL_STRUCT
+
 
 extern "C" {
 
@@ -39,8 +79,6 @@ void set_global_status(int order, const char *key, const char *val);
 BlockWindow *create(int x, int y, int w, int h, const char *label,
     BlockConfig *config);
 void destroy(BlockWindow *view);
-void get_view_status(
-    BlockWindow *view, IRect *rect, Zoom *zoom, Padding *padding);
 
 void set_size(BlockWindow *view, int x, int y, int w, int h);
 void get_size(BlockWindow *view, int *sz);

@@ -99,14 +99,6 @@ destroy(BlockWindow *view)
 }
 
 void
-get_view_status(BlockWindow *view, IRect *rect, Zoom *zoom, Padding *padding)
-{
-    *rect = f_util::rect(view);
-    *zoom = view->block.get_zoom();
-    *padding = view->block.get_padding();
-}
-
-void
 set_size(BlockWindow *view, int x, int y, int w, int h)
 {
     view->resize(x, y, w, h);
@@ -407,7 +399,10 @@ timing(int level, const char *name)
 KeycapsWindow *
 keycaps_create(int x, int y, int w, int h, const Keycaps::Layout *layout)
 {
-    KeycapsWindow *window = new KeycapsWindow(x, y, w, h, "", layout);
+    // Haskell owns 'layout', but Keycaps will deallocate with delete, so
+    // copy it.  The copy takes ownership of the arrays it points to.
+    KeycapsWindow *window = new KeycapsWindow(
+        x, y, w, h, "", new Keycaps::Layout(*layout));
     window->show();
     return window;
 }

@@ -45,7 +45,7 @@ newtype StyleId = StyleId Word.Word8
 
 instance CStorable Style where
     sizeOf _ = #size EventStyle
-    alignment = alignment . styleTextColor
+    alignment _ = #alignment EventStyle
     peek = error "EventStyle peek unimplemented"
     poke stylep (Style font face size textColor eventColor) = do
         (#poke EventStyle, font) stylep

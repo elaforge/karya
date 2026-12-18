@@ -28,8 +28,8 @@ import           Ui.KeycapsT
 create :: (Int, Int) -> Layout -> Fltk.Fltk ()
 create (x, y) layout = Fltk.fltk $ do
     destroy_
-    layoutp <- FFI.new layout -- The widget will take ownership.
-    win <- cCreate (i x) (i y) (i w) (i h) layoutp
+    -- The widget copies the Layout, and takes ownership of its arrays.
+    win <- with layout $ cCreate (i x) (i y) (i w) (i h)
     PtrMap.setKeycaps $ Just win
     where
     (w, h) = ltSize layout
@@ -83,7 +83,7 @@ foreign import ccall "keycaps_update"
 -}
 instance CStorable Layout where
     sizeOf _ = #size Keycaps::Layout
-    alignment _ = alignment nullPtr
+    alignment _ = #alignment Keycaps::Layout
     poke p (Layout
             { ltBgColor, ltKeycapColor, ltHighlightColor
             , ltLabelColor, ltBindingColor
@@ -123,7 +123,7 @@ labelOffset = (1, 8)
 -}
 instance CStorable RawBinding where
     sizeOf _ = #size Keycaps::Binding
-    alignment _ = alignment nullPtr
+    alignment _ = #alignment Keycaps::Binding
     poke p (RawBinding point (Binding { bText, bDoc, bColor })) = do
         (#poke Keycaps::Binding, point) p point
         (#poke Keycaps::Binding, text) p =<< FFI.newCStringNull0 bText
