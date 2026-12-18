@@ -30,7 +30,7 @@ import qualified Synth.Shared.Control as Control
 
 import qualified Ui.Id as Id
 
-import           ForeignC
+import           Util.ForeignC
 import           Global
 
 

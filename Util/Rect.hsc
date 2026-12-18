@@ -24,7 +24,7 @@ module Util.Rect (
 import qualified Util.Pretty as Pretty
 import qualified Util.FFI as FFI
 
-import           ForeignC
+import           Util.ForeignC
 
 
 data Rect = Rect { x :: Int, y :: Int, w :: Int, h :: Int }

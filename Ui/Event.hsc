@@ -61,7 +61,7 @@ import qualified Ui.Types as Types
 import qualified Derive.Stack as Stack
 import qualified App.Config as Config
 
-import           ForeignC
+import           Util.ForeignC
 import           Global
 import           Types
 

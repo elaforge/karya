@@ -19,7 +19,7 @@ import qualified Util.FFI as FFI
 import qualified Synth.Shared.Config as Config
 import qualified Synth.Shared.Control as Control
 
-import           ForeignC
+import           Util.ForeignC
 import           Global
 
 

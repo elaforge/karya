@@ -6,7 +6,6 @@
     the end of the last Event.
 -}
 module Ui.TrackC (withTrack) where
-import ForeignC
 import qualified Util.FFI as FFI
 import qualified Util.Lists as Lists
 import qualified Util.Then as Then
@@ -18,8 +17,10 @@ import qualified Ui.Track as Track
 
 import qualified Perform.RealTime as RealTime
 import qualified Perform.Signal as Signal
+
 import Types
 import Global
+import Util.ForeignC
 
 
 #include "Ui/c_interface.h"

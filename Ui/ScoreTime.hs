@@ -11,10 +11,10 @@ import qualified Prelude
 import           Prelude hiding ((==), (>), (<=), round)
 import qualified Control.DeepSeq as DeepSeq
 import qualified Data.Text as Text
-import qualified ForeignC as C
 import qualified Text.Read as Read
 
 import qualified Util.FFI as FFI
+import qualified Util.ForeignC as C
 import qualified Util.Num as Num
 import qualified Util.Seed as Seed
 import qualified Util.Serialize as Serialize

@@ -3,9 +3,9 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 module Ui.StyleC (insertStyle) where
-import ForeignC
-
 import qualified Ui.Style as Style
+
+import Util.ForeignC
 
 
 insertStyle :: Style.StyleId -> Style.Style -> IO ()

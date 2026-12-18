@@ -5,9 +5,10 @@
 module Instrument.BrowserC where
 import Data.Text (Text)
 
-import ForeignC
 import qualified Util.FFI as FFI
 import qualified Util.Fltk as Fltk
+
+import Util.ForeignC
 
 #include "Instrument/interface.h"
 

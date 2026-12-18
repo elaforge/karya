@@ -3,14 +3,14 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 module Ui.Color where
-import Data.Bits
 import qualified Data.Text as Text
-import ForeignC
 
 import qualified Util.FFI as FFI
 import qualified Util.Num as Num
 
+import Data.Bits
 import Global
+import Util.ForeignC
 
 
 -- | How to highlight an event in the UI.  This can be used to highlight

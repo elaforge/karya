@@ -7,8 +7,9 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.UTF8 as UTF8
 import qualified Data.Text as Text
 
-import ForeignC
 import qualified Util.Fltk as Fltk
+
+import Util.ForeignC
 
 #include "LogView/interface.h"
 

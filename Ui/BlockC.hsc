@@ -93,7 +93,7 @@ import qualified Ui.TrackC as TrackC
 
 import qualified App.Config as Config
 
-import           ForeignC
+import           Util.ForeignC
 import           Global
 import           Types
 

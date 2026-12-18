@@ -4,13 +4,13 @@
 
 -- | The 'Zoom' type.
 module Ui.Zoom (Zoom(..), toPixels, toTime) where
-import ForeignC
 import qualified Util.FFI as FFI
 import qualified Util.Num as Num
 
 import qualified Ui.ScoreTime as ScoreTime
 import Ui.ScoreTime (TrackTime)
 
+import Util.ForeignC
 import Global
 
 #include "Ui/c_interface.h"

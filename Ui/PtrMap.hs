@@ -20,9 +20,9 @@ import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 
-import           ForeignC (Ptr)
 import qualified System.IO.Unsafe as Unsafe
 
+import           Util.ForeignC (Ptr)
 import qualified Ui.KeycapsT as KeycapsT
 
 import           Global

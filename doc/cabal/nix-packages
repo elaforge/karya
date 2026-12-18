@@ -10,7 +10,6 @@ base64-bytestring
 binary
 bindings-portaudio
 bytestring
-c-storable
 cereal
 colour
 concurrent-output

@@ -29,7 +29,7 @@ import qualified Synth.Faust.PatchC as PatchC
 import qualified Synth.Shared.Control as Control
 import qualified Synth.Shared.Note as Note
 
-import           ForeignC
+import           Util.ForeignC
 import           Global
 
 

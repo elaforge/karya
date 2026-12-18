@@ -11,7 +11,7 @@ import qualified Ui.Key as Key
 import qualified Ui.UiMsg as UiMsg
 
 import           Types
-import           ForeignC
+import           Util.ForeignC
 
 
 getUiMsgs :: IO [UiMsg.UiMsg]

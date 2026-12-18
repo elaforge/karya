@@ -18,7 +18,7 @@ import qualified Ui.Meter.Mark as Mark
 import qualified Ui.Ruler as Ruler
 import qualified Perform.RealTime as RealTime
 
-import           ForeignC
+import           Util.ForeignC
 import           Types
 
 

@@ -17,7 +17,7 @@ import qualified Util.FFI as FFI
 import qualified Util.Num as Num
 import qualified Util.Serialize as Serialize
 
-import           ForeignC
+import           Util.ForeignC
 
 
 data Style = Style

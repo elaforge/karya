@@ -17,7 +17,7 @@ import qualified Ui.Fltk as Fltk
 import qualified Ui.PtrMap as PtrMap
 
 import           Global
-import           ForeignC
+import           Util.ForeignC
 import           Ui.KeycapsT
 
 #include "Ui/c_interface.h"

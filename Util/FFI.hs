@@ -17,8 +17,8 @@ import qualified Data.Text.Encoding.Error as Encoding.Error
 import qualified Data.Word as Word
 
 import qualified Foreign
-import qualified ForeignC
 
+import qualified Util.ForeignC as ForeignC
 import qualified Util.Num as Num
 
 import           Foreign.C

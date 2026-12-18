@@ -57,10 +57,10 @@ import qualified Data.Text as Text
 import qualified Data.Time as Time
 
 import qualified Foreign
-import qualified ForeignC as C
 import qualified Text.Read as Read
 
 import qualified Util.FFI as FFI
+import qualified Util.ForeignC as C
 import qualified Util.Num as Num
 import qualified Util.Pretty as Pretty
 import qualified Util.Serialize as Serialize

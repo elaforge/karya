@@ -49,7 +49,6 @@ library
         binary,
         bindings-portaudio,
         bytestring,
-        c-storable,
         cereal,
         colour,
         concurrent-output,

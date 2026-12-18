@@ -82,7 +82,6 @@ basicPackages = concat
     , w "unordered-containers"
     , [("transformers", ">=0.5.6.0"), ("mtl", ">=2.2.1")]
     , w "vector utf8-string"
-    , w "c-storable"
     -- shakefile
     , [("shake", ">=0.16")]
     , w "binary hashable concurrent-output"
