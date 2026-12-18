@@ -183,11 +183,10 @@ variableDynamicWeighted varRange articulationSamples = \art dyn var ->
     Precondition: samples must be sorted by Util.Dyn.
 -}
 pickDynWeighted :: Double -> Map Util.Dyn [a] -> Util.Dyn -> Double
-    -> Maybe (a, Util.Dyn) -- ^ selected a and Dyn to get it to requested Dyn
+    -> Maybe (a, Util.Dyn) -- ^ selected a and its Dyn
 pickDynWeighted varRange dynSamples dyn var =
-    adjust <$> pickWeighted (var * sum) weighted
+    pickWeighted (var * sum) weighted
     where
-    adjust (a, sdyn) = (a, 1 + (dyn - sdyn))
     sum = Num.sum (map snd weighted)
     weighted = annotateDyn maxProb varRange dynSamples dyn
     maxProb = 0.75

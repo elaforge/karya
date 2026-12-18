@@ -25,20 +25,6 @@ test_dynEnvelope = do
         (Signal.at (Util.dynEnvelope 1 (dynNote [(0, 1)])) 8.5)
         (AUtil.dbToDyn (-48))
 
-test_dynamic :: Test
-test_dynamic = do
-    let f dyn = Util.dynamic dynVal $ dynNote [(0, dyn)]
-        dynVal = \case
-            Util.PP -> (0.25, (-12, 12))
-            Util.MP -> (0.5, (0, 0))
-            Util.MF -> (0.75, (0, 0))
-            Util.FF -> (1, (-12, 12))
-    -- -12dB is half the dyn.
-    equal (f 0) (Util.PP, AUtil.dbToDyn (-12))
-    equal (f 0.24) (Util.PP, AUtil.dbToDyn 11.04)
-    equal (f 0.25) (Util.MP, 1)
-    equal (f 1) (Util.FF, AUtil.dbToDyn 12)
-
 dynNote :: [(Signal.X, Signal.Y)] -> Note.Note
 dynNote dyn = Note.withControl Control.dynamic (Signal.fromPairs dyn) $
     Note.testNote 4 4

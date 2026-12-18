@@ -121,18 +121,6 @@ data Dynamic = PP | MP | MF | FF
     deriving (Eq, Ord, Show, Read, Bounded, Enum)
 instance Pretty Dynamic where pretty = showt
 
--- | Get patch-specific dyn category, and note dynamic.  The Db range
--- is scaled linearly from things at the bottom of the dyn to the top.
-dynamic :: (Bounded dyn, Enum dyn)
-    => (dyn -> (Dyn, (Db, Db))) -- ^ (upperBound, (lowDb, highDb))
-    -> Note.Note -> (dyn, Dyn)
-dynamic dynVal note = (dyn, AUtil.dbToDyn (Num.scale low high delta))
-    where
-    -- delta=0 means dyn at bottom of range
-    (dyn, delta) = findDynamic (fst . dynVal) noteDyn
-    (low, high) = snd $ dynVal dyn
-    noteDyn = Note.initial0 Control.dynamic note
-
 -- | Get patch-specific dyn category, and note dynamic.  This is for normalized
 -- samples, and assuming a MIDI-esque 1-127 velocity.  Since the samples are
 -- normalized, the note dynamic is just the dyn.

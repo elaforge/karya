@@ -54,7 +54,8 @@ import           Global
       Use this to fill in dynamicTweaks to make variations have consistent dB.
     - Then adjust increasing dyn for a smooth curve:
       % run build/opt/sampler-im calibrate-by patch Dyn +attr sym-pitches+
-      Use this to adjust (low, high) dB for dynamic ranges.
+      Use this to adjust the peak dB of each dynamic level, so the levels
+      follow the dyn law.
 
     slenthem 21 v4 mf same as ff?
     To fix this, I should calibrate v3 to v4.

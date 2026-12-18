@@ -26,9 +26,9 @@ test_pickDynWeighted = do
             Drum.pickDynWeighted 0.25 samples dyn var
     putStrLn $ unwords [c <> " " <> show n | (n, c) <- Map.toList samples]
     equal (map (f 0.5) [0, 0.125 .. 1]) $ concat
-        [ replicate 2 ('d', 1.125)
-        , replicate 4 ('e', 1)
-        , replicate 3 ('f', 1-0.125)
+        [ replicate 2 ('d', 0.375)
+        , replicate 4 ('e', 0.5)
+        , replicate 3 ('f', 0.625)
         ]
     equal (map (fst . f 0.24) [0, 0.125 .. 1]) "abbccccdd"
     equal (map (fst . f 0.0) [0, 0.125 .. 1]) "aaaaaabbb"
