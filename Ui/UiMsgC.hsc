@@ -96,7 +96,7 @@ peekEvent msgp = do
     event <- int <$> (#peek UiMsg, event.event) msgp :: IO Int
     button <- int <$> (#peek UiMsg, event.button) msgp :: IO Int
     clicks <- int <$> (#peek UiMsg, event.clicks) msgp :: IO Int
-    isClick <- toBool <$> ((#peek UiMsg, event.is_click) msgp :: IO CInt)
+    isClick <- toBool <$> ((#peek UiMsg, event.is_click) msgp :: IO CChar)
     x <- int <$> (#peek UiMsg, event.x) msgp :: IO Int
     y <- int <$> (#peek UiMsg, event.y) msgp :: IO Int
     keyCode <- (#peek UiMsg, event.key) msgp :: IO CInt

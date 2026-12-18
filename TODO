@@ -67,6 +67,7 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  * it's too easy to make a selection, should have to drag longer
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
     . Can't reproduce now.

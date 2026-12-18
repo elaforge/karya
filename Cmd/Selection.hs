@@ -465,10 +465,17 @@ cmdMouseSelection btn extend msg = do
     setAndScroll viewId sel
 
 -- | Like 'cmdMouseSelection', but snap the selection to the current time
--- step.
+-- step, and don't change it if the mouse hasn't moved far enough to be
+-- a drag.
 cmdSnapSelection :: Cmd.M m => Types.MouseButton -> Bool -> Msg.Msg -> m ()
 cmdSnapSelection btn extend msg = do
     ((downTracknum, _), (mouseTracknum, mousePos)) <- mouseDragPos btn msg
+    -- fltk considers it a click until the mouse moves a few pixels from
+    -- where it was pressed.  Until then, a drag or release shouldn't change
+    -- the selection, otherwise a click easily turns into a small selection.
+    when (not (Msg.mouseDown msg) && maybe False UiMsg.mouseIsClick
+            (Msg.mouse msg))
+        Cmd.abort
     blockId <- Cmd.getFocusedBlock
     step <- Cmd.getCurrentStep
     viewId <- Cmd.getFocusedView
