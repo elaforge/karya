@@ -246,7 +246,7 @@ writeCheckpoints chunkSize getFilename chunkComplete format = go 0
         -- getFilename does a deepseq on fname due to unsafe pointer
         -- sketchiness, let's make sure the force actually happens.
         !fname <- liftIO $ getFilename state
-        (blocks, audio) <- Audio.takeFramesGE chunkSize audio
+        (blocks, audio) <- Audio.splitAtGE chunkSize audio
         if null blocks
             then pure chunknum
             else do

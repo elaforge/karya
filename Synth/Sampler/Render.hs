@@ -271,7 +271,7 @@ pull blockSize now = fmap (trim . unzip) . mapM get
         )
     get playing = do
         (chunk, audio) <- first mconcat <$>
-            Audio.takeFramesGE blockSize (_audio playing)
+            Audio.splitAtGE blockSize (_audio playing)
         -- Previously I checked if the stream was complete with AUtil.next.
         -- But since I'm using IORefs for the state, this is unsafe, since it
         -- advances the resampler state too far.

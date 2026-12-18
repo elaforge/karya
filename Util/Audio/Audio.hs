@@ -57,7 +57,7 @@ module Util.Audio.Audio (
     -- * conversions
     , dbToLinear, linearToDb
     -- * util
-    , takeFramesGE, splitAt
+    , splitAtGE, splitAt
     , next, isEmpty
     , natVal, someNat
 #ifdef TESTING
@@ -800,11 +800,9 @@ dbToLinear x = 10**(x / 20)
 
 -- | Take >= the given number of frames.  It may take more if the size doesn't
 -- line up on a block boundary.
---
--- TODO rename to splitAtGE
-takeFramesGE :: forall m rate chan. (Monad m, KnownNat chan)
+splitAtGE :: forall m rate chan. (Monad m, KnownNat chan)
     => Frames -> Audio m rate chan -> m ([Block], Audio m rate chan)
-takeFramesGE frames (Audio audio) = do
+splitAtGE frames (Audio audio) = do
     blocks S.:> rest <- S.toList $
         breakAfter (\n -> (+n) . blockFrames chan) 0 (>=frames) audio
     pure (blocks, Audio rest)

@@ -105,7 +105,7 @@ UNSORTED
       where 60 is expected). That's the pitchedStrokes → _naturalNn step from
       the plan, which I didn't touch.
   - variaton control doesn't happen on unison from dummy insts
-    . Don't the re-dispatch?
+    . Don't do the re-dispatch?
     . No, it modifies directly via setInstrument.
     . So I'll have to do it in Post.emapAscM_, but does random vary then?
       Or I could inject position and tuning?
