@@ -160,8 +160,8 @@ checkStarts = (makeSample reference,)
             [0 .. variationsOf articulation - 1]
     fst3 (a, _, _) = a
     makeSample fname = (Sample.make fname)
-        { Sample.envelope = Signal.fromPairs
-            [(0, 1), (0 + dur, 1), (0 + dur + muteTime, 0)]
+        { Sample.envelope = Signal.fromPairs $
+            (0, 1) : (dur, 1) : Util.release dur muteTime 1
         , Sample.ratios = Signal.constant 1
         }
     dur = 1
@@ -185,7 +185,7 @@ convert :: Instrument -> Tuning -> Note.Note -> Patch.ConvertM Sample.Sample
 convert instrument tuning note = do
     let articulation = Util.articulationDefault Open attributeMap $
             Note.attributes note
-    let (dyn, dynVal) = Util.dynamicMidi dynamicRange minDyn note
+    let (dyn, dynVal) = Util.dynamicMidi dynamicRange note
     symPitch <- Util.symbolicPitch note
     dyn <- pure $ workaround instrument tuning articulation dyn
     let var = Util.variation (variationsOf articulation) note
@@ -214,11 +214,6 @@ workaround :: Instrument -> Tuning -> Articulation -> Util.Dynamic
     -> Util.Dynamic
 workaround Kantilan Umbang CalungMute Util.FF = Util.MF
 workaround _ _ _ dyn = dyn
-
--- | Wayang samples are normalized, so it just scales by Control.dynamic, where
--- 0 gets this value.
-minDyn :: Signal.Y
-minDyn = 0.5
 
 -- * toFilename
 

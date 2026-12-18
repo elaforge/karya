@@ -25,8 +25,7 @@ data Articulation = OpenCenter | MuteCenter | OpenEdge | MuteEdge
 
 convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.convertMap
-    { Drum.dynRange = (0.8, 1.15)
-    , Drum.naturalNn = Just (const 79.92) -- 5g#
+    { Drum.naturalNn = Just (const 79.92) -- 5g#
     , Drum.muteTime = Just 0.15
     , Drum.getFilename = Drum.variableDynamic 0.15 articulationSamples
     , Drum.allFilenames = Drum.allFilenames 62 articulationSamples

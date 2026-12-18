@@ -98,7 +98,7 @@ attributeMap = Common.attributeMap
 convert :: Tuning -> Note.Note -> Patch.ConvertM Sample.Sample
 convert tuning note = do
     let art = Util.articulationDefault Open attributeMap $ Note.attributes note
-    let (dyn, dynVal) = Util.dynamicMidi dynamicRange minDyn note
+    let (dyn, dynVal) = Util.dynamicMidi dynamicRange note
     symPitch <- Util.symbolicPitch note
     (pitch, (noteNn, sampleNn)) <- tryRight $ findPitch tuning symPitch
     let filenames = toFilenames tuning art pitch dyn (Note.duration note)
@@ -181,11 +181,6 @@ dynamicRange = \case
     MP -> (32, 64)
     MF -> (65, 108)
     FF -> (109, 127)
-
--- | The samples are normalized, so it just scales by Control.dynamic, where
--- 0 gets this value.
-minDyn :: Signal.Y
-minDyn = 0.5
 
 -- * tuning
 

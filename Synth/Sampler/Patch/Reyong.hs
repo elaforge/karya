@@ -131,7 +131,7 @@ convert :: Note.Note -> Patch.ConvertM Sample.Sample
 convert note = do
     let articulation = Util.articulationDefault Open attributeMap $
             Note.attributes note
-    let (dyn, dynVal) = Util.dynamicMidi dynamicRange minDyn note
+    let (dyn, dynVal) = Util.dynamicMidi dynamicRange note
     symPitch <- Util.symbolicPitch note
     let var = Util.variation (variationsOf articulation) note
     (pitch, (sampleNn, noteNn)) <- tryRight $ findPitch symPitch
@@ -156,9 +156,6 @@ isMute = \case
 -- | Time to mute at the end of a note.
 muteTime :: RealTime
 muteTime = 0.085
-
-minDyn :: Signal.Y
-minDyn = 0.5
 
 tweakDynamic :: Articulation -> Pitch -> Util.Dynamic -> Signal.Y
 tweakDynamic Open (Pitch 5 I) Util.PP = 0.9

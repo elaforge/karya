@@ -56,6 +56,18 @@ test_envelopeDur = do
     equal (f 1 [(0, 0), (1, 1), (2, 0)]) (Just 1)
     equal (f 1 []) Nothing
 
+test_applyEnvelope :: Test
+test_applyEnvelope = do
+    let f env = concatMap Storable.toList $ Unsafe.unsafePerformIO $
+            Resource.runResourceT $ Audio.toSamples $
+            Audio.extractChannel 0 $
+            RenderSample.applyEnvelope (pure ()) 0 (signal env) $
+            Audio.expandChannels $ Audio.fromSampleLists [replicate 5 1]
+    -- Amplitude is the square of dyn.
+    equalf 0.0001 (f [(0, 0.5)]) [0.25, 0.25, 0.25, 0.25, 0.25]
+    -- A linear dyn segment is squared at each sample.
+    equalf 0.0001 (f [(0, 0), (4, 1)]) [0, 0.0625, 0.25, 0.5625, 1]
+
 checkDuration = do
     let ratios = Signal.shift (-42.5) $ Signal.fromPairs
             [ (42.5, 0.9438743126816925)

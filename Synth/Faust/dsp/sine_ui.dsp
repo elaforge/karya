@@ -8,18 +8,12 @@ import("stdfaust.lib");
 
 declare description "Sine wave using GUI UI.";
 
-dyn = hslider("dyn[unit: dB]", 0.75, 0, 1, 0.01);
+dyn = hslider("dyn", 0.75, 0, 1, 0.01);
 gate = button("gate");
 pitch = hslider("pitch[unit: nn]", 440, 1, 1000, 0.01);
 
-// TODO: this should be Control.minimumDb, let's use CPP to inject it
-minimumDb = -96;
 smooth = si.smooth(ba.tau2pole(0.005));
 
+// Amplitude is dyn squared, as in Synth.Shared.Control.dynamic.
 process =
-    noteon * ba.db2linear(db) : smooth * os.osc(ba.midikey2hz(pitch) : smooth)
-with {
-    db = dyn * -minimumDb + minimumDb;
-    // This is necessary to get down to 0.
-    noteon = gate > 0 & dyn > 0;
-};
+    (gate > 0) * dyn * dyn : smooth * os.osc(ba.midikey2hz(pitch) : smooth);

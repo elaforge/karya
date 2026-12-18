@@ -108,23 +108,16 @@ makePatch attributeMap hasNaturalNn = ImInst.makePatch $ Im.Patch.patch
 
 -- | Arguments for the 'convert' function.
 data ConvertMap art = ConvertMap
-    -- | Dyn from 0 to 1 will be scaled to this range.  If the samples are not
-    -- normalized, and there are enough for a smooth curve, then (1, 1) should
-    -- do.
-    --
-    -- TODO: if the samples are not normalized, I need a separate range for
-    -- each sample, to smooth out the differences.
-    { dynRange :: (Signal.Y, Signal.Y)
     -- | Just if this drum has pitched strokes, this is the sample's recorded
     -- pitch.  It won't be asked for articulations without a pitch.
-    , naturalNn :: Maybe (art -> Pitch.NoteNumber)
+    { naturalNn :: Maybe (art -> Pitch.NoteNumber)
     , pitchAdjust :: art -> Pitch.NoteNumber
     , dynAdjust :: art -> Util.Dyn
     -- | Time to mute at the end of a note.
     , muteTime :: Maybe RealTime.RealTime
     -- | articulation -> dynamic -> variation -> (FilePath, (lowDyn, highDyn)).
     -- Returning the sample's dyn range was an attempt to tune dyn globally,
-    -- but I think it doesn't work, see TODO above.
+    -- but I think it doesn't work, see 'Util.dynamicAutoScale'.
     , getFilename :: art -> Util.Dyn -> Signal.Y
         -> (Maybe FilePath, Maybe (Signal.Y, Signal.Y))
     , allFilenames :: ~(Set FilePath)
@@ -132,8 +125,7 @@ data ConvertMap art = ConvertMap
 
 convertMap :: ConvertMap art
 convertMap = ConvertMap
-    { dynRange = (0.6, 1)
-    , naturalNn = Nothing
+    { naturalNn = Nothing
     , pitchAdjust = const 0
     , dynAdjust = const 1
     , muteTime = Nothing
@@ -255,9 +247,8 @@ convert attributeMap cmap = \note -> do
     let (mbFilename, mbDynRange) = cmap.getFilename articulation dyn var
     filename <- tryJust "no sample" mbFilename
     let noteDyn = cmap.dynAdjust articulation * case mbDynRange of
-            Nothing -> Num.scale minDyn maxDyn dyn
-            Just dynRange ->
-                Util.dynamicAutoScale (minDyn, maxDyn) dynRange dyn
+            Nothing -> dyn
+            Just dynRange -> Util.dynamicAutoScale dynRange dyn
     let pitchOffset = Pitch.nn $ Note.initial0 Control.pitchOffset note
     ratio <- case Note.initialPitch note of
         Nothing -> pure $ Sample.relativePitchToRatio $
@@ -274,8 +265,6 @@ convert attributeMap cmap = \note -> do
             Just time -> Util.sustainRelease noteDyn time note
         , Sample.ratios = Signal.constant ratio
         }
-    where
-    ConvertMap { dynRange = (minDyn, maxDyn) } = cmap
 
 -- * StrokeMap
 

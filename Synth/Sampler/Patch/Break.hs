@@ -257,7 +257,7 @@ pitchOffset = "pitch-offset"
 convert :: FilePath -> Pitch.NoteNumber -> Note.Note
     -> Patch.ConvertM Sample.Sample
 convert filename pitchAdjust note = pure $ (Sample.make filename)
-    { Sample.envelope = Util.dynEnvelope minDyn 0.15 note
+    { Sample.envelope = Util.dynEnvelope 0.15 note
     , Sample.offset = offset
     , Sample.ratios = Signal.constant $
         Sample.relativePitchToRatio (Pitch.nn pitch + pitchAdjust)
@@ -273,9 +273,6 @@ convert filename pitchAdjust note = pure $ (Sample.make filename)
     where
     offset = floor $ Note.initial0 Control.sampleStartOffset note
     pitch = Note.initial0 pitchOffset note
-
-minDyn :: Signal.Y
-minDyn = 0.5
 
 findFrame :: Map Beat Frame -> Beat -> Maybe Frame
 findFrame beats beat = case at of

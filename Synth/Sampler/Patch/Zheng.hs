@@ -111,14 +111,11 @@ convert note = do
     -- The bottom of the scale should be enough to smooth out the volume
     -- differences between each velocity group.  It's surely highly variable,
     -- but this seems to sound ok in practice.
-    let vol = 1 - (sampleDyn - dynVal)
+    let vol = dynVal / sampleDyn
     let dampTime = maybe defaultDampTime RealTime.seconds $
             Note.controlAt (Note.end note) cDampTime note
     pure $ (Sample.make filename)
-        { Sample.envelope = Signal.fromPairs
-            [ (Note.start note, vol), (Note.end note, vol)
-            , (Note.end note + dampTime, 0)
-            ]
+        { Sample.envelope = Util.sustainRelease vol dampTime note
         , Sample.ratios = Sample.pitchToRatioSignal (Midi.fromKey key) note
         }
 

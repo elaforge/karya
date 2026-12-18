@@ -12,7 +12,8 @@ process(gate, pitch, dyn, pluckPosition) =
     nylonGuitar(stringLength, pluckPosition, gain, gate) * outGain
 with {
     outGain = .75;
-    gain = dyn;
+    // Amplitude is dyn squared, as in Synth.Shared.Control.dynamic.
+    gain = dyn * dyn;
     stringLength = freq : pm.f2l;
     freq = ba.midikey2hz(pitch);
 };

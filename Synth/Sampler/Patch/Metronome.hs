@@ -42,7 +42,7 @@ convert note = do
     let (fname, ratio) = Util.findPitchRatio nnToSample pitch
     let dynVal = Note.initial0 Control.dynamic note
     pure $ (Sample.make fname)
-        { Sample.envelope = Signal.constant (dynVal + 0.35)
+        { Sample.envelope = Signal.constant (dynVal * 7)
         , Sample.ratios = Signal.constant ratio
         }
 

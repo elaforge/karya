@@ -121,17 +121,11 @@ convert inst tuning note = do
         tryJust ("no sample for " <> showt (inst, tuning, art)) $
         toFilename inst tuning art noteNn noteDyn var
     -- Since the samples use max vel, sampleDyn > noteDyn.
-    let vol = 1 - (sampleDyn - noteDyn) * dynScaleFactor
+    let vol = noteDyn / sampleDyn
     pure $ (Sample.make fname)
-        { Sample.envelope = Signal.fromPairs
-            [ (Note.start note, vol), (Note.end note, vol)
-            , (Note.end note + dampTime, 0)
-            ]
+        { Sample.envelope = Util.sustainRelease vol dampTime note
         , Sample.ratios = Sample.pitchToRatioSignal sampleNn note
         }
-
-dynScaleFactor :: Signal.Y
-dynScaleFactor = 0.75
 
 dampTime :: RealTime
 dampTime = 0.15
@@ -316,8 +310,7 @@ gongStrokeMap = Drum.strokeMapSimple []
 
 gongConvertMap :: Drum.ConvertMap Gong
 gongConvertMap = Drum.convertMap
-    { Drum.dynRange = (0.9, 1.1)
-    , Drum.naturalNn = Just gongNn
+    { Drum.naturalNn = Just gongNn
     , Drum.getFilename = gongFilename
     , Drum.allFilenames = gongAllFilenames
     }

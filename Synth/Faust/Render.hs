@@ -465,8 +465,8 @@ gateBreakpoints controlSize impulseGate =
         (end : rest) = dropUntil (\n1 n2 -> Note.end n1 < Note.start n2)
             (n:ns)
 
--- | I used to do AUtil.dynToLinear here, but now I handle dB conversion in
--- faust.
+-- | Each faust patch converts dyn to amplitude itself, see
+-- 'Synth.Shared.Control.dynamic'.
 initialDynamic :: Note.Note -> Double
 initialDynamic = Note.initial0 Control.dynamic
 

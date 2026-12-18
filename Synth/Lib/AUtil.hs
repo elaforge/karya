@@ -25,10 +25,8 @@ import qualified Sound.File.Sndfile as Sndfile
 import qualified System.IO.Unsafe as Unsafe
 
 import qualified Util.Audio.Audio as Audio
-import qualified Util.Num as Num
 import qualified Perform.RealTime as RealTime
 import qualified Synth.Shared.Config as Config
-import qualified Synth.Shared.Control as Control
 
 import           Global
 
@@ -64,16 +62,19 @@ catchSndfile :: IO a -> IO (Either Text a)
 catchSndfile = fmap try . Exception.try
     where try = either (Left . txt . Sndfile.errorString) Right
 
--- | Convert a volume in dyn units to linear.  Dyn units go from 0 to 1,
--- where 0 is Control.minimumDb and 1 is 0.
+-- | Convert 'Synth.Shared.Control.dynamic' to a linear multiplier.  Amplitude
+-- is the square of dyn.  Since this is applied to each sample after
+-- interpolation, a linear dyn segment stays exact.
 dynToLinear :: Float -> Float
-dynToLinear = Audio.dbToLinear . Num.scale (Num.d2f Control.minimumDb) 0
+dynToLinear dyn = dyn * dyn
 
 dynToLinearD :: Double -> Double
-dynToLinearD = Audio.dbToLinear . Num.scale Control.minimumDb 0
+dynToLinearD dyn = dyn * dyn
 
+-- | The dyn for the given dB, where 0dB is dyn 1.  Since multiplying dyn adds
+-- dB, a relative dB change is a multiplication by this.
 dbToDyn :: Double -> Double
-dbToDyn = Num.normalize Control.minimumDb 0
+dbToDyn db = 10 ** (db / 40)
 
 volume :: Audio1 -> Audio -> Audio
 volume = Audio.multiply . Audio.expandChannels . Audio.mapSamples dynToLinear

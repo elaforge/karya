@@ -61,13 +61,12 @@ attributeMap = Common.attributeMap
 
 convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.ConvertMap
-    { dynRange = (0.6, 1)
-    , naturalNn = Just (const naturalNn)
+    { naturalNn = Just (const naturalNn)
     , pitchAdjust = \case
         Thom -> -2 -- my thoppi was too high, this lowers it
         _ -> 0
     , dynAdjust = \case
-        Mi -> 0.85
+        Mi -> 0.45
         _ -> 1
     , muteTime = Just 0.05
     , getFilename = Drum.variableDynamic 0.15 articulationSamples

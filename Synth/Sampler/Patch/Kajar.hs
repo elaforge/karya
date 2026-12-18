@@ -65,8 +65,7 @@ strokeMap = Drum.replaceSoft 0.75 $ Drum.strokeMapTable stops
 
 convertMap :: Drum.ConvertMap Articulation
 convertMap = Drum.convertMap
-    { Drum.dynRange = (0.5, 1)
-    , Drum.muteTime = Just 0.05
+    { Drum.muteTime = Just 0.05
     , Drum.getFilename = Drum.variableDynamic 0.15 articulationSamples
     , Drum.allFilenames = Drum.allFilenames 171 articulationSamples
     }

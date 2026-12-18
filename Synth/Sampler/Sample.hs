@@ -73,7 +73,8 @@ data Sample = Sample
     -- | Sample start offset.
     , offset :: Audio.Frames
     -- | The sample ends when it runs out of samples, or when envelope ends
-    -- on 0.  The units are defined by 'AUtil.dbToLinear': 0 = -96dB, 1 = 0dB.
+    -- on 0.  The units are 'Synth.Shared.Control.dynamic': amplitude is the
+    -- square, so 0 is silence and 1 is 0dB.
     , envelope :: Signal.Signal
     , pan :: Signal.Signal
     -- | Sample rate conversion ratio.  This controls the pitch.

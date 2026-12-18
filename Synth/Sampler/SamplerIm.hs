@@ -185,7 +185,7 @@ calibrateVar outWav patchName start len = do
     -- specific so it works out.
     let fnames = take len $ drop start $ Set.toList $ Patch._allFilenames patch
     let fnameDyns = Lists.keyOnSnd
-            (\n -> maybe 1 ((1+) . Util.dbToDyn) (Map.lookup n dynamicTweaks))
+            (\n -> maybe 1 AUtil.dbToDyn (Map.lookup n dynamicTweaks))
             fnames
     mapM_ Text.IO.putStrLn $ Texts.columns 2 $ ["time", "sample", "dyn"] :
         [ [RealTime.showUnits t, txt fn, pretty dyn]

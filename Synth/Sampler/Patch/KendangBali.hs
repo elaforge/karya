@@ -94,8 +94,7 @@ articulationToAttrs = \case
 
 convertMap :: Tuning -> Drum.ConvertMap Articulation
 convertMap tuning = Drum.convertMap
-    { Drum.dynRange = (0.4, 1.15)
-    , Drum.pitchAdjust = case tuning of
+    { Drum.pitchAdjust = case tuning of
         Lanang -> \case
             Plak -> 0
             Ka -> 0

@@ -120,8 +120,7 @@ cInferHands = Derive.transformer Module.instrument "infer-hands" mempty
 
 rincikConvertMap :: Drum.ConvertMap Rincik
 rincikConvertMap = Drum.convertMap
-    { Drum.dynRange = (0.5, 1)
-    , Drum.muteTime = Just 0.05
+    { Drum.muteTime = Just 0.05
     , Drum.getFilename = \art dyn -> first Just . rincikGetFilename art dyn
     , Drum.allFilenames = rincikAllFilenames
     }
@@ -221,8 +220,7 @@ kopyakStrokeMap = Drum.replaceSoft 0.75 $ Drum.strokeMapSimple stops
 
 kopyakConvertMap :: Inst -> Drum.ConvertMap Kopyak
 kopyakConvertMap inst = Drum.convertMap
-    { Drum.dynRange = (0.5, 1)
-    , Drum.muteTime = Just 0.05
+    { Drum.muteTime = Just 0.05
     , Drum.getFilename = \art dyn -> first Just . kopyakGetFilename inst art dyn
     , Drum.allFilenames = kopyakAllFilenames inst
     }

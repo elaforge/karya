@@ -67,6 +67,13 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  - synth: make a newtype or at least type alias for Dyn values
+  - dyn dbsignal:
+    . Real instruments go from pp to ff in about 30–40 dB, which is roughly
+      dyn 0.6–1.
+    . Additive db not suitable for multiplying dyn?
+  - move c-storable package back into Util
+  - what if tempo were in bpm instead of t/s units?
   * it's too easy to make a selection, should have to drag longer
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it

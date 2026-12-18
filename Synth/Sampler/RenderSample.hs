@@ -106,7 +106,7 @@ applyEnvelope :: IO () -> RealTime -> Signal.Signal -> AUtil.Audio
     -> AUtil.Audio
 applyEnvelope close start envelope audio
     | Just val <- Signal.constantValFrom start envelope =
-        if ApproxEq.eq 0.01 val 1 then audio
+        if ApproxEq.eq 0.001 val 1 then audio
             else Audio.gain (AUtil.dynToLinear (Num.d2f val)) audio
     | otherwise = AUtil.volume (realizeSignal start envelope) (clipEnd audio)
     where

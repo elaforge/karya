@@ -166,7 +166,7 @@ genderPanerus = Instrument
     variationsOf Character = const 0
     variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case -- TODO
-        _ -> (-6, 0)
+        _ -> (-9, 0)
 
 slenthem :: Instrument
 slenthem = Instrument
@@ -269,6 +269,7 @@ peking = Instrument
             ]
     variationsOf MuteLoose = const 0
     dynamic = standardDyns $ \case
+        PP -> (-30, 0)
         _ -> (-11, -4)
 
 characterControl :: Control.Control
@@ -503,7 +504,7 @@ convert inst attrMap note = do
             convertFixedDyn variationsOf dynamic pitch art note
         VarDyns varDyns -> convertVarDyn varDyns pitch art note
     dynVal <- pure $ dynVal
-        + Util.dbToDyn (Map.findWithDefault 0 fname dynamicTweaks)
+        * AUtil.dbToDyn (Map.findWithDefault 0 fname dynamicTweaks)
     pure $ (Sample.make fname)
         { Sample.envelope = if
             | isMute art -> Signal.constant dynVal

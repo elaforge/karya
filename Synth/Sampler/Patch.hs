@@ -128,7 +128,7 @@ applyStandardControls note =
 
 standardControls :: Map Control.Control Text
 standardControls = Map.fromList
-    [ (Control.volume, "Low level volume, in dB.")
+    [ (Control.volume, "Low level volume.")
     , (Control.pan, "Pan, where -1 is left, and 1 is right.")
     ]
 
