@@ -794,9 +794,12 @@ standardNames = Map.fromList $ map (second Just)
     , ("tumurun", "tm")
     ] ++ map (, Nothing)
     [ "buko"
+    , "gantung" -- general gantung with pitch
+    , "seleh" -- generic seleh pitch
+    , "mati" -- cengkok mati, can't be reused outside context
+
     , "duduk"
-    , "gantung"
-    , "seleh"
+    , "ela-elo"
     , "rambatan"
     , "puthut", "gelut" -- 2 gatra pattern
 
@@ -807,7 +810,11 @@ standardNames = Map.fromList $ map (second Just)
     , "duduk-a", "duduk-b"
     , "kacaryan-a", "kacaryan-b"
     , "rujak", "rujakan"
+    -- TODO is this a 2 gatra or a 1 gatra?
+    -- I think it's a 2, just written different ways
     , "ora", "butuh"
+    , "ora-butuh"
+    , "ora-butuh-a", "ora-butuh-b"
     ]
 
 -- | Let these remain undefined.

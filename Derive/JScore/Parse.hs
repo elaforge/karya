@@ -85,7 +85,8 @@ instance Parse.Element T.ParsedBlock where
         -- a newline.  It's a bit unsatisfying because it makes newlines
         -- matter.  Alternately, I could do an alternate "inferred tracks"
         -- notation, like say "1234 names *"
-        blockNames <- P.many $ lexemeS pName
+        -- As a special hack, support 1/2 as a modifier, since it's common.
+        blockNames <- P.many $ lexemeS (pName <|> "1/2")
         blockTracks <- P.optional $ Parse.parse config
         pure $ T.Block
             { blockGatra, blockNames, blockTracks, blockPos
