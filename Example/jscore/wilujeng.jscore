@@ -2,13 +2,14 @@
 %laras = slendro-manyura
 %instrument = gender-barung
 
+%irama = tanggung
+
 .... buko [
     > .516 | .561 | 5516 | 2 1 2 6
     > .132 | 6123 | 1132 | . 16.6.
 ]
 
 %section = ompak
-%irama = tanggung
 
 2123 gantung [
     > 5.61 | 6.61
