@@ -59,7 +59,10 @@ instance Pretty Pitch where pretty = prettyPitch
 instance Pretty PitchClass where pretty = Text.singleton . pcChar
 
 addOct :: Octave -> Pitch -> Pitch
-addOct oct (Pitch o pc) = Pitch (oct+o) pc
+addOct oct = modifyOct (+oct)
+
+modifyOct :: (Octave -> Octave) -> Pitch -> Pitch
+modifyOct f (Pitch oct pc) = Pitch (f oct) pc
 
 addPc :: Laras -> Int -> Pitch -> Pitch
 addPc laras steps = (!! abs steps) . iterate step

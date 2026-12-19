@@ -8,13 +8,10 @@ import qualified Data.Text as Text
 import qualified Util.Lists as Lists
 import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
-import qualified Derive.DeriveTest as DeriveTest
-import qualified Derive.EnvKey as EnvKey
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.JScore.Toplevel as Toplevel
-import qualified Derive.Score as Score
 
 import qualified Ui.Block as Block
 import qualified Ui.Event as Event
@@ -37,7 +34,7 @@ scoreMeta inst =
 test_resolveEmpty :: Test
 test_resolveEmpty = do
     let f = fmap (extract . fst . extractBlocks) . convertSource
-            . (scoreMeta T.GenderBarung <>) . makeBlocks
+            . (scoreMeta T.GenderBarung <>) . mkBlocks
         extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
     leftLike (f
@@ -117,7 +114,7 @@ test_encodeNames = do
     let f = fmap (extract . fst . extractBlocks) . convertSource
             . (scoreMeta T.GenderBarung <>)
         extract = map (map eventText . snd) . drop 1
-    let make = Text.unlines . map makeBlock
+    let make = Text.unlines . map mkBlock
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
     rightEqual (f $ make
         [ ("3211", "tumurun", (5, 1))
@@ -148,8 +145,11 @@ test_encodeNames = do
 eventText :: (a, b, c) -> c
 eventText (_, _, c) = c
 
-makeBlock :: (Text, Text, Maybe (Text, Text)) -> Text
-makeBlock (balungan, name, mbPitches) = Text.unwords $
+mkBlocks :: [(Text, Text, Maybe (Text, Text))] -> Text
+mkBlocks = Text.unlines . map mkBlock
+
+mkBlock :: (Text, Text, Maybe (Text, Text)) -> Text
+mkBlock (balungan, name, mbPitches) = Text.unwords $
     balungan : name : case mbPitches of
         Nothing -> []
         Just (p1, p2) ->
@@ -159,9 +159,6 @@ makeBlock (balungan, name, mbPitches) = Text.unwords $
             , "]"
             ]
     where pitches = mconcat . replicate 4
-
-makeBlocks :: [(Text, Text, Maybe (Text, Text))] -> Text
-makeBlocks = Text.unlines . map makeBlock
 
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)
@@ -193,7 +190,7 @@ convertSource code =
 
 test_integrate_rename :: Test
 test_integrate_rename = do
-    let run state = Ui.exec state . JScore.integrate "fn"
+    let run state = Ui.exec state . JScore.integrate [] "fn"
             . (scoreMeta T.GenderBarung <>)
         extract = map fst . UiTest.extractBlocks
         -- The first track and the pitch of the first note.
@@ -249,36 +246,6 @@ test_integrate_rename = do
     equal (firstTrack "gb-t-dll-kp-1" (expectRight (run oldKey dll1))) $
         Just ([(0, 0.5, "edit")], ["31"])
 
-test_final_duration :: Test
-test_final_duration = do
-    -- A gatra's final notes get their duration from the following gatra.
-    let score =
-            "%irama = tanggung\n\
-            \%laras = pelog-lima\n\
-            \%instrument = gender-barung\n"
-            <> Text.unlines (replicate 2
-                "3231 dualolo [ > 5555 | 5555 > 1111 | 1111 ]")
-        create = do
-            top <- Ui.require "no toplevel" . fst
-                =<< either (Ui.throw . Text.unlines) pure
-                =<< JScore.integrate "fn" score
-            title <- Block.blockTitle <$> Ui.getBlock top
-            Ui.setBlockTitle top ("scale=pelog-lima | " <> title)
-            pure top
-        (top, state) = UiTest.run Ui.empty create
-        result = DeriveTest.deriveBlockSetup
-            (DeriveTest.withPatches ["gb", "balungan", "peking"]) state top
-        extract e = (Score.eventStart e, Score.eventDuration e,
-            DeriveTest.eEnviron EnvKey.hand e)
-        -- The balungan and peking tracks also have notes, but without a hand.
-        finals = filter (\(s, _, hand) -> s `elem` [4, 8] && hand /= Nothing)
-    equal (first finals (DeriveTest.extract extract result))
-        ( [ (4, 0.5, Just "l"), (4, 0.5, Just "r")
-          , (8, 1, Just "l"), (8, 1, Just "r")
-          ]
-        , []
-        )
-
 test_buko :: Test
 test_buko = do
     -- A buko has its own length, and the bukos of different instruments end
@@ -304,7 +271,7 @@ test_buko = do
     -- The buko's ruler is as long as the buko.
     let rulerEnds = UiTest.eval Ui.empty $ do
             _ <- either (Ui.throw . Text.unlines) pure
-                =<< JScore.integrate "fn" source
+                =<< JScore.integrate [] "fn" source
             blockIds <- Ui.allBlockIds
             mapM (\b -> (Id.identName b,) <$> Ui.blockRulerEnd b) blockIds
     equal [(name, end) | (name, end) <- rulerEnds, "buko" `Text.isInfixOf` name]

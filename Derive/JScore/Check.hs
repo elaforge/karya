@@ -796,6 +796,7 @@ standardNames = Map.fromList $ map (second Just)
     [ "buko"
     , "duduk"
     , "gantung"
+    , "seleh"
     , "rambatan"
     , "puthut", "gelut" -- 2 gatra pattern
 
@@ -918,13 +919,19 @@ resolveDurations instrument bias =
         where
         end = case List.find (stops repeated) nexts of
             Just (t, _) -> t
-            -- Only sustaining rests are left.
-            Nothing -> maybe start fst (Lists.last nexts)
+            -- No note stops, either the end of the block, or 0 dur.
+            -- But if BiasStart, and there is only one rest remaining,
+            -- that's the "hangover" that logically doesn't exist.
+            Nothing -> maybe start fst $ case nexts of
+                [(_, Left rest)] | rest.restSustain && bias == BiasStart ->
+                    Nothing
+                _ -> Lists.last nexts
         repeated = instrument == T.GenderBarung
             && Lists.head [T.notePitch n | (_, Right n) <- nexts]
                 == Just (T.notePitch note)
+    -- True if this note stops the current one.
     stops _ (_, Right _) = True
-    stops repeated (_, Left rest) = repeated || not (T.restSustain rest)
+    stops repeated (_, Left rest) = repeated || not rest.restSustain
 
 -- | Verify bar durations, infer rests if necessary.  After this, all bars
 -- should be a power of 2.

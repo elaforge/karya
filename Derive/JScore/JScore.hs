@@ -105,7 +105,8 @@ toplevelName = "score"
 
 integrateFile :: (MonadIO m, Ui.M m) => FilePath
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrateFile fname = integrate fname =<< liftIO (Text.IO.readFile fname)
+integrateFile fname =
+    integrate toplevelInstruments fname =<< liftIO (Text.IO.readFile fname)
 
 integrateCengkok :: Ui.M m => FilePath -> [Db.Entry] -> m Int
 integrateCengkok fname entries = do
@@ -146,11 +147,11 @@ integrateCengkok fname entries = do
 
 -- * implementation
 
-integrate :: Ui.M m => FilePath -> Text
+integrate :: Ui.M m => [Toplevel.Instrument] -> FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrate fname source =
+integrate insts fname source =
     either (pure . Left . (:[]))
-        (integrateScore Nothing toplevelInstruments fname source)
+        (integrateScore Nothing insts fname source)
         (Parse.parseScore source)
 
 -- | All the toplevel instruments.  The peking style is hardcoded for now.

@@ -333,10 +333,8 @@ test_resolve_duration_bias_start = do
     -- With < 8 slots, every slot is a beat, so it's the same as BiasEnd.
     rightEqual (f "1234") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
     -- Otherwise even slots are beats, and are placed on the end of the beat.
-    rightEqual (f ".1.2.3.4")
-        [(3/8, 1/4), (5/8, 1/4), (7/8, 1/4), (9/8, 0)]
-    rightEqual (f "1.2.3.4.")
-        [(2/8, 1/4), (4/8, 1/4), (6/8, 1/4), (8/8, 1/8)]
+    rightEqual (f ".1.2.3.4") [(3/8, 1/4), (5/8, 1/4), (7/8, 1/4), (9/8, 0)]
+    rightEqual (f "1.2.3.4.") [(2/8, 1/4), (4/8, 1/4), (6/8, 1/4), (8/8, 0)]
     rightEqual (f "1") [(1, 0)]
     rightEqual (f "1 | 23") [(1, 1/2), (1+1/2, 1/2), (2, 0)]
     rightEqual (f "12..") [(1/4, 1/4), (2/4, 2/4)]
@@ -363,15 +361,15 @@ test_resolve_duration_damp_repeats = do
         extract (t, n) = (t * 8, T.noteDuration n * 8)
     -- A rest between the same pitch is a damp, so the duration depends on
     -- the rhythm: 1/4 bar with 4 slots, 1/8 with 8.
-    rightEqual (f T.Dadi "5.5.") [(2, 2), (6, 2)]
+    rightEqual (f T.Dadi "5.5.") [(2, 2), (6, 0)]
+    -- Different pitches still sustain.
+    rightEqual (f T.Dadi "5.6.") [(2, 4), (6, 0)]
     rightEqual (f T.Wiled ".53.3.21") [(2, 1), (3, 1), (5, 2), (7, 1), (8, 0)]
     -- It's damped at the first rest.
     rightEqual (f T.Dadi "5..5") [(2, 2), (8, 0)]
     -- Also across a barline.
     rightEqual (f T.Dadi "1235 | .561")
         [(2, 2), (4, 2), (6, 2), (8, 2), (12, 2), (14, 2), (16, 0)]
-    -- Different pitches still sustain.
-    rightEqual (f T.Dadi "5.6.") [(2, 4), (6, 2)]
 
 test_infer_rests :: Test
 test_infer_rests = do
@@ -445,6 +443,30 @@ test_resolve_duration_damp_neighbor = do
     rightEqual (lh T.PelogNem "..'1." "6...") [(2, 4)]
     rightEqual (lh T.PelogNem "..7." "6...") [(2, 4)]
 
+test_resolveDuration_zeroDur :: Test
+test_resolveDuration_zeroDur = do
+    let f = first (map extractBlock . fst) . forIntegrate
+        extractBlock = (.blockTracks) . snd
+        header = "%laras = slendro-manyura\n\
+            \%irama = tanggung\n\
+            \%instrument = gender-barung\n"
+    let (blocks, warns) = f $ header <>
+            ".... buko [\n\
+            \    > 5555 | 6666 | 5 5 5 53\n\
+            \    > 1111 | 2222 | 1 1 1 1\n\
+            \]\n\
+            \3231 [\n\
+            \    > 5653 | .6.56 5\n\
+            \    > .12_ | 6 2 321\n\
+            \]\n"
+    equal warns []
+    let startDurs = map (map (second (.noteDuration)) . concat) blocks
+    -- Final buko notes are zero dur, as are final 3231 notes.
+    equal (map (filter ((== 0) . snd)) startDurs)
+        [ [(6 + 1 / 4, 0), (6, 0)]
+        , [(4, 0), (4, 0)]
+        ]
+
 err :: Int -> Text -> T.Error
 err pos = T.err (T.Pos pos)
 
@@ -480,3 +502,16 @@ resolveTracks mLaras mIrama sources
         , mInstrument = T.GenderBarung
         , mSection = Nothing
         }
+
+forIntegrate :: Text
+    -> ( ( [(Check.Meta, T.Block T.Pitch [[Check.Event]])]
+         , Maybe [(Maybe T.Section, [T.Gatra T.Pitch])]
+         )
+      , [Text]
+      )
+forIntegrate code = case Parse.parseScore code of
+    Left err -> error (untxt err)
+    Right score -> fmap (map showError) $
+        Logger.runId (Check.forIntegrate Nothing score)
+    where
+    showError = T.showError "fn" code
