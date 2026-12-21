@@ -240,7 +240,10 @@ data TypeErrorT = TypeErrorT
     } deriving (Show)
 
 -- | Where a type error came from.  The arg number starts at 0.
-data ErrorPlace = TypeErrorArg Int | TypeErrorEnviron EnvKey.Key
+data ErrorPlace = TypeErrorArg Int
+    -- | The argument has no position, and is looked up in the environ under
+    -- these keys.
+    | TypeErrorEnviron [EnvKey.Key]
     deriving (Eq, Show)
 
 data EvalSource
@@ -251,6 +254,8 @@ data EvalSource
     -- | The error came from a SubT.Track.  The value is either a track index
     -- into 'ctxSubEvents' or a TrackId from 'ctxSubTracks'.
     | SubTrack (Either Text TrackId)
+    -- | The argument wasn't given, so the value came from this environ key.
+    | FromEnviron EnvKey.Key
     deriving (Show)
 
 instance Pretty CallError where
@@ -284,16 +289,22 @@ instance Pretty TypeErrorT where
                 -- fromSubtrack.
                 SubTrack _ ->
                     [" but subtrack didn't make it through from_subtrack"]
-                _ -> [" but got no value"]
+                _ -> " but got no value" : case place of
+                    TypeErrorEnviron keys ->
+                        [ ", checked env: "
+                        , Text.intercalate ", " (map ShowVal.showVal keys)
+                        ]
+                    TypeErrorArg {} -> []
         where
         sourceDesc = case source of
             Literal -> ""
             Quoted call -> " from " <> ShowVal.showVal call
             SubTrack source -> " from subtrack:" <> either id showt source
+            FromEnviron key -> " from env:" <> ShowVal.showVal key
 
 instance Pretty ErrorPlace where
     pretty (TypeErrorArg num) = showt (num + 1)
-    pretty (TypeErrorEnviron key) = "environ:" <> pretty key
+    pretty (TypeErrorEnviron _) = "env"
 
 throw :: GHC.Stack.HasCallStack => Text -> Deriver a
 throw = throwError . GenericError

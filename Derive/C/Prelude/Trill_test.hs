@@ -260,8 +260,9 @@ test_pitch_trill = do
     equal (runSpeed ":t") (trill [0, 0.25, 0.5, 0.75, 1, 1.25], [])
     equal (runSpeed ":d")
         ( [[]]
-        , [ "TypeError: arg 3/speed: expected time signal (default real)\
-            \ but got Signal (Transposition): (signal d 0 2)"
+        , [ "TypeError: arg 3/speed from env:tr-speed: expected time\
+            \ signal (default real) but got Signal (Transposition):\
+            \ (signal d 0 2)"
           ]
         )
 

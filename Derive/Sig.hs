@@ -151,14 +151,20 @@ data State = State
     , stateContext :: Derive.Context Derive.Tagged
     }
 
-data Arg = LiteralArg DeriveT.Val | SubTrack SubT.Track
+data Arg = LiteralArg DeriveT.Val
+    -- | The argument wasn't given, so it was looked up in the environ under
+    -- this key.
+    | EnvironArg Env.Key DeriveT.Val
+    | SubTrack SubT.Track
 
 instance Pretty Arg where
     format (LiteralArg val) = Pretty.format val
+    format (EnvironArg _ val) = Pretty.format val
     format (SubTrack track) = Pretty.format track
 
 showArg :: Arg -> Text
 showArg (LiteralArg val) = ShowVal.showVal val
+showArg (EnvironArg _ val) = ShowVal.showVal val
 showArg (SubTrack track) = SubT.showTrack track
 
 runParser :: Parser a -> State -> Either Error a
@@ -369,9 +375,9 @@ environ_ :: forall a. Typecheck.Typecheck a => ArgName -> Derive.EnvironDefault
 environ_ name envDefault quoted doc = parser argDoc $ \state ->
     case lookupDefault envDefault state name of
         Nothing -> deflt state
-        Just val -> (state,) <$>
-            checkArg state argDoc (environError state name) name
-                (LiteralArg val)
+        Just (key, val) -> (state,) <$>
+            checkArg state argDoc (environPlace envDefault state name) name
+                (EnvironArg key val)
     where
     deflt state = evalDefault argDoc (argnumError state) name state quoted
     expected = Typecheck.toType (Proxy :: Proxy a)
@@ -390,16 +396,16 @@ requiredEnviron :: forall a. Typecheck.Typecheck a =>
 requiredEnviron name envDefault doc = parser argDoc $ \state ->
     case lookupDefault envDefault state name of
         Nothing -> Left $ Derive.TypeError $ Derive.TypeErrorT
-            { errorPlace = environError state name
+            { errorPlace = environPlace envDefault state name
             , errorSource = Derive.Literal
             , errorArgName = name
             , errorExpected = expected
             , errorReceived = Nothing
             , errorDerive = Nothing
             }
-        Just val -> (state,) <$>
-            checkArg state argDoc (environError state name) name
-                (LiteralArg val)
+        Just (key, val) -> (state,) <$>
+            checkArg state argDoc (environPlace envDefault state name) name
+                (EnvironArg key val)
     where
     expected = Typecheck.toType (Proxy :: Proxy a)
     argDoc = Derive.ArgDoc
@@ -432,9 +438,9 @@ optionalEnv name envDefault deflt doc = parser argDoc $ \state1 ->
                 Left (Derive.TypeError {}) ->
                     case lookupDefault envDefault state name of
                         Nothing -> Right (replaced, deflt)
-                        Just val -> (replaced,) <$>
+                        Just (key, val) -> (replaced,) <$>
                             checkArg replaced argDoc (argnumError state1)
-                                name (LiteralArg val)
+                                name (EnvironArg key val)
                 Left err -> Left err
             where replaced = state { stateArgs = arg : stateArgs state }
     where
@@ -536,33 +542,43 @@ requiredVals docs = Parser docs parser
 argnumError :: State -> Derive.ErrorPlace
 argnumError = Derive.TypeErrorArg . stateArgnum
 
-environError :: State -> ArgName -> Derive.ErrorPlace
-environError state name =
-    Derive.TypeErrorEnviron (prefixedEnviron (stateCallName state) name)
+-- | The place for an argument which only comes from the environ.
+environPlace :: Derive.EnvironDefault -> State -> ArgName -> Derive.ErrorPlace
+environPlace envDefault state name = Derive.TypeErrorEnviron $
+    environKeys (stateCallName state) name envDefault
 
 incrementArgnum :: Int -> State -> State
 incrementArgnum n state = state { stateArgnum = n + stateArgnum state }
 
 -- ** util
 
+-- | Consume the next argument, or look it up in the environ if it's not given.
 takeArg :: Derive.EnvironDefault -> State -> ArgName -> Maybe (State, Arg)
 takeArg envDefault state name = case stateArgs state of
     v : vs -> Just
         ( next { stateArgs = vs }
         , case v of
             LiteralArg DeriveT.VNotGiven ->
-                LiteralArg $ fromMaybe DeriveT.VNotGiven $
+                maybe v (uncurry EnvironArg) $
                     lookupDefault envDefault state name
             _ -> v
         )
-    [] -> (next,) . LiteralArg <$> lookupDefault envDefault state name
+    [] -> (next,) . uncurry EnvironArg <$> lookupDefault envDefault state name
     where next = incrementArgnum 1 state
 
+-- | Typecheck an argument that may have come from 'takeArg'.
 checkArg :: forall a. Typecheck.Typecheck a => State -> Derive.ArgDoc
     -> Derive.ErrorPlace -> ArgName -> Arg -> Either Error a
 checkArg state argDoc place name = \case
-    LiteralArg val -> case fromVal state val of
-        Left err -> Left $ typeError Derive.Literal (Just val) (Just err)
+    LiteralArg val -> checkVal Derive.Literal val
+    EnvironArg key val -> checkVal (Derive.FromEnviron key) val
+    SubTrack track -> case Typecheck.fromSubtrack track of
+        Just a -> Right a
+        Nothing -> Left $
+            typeError (Derive.SubTrack (SubT._source track)) Nothing Nothing
+    where
+    checkVal valSource val = case fromVal state val of
+        Left err -> Left $ typeError valSource (Just val) (Just err)
         Right (Just a) -> Right a
         Right Nothing -> case val of
             -- 'val' failed to typecheck, so try to coerce a Quoted to a new
@@ -574,12 +590,7 @@ checkArg state argDoc place name = \case
                 case maybeA of
                     Just a -> Right a
                     Nothing -> Left $ typeError source (Just qval) Nothing
-            _ -> Left $ typeError Derive.Literal (Just val) Nothing
-    SubTrack track -> case Typecheck.fromSubtrack track of
-        Just a -> Right a
-        Nothing -> Left $
-            typeError (Derive.SubTrack (SubT._source track)) Nothing Nothing
-    where
+            _ -> Left $ typeError valSource (Just val) Nothing
     promoteError source val = first (typeError source (Just val) . Just)
     typeError source maybeVal derive = Derive.TypeError $ Derive.TypeErrorT
         { errorPlace = place
@@ -644,10 +655,12 @@ evalQuoted state (DeriveT.Quoted expr) = result
             _ -> Derive.throw "expected a val call, but got a full expression"
         Eval.eval (stateContext state) (Expr.ValCall call)
 
-lookupDefault :: Derive.EnvironDefault -> State -> ArgName -> Maybe DeriveT.Val
+-- | Look up an environ default, and the key it was found under.
+lookupDefault :: Derive.EnvironDefault -> State -> ArgName
+    -> Maybe (Env.Key, DeriveT.Val)
 lookupDefault envDefault state name =
     msum $ map lookup $ environKeys (stateCallName state) name envDefault
-    where lookup key = Env.lookup key (stateEnviron state)
+    where lookup key = (key,) <$> Env.lookup key (stateEnviron state)
 
 environKeys :: CallName -> ArgName -> Derive.EnvironDefault -> [Env.Key]
 environKeys callName argName = \case

@@ -149,6 +149,7 @@ requireVal :: Sig.Arg -> Derive.Deriver DeriveT.Val
 requireVal (Sig.SubTrack {}) =
     Derive.throw "child tracks don't work for macros yet"
 requireVal (Sig.LiteralArg arg) = pure arg
+requireVal (Sig.EnvironArg _ arg) = pure arg
 
 ordinal :: Int -> Doc.Doc
 ordinal n = Doc.Doc $ showt n <> case n of

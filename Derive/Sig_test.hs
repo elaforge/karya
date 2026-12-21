@@ -138,10 +138,10 @@ test_defaultedEnv = do
     let run :: Derive.EnvironDefault -> [(Text, DeriveT.Val)]
             -> [DeriveT.Val] -> Either Text Int
         run envDefault environ = callWith (Derive.withVals environ)
-            (Sig.defaultedEnv "x" envDefault (0 :: Int) "")
+            (Sig.defaultedEnv "arg1" envDefault (0 :: Int) "")
         num = DeriveT.num
-        prefixed = ("test-call-x", num 2)
-        unprefixed = ("x", num 1)
+        prefixed = ("test-call-arg1", num 2)
+        unprefixed = ("arg1", num 1)
     -- Fall back to the default.
     rightEqual (run Derive.Both [] []) 0
     rightEqual (run Derive.Both [unprefixed] []) 1
@@ -159,8 +159,41 @@ test_defaultedEnv = do
     rightEqual (run Derive.Unprefixed [unprefixed] []) 1
     rightEqual (run Derive.None [prefixed, unprefixed] []) 0
 
-    leftLike (run Derive.Both [("x", DeriveT.str "hi")] [])
-        "arg 1/x: expected Signal (integral) but got Str: hi"
+    -- Errors say where the value came from.
+    let str = DeriveT.str
+    leftLike (run Derive.Both [("arg1", str "hi")] [])
+        "arg 1/arg1 from env:arg1: expected Signal (integral)\
+        \ but got Str: hi"
+    leftLike (run Derive.Both [("test-call-arg1", str "hi")] [])
+        "arg 1/arg1 from env:test-call-arg1: expected Signal"
+    leftLike (run Derive.Both [("arg1", str "hi")] [DeriveT.VNotGiven])
+        "arg 1/arg1 from env:arg1: expected Signal"
+    leftLike (run Derive.Both [("arg1", str "hi")] [str "there"])
+        "arg 1/arg1: expected Signal (integral) but got Str: there"
+
+test_environ :: Test
+test_environ = do
+    let run :: Derive.EnvironDefault -> [(Text, DeriveT.Val)]
+            -> Either Text Int
+        run envDefault environ = callWith (Derive.withVals environ)
+            (Sig.requiredEnviron "arg1" envDefault "") []
+        num = DeriveT.num
+        prefixed = ("test-call-arg1", num 2)
+        unprefixed = ("arg1", num 1)
+    leftLike (run Derive.Both [])
+        "arg env/arg1: expected Signal (integral) but got no value, checked\
+        \ env: test-call-arg1, arg1"
+    rightEqual (run Derive.Both [unprefixed]) 1
+    rightEqual (run Derive.Both [prefixed]) 2
+    rightEqual (run Derive.Both [prefixed, unprefixed]) 2
+    rightEqual (run Derive.Prefixed [prefixed]) 2
+    rightEqual (run Derive.Unprefixed [unprefixed]) 1
+    let str = DeriveT.str
+    leftLike (run Derive.Both [("arg1", str "hi")])
+        "arg env/arg1 from env:arg1: expected Signal (integral)\
+        \ but got Str: hi"
+    leftLike (run Derive.Both [("test-call-arg1", str "hi")])
+        "arg env/arg1 from env:test-call-arg1: expected Signal"
 
 call :: Sig.Parser a -> [DeriveT.Val] -> Either Text a
 call = callWith id

@@ -62,6 +62,7 @@ requireVal :: Sig.Arg -> Derive.Deriver DeriveT.Val
 requireVal (Sig.SubTrack {}) =
     Derive.throw "child tracks don't work for macros yet"
 requireVal (Sig.LiteralArg arg) = pure arg
+requireVal (Sig.EnvironArg _ arg) = pure arg
 
 -- | Create a generator macro from a list of transformers and a generator.
 generator :: Derive.CallableExpr d => Module.Module -> Derive.CallName
