@@ -245,15 +245,19 @@ jobThread output queue = Exception.bracket open IO.hClose $ \hdl -> do
         final <- case earlyExit of
             Nothing -> do
                 Chan.writeChan to Processes.EOF
-                Chan.readChan from
-            Just n -> pure $ Processes.Exit n
+                -- stdout and stderr are read separately, so stderr written
+                -- before 'testsCompleteLine' may still arrive after it.
+                Fix.fix $ \loop -> Chan.readChan from >>= \case
+                    Processes.Stdout line -> Text.IO.hPutStrLn hdl line >> loop
+                    Processes.Stderr line -> Text.IO.hPutStrLn hdl line >> loop
+                    Processes.Exit n -> pure n
+            Just n -> pure n
         let failure = case final of
-                Processes.Exit (Processes.ExitCode n)
+                Processes.ExitCode n
                     | n == 0 -> Nothing
                     | otherwise -> Just $ "subprocess crashed: " <> show n
-                Processes.Exit Processes.BinaryNotFound ->
-                    Just $ "binary not found: " <> argv0
-                _ -> Just $ "expected Exit, but got " <> show final
+                Processes.BinaryNotFound -> Just $ "binary not found: " <> argv0
+                Processes.KillTimeout -> Just "subprocess killed after timeout"
         whenJust failure put
         pure $ (prefix<>) <$> failure
     where
