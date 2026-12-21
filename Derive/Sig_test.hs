@@ -77,7 +77,7 @@ test_deriver = do
             . UiTest.noteTrack
     equal (run [(0, 1, "ngen NOTE -- 4c")]) ([(0, 1, "4c")], [])
     equal (run [(0, 1, "ngen \"(t-dia=1 | NOTE) -- 4c")]) ([(0, 1, "4d")], [])
-    -- The derive is evaluated in 'ngen', so that's whene the error comes from.
+    -- The derive is evaluated in 'ngen', so that's where the error comes from.
     equal (run [(0, 1, "ngen \"(NOTE 1 2 3) -- 4c")])
         ([], ["too many arguments: 1, 2, 3"])
     equal (run [(0, 1, "ngen \"(NOTE) \"(t-dia=1 | NOTE) -- 4c")])
@@ -132,6 +132,35 @@ test_optional = do
         (Right ("hi", [42, 52]))
     equal (call ((,) <$> text <*> ints) [num 42, num 52])
         (Right ("x", [42, 52]))
+
+test_defaultedEnv :: Test
+test_defaultedEnv = do
+    let run :: Derive.EnvironDefault -> [(Text, DeriveT.Val)]
+            -> [DeriveT.Val] -> Either Text Int
+        run envDefault environ = callWith (Derive.withVals environ)
+            (Sig.defaultedEnv "x" envDefault (0 :: Int) "")
+        num = DeriveT.num
+        prefixed = ("test-call-x", num 2)
+        unprefixed = ("x", num 1)
+    -- Fall back to the default.
+    rightEqual (run Derive.Both [] []) 0
+    rightEqual (run Derive.Both [unprefixed] []) 1
+    rightEqual (run Derive.Both [prefixed] []) 2
+    -- The prefixed key takes priority.
+    rightEqual (run Derive.Both [prefixed, unprefixed] []) 2
+    rightEqual (run Derive.Both [unprefixed, prefixed] []) 2
+    -- An explicit argument takes priority over the environ, unless it's _.
+    rightEqual (run Derive.Both [prefixed, unprefixed] [num 3]) 3
+    rightEqual (run Derive.Both [prefixed, unprefixed] [DeriveT.VNotGiven]) 2
+
+    rightEqual (run Derive.Prefixed [unprefixed] []) 0
+    rightEqual (run Derive.Prefixed [prefixed] []) 2
+    rightEqual (run Derive.Unprefixed [prefixed] []) 0
+    rightEqual (run Derive.Unprefixed [unprefixed] []) 1
+    rightEqual (run Derive.None [prefixed, unprefixed] []) 0
+
+    leftLike (run Derive.Both [("x", DeriveT.str "hi")] [])
+        "arg 1/x: expected Signal (integral) but got Str: hi"
 
 call :: Sig.Parser a -> [DeriveT.Val] -> Either Text a
 call = callWith id

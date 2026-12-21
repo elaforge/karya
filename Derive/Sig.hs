@@ -404,9 +404,9 @@ requiredEnviron name envDefault doc = parser argDoc $ \state ->
     expected = Typecheck.toType (Proxy :: Proxy a)
     argDoc = Derive.ArgDoc
         { argName = name
-        , Derive.argType = expected
-        , Derive.argParser = Derive.Environ Nothing
-        , Derive.argEnvironDefault = envDefault
+        , argType = expected
+        , argParser = Derive.Environ Nothing
+        , argEnvironDefault = envDefault
         , argDoc = doc
         }
 
@@ -658,7 +658,7 @@ environKeys callName argName = \case
     Unprefixed -> [unprefixed]
     Both
         | callName == "" -> [unprefixed]
-        | otherwise -> [unprefixed, prefixed]
+        | otherwise -> [prefixed, unprefixed]
     where
     prefixed = prefixedEnviron callName argName
     unprefixed = (\(Derive.ArgName n) -> n) argName
