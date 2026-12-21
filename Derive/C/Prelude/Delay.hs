@@ -28,6 +28,7 @@ import           Types
 library :: Library.Library
 library = Library.transformers
     [ ("d", cDelay)
+    , ("e-delay", cEventDelay)
     , ("echo", cEcho)
     , ("e-echo", cEventEcho)
     ]
@@ -52,6 +53,17 @@ cDelay = Derive.transformer Module.prelude "delay" Tags.ly
         delay <- Call.scoreDuration start (time start)
         Derive.at delay deriver
 
+cEventDelay :: Derive.Transformer Derive.Note
+cEventDelay = Derive.transformer Module.prelude "delay" Tags.ly
+    ("Concrete delay.  Directly move events.  Rather than delaying the whole\
+    \ block or track once, this individually delays each event."
+    ) $ Sig.callt
+    ( Sig.defaulted "time" (0.1 :: RealTime) "Delay time."
+    ) $ \time _args deriver ->
+    Ly.whenLilypond deriver $ Post.emap1_ (delayEvent time) <$> deriver
+    where
+    delayEvent time event = Score.move (+ time (Score.eventStart event)) event
+
 cDelayC :: Derive.Taggable a => Derive.Transformer a
 cDelayC = Derive.transformer Module.prelude "delay" mempty
     "Simple delay for control and pitch tracks."
@@ -74,7 +86,7 @@ cEcho = Derive.transformer Module.prelude "echo" mempty
     ) $ Sig.callt ((,,)
     <$> Sig.defaulted "delay" (1 :: ScoreTime) "Delay time."
     <*> Sig.defaulted "feedback" (0.4 :: Double)
-        "The %dyn of each echo is multiplied by this amount."
+        "The dyn of each echo is multiplied by this amount."
     <*> Sig.defaulted "times" (1 :: Int)
         "Number of echoes, not counting the original."
     ) $ \(delay, feedback, times) _args -> echo delay feedback times

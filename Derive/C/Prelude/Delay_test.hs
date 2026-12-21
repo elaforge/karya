@@ -4,6 +4,7 @@
 
 module Derive.C.Prelude.Delay_test where
 import qualified Derive.DeriveTest as DeriveTest
+import qualified Derive.Score as Score
 import qualified Midi.Key as Key
 import qualified Midi.Midi as Midi
 import qualified Ui.UiTest as UiTest
@@ -18,7 +19,6 @@ test_delay = do
             DeriveTest.deriveTracks "" (tracks ++ [event])
             where
             event = (title, [(0, 1, pref <> "--1"), (1, 1, pref <> "--2")])
-
     -- delay notes with a delay signal
     let pref = "d %delay | "
     equal (run ">i" pref [("delay", [(0, 0, "1"), (1, 0, "2")])]) $
@@ -33,6 +33,18 @@ test_delay = do
     -- delay twice
     equal (run ">i | d %delay,1s | d %delay,1s" "" []) $
         [(2, 1, "--1"), (3, 1, "--2")]
+
+test_eventDelay :: Test
+test_eventDelay = do
+    let run title tracks = DeriveTest.extractEvents Score.eventStart $
+            DeriveTest.deriveTracks title tracks
+    equal (run "" [("> | d .5", [(1, 0, "")])]) [1.5]
+    equal
+        (run ""
+            [ ("tempo", [(0, 0, "1"), (2, 0, ".5")])
+            , ("> | e-delay .5", [(1, 0, ""), (3, 0, "")])
+            ])
+        [1.5, 4.5]
 
 test_delay_inverted :: Test
 test_delay_inverted = do

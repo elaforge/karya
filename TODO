@@ -70,7 +70,7 @@ UNSORTED
   * pitch-offset doesn't seem to work for sampler/sc-gong
     . It was intentionally not wanting pitched strokes to move.
       But they already don't when there is explicit pitch.
-  - for gong on pangkur, delay .3s sure isn't .3s on the final note
+  * for gong on pangkur, delay .3s sure isn't .3s on the final note
     . because I delayed the whole track!
     . This would require an event-based delay.
   - im: make a newtype or at least type alias for Dyn values
