@@ -411,17 +411,17 @@ drumCall (CallConfig mbNaturalNn strokeDyn transform) (Expr.Symbol name) attrs =
     ) $ \(dyn, pitchOffset) -> Sub.inverting $ \args -> do
         hasPitch <- fmap Maybe.isJust $ Derive.pitchAt =<< Args.realStart args
         Call.multiplyDynamic (strokeDyn * dyn) $ Call.addAttributes attrs $
-            setPitch hasPitch pitchOffset $
-            transform $ -- TODO can I remove _transform?
+            setPitch hasPitch pitchOffset $ transform $
             Note.defaultNoteIntegrate name Note.noDurationAttributes args
     where
     setPitch hasPitch offset = case mbNaturalNn of
         -- If there is pitch in the environment, don't modify it.  I could add
-        -- offset to it, but it seems like offset is for unpitched tweaks and
-        -- you don't want it if you already have a pitch.
+        -- offset to it, but it seems like offset is for tweaks and you don't
+        -- want it if you already have a pitch.
         Just nn
             | hasPitch -> id
-            | otherwise -> Derive.withConstantPitch (PSignal.nnPitch nn)
+            | otherwise -> Derive.withConstantPitch
+                (PSignal.nnPitch (nn + offset))
         Nothing -> Derive.removePitch
             . (if offset == 0 then id
                 else Derive.withConstantControl Controls.pitchOffset

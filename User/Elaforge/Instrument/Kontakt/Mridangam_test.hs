@@ -59,8 +59,11 @@ test_mridangam_pitched_strokes = do
     -- Only k moves.
     equal (extract $ derive "k-pitch-offset = 1" [["k", "t", "n"]])
         ([43, 54, 66], [])
-    -- Only unpitched strokes move.
+    -- Everyone moves.
     equal (extract $ derive "pitch-offset = 1" [["k", "t", "n"]])
+        ([43, 55, 67], [])
+    -- But not if there is an explicit pitch.
+    equal (extract $ derive "# = (4d) | pitch-offset = 1" [["k", "t", "n"]])
         ([43, 55, 66], [])
 
 derive :: Text -> [[Text]] -> Derive.Result

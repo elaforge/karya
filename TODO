@@ -67,15 +67,19 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
-  - pitch-offset doesn't seem to work for sampler/sc-gong
+  * pitch-offset doesn't seem to work for sampler/sc-gong
+    . It was intentionally not wanting pitched strokes to move.
+      But they already don't when there is explicit pitch.
   - for gong on pangkur, delay .3s sure isn't .3s on the final note
-  - synth: make a newtype or at least type alias for Dyn values
+    . because I delayed the whole track!
+    . This would require an event-based delay.
+  - im: make a newtype or at least type alias for Dyn values
   + dyn dbsignal:
     . Real instruments go from pp to ff in about 30–40 dB, which is roughly
       dyn 0.6–1.
     . Additive db not suitable for multiplying dyn?
   * move c-storable package back into Util
-  - what if tempo were in bpm instead of t/s units?
+  - what if tempo was in bpm instead of t/s units?
   * it's too easy to make a selection, should have to drag longer
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
@@ -7056,7 +7060,7 @@ Derive:
         will switch to the pipilan.
       . What if I go to the Score.event_min of the next note on the same hand?
         It's weird because this note's duration is the whitespace.
-    - different infer-duration gender barung vs. panerus.
+    * different infer-duration gender barung vs. panerus.
       . It's two hands so can't put it on a single track title, usual problem
         with transformers.  In any case, it won't reach across track
         boundaries.  And in any case I will want to switch heuristics.
@@ -7814,16 +7818,8 @@ tscore:
       - It's awkward how wiled doesn't actually change tempo!?
         I think I'd have to instead halve balungan?
       - gender-panerus can switch in the middle of a block?
+        . Barung can also switch but it's still play a complete cengkok.
       - search by balungan, or at least balungan shape?
-      TODO:
-        - add a command to LJScore,
-          `loadCengkok :: Cmd.M m => T.Laras -> FilePath -> m ()`
-          It loads the file's entries similar to Db.load, converts them to
-          blocks via JScore.convertBlock and integrateBlock, and puts the
-          Db.eTags into Block.blockMeta.
-        - Complete Derive/C/Java/Java.hs cCengkok call to search the blocks
-          and delegate as described in its haddock.
-        - If you run into architectural problems or questions, stop to ask.
     * gender-barung emits zero dur notes, e.g.
       . pangkur.jscore "dualolo kecil"
     instrument specific tweaks:
