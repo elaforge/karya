@@ -196,12 +196,12 @@ mouseRight = 3
 -- | The insertion selection is what just about all Cmds should look at to
 -- know where to apply any score changes they are supposed to make.  Generally
 -- if a Cmd doesn't have specific BlockId, TrackId, and ScoreTime arguments,
--- it probably defaults to the insert_selnum.
+-- it probably defaults to the insertSelnum.
 insertSelnum :: SelNum
 -- | Temporary insert point,  to indicate insert position when it's not the
--- insert_selnum.
+-- insertSelnum.
 temporaryInsertSelnum :: SelNum
--- | Highlight errors.  I use 'insert_selnum' for this nowadays, so it's
+-- | Highlight errors.  I use 'insertSelnum' for this nowadays, so it's
 -- probably unused.
 errorSelnum :: SelNum
 -- | Display current "Cmd.StepPlay" position.
@@ -215,28 +215,36 @@ highlightSelnum :: SelNum
 imProgressSelnum :: SelNum
 
 -- | The most number of SelNums that will be used.  The only reason this needs
--- a constant is so 'Ui.Diff.refresh_selections' can emit updates for all
+-- a constant is so 'Ui.Diff.refreshSelections' can emit updates for all
 -- selections.
 maxSelnums :: SelNum
 maxSelnums = 8
 
--- This must be the same length as 'max_selnums'.
+-- This must be the same length as 'maxSelnums'.
 [ (insertSelnum, _)
     -- Unused.  Maybe use this for secondary select someday?
     , _
     , (temporaryInsertSelnum, _)
     , (errorSelnum, _)
-    , (playPositionSelnum, playSelectionColor)
+    , (playPositionSelnum, playPositionColor)
     , (stepPlaySelnum, _)
     , (highlightSelnum, _)
     , (imProgressSelnum, _)
     ] = zip [0..] selectionColors
 
--- | Colors that come from a SelNum.
+-- | At the UI level, selections carry the when they are set, and the selnum is
+-- just used as an ID to clear any previous selection of the same number.
+-- These colors are used to set the selections in Block.viewSelections.
+-- However, highlightSelnum and imProgressSelnum are set directly, which is
+-- why they don't need a color here.
 selectionColors :: [Color.Color]
 selectionColors = map toSel $ take maxSelnums $
-    [ Color.blue, Color.green, Color.yellow, Color.red, Color.purple
-    , Color.turquoise
+    [ Color.blue    -- insertSelnum
+    , Color.green
+    , Color.yellow  -- temporaryInsertSelnum
+    , Color.red     -- errorSelnum
+    , Color.purple  -- playPositionSelnum
+    , Color.turquoise -- stepPlaySelnum
     -- This makes a visible artifact rather than crashing with an array index
     -- bounds error.
     ] ++ repeat Color.black
@@ -427,7 +435,7 @@ bravura = "Bravura"
 
 -- | This is enough pixels to display one line of text in the normal font and
 -- size, and not seem cramped.  It corresponds to a bit more than fl_height()
--- of the 'plain_styles' below.
+-- of the 'plainStyles' below.
 --
 -- TODO it could be derived to adjust when the default style changes.
 -- Currently it's derived via the traditional process of zooming and squinting.
@@ -463,7 +471,7 @@ eventStyle style (Style.StyleId code) =
     Style.StyleId $ fromIntegral (fromEnum style) * faces + code `mod` faces
     where faces = fromIntegral (length styleFaces)
 
--- | These should line up with the 'plain_styles' list below.
+-- | These should line up with the 'plainStyles' list below.
 data Style =
     Note | NoteBlockCall | Control | Pitch | NoteParent | Error | Commented
     deriving (Enum, Show)

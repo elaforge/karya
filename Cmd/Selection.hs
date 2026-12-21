@@ -140,23 +140,23 @@ setView viewId = Ui.setSelection viewId Config.insertSelnum
     in sync.
 -}
 set :: Cmd.M m => ViewId -> Maybe Sel.Selection -> m ()
-set viewId maybeSel = do
-    setSelnum viewId Config.insertSelnum maybeSel
+set viewId mbSel = do
+    setSelnum viewId Config.insertSelnum mbSel
     recordHistory
 
 setWithoutHistory :: Cmd.M m => ViewId -> Maybe Sel.Selection -> m ()
 setWithoutHistory viewId = setSelnum viewId Config.insertSelnum
 
 setSelnum :: Cmd.M m => ViewId -> Sel.Num -> Maybe Sel.Selection -> m ()
-setSelnum viewId selnum maybeSel
+setSelnum viewId selnum mbSel
     | selnum == Config.insertSelnum = do
-        maybeSel <- traverse inferOrientation maybeSel
-        Ui.setSelection viewId selnum maybeSel
-        whenJust maybeSel $ \sel -> when (Sel.isPoint sel) $ do
+        mbSel <- traverse inferOrientation mbSel
+        Ui.setSelection viewId selnum mbSel
+        whenJust mbSel $ \sel -> when (Sel.isPoint sel) $ do
             setSubs viewId sel
             whenJustM (Cmd.gets (Cmd.stateSync . Cmd.statePlay)) $
                 mmcGotoSel viewId sel
-    | otherwise = Ui.setSelection viewId selnum maybeSel
+    | otherwise = Ui.setSelection viewId selnum mbSel
     where
     -- If the new selection has an opinion about orientation, update
     -- Cmd.stateNoteOrientation.
@@ -193,9 +193,9 @@ mmcGoto sync pos = Mmc.encode (Cmd.syncDeviceId sync) $
 
 -- | Set a selection in the current view.
 setCurrent :: Cmd.M m => Sel.Num -> Maybe Sel.Selection -> m ()
-setCurrent selnum maybeSel = do
+setCurrent selnum mbSel = do
     viewId <- Cmd.getFocusedView
-    setSelnum viewId selnum maybeSel
+    setSelnum viewId selnum mbSel
 
 -- | For point selections, set a play position selection on the equivalent
 -- time in sub-blocks.  This makes it easier to edit the super-block relative

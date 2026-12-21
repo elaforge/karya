@@ -278,8 +278,7 @@ rootSelEvents :: Cmd.M m => m [Score.Event]
 rootSelEvents = getSelEvents Root blockEvents
 
 rootSelMidiEvents :: Cmd.M m => m [LEvent.LEvent Types.Event]
-rootSelMidiEvents =
-    midiConvert =<< getSelEvents Root blockEventsUnnormalized
+rootSelMidiEvents = midiConvert =<< getSelEvents Root blockEventsUnnormalized
 
 rootSelImEvents :: Cmd.M m => m [LEvent.LEvent Shared.Note.Note]
 rootSelImEvents = do

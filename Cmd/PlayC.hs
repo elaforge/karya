@@ -365,11 +365,11 @@ eventHighlights derivedBlockId colors
     where
     key (track, (range, _)) = (track, range)
     collect event accum
-        | highlight /= Color.NoHighlight,
-                Just (blockId, trackId, range) <- maybePos,
-                blockId == derivedBlockId,
-                Just color <- Map.lookup highlight colors =
-            ((blockId, trackId), (range, color)) : accum
+        | highlight /= Color.NoHighlight
+        , Just (blockId, trackId, range) <- maybePos
+        , blockId == derivedBlockId
+        , Just color <- Map.lookup highlight colors
+        = ((blockId, trackId), (range, color)) : accum
         | otherwise = accum
         where
         highlight = Score.eventHighlight event

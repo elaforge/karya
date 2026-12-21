@@ -321,7 +321,7 @@ UNSORTED
     . What if I switch git save backend to text, and use CLI git?
     . I could also save only on ^s... but then I don't get undo back.
     . Will it be slow?
-  - make selection more obvious, can't see it when clicking on errors
+  + make selection more obvious, can't see it when clicking on errors
     . selections, both insert and subblock position, can be very hard to see
     . I think just make it larger?  Could also put triangle on both sides.
     . Or, I could make a brighter section around it, I could also mark

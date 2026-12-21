@@ -603,11 +603,11 @@ getSelection viewId selnum = do
 
 -- | Replace any selection on @viewId@ at @selnum@ with @sel@.
 setSelection :: M m => ViewId -> Sel.Num -> Maybe Sel.Selection -> m ()
-setSelection viewId selnum maybeSel = do
+setSelection viewId selnum mbSel = do
     view <- getView viewId
     updateView viewId $ view
         { Block.viewSelections =
-            maybe (Map.delete selnum) (Map.insert selnum) maybeSel
+            maybe (Map.delete selnum) (Map.insert selnum) mbSel
                 (Block.viewSelections view)
         }
 

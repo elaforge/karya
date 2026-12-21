@@ -145,7 +145,7 @@ quit = Cmd.modify $ \st -> st { Cmd.stateReplStatus = Cmd.Quit }
 
 -- * errors
 
--- | Called from logview
+-- | Set an error position.  Called from logview.
 s :: String -> Cmd.CmdL ()
 s stackpos = maybe (Cmd.throw $ "can't parse stackpos: " <> showt stackpos)
     highlightError (Stack.parseUiFrame stackpos)

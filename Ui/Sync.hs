@@ -143,7 +143,7 @@ setTrackSignal = BlockC.setTrackSignal
 setPlayPosition :: Fltk.Channel -> [(ViewId, [(TrackNum, ScoreTime)])]
     -> IO ()
 setPlayPosition chan viewSels = unless (null viewSels) $
-    Fltk.sendAction chan "set_play_position" $ sequence_ $ do
+    Fltk.sendAction chan "setPlayPosition" $ sequence_ $ do
         (viewId, tracknumPos) <- Lists.groupFst viewSels
         (tracknums, pos) <- Lists.groupFst $
             Lists.groupSnd (concat tracknumPos)
@@ -151,10 +151,10 @@ setPlayPosition chan viewSels = unless (null viewSels) $
             Config.playPositionSelnum (Just tracknums) (map sel pos)
     where
     sel p = BlockC.Selection
-        { selColor = Config.playSelectionColor
+        { selColor = Config.playPositionColor
         , selStart = p
         , selCur = p
-        , selOrientation = BlockC.Both
+        , selOrientation = BlockC.Both -- for visibility
         }
 
 clearPlayPosition :: Fltk.Channel -> [ViewId] -> IO ()
@@ -192,18 +192,18 @@ setWaveforms chan byView
 
 clearWaveforms :: Fltk.Channel -> [ViewId] -> IO ()
 clearWaveforms _ [] = pure ()
-clearWaveforms chan viewIds = Fltk.sendAction chan "clear_waveforms" $
+clearWaveforms chan viewIds = Fltk.sendAction chan "clearWaveforms" $
     mapM_ BlockC.clearWaveforms viewIds
 
 gcWaveforms :: Fltk.Channel -> IO ()
-gcWaveforms chan = Fltk.sendAction chan "gc_waveforms" $ BlockC.gcWaveforms
+gcWaveforms chan = Fltk.sendAction chan "gcWaveforms" $ BlockC.gcWaveforms
 
 -- ** selections
 
 setSelections :: Sel.Num -> Fltk.Channel
     -> [((ViewId, TrackNum), (Range, Color.Color))] -> IO ()
 setSelections selnum chan viewSels = unless (null viewSels) $
-    Fltk.sendAction chan "set_highlights" $ sequence_ $ do
+    Fltk.sendAction chan "setSelections" $ sequence_ $ do
         (viewId, tracknumSels) <- groupByView viewSels
         (tracknum, rangeColors) <- tracknumSels
         pure $ setSelectionCarefully viewId selnum
@@ -229,7 +229,7 @@ groupByView viewSels = map (second Lists.groupFst) byView
 
 clearSelections :: Sel.Num -> Fltk.Channel -> [ViewId] -> IO ()
 clearSelections selnum chan viewIds = unless (null viewIds) $
-    Fltk.sendAction chan "clear_selections" $
+    Fltk.sendAction chan "clearSelections" $
         mapM_ (\viewId -> setSelectionCarefully viewId selnum Nothing [])
             viewIds
 
@@ -594,9 +594,13 @@ convertSelection selnum tracks sel =
         { selColor = color
         , selStart = Sel.startPos sel
         , selCur = Sel.curPos sel
-        , selOrientation = if curTrack
-            then convert (Sel.orientation sel)
-            else BlockC.None
+        , selOrientation = if
+            -- Use Both for better visibility.  This is is used by both
+            -- 'Selection.setSubs' via 'Block.viewSelections' and by
+            -- 'setPlayPosition' which does the same thing.
+            | selnum == Config.playPositionSelnum -> BlockC.Both
+            | curTrack -> convert (Sel.orientation sel)
+            | otherwise -> BlockC.None
         }
     color = Config.lookupSelectionColor selnum
     convert o = case o of
