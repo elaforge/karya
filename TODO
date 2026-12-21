@@ -74,7 +74,7 @@ UNSORTED
     . because I delayed the whole track!
     . This would require an event-based delay.
   - im: make a newtype or at least type alias for Dyn values
-  + dyn dbsignal:
+  * dyn dbsignal:
     . Real instruments go from pp to ff in about 30–40 dB, which is roughly
       dyn 0.6–1.
     . Additive db not suitable for multiplying dyn?
@@ -84,6 +84,7 @@ UNSORTED
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
     . Can't reproduce now.
+    . But MIDI playback seems kind of wobbly now, is it really?
   * *** Cmd/Performance.hs:226 ThreadId 7782 perf:(bid "untitled/pesu1"):
     died:
     data/im/cache/bali/sps7/sinom-ladrang/untitled/pesu1/kl/checkpoint/001.OXhLSFOM23nnqIwO24JADw.0yNams2_UU_ATDCaql5Aqg.wav.peaks.tmp:
@@ -410,7 +411,7 @@ UNSORTED
         the file and line and I can edit myself.
   put other UiConfig.Config stuff in ky?
     - namespace
-    - rootId
+    / rootId - I can edit it inline now.
     - lilypond
       . could use record like:
       . lilypond =
@@ -419,11 +420,9 @@ UNSORTED
           , dotted-rests: true
           , staves =
             { inst1:
-              { long: piano
-              , short: pno
+              { long: piano, short: pno
               , code: [some, code]
-              , display: true
-              , add-bass-staff: true
+              , display: true, add-bass-staff: true
               }
             , inst2: { ... }
             }
@@ -481,7 +480,7 @@ UNSORTED
     . But a=b is good for conserving space, so maybe I don't like this.
     . I could special case parsing and just say check for a = after a symbol
       at the end of the word.
-    . Yes this is possible, in stash.  But do I want to do all the update
+    . Yes this is possible, in op-equal.  But do I want to do all the update
       hassle?
     - Then update all tests
     - Update extant scores
@@ -546,7 +545,7 @@ UNSORTED
     . Maybe I just go back to explicit skeleton then.
   - convert scaleInputToNote to return 'Expr MiniVal'
     . so ScaleDgree.pitchExpr can actually return an expr
-    . re-enable test in NoteTrack_test.test_cmd_val_edit_advance
+    . re-enable test in NoteTrack_test.test_cmdValEditAdvance
   - test for Example.Integrate
   - bug: I made a top, calling b2, then LBlock.rename @b1, top still had b2
     and play still worked.
@@ -7870,6 +7869,7 @@ tscore:
       - gambang infer hand almost works, except sometimes rh is not gembyang
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
+        . This sort of captures that in pipilan, hand division is flexible.
     db:
       * what happens with multiple names?
         . They are used for qualified, e.g. dualolo cilik, or for hybrid,
@@ -7892,6 +7892,7 @@ tscore:
       - make a cengkok call that does the search by tags
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
+      . I also didn't record all pitches.
     balungan:
       / I now check balungan for in-laras, but it doesn't have to be!
         . I got this because gatra mismatch after changing
@@ -8023,13 +8024,14 @@ tscore:
     - check expected bars and density by irama + instrument
     - what to do about context dependent cengkok?
       . eg 2126) is tumurun when repeating, duduk when going to ngelik.
+      . This affects matching balungan, and generating score, but not db load.
     * infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
       . I need this for instruments for standalone
       . Could have a standard declaration
       . Also standard scale
-      . Sort of a hassle though,
+      . Sort of a hassle though, there's a bunch of overhead like fprint.
     * standalone executable to validate, format, etc?
     * what's going on with StartBias and EndBias?
       . Gender barung in Lancar, Tanggung and Dadi has notes that are 2x speed

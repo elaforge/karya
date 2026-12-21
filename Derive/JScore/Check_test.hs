@@ -264,6 +264,20 @@ test_normalizeName = do
     leftLike (f "1235 kk gb [ > 3333 > 1111 ]")
         "explicit Gembyang, but inferred none"
 
+test_inferChord :: Test
+test_inferChord = do
+    let f source = fmap (\b -> (b.blockChord, b.blockFinal)) $ runCheck $ do
+            tracks <- Check.checkTracks T.GenderBarung Check.BiasStart
+                (map T.trackTokens (parsedTracks block))
+            Check.normalizeBlockName (mkMeta T.GenderBarung T.Lancar)
+                T.fakePos (block { T.blockTracks = tracks })
+            where block = parseBlock source
+    rightEqual (f "1235 [ > 1235 ]") (Nothing, Just (T.Pitch 0 T.P5))
+    rightEqual (f "1235 [ > 2235 > 1111 ]")
+        (Just T.Kempyung, Just (T.Pitch 0 T.P1))
+    rightEqual (f "1235 [ > 2235 > 111. ]")
+        (Nothing, Just (T.Pitch 0 T.P5))
+
 -- * util
 
 -- | Return the value, or the messages if the check warned.

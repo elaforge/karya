@@ -714,16 +714,15 @@ normalizeBlockName meta pos block = do
         where
         (chords, rest) = Lists.partitionOn (`Map.lookup` chordNames) names
 
--- TODO maybe a bit wrong for panerus and siter, which might end like:
--- .53
--- 12.
--- which sounds like 3.  But they do also nominally have chords, but maybe it's
--- simply ending on the kempyung note of the seleh?  It should be whatever I
--- want to search on.
+-- Gender panerus has implied kempyung and gembyang, e.g. .56 / 32. could be 26,
+-- and .61 / 32., could be 11 gembyang.  But its final notes don't seem to have
+-- such a strong connection to seleh as gender barung.  Ultimately it doesn't
+-- matter unless I want to search on it.
 inferChord :: T.Laras -> [[T.Token pos (T.Note T.Pitch dur) rest]]
     -> (Maybe T.Chord, Maybe T.Pitch)
-inferChord laras tracks = case map finalPitch tracks of
-    [Just high, Just low] -> (chord low high, Just low)
+inferChord laras tracks = case finalPitches tracks of
+    [high, low] -> (chord low high, Just low)
+    [p] -> (Nothing, Just p)
     _ -> (Nothing, Nothing)
     where
     chord low high
@@ -732,14 +731,13 @@ inferChord laras tracks = case map finalPitch tracks of
         | T.addPc laras 3 low == high = Just T.Kempyung
         | otherwise = Nothing
 
-finalPitch :: [T.Token pos (T.Note pitch dur) rest] -> Maybe pitch
-finalPitch =
-    msum . map pitchOf . take 3 . filter (not . isBarline) . reverse
-    -- Only consider a few final notes, sometimes a final chord is offset,
-    -- but not by much.
+finalPitches :: [[T.Token pos (T.Note pitch dur) rest]] -> [pitch]
+finalPitches = go . Lists.rotate . map reverse
     where
-    isBarline (T.TBarline {}) = True
-    isBarline _ = False
+    go (ts : tss) = case mapMaybe pitchOf ts of
+        [] -> go tss
+        ps -> ps
+    go [] = []
     pitchOf (T.TNote _ note) = Just $ T.notePitch note
     pitchOf _ = Nothing
 
