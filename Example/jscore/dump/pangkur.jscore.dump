@@ -1,0 +1,524 @@
+file=pangkur.jscore:30 form=ladrang instrument=gender-barung irama=tanggung name=buko orig-laras=slendro-manyura piece=pangkur source=joko-purwanto
+.... buko
+. . . . . . 6 . | . . 1̇ . . . 6 . | 2̇ . . 1̇ 2̇ . 6 . | 2̇ . 1̇ . 2̇ . 6 .
+. . 2 . 1 . 6̣ . | . . 3 . . . 2 . | . . 3 . 1 . 2 . | . . 1 6̣ . 6̣ . .
+
+chord=gembyang file=pangkur.jscore:37 final=1 form=ladrang instrument=gender-barung irama=tanggung name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+3231 dualolo [gembyang 1]
+5 . 6 . 5 . 3 . | . 6 . 5 6 . 1̇ .
+. . 1 . 2 . _ . | 6̣ . 2 . 3 2 1 .
+
+chord=gembyang file=pangkur.jscore:42 final=6 form=ladrang instrument=gender-barung irama=tanggung name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+3216̣̂ tumurun [gembyang 6]
+5 . 6 . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 6 .
+. . 5̣ . 3̣ . 5̣ . | 6̣ . 1 . 2 1 6̣ .
+
+chord=kempyung file=pangkur.jscore:47 final=2 form=ladrang instrument=gender-barung irama=tanggung name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+1̇632 kutuk-kuning [kempyung 2]
+1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
+. . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
+
+chord=gembyang file=pangkur.jscore:54 final=6 form=ladrang instrument=gender-barung irama=tanggung name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+3532 jarik-kawung [gembyang 6]
+6 . . 5 6 . 1̇ . | 5 . 6 . 1̇ . 6 .
+. . 2 1 6̣ . 3 . | . . 1 . 2 1 6̣ .
+
+chord=gembyang file=pangkur.jscore:65 final=1 form=ladrang instrument=gender-barung irama=dadi name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+3231 dualolo [gembyang 1]
+5 . 6 . . 5 . . | 5 . 6 . 5 . 3 . | 6 . . 5 6 . 1̇ . | . 6 . 5 6 . 1̇ .
+. . . . 6̣ . 1 . | 2 . 1 2 6̣ . 5̣ 6̣ | 3̣ . 5̣ . 3̣ . 5̣ . | 6̣ . 2 . 3 2 1 .
+
+chord=gembyang file=pangkur.jscore:70 final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+3216̣̂ tumurun [gembyang 6]
+6 . . 5 6 . 1̇ . | 2̇ . . 1̇ 2̇ . 6 . | 5 . . 3 5 . 1̇ . | 5 . 6 . 1̇ . 6 .
+. . 2 1 6̣ . 3 . | . 2 3 . 5 3 2 . | . 1 6̣ . 5̣ . 3̣ . | . . 5̣ 6̣ 3̣ 5̣ 6̣ .
+
+chord=kempyung file=pangkur.jscore:75 final=2 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+1̇632 kutuk-kuning [kempyung 2]
+1̇ . 2̇ . . 1̇ . . | 1̇ . 2̇ . 1̇ . 3̇ . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
+. . . . 1 . 2 . | 3 2 1 . 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
+
+chord=kempyung file=pangkur.jscore:82 final=2 form=ladrang instrument=gender-barung irama=dadi name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+3532 jarik-kawung [kempyung 2]
+6 . . 5 6 . 1̇ . | 5 . 6 . 1̇ . 6 . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
+. . 2 1 6̣ . 3 . | . . 1 . 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
+
+file=pangkur.jscore:94 final=6 form=ladrang instrument=gender-barung irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 puthut-semedi [6]
+. 1̇ _ _ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 3̇ 2̇ _ 1̇ _ _ | 1̇ 6 1̇ _ _ 1̇ _ 6 | 1̇ 6 _ 6 . 1̇ . 6
+. . 3 5 _ _ _ _ | _ _ _ _ 6 _ 6 3 | _ _ _ 3 5 _ 5 _ | _ _ 5 . 5 3 2 .
+
+chord=gembyang file=pangkur.jscore:99 final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+.3.1 dualolo [gembyang 1]
+. 5 . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . . 6 . 6 . 6 1̇ | . 6 . 5 . 6 . 1̇
+. . 2 1 6̣ 1 2 . | 6̣ . . 5̣ 3̣ . 3̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | . . 6̣ 2 1 6̣ 2 1
+
+chord=kempyung file=pangkur.jscore:104 final=2 form=ladrang instrument=gender-barung irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 jarik-kawung [kempyung 2]
+. 6 . 5 . 6 . 1̇ | . 5 . 6 . 1̇ . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
+. 2 3 . 3 . 3 . | 3 . 3 2 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
+
+file=pangkur.jscore:109 final=6 form=ladrang instrument=gender-barung irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+.1.6̣̂ tumurun [6]
+. 5 . 3 . 5 . 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
+. . 1 6̣ 1 . 1 . | . 6̣ 5̣ 6̣ . 6̣ 5̣ 3̣ | . . 5̣ 6̣ 1 . 1 . | . . 2 1 6̣ . 6̣ .
+
+file=pangkur.jscore:114 final=1 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+1̇1̇.. gantung [1]
+. 3 . 5 . 6 . 1̇ | 6 . 6 . 6 . 6 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . 3̣ 5̣ 6̣ . 6̣ . | . 3 2 1 . 1 . . | . . 6̣ 1 2 . 2 . | . . 3 2 1 . 1 .
+
+file=pangkur.jscore:121 final=6 form=ladrang instrument=gender-barung irama=wiled name=debyang-debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+3̇2̇53 debyang-debyung [6]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6
+. . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | 6̣ 1 2 . 3 2 1 2 | 3 . 2 1 6̣ . 6̣ .
+
+file=pangkur.jscore:128 final=1 form=ladrang instrument=gender-barung irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+..53 puthut [1]
+. 6 . 5 . 6 . 1̇ | . 2̇ . 1̇ . 2̇ . 3̇ | . 1̇ _ _ _ 1̇ 2̇ 3̇ | 2̇ 1̇ _ 1̇ _ _ 6 1̇
+. 2 3 . 3 . 3 . | . 2 . 1 2 6̣ . 3 | . . 3 5 6 _ _ _ | _ _ 6 _ 3 5 _ _
+
+chord=kempyung file=pangkur.jscore:133 final=2 form=ladrang instrument=gender-barung irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6532 gelut [kempyung 2]
+2̇ 1̇ 2̇ _ 1̇ 2̇ 3̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6
+_ _ _ 6 _ _ _ _ | 6 _ _ 6 _ _ 6 3 | _ 5 _ 3 5 _ 5 _ | 3 . 3 1 2 6̣ 1 2
+
+chord=kempyung file=pangkur.jscore:141 final=2 form=ladrang instrument=gender-barung irama=wiled name=ayu-kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6̣132 ayu-kuning [kempyung 2]
+. . . . . . . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 6
+. . . . . 2 1 6̣ | . 2 . 6̣ . 2 . 1 | . 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2
+
+chord=kempyung file=pangkur.jscore:161 final=2 form=ladrang instrument=gender-barung irama=rangkep name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 puthut-semedi [kempyung 2]
+. 1̇ _ _ 6 1̇ _ _ | 6 1̇ _ _ 6 1̇ _ _ | . . 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+. . 3 5 _ _ 3 5 | _ _ 3 5 _ _ 3 5 | 6 1̇ _ _ _ 6 _ _ | 6 _ _ 6 _ _ 6 3 | . 5 _ 3 5 _ 5 _ | 3 _ 2 1 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=gembyang file=pangkur.jscore:167 final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+.3.1 dualolo [gembyang 1]
+. 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 6 . 5 . 6 . 1̇ | . . . . 6 . 6 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ . . 5̣ 3̣ . 3̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | . . 3 2 1 3 2 1
+
+chord=kempyung file=pangkur.jscore:173 final=2 form=ladrang instrument=gender-barung irama=rangkep name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 jarik-kawung [kempyung 2]
+. 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+. 2 3 . 3 . 3 . | 3 2 1 6̣ 5̣ 1 2 _ | 3 2 1 2 6̣ 1 2 _ | 3 . 2 1 6̣ . 6̣ . | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=gembyang file=pangkur.jscore:179 final=6 form=ladrang instrument=gender-barung irama=rangkep name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+.1.6̣̂ tumurun [gembyang 6]
+. 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 5 6 1̇ 6 . 6 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 5 . 3 | . . 5 . 5 . 5 6 | . . 5 . 5 . 5 6
+. . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | . . . . . 3 2 1 | . . 5̣ 6̣ 1 . 1 . | . . 6̣ 5̣ 3̣ . 3̣ . | . 5̣ 3̣ 5̣ . 3̣ . 5̣ | . 6̣ . 1 6̣ 2 1 6̣
+
+chord=gembyang file=pangkur.jscore:185 final=1 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+1̇1̇.. gantung [gembyang 1]
+. 3 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . 3̣ 5̣ 6̣ . 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | . . 6̣ 1 2 . 2 . | . . 3 2 1 3 2 1
+
+chord=kempyung file=pangkur.jscore:191 final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+661̇2̇ gantung-6 seleh-2 [kempyung 2]
+. 5 . 6 . 1̇ . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+. . 2 1 6̣ . 6̣ . | 3 . 3 . 3 . 3 . | 3 . 3 . 3 . 3 . | 3 . 2 1 6̣ . 6̣ . | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=kempyung file=pangkur.jscore:197 final=3 form=ladrang instrument=gender-barung irama=rangkep name=gantung-2 seleh-3 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+3̇2̇53 gantung-2 seleh-3 [kempyung 3]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 6 . 1̇ . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
+. . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 . | . . . . 1 6̣ . 6̣ | 2 . 6̣ 1 2 . 2 3
+
+file=pangkur.jscore:204 final=1 form=ladrang instrument=gender-barung irama=rangkep name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+..53 puthut [1]
+. 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . 2̇ . 1̇ . 2̇ . 3̇ | . . . . . . . . | . 2̇ . 1̇ . 2̇ . 3̇ | . . . . . 1̇ 2̇ 3̇ | 2̇ 1̇ . 1̇ . . 6 1̇
+. 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | . 2 . 1 2 6̣ . 3 | . . . . . . . . | . 2 . 1 2 6̣ . 3 | . . 3 5 6 . . . | . . 6 . 3 5 . .
+
+chord=kempyung file=pangkur.jscore:210 final=2 form=ladrang instrument=gender-barung irama=rangkep name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6532 gelut [kempyung 2]
+2̇ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+_ 1̇ _ _ _ 6 _ _ | 6 1̇ _ _ _ 6 _ _ | 6 1̇ _ _ _ 6 _ _ | 6 _ _ 6 _ _ 6 3 | _ 5 _ 3 5 _ 5 _ | 3 . 2 1 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=gembyang file=pangkur.jscore:216 final=6 form=ladrang instrument=gender-barung irama=rangkep name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+3253 debyang [gembyang 6]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . . 5 . 5 . 5 6
+. . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | . 3̣ 5̣ . 5̣ 3̣ 5̣ 6̣
+
+chord=kempyung file=pangkur.jscore:222 final=2 form=ladrang instrument=gender-barung irama=rangkep name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6532̂ debyung [kempyung 2]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+. 3 . 3 . 3 . 3 | . 3 . 3 . 3 . 3 | . 3 . 3 . 3 . 3 | 3 . 2 1 6̣ 2 1 6̣ | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=kempyung file=pangkur.jscore:228 final=2 form=ladrang instrument=gender-barung irama=rangkep name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6̣132 ayu [kempyung 2]
+. . . . . . . . | . 6 . 2̇ . 1̇ . 6 | . . . 2̇ . . . 3̇ | . . . 2̇ . . . 1̇ | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 2̇ . 1̇ . 6
+. . . . . . . . | . 6̣ . 2 . 1 . 6̣ | . . 2 6̣ . . 2 6̣ | . . 2 6̣ . . 2 1 | . . 6̣ 1 . 6̣ . 1 | . 6̣ . 1 . 6̣ . 3 | . . 2 3 . 2 . 3 | . 2 . 3 . 5 3 2
+
+chord=gembyang file=pangkur.jscore:234 final=1 form=ladrang instrument=gender-barung irama=rangkep name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+6321 kuning [gembyang 1]
+. . . . . 2̇ . 1̇ | . 2̇ . 3̇ . . . . | . 2̇ . 1̇ . 2̇ . 3̇ | . 2̇ . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . . . . 2 . 1 | 2 6̣ . 3 . . . . | . 2 . 1 2 6̣ . 3 | . 2 . 6̣ . 5̣ . 3̣ | . . 6̣ 5̣ 3̣ 5̣ 6̣ . | 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | 2 . 3 2 1 3 2 1
+
+chord=kempyung file=pangkur.jscore:254 final=2 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+..2̇. gantung [kempyung 2]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
+. . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
+
+chord=kempyung file=pangkur.jscore:258 final=3 form=ladrang instrument=gender-barung irama=wiled name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+5̇3̇2̇3̇ kutuk-kuning [kempyung 3]
+. 1̇ . 6 . 1̇ . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
+. 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 . | 2 . 2 1 6̣ . 6̣ . | 2 . 6̣ 1 2 . 2 3
+
+file=pangkur.jscore:262 final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo cilik orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..3̇5̇ dualolo cilik [1]
+. . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. 1 2 3 . 3 . 3 | . 1 2 3 . 3 . 3 | . . 2 1 2 . 2 . | . . 3 2 1 . 1 .
+
+file=pangkur.jscore:266 final=6 form=ladrang instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+61̇56̂ duduk [6]
+. 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 2̇ | . . 3̇ . 2̇ . . 3̇ | . . . 2̇ . 1̇ . 6
+. 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2 | . . 3 1 2 . 2 3 | . . 2 1 6̣ . 6̣ .
+
+chord=kempyung file=pangkur.jscore:270 final=2 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+2̇2̇.. gantung [kempyung 2]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
+. . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
+
+chord=kempyung file=pangkur.jscore:275 final=5 form=ladrang instrument=gender-barung irama=wiled name=kacaryan orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+3̇2̇65 kacaryan [kempyung 5]
+. 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 2̇ | . . . 1̇ . 3̇ . 2̇ | . 6 . 5 . 3 . 2
+. 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2 | . . . 1 2 3 . 2 | . 6̣ . 5̣ . 3̣ . 5̣
+
+file=pangkur.jscore:279 final=3 form=ladrang instrument=gender-barung irama=wiled orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+1̇653̂ [3]
+. 5 . 3 . 5 . 2 | . 5 . 6 . 5 . 3 | . 2 . 1 . 2 . 5 | . 2 . 3 . 5 . 3
+. . 3̣ 5̣ 2̣ 3̣ 5̣ . | 2̣ 3̣ 5̣ . 1 6̣ 5̣ 6̣ | . . 5̣ 3̣ 5̣ . 5̣ . | . . 6̣ 5̣ 3̣ . 3̣ .
+
+file=pangkur.jscore:283 final=5 form=ladrang instrument=gender-barung irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..35 gantung-3 seleh-5 [5]
+. . 5 . 5 . 5 3 | . . 5 . 5 . 5 3 | . 2 . 1 . 2 . 3 | . . . 2 . 3 . 5
+. 6̣ 5̣ 3̣ . 3̣ . . | 2̣ 3̣ . 3̣ . 3̣ . . | . . 5̣ 3̣ 5̣ . 5̣ . | . . 6̣ 5̣ 3̣ . 3̣ .
+
+file=pangkur.jscore:287 final=6 form=ladrang instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+61̇56 duduk [6]
+. 6 . . . 1̇ . 6 | . . 1̇ . . 1̇ . 2̇ | . . 3̇ . 2̇ . . 3̇ | . . . 2̇ . 1̇ . 6
+. . . 6̣ . . . . | . 1 . 3 2 1 . 2 | . . 3 1 2 . 2 3 | . . 2 1 6̣ . 6̣ .
+
+file=pangkur.jscore:291 final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo kecil orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+3561̇ dualolo kecil [1]
+. 2̇ . 1̇ . 2̇ . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . . 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 . 1 .
+
+chord=kempyung file=pangkur.jscore:306 final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+..2̇. gantung [kempyung 2]
+. . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+. . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 . 3 . 3 . 3 | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=kempyung file=pangkur.jscore:312 final=3 form=ladrang instrument=gender-barung irama=rangkep name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+5̇3̇2̇3̇ kutuk-kuning [kempyung 3]
+. 1̇ . 6 . 1̇ . 2̇ | . . . 1̇ . . . 2̇ | . . . 1̇ . . . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . . . 2̇ . . . 6 | . . . 2̇ . . . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
+. 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | . . . 1 6̣ . 6̣ . | 2 . 6̣ 1 2 . 2 3
+
+chord=gembyang file=pangkur.jscore:318 final=1 form=ladrang instrument=gender-barung irama=rangkep name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..3̇5̇ gantung-3 seleh-1 [gembyang 1]
+. . . . . 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . . . . . . 1 | 2 3 . 3 . 3 . 3 | 2 3 . 3 . 3 . 3 | 2 3 . 3 . 3 . 3 | . . 2 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 3 2 1
+
+chord=gembyang file=pangkur.jscore:324 final=6 form=ladrang instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+61̇56̂ duduk [gembyang 6]
+. 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . . 6 . 6 1̇ . 2̇ | . . 3̇ . . 2̇ . . | 3̇ . . 2̇ . 1̇ . 6 | . 5 . 3 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
+. 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | 3 5 . 5 . 5 3 2 | . . 3 . 1 2 1 2 | 3 . 2 3 2 5 3 2 | . . 1 6̣ 1 . 1 . | . . 2 1 6̣ 2 1 6̣
+
+chord=kempyung file=pangkur.jscore:330 final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+2̇2̇.. gantung [kempyung 2]
+. . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
+1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 . 3 . 3 . 3 | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
+
+chord=gembyang file=pangkur.jscore:336 final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+5̇3̇2̇1̇ dualolo [gembyang 1]
+. 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . . . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 5̣ 3̣ . 3̣ . 3̣ . | . . 6̣ 5̣ 3̣ 5̣ 6̣ . | 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | 2 . 3 2 1 3 2 1
+
+chord=kempyung file=pangkur.jscore:342 final=5 form=ladrang instrument=gender-barung irama=rangkep name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+3̇2̇65 kacaryan-a [kempyung 5]
+. 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . . 6 . 6 1̇ . 2̇ | . . . 1̇ . 3̇ . 2̇ | . 6 . 5 . 3 . 2 | . . 3 . 2 . 3 5 | . . 3 . 2 . 3 2
+. 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | 3 5 . 5 . 5 3 2 | . . . 1 2 3 . 2 | . 6̣ . 5̣ . 3̣ . 2̣ | . 3̣ 2̣ 3̣ . 2̣ . 3̣ | . 5̣ . 3̣ 6̣ 5̣ 3̣ 5̣
+
+chord=gembyang file=pangkur.jscore:348 final=3 form=ladrang instrument=gender-barung irama=rangkep name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+1̇653̂ kacaryan-b [gembyang 3]
+. 5 . 3 . 5 . 2 | . . . 5 . . . 2 | . . . 5 . . . 2 | . 5 . 6 . 5 . 3 | . 2 . 1 . 2 . 5 | . 2 . 3 . 2 . 1 | . . 2 . 1 2 . 3 | . . 2 . 1 2 . 3
+. . 3̣ 5̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ _ 1 6̣ 5̣ 6̣ | . . 5̣ 3̣ 5̣ . 5̣ . | 5̣ 3̣ 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ | 2̣ 1̣ . 2̣ . 1̣ . 2̣ | . 3̣ . 5̣ . 6̣ 5̣ 3̣
+
+chord=gembyang file=pangkur.jscore:354 final=5 form=ladrang instrument=gender-barung irama=rangkep name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..35 gantung-3 seleh-5 [gembyang 5]
+. 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 5 6 5 . 6 . 5 | . 6 . 5 . 3 . 2 | . . 3 . 2 3 . 5 | . . 3 . 2 3 . 5
+. . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | . 5̣ 6̣ 5̣ . 6̣ . 5̣ | . 6̣ . 5̣ . 3̣ . 2̣ | . 3̣ 2̣ 3̣ . 2̣ . 3̣ | . 5̣ . 6̣ . 1 6̣ 5̣
+
+file=pangkur.jscore:360 final=6 form=ladrang instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+61̇56 duduk [6]
+. 6 . . 1̇ . 1̇ 6 | . . 1̇ . 6 1̇ . 6 | . . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 2̇ | . . 3̇ . . 2̇ . . | 3̇ . . 2̇ . 1̇ . 6 | . 5 . 3 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
+. . . 6̣ . . . . | 1 2 . 2 . 2 . 2 | 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . 2 | 1 2 3 . 1 2 1 2 | 3 . 2 3 2 5 3 2 | . . 1 6̣ 1 . 1 . | . . 2 3 6 . 6 .
+
+chord=gembyang file=pangkur.jscore:366 final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+3561̇ dualolo [gembyang 1]
+. 2̇ . 1̇ . 2̇ . 6 | . . . 2̇ . . . 6 | . . . 2̇ . . . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
+. . 2 1 2 . 2 . | 6̣ 1 2 1 6̣ 1 2 _ | 6̣ 1 2 1 6̣ 1 2 _ | 6̣ 1 2 . 5 3 2 3 | . . 6̣ 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 3 2 1
+
+file=pangkur.jscore:386 final=7 form=ladrang instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+3237̣ dualolo [7]
+7 6 7 . . 6 7 6 | . . 6 7 6 . 6 7
+. . . 3 5 . . . | 3 5 . . . 3 2 .
+
+file=pangkur.jscore:390 final=6 form=ladrang instrument=gender-panerus irama=tanggung name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+327̣6̣̂ tumurun [6]
+. 3 . 3/ . 3 5 6 | 5 . 5 . 5 . 5 6
+2 . 2 7̣ 6̣ . . . | . 2 . 3 . 2 7̣ .
+
+file=pangkur.jscore:394 final=7 form=ladrang instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+7632 kutuk-kuning-kempyung [7]
+. 3 . 3/ . 3 5 6 | 7 6 . 6 . . 6 7
+2 . 2 7̣ 6̣ . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:398 final=7 form=ladrang instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+5327̣̂ dualolo [7]
+. 3 5 . 5 6 5 3 | . 7 . 7/ . 7 . 7
+2 . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . 2 .
+
+file=pangkur.jscore:402 final=6 form=ladrang instrument=gender-panerus irama=tanggung name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+3532 jarik-kawung [6]
+. 3 . . . 3 5 6 | 7 6 . 6 . . 5 6
+6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:406 final=6 form=ladrang instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+6532̂ kutuk-kuning-kempyung [6]
+. 3 . 3/ . 3 5 6 | 7 6 . 6 . . . 6
+2 . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:415 final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+3237̣ dualolo [7]
+. 3 . 3/ . 3 5 6 | 7 6 . 6 . . . 6 | . 5 6 7 . 7 2̇ 6 | . 5 6 7 6 . 6 7
+2 . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 . | 3 . . . 6 . . . | 3 . . . . 3 2 .
+
+file=pangkur.jscore:419 final=6 form=ladrang instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+327̣6̣̂ tumurun [6]
+. 3 . . . 3 5 3 | . 3 . . . 3 5 6 | . 3 . 5/ . 3 5 6 | 5 . 5 3 5 . 5/ 6
+2 . 6̣ 7̣ 2 . . . | 2 . 6̣ 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | . 2 . . . 2 7̣ .
+
+file=pangkur.jscore:423 final=6 form=ladrang instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+7632 kutuk-kuning-kempyung [6]
+. 3 . . . 3 5 7 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:427 final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+5327̣̂ dualolo [7]
+. 3 . 3/ . 3 5 3 | 5 6 5 . 5 3 . 3 | 6 5 6 . 5 6 7 6 | . 5 6 7 6 . 6 7
+2 . 6̣ 7̣ 2 . 2 . | . . . 7̣ 2 . 2 . | . . . 3 . . . . | 3 . . . . 3 2 .
+
+file=pangkur.jscore:431 final=6 form=ladrang instrument=gender-panerus irama=dadi name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+3532 jarik-kawung [6]
+. 3 . . . 3 5 3 | . 3 . . . 3 5 6 | 7 . 6 . . 7 . 6 | 7 6 . 6 . . 5 6
+2 . 6̣ 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | . 5 . 3 5 . 5 . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:435 final=6 form=ladrang instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+6532̂ kutuk-kuning-kempyung [6]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . 5 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:439 final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+5327̣ dualolo [7]
+. 3 . 3/ . 3 5 3 | 5 6 5 . 5 6 5 3 | 6 5 6 . 5 6 7 6 | . 5 6 7 6 . 6 7
+2 . 6̣ 7̣ 2 . 2 . | . . . 7̣ 2 . 2 . | . . . 3 . . . . | 3 . . . . 3 2 .
+
+file=pangkur.jscore:443 final=6 form=ladrang instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+327̣6̣⃝ tumurun [6]
+. 3 . . . 3 5 3 | . 3 . . . 3 5 6 | . 3 . 5/ . 3 5 6 | 5 . 5 . 5 . 5/ 6
+2 . 6̣ 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . . . | . 2 . 3 . 2 7̣ .
+
+file=pangkur.jscore:451 final=6 form=ladrang instrument=gender-panerus irama=wiled name=puthut-semedi orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 puthut-semedi [6]
+. 7 6 . . 6 7 6 | 5 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 5 3 . . . 3 5 6
+3 . . 3 5 . . . | . . 2 7̣ 6̣ . . . | . . . 3 5 . . . | . . 2 7̣ 6̣ . . .
+
+file=pangkur.jscore:455 final=7 form=ladrang instrument=gender-panerus irama=wiled name=dualolo orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+.3.7̣ dualolo [7]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:459 final=6 form=ladrang instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 jarik-kawung [6]
+. 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . 6/ . 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:463 final=6 form=ladrang instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
+.7̣.6̣̂ tumurun [6]
+. 7 . 7/ . 7 . 7 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
+2 . 2 7̣ 2 . 2 . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . 2 . . . 2 7̣ .
+
+file=pangkur.jscore:467 final=7 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+77.. gantung [7]
+. 5 6 7 2̇ 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+3 . . . . . 6 . | . . 3 . 3 . 3 . | . . 3 . 3 . 3 . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:471 final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung-6 seleh-2 orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6672̇ gantung-6 seleh-2 [6]
+. 3 . . . 3 5 6 | 5 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | . 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . . . | . . . 3̣ 5̣ . . . | 5̣ . 5̣ . 5̣ 3̣ 2̣ .
+
+file=pangkur.jscore:475 final=3 form=ladrang instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+3̇2̇53 [3]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
+
+file=pangkur.jscore:480 final=7 form=ladrang instrument=gender-panerus irama=wiled name=puthut orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+..53 puthut [7]
+. 3 . . . 3 5 3 | 5 6 . 5 6 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | 2̇ 7 6 . 6 . 6 7
+2 . 2 7̣ 2 . 2 . | . . 3 . . . . . | 6 . . . 6 . . . | . . . 3 . 3 . .
+
+file=pangkur.jscore:484 final=6 form=ladrang instrument=gender-panerus irama=wiled name=gelut orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6532 gelut [6]
+. 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:488 final=6 form=ladrang instrument=gender-panerus irama=wiled name=debyang orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+3253 debyang [6]
+. 3 . . . 3 . 3/ | . 3 . . . 3 . 3/ | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
+2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . . . | . 2 . . . 2 7̣ .
+
+file=pangkur.jscore:492 final=6 form=ladrang instrument=gender-panerus irama=wiled name=debyung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6532̂ debyung [6]
+. 3 . . . 3 . 3/ | . 3 . . . 3 . 3/ | 7 6 7 . . 6 7 6 | . 6 . 6 . . . 6
+2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . 2 . | . . . 3 5 . . . | 5 . 5 . 5 3 2 .
+
+file=pangkur.jscore:496 final=6 form=ladrang instrument=gender-panerus irama=wiled name=ayu orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+6̣7̣32 ayu [6]
+. 3 . . . 3 5 6 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:500 final=7 form=ladrang instrument=gender-panerus irama=wiled name=kuning orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+6327̣ kuning [7]
+. 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:504 final=6 form=ladrang instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+.3.2 jarik-kawung [6]
+. 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:508 final=6 form=ladrang instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
+.7̣.6̣⃝ tumurun [6]
+. 7 . 7/ . 7 . 7 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
+2 . 2 7̣ 2 . 2 . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . 2 . . . 2 7̣ .
+
+file=pangkur.jscore:542 final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+..2̇. gantung [6]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:546 final=3 form=ladrang instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+5̇3̇2̇3̇ [3]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
+
+file=pangkur.jscore:550 final=7 form=ladrang instrument=gender-panerus irama=wiled name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..3̇5̇ gantung-3 seleh-7 [7]
+. 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:554 final=6 form=ladrang instrument=gender-panerus irama=wiled name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+6756̂ duduk [6]
+. 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 2̇ 7 . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
+2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | . . 6 . 6 . . . | . . . 3 5 . 5 .
+
+file=pangkur.jscore:558 final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+2̇2̇.. gantung [6]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:563 final=5 form=ladrang instrument=gender-panerus irama=wiled name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+3̇2̇65 kacaryan-a [5]
+. 3 . . . 3 5 6 | . . 5 6 7 . 5 6 | . . 5 6 7 . 7 2̇ | 7 6 5 . . 5 6 5
+2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | 2 3 . . . 6 . . | . . . 2 3 . 3 .
+
+file=pangkur.jscore:567 final=3 form=ladrang instrument=gender-panerus irama=wiled name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+7653̂ kacaryan-b [3]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . 3/ . 3 5 3 | 5 6 5 . 5 6 5 3
+2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 . 2 7̣ 2 . . . | . . . 7̣ 2 . 2 .
+
+file=pangkur.jscore:571 final=5 form=ladrang instrument=gender-panerus irama=wiled name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..35 gantung-3 seleh-5 [5]
+. 3 . . . 5 . 3 | . . . 6 . . . 3 | . 3 5 6 . 6 7 2̇ | 7 6 5 . . 5 6 5
+2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . . . 5 . . . | . . . 2 3 . . .
+
+file=pangkur.jscore:585 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+..2̇. gantung [6]
+. 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | . . . 3 5 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:591 final=3 form=ladrang instrument=gender-panerus irama=rangkep orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+5̇3̇2̇3̇ [3]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
+2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
+
+file=pangkur.jscore:597 final=7 form=ladrang instrument=gender-panerus irama=rangkep name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..3̇5̇ gantung-3 seleh-7 [7]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:603 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+6756̂ duduk [6]
+. 3 . . . 3 5 6 | . 7 . 7/ . 7 . 6 | . 3 . . . 3 5 6 | . 7 . 7/ . 7 . 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 7 2̇ . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | . . 7̣ . 7̣ . . . | . . . 3 5 . 5 .
+
+file=pangkur.jscore:609 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+2̇2̇.. gantung [6]
+. 3 5 6 7 6 . 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
+2 . . . . . 5 . | . . 2 7̣ 6̣ . . . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . . . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:615 final=7 form=ladrang instrument=gender-panerus irama=rangkep name=dualolo orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+5̇3̇2̇7 dualolo [7]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 5 6 7 . 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | 3 . . . 6 . 6 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:621 final=5 form=ladrang instrument=gender-panerus irama=rangkep name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+3̇2̇65 kacaryan-a [5]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . . 5 6 7 . 7 2̇ | 7 6 . 6 . . . 6 | . 3 . . . 3 5 6 | . . 5 6 7 . 5 6 | . . 5 6 7 . 7 2̇ | 7 6 5 . . 5 6 5
+2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | . . 5 . 5 3 2 . | 2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | 2 3 . . . 6 . . | . . . 2 3 . . .
+
+file=pangkur.jscore:627 final=3 form=ladrang instrument=gender-panerus irama=rangkep name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+7653̂ kacaryan-b [3]
+. 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 3 | . . . 6 . . . 3 | . 3 . 3 . 3 5 3 | 5 6 5 . 5 6 5 3
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . 2 7̣ 2 . . . | . . . 7̣ 2 . 2 .
+
+file=pangkur.jscore:633 final=5 form=ladrang instrument=gender-panerus irama=rangkep name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+..35 gantung-3 seleh-5 [5]
+. 3 . . . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 5 . 3 | . . . 6 . . . 3 | . 3 5 6 . 6 7 2̇ | 7 6 5 . . 5 6 5
+2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . . . 5 . . . | . . . 2 3 . . .
+
+file=pangkur.jscore:639 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+6756 duduk [6]
+. 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 2̇ 7 . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . 6 . 6 . . . | . . . 3 5 . 5 .
+
+file=pangkur.jscore:645 final=7 form=ladrang instrument=gender-panerus irama=rangkep name=puthut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+3567 puthut [7]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 3 5 6 . 5 6 7 | 5 6 . 5 6 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | 2̇ 7 6 . 6 . 6 7
+2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 6 . . . 3 . . . | . . 3 . . . . . | 6 . . . 6 . . . | 6 . . . 6 . . . | . . . 3 . 3 . .
+
+file=pangkur.jscore:651 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gelut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+6532̂ gelut [6]
+. 5 6 7 . 7 2̇ 6 | . 5 6 7 . 7 2̇ 6 | . 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+3 . . . 6 . . . | 3 . . . 6 . . . | 3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:657 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=ayu orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+673̇2̇ ayu [6]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:663 final=7 form=ladrang instrument=gender-panerus irama=rangkep name=kuning orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+6327̣ kuning [7]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 5 6 7 . 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
+2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | 3 . . . 6 . 6 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
+
+file=pangkur.jscore:669 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+.3.2 jarik-kawung [6]
+. 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
+2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
+
+file=pangkur.jscore:675 final=6 form=ladrang instrument=gender-panerus irama=rangkep name=tumurun orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+.7̣.6̣⃝ tumurun [6]
+. 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
+2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . 2 . . . 2 7̣ .

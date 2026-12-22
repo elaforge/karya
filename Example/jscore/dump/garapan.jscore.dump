@@ -1,0 +1,89 @@
+chord=gembyang file=garapan.jscore:7 final=1 instrument=gender-panerus irama=tanggung orig-laras=pelog-nem seleh=1 source=midiyanto
+...1 [gembyang 1]
+. 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ 1̇ 1̇ . 1̇
+2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 1
+
+file=garapan.jscore:11 final=6 instrument=gender-panerus irama=tanggung orig-laras=pelog-nem seleh=2 source=midiyanto
+...2 [6]
+. 1̇ . 1̇ . 1̇ 2̇ 6 | . 3 . 3/ . 3 5 6
+2 . 2 1 6̣ . 6̣ . | 2 . 2 1 2 . 2 .
+
+file=garapan.jscore:15 final=3 instrument=gender-panerus irama=tanggung orig-laras=pelog-nem seleh=3 source=midiyanto
+...3 [3]
+. 1̇ . 1̇/ 1̇ 1̇ . 1̇ | . 1̇ . 1̇/ . 1̇ . 3
+2 . 2 . 2 . 2 1 | 2 . 2 . 2 . 2 .
+
+file=garapan.jscore:20 final=6 instrument=gender-panerus irama=tanggung orig-laras=pelog-nem seleh=6 source=midiyanto
+...6 [6]
+. 3 . 3/ . 3 5 6 | . 1̇ . 1̇ . 1̇ 2̇ 6
+2 . 2 1 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
+
+chord=gembyang file=garapan.jscore:28 final=1 instrument=siter irama=tanggung orig-laras=pelog-nem seleh=1 source=midiyanto
+...1 [gembyang 1]
+. 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ 1̇ 1̇ . 1̇
+2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 1
+
+file=garapan.jscore:32 final=6 instrument=siter irama=tanggung orig-laras=pelog-nem seleh=2 source=midiyanto
+...2 [6]
+. 1̇ . 1̇ . 1̇ . 6 | . 3 . 3/ . 3 5 6
+2 . 2 . 2 . 2 . | 2 . 2 1 2 . 2 .
+
+file=garapan.jscore:36 final=3 instrument=siter irama=tanggung orig-laras=pelog-nem seleh=3 source=midiyanto
+...3 [3]
+. 1̇ . 1̇/ 1̇ 1̇ . 1̇ | . 1̇ . 1̇/ . 1̇ . 3
+2 . 2 . 2 . 2 1 | 2 . 2 . 2 . 2 .
+
+file=garapan.jscore:41 final=6 instrument=siter irama=tanggung orig-laras=pelog-nem seleh=6 source=midiyanto
+...6 [6]
+. 3 . 3/ . 3 5 6 | . 1̇ . 1̇ . 1̇ 2̇ 6
+2 . 2 1 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
+
+chord=gembyang file=garapan.jscore:51 final=1 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=1 source=patrick
+...1 [gembyang 1]
+1̇ 1̇ 6 1̇ 6 . 6 1̇ | 6 . 6 1̇ 6 . 6 1̇
+. . . . . 3 . . | . 3 . . . 3 2 1
+
+chord=gembyang file=garapan.jscore:55 final=1 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=1 source=patrick
+...1 [gembyang 1]
+. 1̇/ . 1̇ 1̇ 1̇ . 1̇/ | . . 6 1̇ 6 . 6 1̇
+2 . 2 1 . . 2 . | 3 5 . . . 3 2 1
+
+file=garapan.jscore:59 final=6 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=2 source=patrick
+...2 [6]
+. 3 . . . 3 5 6 | 1̇ 6 5 3 . 3 5 6
+2 . 2 1 2 . . . | . . . . 2 . 2 .
+
+file=garapan.jscore:63 final=6 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=2 source=patrick
+...2 [6]
+. 3 . . . 3 5 6 | 1̇ 6 . 6 . 1̇ 2̇ 6
+2 . 2 1 2 . . . | . . 5 . 5 3 2 .
+
+file=garapan.jscore:69 final=3 instrument=gender-panerus irama=tanggung name=gantung orig-laras=slendro-manyura seleh=3 source=patrick
+...3 gantung [3]
+5 . 5 3 5 . 5 3 | 5 . 5 3 5 . 5 3
+. 1 2 . . 1 2 . | . 1 2 . . 1 2 .
+
+file=garapan.jscore:73 final=5 instrument=gender-panerus irama=tanggung name=gantung orig-laras=slendro-manyura seleh=5 source=patrick
+...5 gantung [5]
+6 . 6 5 6 . 6 5 | 6 . 6 5 6 . 6 5
+. 6̣ 1 . . 6̣ 1 . | . 6̣ 1 . . 6̣ 1 .
+
+file=garapan.jscore:78 final=5 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=5 source=patrick
+...5 [5]
+. . 6 5 6 . 6 5 | . . 6 5 6 . 6 5
+3 2 . . . 2 . . | 3 2 . . . 2 . .
+
+file=garapan.jscore:83 final=6 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=6 source=patrick
+...6 [6]
+. 3 . . . 3 5 6 | . 3 . . . 3 5 6
+2 . 2 1 2 . . . | 2 . 2 1 6̣ . 6̣ .
+
+file=garapan.jscore:87 final=6 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=6 source=patrick
+...6 [6]
+. 3 . . . 3 5 6 | 1̇ 6 1̇ 6 5 . . 6
+2 . 2 1 2 . . . | . . . . . 3 2 .
+
+chord=gembyang file=garapan.jscore:91 final=6 instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura seleh=6 source=patrick
+...6 [gembyang 6]
+. 3 . . . 3 5 6 | 1̇ 6 5 . 2 3 5 6
+2 . 2 1 2 . . . | . . . 3 . 1 2 6̣
