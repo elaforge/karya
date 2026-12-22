@@ -48,6 +48,21 @@ printEntries entries = do
     where
     groups = groupEntries entries
 
+dumpEntry :: Entry -> Text
+dumpEntry entry = Text.unlines $
+    formatTags entry.eTags
+    : Format.formatTitle entry.eBlock
+    : map dumpTrack entry.eBlock.blockTracks
+
+dumpTrack :: [Token a] -> Text
+dumpTrack = Text.unwords . map fmt
+    where
+    fmt = \case
+        T.TBarline {} -> "|"
+        T.TNote _ (T.Note pitch zeroDur ()) ->
+            pretty pitch <> if zeroDur then "/" else ""
+        T.TRest _ rest -> pretty rest
+
 printDiffs :: Entry -> [Entry] -> IO ()
 printDiffs entry entries = mapM_ (Text.IO.putStr . snd) close
     where
@@ -57,16 +72,17 @@ groupEntries :: [Entry] -> [[Entry]]
 groupEntries =
     Lists.sortOn (sortKey . eTags . head)
     . Lists.groupSort (T.blockTracks . eBlock)
+
+-- sort by: instrument, irama, seleh, name
+sortKey :: Tags -> (Maybe Text, Maybe T.Irama, Maybe Text, Maybe Text)
+sortKey tags =
+    ( get "instrument"
+    , either (const Nothing) Just . T.parseIrama =<< get "irama"
+    , get "seleh"
+    , get "name"
+    )
     where
-    -- sort by: instrument, irama, seleh, name
-    sortKey tags =
-        ( get "instrument"
-        , either (const Nothing) Just . T.parseIrama =<< get "irama"
-        , get "seleh"
-        , get "name"
-        )
-        where
-        get = (`Map.lookup` tags)
+    get = (`Map.lookup` tags)
 
 -- | Format a group of entries which have the same notes.
 formatGroup :: [Entry] -> Text

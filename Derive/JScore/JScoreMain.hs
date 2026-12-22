@@ -62,8 +62,9 @@ main = do
         "format" : scores -> and <$> mapM (formatScore config) scores
         "dump" : scores -> and <$>
             mapM (dumpScore config (Pretty `elem` flags)) scores
-        "db" : scores -> searchDb False config tags scores
-        "db-diff" : scores -> searchDb True config tags scores
+        "db" : scores -> searchDb DbSearch config tags scores
+        "db-diff" : scores -> searchDb DbDiff config tags scores
+        "db-dump" : scores -> searchDb DbDump config tags scores
         ["play", score] -> playScore
             (fromMaybe 1 (Lists.last [t | Tempo t <- flags]))
             config
@@ -313,14 +314,24 @@ inferStepDur tracks =
 
 -- * db
 
-searchDb :: Bool -> Config -> Db.Tags -> [FilePath] -> IO Bool
-searchDb diff config tags fnames = do
+data DbMode
+    = DbSearch
+    | DbDump -- ^ like DbSearch, but dump in a more diff-friendly format
+    | DbDiff
+    deriving (Show, Eq)
+
+searchDb :: DbMode -> Config -> Db.Tags -> [FilePath] -> IO Bool
+searchDb mode config tags fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
         mapM Db.load fnames
     let matches = Db.search tags $ convertLaras entries
-    case matches of
-        entry : _ | diff -> Db.printDiffs entry entries
-        _ -> Db.printEntries matches
+    case mode of
+        DbSearch -> Db.printEntries matches
+        DbDump -> mapM_ Text.IO.putStr $ List.intersperse "\n" $
+            map Db.dumpEntry entries
+        DbDiff -> case matches of
+            entry : _ -> Db.printDiffs entry entries
+            _ -> pure ()
     when (not (null errors)) $ do
         putErrLn ""
         mapM_ putErrLn errors

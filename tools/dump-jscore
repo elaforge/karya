@@ -1,0 +1,13 @@
+#!/usr/bin/env zsh
+# Dump all jscores to a directory.  The idea is to dump in a lower level format
+# to be a regression test agaist parsing and interpretation changes.
+
+jscore=build/opt/jscore
+out=Example/jscore/dump
+set -eux
+
+bin/mk $jscore
+mkdir -p $out
+for fn in Example/jscore/*.jscore; do
+    $jscore db-dump $fn >$out/$(basename $fn).dump
+done
