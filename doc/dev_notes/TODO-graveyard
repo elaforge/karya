@@ -2,6 +2,33 @@ This has TODO items that I rejected, but might still be useful as either
 documentation of why I didn't do something, or for ideas in case I change my
 mind.
 
+local: plugins:
+  . http://simonmar.github.io/posts/2017-10-17-hotswapping-haskell.html
+    . packages: ghc-hotswap, ghc-hotswap-demo, ghc-hotswap-so
+  I also want local code in haskell.
+    . I could put code in Local.Score.SomeName, and have those either
+      statically linked in, or dynamically compiled and loaded on each
+      derivation.
+    . Static linking is easier, but I should at least automatically create
+      a All.hs.
+    . Also, creating calls is a bit heavyweight, since I likely don't care
+      about tags and doc and module can be inferred.  Presumably I can get
+      around that with a constructor that defaults those fields, and then
+      the generated All.hs overrides the module.
+    . Writing in tracklang lacks typechecking.  There could be utilities to
+      write like tracklang, but in haskell, e.g.
+        c_p1 = with_note_call "p" "subst1" $ block "pattern"
+  . ghc can now unload code: http://ghc.haskell.org/trac/ghc/ticket/8039
+  . might be relevant: http://hackage.haskell.org/package/dynamic-loader
+    http://codeutopia.net/blog/2011/08/20/adventures-in-haskell-dynamic-loading-and-compiling-of-modules/
+  . to do per-score code, I can put it in Local.Score.<namespace>
+    Convert to module name by replacing -x with (upper x) and capitalizing the
+    first letter.
+    Then when you load a score, incorporate the static config from that
+    module.  Shakefile can link in the local modules under the right name.
+    . If it gets to be too much overhead to link on every single build, then
+      I can load dynamically at runtime.
+
 / The Control.put_signal_fragment work is done on a second call to
   a track, even though the output is never used.  Can I fix that?
   . I would need to notice in the collect that there's already an entry in

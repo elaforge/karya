@@ -67,43 +67,12 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
-  * pitch-offset doesn't seem to work for sampler/sc-gong
-    . It was intentionally not wanting pitched strokes to move.
-      But they already don't when there is explicit pitch.
-  * for gong on pangkur, delay .3s sure isn't .3s on the final note
-    . because I delayed the whole track!
-    . This would require an event-based delay.
   - im: make a newtype or at least type alias for Dyn values
-  * dyn dbsignal:
-    . Real instruments go from pp to ff in about 30–40 dB, which is roughly
-      dyn 0.6–1.
-    . Additive db not suitable for multiplying dyn?
-  * move c-storable package back into Util
   - what if tempo was in bpm instead of t/s units?
-  * it's too easy to make a selection, should have to drag longer
   - MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
     . Can't reproduce now.
     . But MIDI playback seems kind of wobbly now, is it really?
-  * *** Cmd/Performance.hs:226 ThreadId 7782 perf:(bid "untitled/pesu1"):
-    died:
-    data/im/cache/bali/sps7/sinom-ladrang/untitled/pesu1/kl/checkpoint/001.OXhLSFOM23nnqIwO24JADw.0yNams2_UU_ATDCaql5Aqg.wav.peaks.tmp:
-    getModificationTime:getFileStatus: does not exist (No such file or
-    directory)
-  * AllocRecord: support { env: { val: _ } } to unset
-    RVal.demote needs NotGiven I think
-  * shift click over ruler track:
-    Ui/Ui.hs:1032 block_track_at: negative tracknum: -1
-    . Click over ruler is recognized as track 0, I think I don't need that.
-    . But not bad to have click on ruler, I can use it for selection, though
-      it's leftmost track, maybe it should be all or something.
-  * when rerendering im, sometimes I get logs like:
-    . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
-    . I suspect it's due to canceling renders in progress, since it happens
-      when rerendering in quick succession, e.g. when changing playback tempo.
-  * Eliminate the double line number thing.
-    . Cmd/Responder.hs:295 Cmd/Perf.hs:95 no performance for (bid "untitled/x")
-    . Responder.hs is the generic warn for all responder errors.
   - when doing aliased reyong parts like
     `>r1 = v=1 | pan = -.4` and `alias: r1 = r`, inst transformer `>r` doesn't
     apply, so how can I do a realize-reyong?
@@ -156,62 +125,29 @@ UNSORTED
     - bali: reyong +mute seems to go from inaudable at dyn=.5 to audible at .51
       . +mute+loose doesn't seem to do that
       . But +loose seems better for normal reyongan.
+    . im instrument ml: .25s: sample .883 > .75, this may destroy your ears or
+      automute
+    . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
+      probably too loud.
+    - What if I highlighted >1 in the waveform display?
+    - Figure out what's going on with db signal, branch im-dbsignal
+    + "-" stroke is too quiet to hear, or gone.
+      I think from unsaved branch
+      Yes, but why do I need replaceSoft?  What is soft otherwise?
+      . It's dyn [0.3, 0.75]
+      . Who interprets that?
+      . It's in tunggal_strokes, built-in to Drums.Stroke.  The problem is
+        that 0.4 as interpreted through MIDI is different than via im.
+      . On one hand, I want to have a consistent useful dyn scale.  On the
+        other, "soft" is a feature of the patch?
   - bali: unison for pokok instruments is different than gangsa, it would
     set tuning, not polos/sangsih.
-  - unify BaliScales / JavaScales
-    old Scale.Definition:
-      . In the old way, `scale` is a magic env var which looks up by ScaleId
-        in a separate table, and brings pitch calls into scope.
-      . Those pitch calls, like any calls, take arbitrary env var args, and
-        in practice take ones like key.
-      . Scales can also be parameterized by instrument range, can that be
-        done with env var too?
-      . Via Scale.Make, the scale can also read from the environ to configure
-        itself.  This is basically like a call, except a completely ad-hoc
-        definition.
-    new ScaleCall:
-      . In the new way, there's a `scale` call which is like ValCall except
-        returns only scales.
-      . Key is resolved only once, at call time.  Doesn't seem to matter for
-        performance though.
-      . It accepts arbitrary arguments via normal parsing, so probably
-        Scale.Make becomes a more normal ScaleCall, though it's still ad-hoc
-        for scales.  But all the duplicate docs and stuff turns into normal
-        CallDoc stuff.
-    difference:
-      . Basically it's just explicit call and parameters for scales, and
-        a syntax without the =, but otherwise it's just Scale.Make.
-        I don't have to configure at the scale level.  Also I could retain the
-        = syntax by special casing scale=xyz to `scale xyz`.
-    . doc/agent/unify-java-bali-scales
-    . see parameterized scales:
-    . JavaScales gets pathet (key), scale-inst etc args.
-      . The idea was to fix the scale variant permutation problem.
-        Specifically for instrument-relative octaves.
-      . But it makes key static, which is no good, it definitely changes.
-    . It's also part of the "scale call" experiment.  I need to make
-      a decision about that.
-    . JavaScales has typed Chromatic, Diatonic, ChromaticSteps, DiatonicSteps
-      and uses Util.Affine.  It was an experiment to see if it helped, I'm not
-      sure if it did.
-    . JavaScales reinvents a simpler Theory, because Theory is
-      super complicated and I don't need 90% of it.
-    . On the other hand, if Theory is so complicated (from being flexible?)
-      but still can't be reused, then what good is it?
-    . Also I don't really need relative I O E U A, in practice I use cipher.
-    . "legong" and "selisir" are awkward names?
   - mridangam-d: sample again, I play better now and thoppi should be lower
     record: gum pitches, dry thoppi, palm, fingers, fingertips tha
       mi, tra, kra, dhere
   - mridangam: allow thoppi to change pitch, for pasangan?
   - bali: kendang needs a soft lh pak and soft rh
     . I have the samples, just need a notation and key binding.
-  - im instrument ml: .25s: sample .883 > .75, this may destroy your ears or
-    automute
-    . .75 is ~ -2.5dB which is pretty close to the limit.  So kendang is
-      probably too loud.
-    - What if I highlighted >1 in the waveform display?
-    - Figure out what's going on with db signal, branch im-dbsignal
   - github CI broken again
     /nix/store/wp4li325wmx71fvml15gbllijlwzq5g8-fltk-1.4.1.drv
     CMake Generate step failed.  Build files cannot be regenerated correctly.
@@ -237,63 +173,8 @@ UNSORTED
       I actually ad-hoc define a mode?
     . Ad-hoc mode sounds cooler, I guess it would affect diatonic
       transposition.
-  * no thru for im dummy pasang
-    . Simple way would be special case way to pick a stand-in.
-    . Complex way would be to instrument transformer, e.g. unison or kempyung,
-      and play the results.
-    . I think unison works by postproc, why not have the dummy itself
-      interpret?  I guess I would have to build in the style and then
-      something like style=unison above.  Advantage is it could default.
-    . probably this is 'refactor thru:'
   - I can have performances from any root block, but usual commands only save
     ones for root.  So if I change root, the old one sticks around forever?
-  - break: adjust bpm based on position in beat map
-    . It doesn't work in practice, because I'm playing more than one landmork.
-      So the first one will be accurate, but the rest will be off by however
-      much it's off from tempo.
-    . I would have to pre-warp the sample to flatten out the tempo.  I could
-      do this as a preproc step.  I probably want to make the transitions
-      a bit smooth, which of course will affect the ratio a little bit.
-  - bottom up tempo adjustment
-    . For break, it would be cooler to adjust the tempo instead, but I don't
-      really have a framework for that.
-    . I'd also like to have tempo propagate from blocks, maybe I could have
-      a general purpose collect tempo type thing.
-    . It would have to be a pre-eval type thing, for a bottom-up type eval.
-      I already have something like this with the "logical duration" thing.
-  * break: flatten tempo with srate adjustments
-    . If I set break-bpm=_, then infer from the environment.
-    . bpm is the derivative of the current tempo.  I could try to figure it
-      out with sampling, or I could try to propagate directly from tempo.
-      Since it's coming from the integral, can I just remember what it was?
-    . There is EnvKey.tempo, but it's only set by tempo=, not by tempo track.
-    if I remember it:
-      . Has to be d_tempo I think?  Tempo.with_signal would have to save the
-        signal, which is possible.  But there are details like shift and
-        stretch?
-    if I get the derivative:
-      . Have to take samples.  But I can do it easily, just look for segment.
-        Just have to make a decision about discontinuities.
-  - how to use direct streaming?
-    called play_im_direct
-    im_play_direct <- Cmd.gets $ Cmd.config_im_play_direct . Cmd.state_config
-    LCmd.imPlayDirect
-    How could I have found this easier?
-  * OverloadedRecordDot:
-    . You have to import the module in order to use the field, but fix-imports
-      will want to remove the "unused" module.
-    . It's awkward to do in UiConfig because I already have lenses there.
-    . It shortens access due since I can remove the module qualification.
-      Then I could further shorten by removing the type prefix but we still
-      can't handle name conflicts well.  I can add NoFieldSelectors and commit
-      entirely to dots, but it can't update conflicts.
-    . The _ prefix is maybe no longer useful, because if I have a local
-      variable that conflicts, I can use dots.
-    . This disableds x.y for mappend, which is no good in Solkattu.  So
-      I think I still need LANGUAGE pragmas.
-    . Unless I want to NoRecordDot on them, but it seems complicated.
-    . On the other hand, adding the pragma everywhere is enough overhead to
-      discourage use.
   - repl: can I turn off type error context:
     . In the expression:
       In an equation for `_compileParsedExpr':
@@ -302,26 +183,9 @@ UNSORTED
   save/bali/bapang-saba
     - What is Kompiang's tuning, an I put that in?
       . Like saba, but a little lower.
-    + "-" stroke is too quiet to hear, or gone.
-      I think from unsaved branch
-      Yes, but why do I need replaceSoft?  What is soft otherwise?
-      . It's dyn [0.3, 0.75]
-      . Who interprets that?
-      . It's in tunggal_strokes, built-in to Drums.Stroke.  The problem is
-        that 0.4 as interpreted through MIDI is different than via im.
-      . On one hand, I want to have a consistent useful dyn scale.  On the
-        other, "soft" is a feature of the patch?
     - waveform display seems broken?
       Seems to inconsistently miss strokes?
       They come back when adding a new track, gone again on next update.
-  * No thru for im kendang pasang
-    Known issue: refactor thru:
-  get rid of hlibgit2 dep?
-    . It's a complicated library with a big unmaintained haskell binding.
-    . Or I could fork and maintain it myself.
-    . What if I switch git save backend to text, and use CLI git?
-    . I could also save only on ^s... but then I don't get undo back.
-    . Will it be slow?
   + make selection more obvious, can't see it when clicking on errors
     . selections, both insert and subblock position, can be very hard to see
     . I think just make it larger?  Could also put triangle on both sides.
@@ -354,13 +218,6 @@ UNSORTED
   - bug: LPerf.selSamplerEvents uses the local track even when using
     LPerf.Root
     . Also it should default to Root, and have a _local option?
-  - sampler slenthem distorted sample:
-    /Users/elaforge/src/seq/main/data/sampler/java/slenthem/open/22-ff-v1.wav
-    . The sample isn't distorted.
-    . The chunk is distorted.  Must be happening in sampler-im.
-    . Happens even when volume is lower, where is the clipping happening?
-    . Actually looks like the sample is distorted, just hard to hear at
-      full volume (?)
   - subblock position only shows where there are notes
   - infer-negative heuristic should be changeable dynamically
     . Because even gender barung goes to pipilan sometimes.
@@ -369,22 +226,11 @@ UNSORTED
   - why is zero-mute not working for java samples?
     . Probably because it needs a special postproc, can I build that in?
     . Is working for gender wayang.
-  * bug: error in ky spams errors in logview
-    . It should suppress after too many of them?  Or subsystems themselves
-      should suppress?
   - divide up App.Config
     . Move stuff that shouldn't be changed, like pixels from c++, to its own
       module.
     . Move EventTrack.cc rank_brightness negative_duration_brightness
       to color config.
-  - mridangam-d doesn't seem to want to do sub halfsteps
-    . But it's now around d4 (62nn) while 4i is 62.5
-      (62.50, 63.00) -> 62.75
-      (74.57, 74.80) (62.57, 62.8)
-    . So I'd have to adjust it up.
-  - LPerf.selMidi gets muted tracks, but more importantly, non selected
-    tracks!
-    . Can't reproduce the latter.
   - I still want a way to impose a track template across existing blocks, e.g.
     add an instrument.
     . It would need to be a bit clever to get the diffs and not destroy
@@ -392,16 +238,9 @@ UNSORTED
     . Given a template block, for each other block, pair inst tracks by
       title.  If there is missing, insert there.
     . Respect collapse and minimize.
-  + wayang pemade calung 3u sample has a clunk
-    ? is there the same in im-sampler?
-    . 71-65-108-calung2.ncw
   ky separate file cleanup:
     - Allocs no longer belong in UiConfig, probably they should go into
       Cmd.State along with the loaded ky.
-    * Disallow tscore: section inside ky of standalone tscore.
-      . Alternately, parse standalone tscore as ky with a tscore section, not
-        tscore with a %ky section.
-      . This could simplify tscore, see doc/agent/tscore-to-ky
     - Remove App/Repl.hs and protocol for invoking editor.
       . I guess I still use it for :h?  Nope, different.
       . But LSol.edit uses it.  I've never really used that though.
@@ -428,9 +267,6 @@ UNSORTED
             }
           }
         . Seems like a bunch of hassle unless I start using lilypond again.
-  - text with git save backend:
-    . What about using a text format and git?  I could get rid of the libgit2
-      bindings and use a checked out repo, using the CLI commands directly.
   - repl history per score is sometimes what I want, but often not, I want
     a global history.
     . This is because I'm often doing similar things to different scores.
@@ -484,17 +320,22 @@ UNSORTED
       hassle?
     - Then update all tests
     - Update extant scores
+  too many Val types:
+    . DeriveT.Val - Main tracklang one, has all types.
+    . REnv.Val - Like main val, but missing unserializable types
+    . Record.RVal - DeriveT.Val but add Record
+    . Expr.MiniVal - Just VNum and VStr.  For things that emit simple
+      expressions: solkattu, ...?
   post ky-record cleanup:
     ? Instrument transformers overlap, in that I can put environ in the
       instrument, or I could set an instrument transformer like
         >i = x=y
     - build/opt/dump can still dump .inst files, because Util.Serialize still
       supports.  Eventually should delete that.
-    - merge RVal with Val, REnv with Env
+    - merge REnv.Val with Val, REnv with Env
       . see notes below, will allow Eq Val instance
       - serialize ControlFunction as an expression
       - serialize Pitch as a constant pitch
-    * kill threads in Cmd.Ky.updateCache?
     - Refactor to remove the duplication by embedding an RVal in a DVal.
       . type              DVal    RVal (* has parser, - has type)
         Num               *       -
@@ -579,7 +420,7 @@ UNSORTED
       explicit value for comments, and then I should have fully reversible
       syntax, which means structural editing has access to the final parsed
       form.
-    . This way I can get rid of Parse.split_pipeline, Parse.lex, etc.  I can
+    . This way I can get rid of Parse.splitPipeline, Parse.lex, etc.  I can
       also get rid of the special rules in PitchTrack.PitchCall, buggy
       whitespace fiddling, and structural editing can have a fully parsed
       expression.
@@ -624,8 +465,6 @@ UNSORTED
     - If I can show a progress bar with number of events / time derived, it
       would give the clue that something is wrong.
       . Also, should I abort if derive takes too long?
-  - bug: logview: error parsing "": can't decode json
-    . It should say where in the file this happens.
   - consider switching TrackTime to rational
     . Reason why is if I multiply events by say (2/3) I easily wind up with
       start+dur just barely not lining up to the start of the next event.
@@ -1188,7 +1027,7 @@ IN PROGRESS / branch: branches:
         triggered by a keystroke (like cmd-z for events), and worry about
         doing it automatically later.
   solkattu integrate:
-    . Status: I think it just barely works, via LSol.edit_new, and
+    . Status: I think it just barely works, via LSol.editNew, and
       reintegrate, but not tested and not hooked up to the editor.
     - validate Block.ManualDestinations from Ui.set_integrated_manual
     - If I put a TrackTime offset into the ManualDestination, I could have
@@ -1370,7 +1209,7 @@ UNIFY:
       transformer.
   + unify deriver parents:
     . Wasn't I going to unify block arg and child track somehow?
-    . See Parent.c_event_interpolate for the awkwardness.
+    . See Parent.cEventInterpolate for the awkwardness.
     . I could do it by having a "deriver" arg that has a special typecheck
       rule: if present, then take it as a symbol, if not present, then require
       a child track at that position and return it as a deriver.
@@ -1432,7 +1271,7 @@ UNIFY:
 window management: autotile:
   / ViewConfig.swapNeighbor unreliable when there are overlapping windows
     . Can't reproduce now.
-  - I can no longer drag the rightmost track.
+  / I can no longer drag the rightmost track.
     Not sure if this is necessary, especially if I use keybindings instead of
     drags.
   - remove track scrolling
@@ -1523,16 +1362,9 @@ ghc:
     interface file.
 
 documentation:
-  - strict markdown parser, and extensible:
-    . with https://markkarpov.com/post/announcing-mmark.html
-    . But not ready yet (no lists or block quotes).
-  - Publish haddock with http://documentup.com/feuerbach/standalone-haddock
   - Can I have Util.Linkify check the validity of single-quote links?  Or
     maybe I could run a link checker against the final output.  Otherwise
     'Module.function' references get out of date.
-  - mdbook: like sphinx, but a bit simpler?
-    . https://rust-lang.github.io/mdBook/
-    . hledger uses it: https://github.com/simonmichael/hledger_site
   calldoc: CallDoc:
     - collapse control for modules, option to collapse / expand all
       . Haddock:
@@ -1552,70 +1384,6 @@ documentation:
           args
     - I could go look through arg docs for controls and list all the controls
       that have someone listening to them in a certain scope.
-
-oriented signals
-  . This is to get rid of the Derive.C.Prelude.Block.trim_controls hack
-  old notes:
-    / Block.trim_controls relies on samples, I don't think it can work with
-      segments.
-      . What exactly is it doing, and why does it work with samples?
-      . According to the comment, it's so a block final note doesn't pick up
-        controls from the start of the next block.  But it seems like for many
-        controls it should.
-      . I think the problem is that in an arrival context, a "transpose +1"
-        for the whole block is meant to include the final note and exclude the
-        first one.  But since controls are always t0<=t<t1, they can't make
-        that distinction.
-      . But can't I solve the problem more directly?  E.g. final notes are
-        effectively -0 dur, so they should get controls from <t.
-      . I might even be able to solve the t0<=t<t1 problem with segments:
-        have negative duration calls generate negative segments.  Then 'at'
-        defaults to before the discontinuity, rather than after.
-      . It seems simpler to do a hack for final notes first:
-        . Note call trim controls notices when it's block-final, and gets
-          constant values from Signal.at_before.
-        . Really I do want the controls following the block, but just not at
-          t0, though the call may just sample at t0.  E.g. pitch for gangsa.
-      . Could I replace ConstantPitch with a general notion of note-constant
-        controls?  I already have this in DUtil.attack_sample_note.
-      . For pitch I need this to apply to transpose as well, but the set of
-        transpose signals depends on the pitch.
-      . Ok, so the plan is
-        . Augment controls_at with Orientation
-        . Signal.at_before is actually wrong for old style signals.
-          at_before 2 [(0, 0), (2, 2)] should be 0, not 2.
-        . Also, some kind of slicing is happening with the pitches that's
-          putting the previous pitch at the same X: [(1, 4c), (1, 5c)]
-          . It's an artifact of TimeVector.set.  So isn't it intentional?
-          . I guess with Negative I want pitch from Positive, but the
-            controls are Negative.
-          . Maybe the control points should themselves have orientation, so
-            I would specify that the pitch sample is Negative, which means
-            it's included in the Negative query.
-          . What I really want is for the controls from this block to win
-            over the ones from the caller, which is what Block.trim_controls
-            achieved.
-          . If the notes are all negative, then I don't need cancel, though
-            I do need infer-duration.  But I'd still need to pick up pitch
-            from at-after, and transpose from at-before.  In this case,
-            though, pitch isn't a signal, it should be directly associated
-            with each note.  Continuous signals just don't work with this.
-            But discontinuous ones do, they are just a bunch of <n<= ranges,
-            instead of <=n< ones.
-          . What if the signal has orientation, not lookup?  Then pitches
-            are positive, and I don't use orientation with
-            constant_controls, but put it on t-dia.
-          . Negative orientation for signals is only useful at
-            discontinuities.
-          . I guess that gets into how this worked with deleting samples:
-            since samples were all discontinuous, it was assuming there was
-            a discontinuity right there.  I could actually get the same hack
-            with segments by saying "if there's a discontinuity exactly
-            here, then trim the signal."
-          . In fact, maybe I should do that, and then look into oriented
-            signals later.
-        / Add Flags.block_end, and use Negative when at block_end.
-        . Can I replace ConstantPitch with this?
 
 ControlFunction:
   . NOTE [fix-control-functions]
@@ -1837,164 +1605,6 @@ ControlFunction:
       But the tracklang side should have just a numeric type, where literals
       and controls are the same.
   . ControlFunction should be renamed, but to what?  ControlMod is taken.
-
-Util.Segment: linear: linear piecewise signal: signal-discontinuity:
-  . Problems I'm trying to solve:
-    . Need to remember to use Signal.set, and provide previous y.  Signals
-      should be implicitly flat in both directions, and merging them should
-      respect that.
-    . Transpose signal resampling should "just work", without needing special
-      'at_before' stuff.  Why does it require that now?
-      . Because it gets raw samples, without treating them as segments.  So I
-        could make unsignal return segments: [((X, Y), (X, Y)]
-    . Awkward rules where the sample at 0 sets values before.  Or at least the
-      part where it leads to errors when asking for the value at <0.
-    . Include shift so I can get rid of Score.Event 'untransformed' nonsense.
-      I think the problem before is having to use the shift on all signal
-      operations even when it's 0 for everyone except Event seemed over
-      complex.  Also that I just want a per-event offset, not one for each
-      signal inside.  Though if I extend this to stretch as well, then I don't
-      need a separate Warp type.  I don't think anyone except warp would use
-      it though.
-      . Ideally I could optionally layer it on a signal, but then I have to
-        reproduce all the functions.  But I could try to make a minimal API
-        in a typeclass, and have the functions be generic.
-      . Could I use this to unify pitch and control signals?
-    . How much would I solve just be changing (<>)?
-  . If I want to replace Environ with Val signals, then I'm back to
-    non-interpolated.
-  . What would a typeclass + associated type actually look like?
-    . It would be like Vector.Generic, only with more specialized access
-      functions.
-    . Maybe in general, I can give a Segment y type, and an interpolation
-      function.
-    . But a polymorphic interface is only as useful as the number of functions
-      that can be polymorphic with it.  So what could be polymorphic?
-  . If I can make signal a typeclass, I should be able to make offset (and
-    maybe stretch) a wrapper.  This only works if I can reduce the interface
-    to a few things like 'at'.  But I feel like all the various transformation
-    functions won't allow that.  They are type specific too.
-
-  Util.Segment:
-    / I should put a final sample on for sampled curves too.  Maybe I do?
-    invariants:
-      / ensure that NumSignal omits redundant samples in a flat segment
-        . Use or remove String_test.strip_flat
-        . There's no strong reason to care about this, except to avoid writing
-          redundant stuff in tests.  It's nice to not do more than necessary,
-          but not worth making into an invariant.
-      - Also ensure that MSignal.Signal can't get duplicate Xs.
-    - Util.Segment winds up with _v vector variants.  Maybe I should make
-      a whole new module with no offset, and then if I really need offset,
-      make a wrapper for it.
-    - Maybe rename Signal.from_sample to constant_from for a higher level
-      emphasis.
-  - Adding linear hurt performance
-    . For cerucuk-punyah:
-              max mb  total mb  derive     perform
-      before: 142.58  8743.73   5.89~5.98  0.70~0.72
-      after:  139.28  9827.79   6.77~6.83  1.18~1.22
-    . It seems like the big jump as expected was at 'switch the signal
-      implementation from piecewise-constant', but I have to go to 'linear:
-      make Segment.drop_discontinuity_at insert an extra sample', since that
-      fixes a serious bug.
-    . Do a SCC profile to see where the time goes.  Maybe do one before to see
-      if something new has come up?
-    . Try to get that back.  Maybe the 'clip_before, clip_after' change above.
-    . Or possibly look into optimizing vector operations.
-    . It looks like the Warp change didn't have noticeable performance
-      impact, so that's good.
-  / optimize flat pitch segments in PitchUtil.segment
-    . These would only show up in PitchUtil.breakpoints, and I only use that
-      in a single val call, which I don't really use.
-
-  reimplement:
-    - Tempo.withHybrid
-      How it used to work:
-        . Get RealTime for (0, 1), which is the desired duration.
-        . Leave the warp signal as 0 in the stretchy spots, compose would do
-          special handling.  I can't do that now that compose is just
-          a function.
-      who sholud be stretchy?
-        1. Nonzero stretches, by ratio of its value, but 0 doesn't.
-        2. Zero stretches while nonzero plays in realtime.
-
-        Is there any difference in expressiveness?
-
-        1, if I go 1 to 0, then it gets relatively slower within the limits of
-        the block dur, until it snaps to 1:1 at 0.
-        2, it gets relatively slower until it snaps to linear, but at whatever
-        speed determined by the block dur.
-
-        1, I can control the relative stretch of the stretchy bits, but
-        unstretchy bits are always 1:1.
-        2, I control relative speed of the unstretchy bits, like 'tempo abs',
-        but stretchy bits always stretch the same amount.
-
-        1, for grace notes, I put attack and release in as 0 tempo and have to
-        place them with seconds.  Then sustain is 1 tempo.
-        1, for karvai, then I put notes in as absolute time and karvai is
-        1 tempo.  If I increase the the whole tempo, then karvai decreases,
-        but the notes don't.
-
-        2, for grace notes, I can put attack and release in as say 8th notes,
-        but I can adjust them with tempo.  Sustain is 0.
-        2, for karvai, I can adjust strokes absolute time with a tempo, and
-        karvai is 0.  But the strokes are still in absolute time, so they
-        don't follow the piece's timing.  Or actually they do, because I make
-        the call duration appropriate.  So actually I think 1 and 2 are
-        correct in the same way.
-
-        1, I can make the stretchy bits stretch at different ratios but all
-        absolute bits are in the same timing. I can't think of much use for
-        it, over making the spaces twice as long.
-        2, I can make the absolute bits have tempo, which is actually
-        potentially usable because it becomes the same tempo "regime" as the
-        toplevel.
-
-        There is a whole other axis of difference:
-
-        1. I coud be like abs tempo, and block tempo is still bounded by call
-        dur, but not affected by tempo *changes* during its extent.
-
-        2. Or I could say that unstretchy time is actually realtime.
-
-        I think 1 is confusing, 2 is more useful.  Tempo changes during a call
-        are just things like global accel.  I actually *do* want to let that
-        through, say for karvai, it should affect the non-stretchy notes.
-      . Tempo to warp: this is the same Signal.integrate_inverse, except first
-        I have to patch 0 segments.
-      . They become linear at a speed such that the block becomes the desired
-        duration, while non-zero gets stretched such that it cancels out the
-        surrounding warp.
-      . That means that each block dur has to do a different warp, which is
-        why it used to be in compose.
-      . So I may need to add WarpHybrid to Warp.Warp.
-      . Well, it needs to be a function to compose with other functions.
-        The difference is that this one is
-
-      . Called from Internal.warp from Tempo.with_tempo
-    / SignalTransform.c_quantize.
-      . It will have to find where segments intersect the quantize multiples.
-      . Don't bother for now.
-
-  / If I get rid of constant signals starting at 0, then Tempo.tempo_to_warp's
-    constant_val doesn't work, because tracks start at 0.
-    . I could move tempo track's first sample to -large, but no I can't
-      because it makes integrate take forever.
-    . However, with segments I probably could, but I would have to make all
-      control tracks implicitly start at -large.
-    . Fixed via Segment.constant_val_num from.
-  ? Another way to make moving events cheap is to make event controls relative
-    to event_start.
-    . Surely I thought of that before, but I don't remember why I didn't do it.
-    . People looking at controls presumably use Score.control_at, which can
-      apply the offset for me.
-    . Plain references to Score.event_controls could be error-prone though.
-      I'd need a Score.event_absolute_controls, which is effectively
-      event_transformed_controls.
-    . I think the reason I added the offset optimization in the first place
-      was that randomize moves every event.
 
 gamakam:
   rethink gamakam:
@@ -2300,14 +1910,33 @@ instruments:
             Just hard to play naturally that way.
         - record +mute
     break:
-      * make a 'bd' or 'sn' than randomly picks one
-      . reason "recycle" looks like a commercial product that does something
-        like this.
-        . It seems more basic, except the gui and finding attacks
-          automatically.  Not sure if that's any different from reaper's
-          "dynamic splits".
-      . what about tabla and mridangam?
-        Can I find some recordings of a plain sarvalaghu / tekha sequence?
+      - break: adjust bpm based on position in beat map
+        . It doesn't work in practice, because I'm playing more than one
+          landmork.  So the first one will be accurate, but the rest will be
+          off by however much it's off from tempo.
+        . I would have to pre-warp the sample to flatten out the tempo.  I could
+          do this as a preproc step.  I probably want to make the transitions
+          a bit smooth, which of course will affect the ratio a little bit.
+      - bottom up tempo adjustment
+        . For break, it would be cooler to adjust the tempo instead, but I don't
+          really have a framework for that.
+        . I'd also like to have tempo propagate from blocks, maybe I could have
+          a general purpose collect tempo type thing.
+        . It would have to be a pre-eval type thing, for a bottom-up type eval.
+          I already have something like this with the "logical duration" thing.
+      * break: flatten tempo with srate adjustments
+        . If I set break-bpm=_, then infer from the environment.
+        . bpm is the derivative of the current tempo.  I could try to figure it
+          out with sampling, or I could try to propagate directly from tempo.
+          Since it's coming from the integral, can I just remember what it was?
+        . There is EnvKey.tempo, but it's only set by tempo=, not by tempo track.
+        if I remember it:
+          . Has to be d_tempo I think?  Tempo.with_signal would have to save the
+            signal, which is possible.  But there are details like shift and
+            stretch?
+        if I get the derivative:
+          . Have to take samples.  But I can do it easily, just look for segment.
+            Just have to make a decision about discontinuities.
     rambat:
       * No thru for >ra.  I guess this is the same problem that caused me to
         want to refactor how thru is handled.  refactor thru:
@@ -2650,10 +2279,10 @@ instruments:
 
 synth: im:
   * deleting all notes on a track doesn't clear the waveform
-  - im: saveStateAs should do im rerender
-  - im: unison thru for wayang-pasang, rambat-pasang
+  * im: saveStateAs should do im rerender
+  * im: unison thru for wayang-pasang, rambat-pasang
   performance:
-    - event loop hiccups when editing im
+    / event loop hiccups when editing im
       . use events to find who is causing it
       . Have to reproduce first.  Do some normal editing.
     - Make some profiles for memory use and time.
@@ -2664,10 +2293,10 @@ synth: im:
     . I think it still has this problem.  Have to get im_gc to log what it
       deleted and why.
   optimize low level sapmles: avx: simd:
-    - use simd in play_cache
+    / use simd in play_cache
       . It's probbaly IO bound, so kind of pointless, but still good for
         learning.
-    - use simd in Util.Audio
+    / use simd in Util.Audio
       . What do I do that could use it?  Multiplication and things?  Does
         vector already do those?  If not, surely there are array libraries
         that do?
@@ -3868,6 +3497,15 @@ shakefile: build:
   . https://well-typed.com/blog/2019/08/exploring-cloud-builds-in-hadrian/
 
 incremental save: git:
+  - text with git save backend:
+    . What about using a text format and git?  I could get rid of the libgit2
+      bindings and use a checked out repo, using the CLI commands directly.
+  get rid of hlibgit2 dep?
+    . It's a complicated library with a big unmaintained haskell binding.
+    . Or I could fork and maintain it myself.
+    . What if I switch git save backend to text, and use CLI git?
+    . I could also save only on ^s... but then I don't get undo back.
+    . Will it be slow?
   text save:
     . consider switching to a text format so delta compression and diff works
     . I just don't want to fuss with a lot of quoting.
@@ -3887,7 +3525,6 @@ incremental save: git:
       textconv, e.g.:
         [diff "jpg"]
         textconv = exif
-
   + try saving individual events for incremental save
     Seems to be just as slow as full save, probably most of the time is in
     the call to git.  Test again with larger tracks.
@@ -3898,7 +3535,7 @@ incremental save: git:
   . Git docs: http://progit.org/book/ch9-2.html
 
 integrate: integration:
-  - LIntegrate.edits only works for Block.block_integrated
+  - LIntegrate.edits only works for Block.blockIntegrated
   score integrate:
     - adding a control track below doesn't integrate properly
       . See commented out part of Merge_test.test_score_integrate
@@ -4227,87 +3864,8 @@ lilypond:
     . standalone commercial software:
       http://www.medeli.com.cn/soft/gb/soft.asp
 
-negative duration / arrival beats:
-  infer-negative:
-    . Each negative note extends to the next start.  Happens as global
-      postproc to work across block boundaries.
-    . <--|<--| <-|<--|  <|<--|
-         |-->
-  new arrival notes scheme infer-duration:
-    . I don't want to trim because I might need the controls if I extend the
-      duration.  I do want to trim because I don't want e.g. t-dia at start
-      from the caller, but I do want pitch at start from the block.
-    . t-dia:  0   1   0
-              b1  b2
-              a b|c   d
-              a b|    d
-    . If 'c' is present, then I clip off t-dia because I drop controls
-      starting at 1.  The starts are replaced with ones from b1.
-      So the sample at 'start' should come from the local block only.
-      Samples after start can be used from global.  So what if the block
-      call just deleted samples at exactly block end?  Any local tracks
-      could put a sample there, but otherwise the event gets control signal
-      afterwards.  If there is a note to replace, the >start samples are
-      replaced, but otherwise, I get the ones from the caller.
-    . E.g. global filter sweep.  A infer-duration note would stick out
-      because the sweep is meant to be continuous.  In this case, I can
-      just use the untrimmed control.  But t-dia should not do that, unless
-      I really am treating it continuously.  This is the same problem as
-      whether a control should continue changing into the decay or not.  The
-      sweep should, but a pitch belongs to the next note.  So maybe this is
-      a fundamental limitation of the score language.
-  represent arrival notes differently
-    . Instead of representing arrival notes as the sounding time plus
-      a negative duration, I could represent them as a start time plus a flag.
-      If the flag is set, it's considered an arrival note and the trigger line
-      is drawn at the bottom instead of the top.
-    pros:
-      1 Cmds work the same for negative and positive durations, I don't have
-        to do any special checks for overlapping with a following negative
-        event.
-      2 I can have a note arrive and another depart from the same point, e.g.
-        trill up to a note.
-    cons:
-      3 The encoding seems not as elegant.  I can still do it with negative
-        durations, but now the negative is just a flag, rather than
-        representing the actual extent of the duration.
-    4 This means that cmds work spatially rather than logically,
-      i.e. I'll need a separate "set beginning" cmd since it becomes set
-      duration for negative events.  I don't know if that's a pro or con, but
-      it feels like a con since I need more cmds.
-    #1 might not be compelling if I've already done the work to get them to
-    work, but if it's buggy or turns into continual for for every cmd then it
-    becomes a big deal.
-
-local: plugins:
-  . http://simonmar.github.io/posts/2017-10-17-hotswapping-haskell.html
-    . packages: ghc-hotswap, ghc-hotswap-demo, ghc-hotswap-so
-  I also want local code in haskell.
-    . I could put code in Local.Score.SomeName, and have those either
-      statically linked in, or dynamically compiled and loaded on each
-      derivation.
-    . Static linking is easier, but I should at least automatically create
-      a All.hs.
-    . Also, creating calls is a bit heavyweight, since I likely don't care
-      about tags and doc and module can be inferred.  Presumably I can get
-      around that with a constructor that defaults those fields, and then
-      the generated All.hs overrides the module.
-    . Writing in tracklang lacks typechecking.  There could be utilities to
-      write like tracklang, but in haskell, e.g.
-        c_p1 = with_note_call "p" "subst1" $ block "pattern"
-  . ghc can now unload code: http://ghc.haskell.org/trac/ghc/ticket/8039
-  . might be relevant: http://hackage.haskell.org/package/dynamic-loader
-    http://codeutopia.net/blog/2011/08/20/adventures-in-haskell-dynamic-loading-and-compiling-of-modules/
-  . to do per-score code, I can put it in Local.Score.<namespace>
-    Convert to module name by replacing -x with (upper x) and capitalizing the
-    first letter.
-    Then when you load a score, incorporate the static config from that
-    module.  Shakefile can link in the local modules under the right name.
-    . If it gets to be too much overhead to link on every single build, then
-      I can load dynamically at runtime.
-
 cleanup: bugs:
-  - setting Block.config_skeleton can't be undone
+  - setting Block.configSkeleton can't be undone
     . Because SaveGit.should_record assumes Update.BlockConfig is boring.
     . But I can't tell what changed in there from just the Update.
     . I'm rethinking if skel config should really go in BlockConfig.
@@ -5993,8 +5551,6 @@ fltk:
     goes into endless recursion.  What is a child window supposed to mean
     anyway?
     . Who cares, I don't use any of those.
-  - Manually fiddling with track widths is annoying.  It seems like I could
-    ask the UI about text extents to resize them automatically.
   - I never wound up using rank > 1, so presumably I could simplify things by
     calling it 'bool align_right' or something.
     . I'm using EventTrack::Align, but the haskell side is still sending
@@ -6075,13 +5631,6 @@ fltk:
     detection.
     + gmail: subject:(scaling text)
       But it's OSX only.
-  incremental redraw / scrolling
-    . I don't like the current situation of incremental redraw and scrolling.
-      It's also buggy, i.e. one pixel difference between scroll and redraw.
-      Get rid of damage and redraw everything every time.  Then I have to make
-      it fast to fetch the data for one screenful.  What makes that slow
-      currently?
-    . Entirely turned it off, speed seems acceptable.
   Track
     - dividers can have separate color for upper part, for collapsable tracks
   + Disable application persistence for fltk apps:
@@ -6229,13 +5778,6 @@ debugging:
   - Can I have a way to display inferred things about notes, such as reyong
     hand, and damping status?  I could integrate it back into a score but
     with text on the notes, sort of like a visual log.
-
-midi record:
-  - implement
-  . Ideas for editing recorded MIDI:
-    . control: realign attacks, smooth or sharpen attacks.
-    . pitch: retune intervals, fix wrong note or add notes, change portamento
-      speed.  Add, widen, or narrow vibrato.
 
 REPL: repl:
   - what is actually going on when I get this?
@@ -7117,15 +6659,15 @@ Derive:
     - some awkward overlap now that controls are in environ, with
       EnvKey VNum types.
       . Places where I have to ScoreT.Control or ScoreT.control_name
-    ? remove ValType.specific_type_of entirely?  Under what situation would
+    ? remove ValType.specificTypeOf entirely?  Under what situation would
       I care if it's positive or not?  I can see from the val.
     - what if I remove VControlRef and VPControlRef?  Instead it's syntactic
       and always gets resolved to either the sigsal or a constant.
       . I would have to make sure I don't need to delay eval anywhere, like
         say in CFs.
       . The benefit is that I don't have to worry about resolving refs in e.g.
-        NoteUtil.make_event.
-    - Either propagate cf_dyn in Typecheck.val_to_function_dyn, or
+        NoteUtil.makeEvent.
+    - Either propagate cf_dyn in Typecheck.valToFunctionDyn, or
       verify that laziness works.  If the latter, then it's good for
       CFPure, which doesn't use cf_dyn.
       . Laziness does not work, probably because DeriveT can throw, so I have
@@ -7359,19 +6901,12 @@ Derive:
       perhaps every note track.  But that doesn't work because they're all
       sliced up.
   Derive.Sig:
-    - Support pairs, e.g. a list of pairs of arguments.
-      . many_pairs :: (Typecheck a, Typecheck b) => Text -> Parser [(a, b)]
-      . Can I generalize to triplets etc. without a separate function for
-        each?  Also, could I reuse many / many1?
-      . Can I have a Typecheck instance for (,)?  No, becaues it comes from
-        a single Val.
-      . I would have to turn Sig into a real parser.
     - Try writing a new Typecheck / Sig which is a real parser.  It can have
       backtracking and nested parsers.
     - if I add an Alternative instance to Sig.Parser I can write arg parsers
       like 'Sig.many xs <|> Sig.many ys'.  I think.  If I wind up with something
-      else like Derive.Call.Val.num_or_pitch it would be worth trying out.
-      . E.g. Conditional.c_if_c takes: Symbol (Number, Quoted)* Quoted
+      else like Derive.Call.Val.numOrPitch it would be worth trying out.
+      . E.g. Conditional.cIfC takes: Symbol (Number, Quoted)* Quoted
       . Implement empty as pure (), then (<|>) should try left and if it fails,
         try right.  Doc is (x | y).  'some' and 'many' are like Sig.many1 and
         Sig.many, except they have to backtrack.
@@ -7480,7 +7015,6 @@ Derive:
     - kajar: automatic hand muting as with reyong.
     legong scale:
       - pick better nns for pemero notes 4 and 7
-      - dotted cipher notation should use 4 and 7 instead of 3# and 6#.
     kotekan: gangsa:
       - kotekan on gangsa didn't say when notes were out of range, just silence
         . 4i, 3u - 3u 3a doesn't play
@@ -7754,7 +7288,6 @@ Derive:
     . For the violin, I want to experiment with other controls, e.g. pitch
       slides also do less bow-force, or dyn can reduce bow-force and
       bow-speed.
-
     - overshoot "curve" for 'smooth': over2 over3, depending how far over
     . instead of hardcoding specific times, I should say short, medium, long,
       which can vary and have some randomization:
@@ -8526,6 +8059,48 @@ tscore:
         I could do this with by sending highlighting info in real time to vim?
 
 pitch: scales: scale: Derive.Scale:
+  unify BaliScales / JavaScales:
+    old Scale.Definition:
+      . In the old way, `scale` is a magic env var which looks up by ScaleId
+        in a separate table, and brings pitch calls into scope.
+      . Those pitch calls, like any calls, take arbitrary env var args, and
+        in practice take ones like key.
+      . Scales can also be parameterized by instrument range, can that be
+        done with env var too?
+      . Via Scale.Make, the scale can also read from the environ to configure
+        itself.  This is basically like a call, except a completely ad-hoc
+        definition.
+    new ScaleCall:
+      . In the new way, there's a `scale` call which is like ValCall except
+        returns only scales.
+      . Key is resolved only once, at call time.  Doesn't seem to matter for
+        performance though.
+      . It accepts arbitrary arguments via normal parsing, so probably
+        Scale.Make becomes a more normal ScaleCall, though it's still ad-hoc
+        for scales.  But all the duplicate docs and stuff turns into normal
+        CallDoc stuff.
+    difference:
+      . Basically it's just explicit call and parameters for scales, and
+        a syntax without the =, but otherwise it's just Scale.Make.
+        I don't have to configure at the scale level.  Also I could retain the
+        = syntax by special casing scale=xyz to `scale xyz`.
+    . doc/agent/unify-java-bali-scales
+    . see parameterized scales:
+    . JavaScales gets pathet (key), scale-inst etc args.
+      . The idea was to fix the scale variant permutation problem.
+        Specifically for instrument-relative octaves.
+      . But it makes key static, which is no good, it definitely changes.
+    . It's also part of the "scale call" experiment.  I need to make
+      a decision about that.
+    . JavaScales has typed Chromatic, Diatonic, ChromaticSteps, DiatonicSteps
+      and uses Util.Affine.  It was an experiment to see if it helped, I'm not
+      sure if it did.
+    . JavaScales reinvents a simpler Theory, because Theory is
+      super complicated and I don't need 90% of it.
+    . On the other hand, if Theory is so complicated (from being flexible?)
+      but still can't be reused, then what good is it?
+    . Also I don't really need relative I O E U A, in practice I use cipher.
+    . "legong" and "selisir" are awkward names?
   parameterized scales:
     overview:
       . The idea is to set the scale with a `scale` call, instead of assigning
@@ -9262,7 +8837,7 @@ Perform:
         wuold have to do interpolation myself like with MIDI, so there will be
         a lot of these.  I could try to group coincident ones.
     - add docs
-    - make some patches:
+    make some patches:
       - wavetable examples from end of
         https://www.youtube.com/watch?v=8EK9sq_9gFI
         http://sccode.org/1-5bF
@@ -9410,16 +8985,6 @@ Instrument DB / browser:
         . *word shorthand for category=word?
         but I want to use the inst name, not the score name...
 
-OSC backend
-  in doc/dev_notes/sythesizer
-  - Write a simple supercollider instrument and try controlling that with OSC.
-  - Even if reaktor and supercollider don't understand bundles, I could write
-    a scheduler server that takes bundles and emits their msgs at the correct
-    time.
-
-darwin:
-  - fltk transparency seems broken under >10.13
-
 linux:
   - verify event_state() behaviour
     . I'm now relying on event_state() via Key.Modifier, but seems like
@@ -9533,7 +9098,6 @@ misc ideas:
     . This would get a nice feature from trackers, where an effect track can
       contain any kind of effect.  That means copy paste is easier, it's more
       compact, no fussing about creating a whole new track for a new effect.
-  . optimistic merging: http://hintjens.com/blog:106
 
 tracklang problems
   . It's too low level for chord-oriented music like piano.  For instance, I
@@ -9595,20 +9159,6 @@ tracklang problems
     . One complication is that it might be necessary to do an incremental or
       local-only update for speed, and I'd need to come up with some mechanism
       for that.
-
-long term:
-  - midi record
-  - dense / efficient control signals
-  - stable api
-  - solution for per score haskell
-  + text score
-  + non-realtime synthesizer: doc/dev_notes/synthesizer
-    - include audio inline, so I can write signal transforms like event
-      transforms
-  - horizontal layout
-  - Unify environ, controls, and pitch signals by making signals of
-    arbitrary type.
-  - print scores
 
 planning / research
   african rhythms
@@ -9914,7 +9464,6 @@ research:
       . This would dynamically stretch the streamed UI events.
       . Of course tempo tracks are in there too, but they would get stretched
         too.
-
 
 ness:
   Questions:
