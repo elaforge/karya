@@ -224,8 +224,9 @@ test_integrate_rename = do
         ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" swapped) $
         Just ([(0, 0.5, "edit")], ["32"])
+    -- The repeated 5 damps it halfway.
     equal (firstTrack "gb-t-dll-kp-1" swapped) $
-        Just ([(0.5, 0.5, "")], ["31"])
+        Just ([(0.5, 0.25, "")], ["31"])
 
     -- Changing the section changes the key but not the name, so the block
     -- with the name is adopted, and keeps the edit.

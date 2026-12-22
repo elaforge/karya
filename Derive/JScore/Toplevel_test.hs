@@ -134,15 +134,16 @@ test_peking = do
 
 test_instrumentTrack :: Test
 test_instrumentTrack = do
-    let f inst = fmap concat . blockTracks . (scoreMeta inst <>)
-            . Text.unlines
+    let f inst = fmap concat . blockTracks . (scoreMeta inst <>) . Text.unlines
     -- Gatras are 2 bars in tanggung.
-    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | . ]"])
-        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 0, "")])]
-    rightEqual (f T.Gambang ["1235 [ > 1 2/ 3 5 | . ]"])
-        [ (">gam | hand=l",
-            [(0.5, 0, ""), (1, 0, ""), (1.5, 0, ""), (2, 0, "")])
-        , (">gam | hand=r", [(0.5, 0, ""), (1, 0, "/"), (2, 0, "")])
+    rightEqual (f T.GenderBarung ["1235 [ > 1 2/ 3 5 | .... ]"])
+        [(">gb", [(0.5, 0.5, ""), (1, 0, ""), (1.5, 0.5, ""), (2, 2.5, "")])]
+    rightEqual (f T.Gambang ["1235 [ > 112/23355 | .... ]"])
+        [ (">gam | hand=l", map (, 0, "") (Lists.range 0.25 2 0.25))
+        , (">gam | hand=r", map (uncurry (, 0,))
+            [ (0.25, ""), (0.5, ""), (0.75, "/")
+            , (1.25, "") , (1.5, ""), (1.75, ""), (2, "")
+            ])
         ]
 
 test_inferDurations :: Test
@@ -156,7 +157,7 @@ test_inferDurations = do
     -- neighbor.
     rightEqual (f T.GenderPanerus
         [ "%irama = wiled"
-        , "1235 [ > 1..2.6.5 | . | . | . ]"
+        , "1235 [ > 1..2.6.5 | .... | .... | .... ]"
         ])
         [(0.125, 3/8), (0.5, 1/16), (0.75, 2/8), (1, 2/16)]
 

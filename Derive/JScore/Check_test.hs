@@ -22,15 +22,13 @@ test_checkTracks :: Test
 test_checkTracks = do
     let f = fmap (map (mconcatMap (pretty . T.mapNote T.notePitch)))
             . checkTracks T.GenderBarung Check.BiasStart
-    -- normalizeHands
+    -- normalizeBarlines makes every bar 8 slots.
     rightEqual (f "1235 [ > 1235 > .5.3.2.1 ]") ["1.2.3.5.", ".5.3.2.1"]
-    -- 4x difference needs 3 rests after each note.
-    rightEqual (f "1235 [ > 2222 > 1111111111111111 ]")
-        ["2...2...2...2...", Text.replicate 16 "1"]
-    rightEqual (f "1235 [ > 2222222222222222 > 1111 ]")
-        [Text.replicate 16 "2", "1...1...1...1..."]
-    leftLike (f "1235 [ > 3333 > 1111 | 2222 ]") "left hand with no right hand"
-    leftLike (f "1235 [ > 1235 > 12345 ]") "not a power of 2: 5"
+    -- Only 4 or 8 slots are allowed.
+    leftLike (f "1235 [ > 2222 > 1111111111111111 ]")
+        "bar should have 4 or 8 slots: 16"
+    leftLike (f "1235 [ > 1235 > 12 ]") "bar should have 4 or 8 slots: 2"
+    leftLike (f "1235 [ > 1235 > 12345 ]") "bar should have 4 or 8 slots: 5"
     -- checkHands
     rightEqual (const () <$> f "1235 [ > 2222 > .1.1.1.1 ]") ()
     leftLike (f "1235 [ > 2212 > 1.1.1.1. ]") "left hand >= right"
@@ -337,21 +335,28 @@ test_resolve_pitch = do
         extract = T.notePitch . snd
     rightEqual (f "1471")
         [Pitch 3 P1, Pitch 3 P4, Pitch 3 P7, Pitch 4 P1]
-    rightEqual (f "11") [Pitch 3 P1, Pitch 3 P1]
+    rightEqual (f "1.1.") [Pitch 3 P1, Pitch 3 P1]
     rightEqual (f "147,1") [Pitch 3 P1, Pitch 3 P4, Pitch 3 P7, Pitch 3 P1]
 
 test_resolve_duration_bias_start :: Test
 test_resolve_duration_bias_start = do
     let f = fmap (map extract) . resolveTokens T.Dadi
         extract (t, n) = (t, T.noteDuration n)
-    -- With < 8 slots, every slot is a beat, so it's the same as BiasEnd.
+    -- 4 slots are doubled to 8, each note followed by a rest.
     rightEqual (f "1234") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
-    -- Otherwise even slots are beats, and are placed on the end of the beat.
+    -- Even slots are beats, and are placed on the end of the beat.
     rightEqual (f ".1.2.3.4") [(3/8, 1/4), (5/8, 1/4), (7/8, 1/4), (9/8, 0)]
+    -- Either slot of the last beat has 0 duration.
     rightEqual (f "1.2.3.4.") [(2/8, 1/4), (4/8, 1/4), (6/8, 1/4), (8/8, 0)]
-    rightEqual (f "1") [(1, 0)]
-    rightEqual (f "1 | 23") [(1, 1/2), (1+1/2, 1/2), (2, 0)]
-    rightEqual (f "12..") [(1/4, 1/4), (2/4, 2/4)]
+    rightEqual (f "1.2.3.45") [(2/8, 1/4), (4/8, 1/4), (6/8, 1/4), (8/8, 1/8),
+        (9/8, 0)]
+    -- Otherwise, the end of the block is where the next bar's first slot
+    -- would be.
+    rightEqual (f "5...6...") [(2/8, 4/8), (6/8, 4/8)]
+    rightEqual (f "1...") [(1/4, 1)]
+    rightEqual (f "1... | 2.3.") [(1/4, 1), (1+1/4, 1/2), (1+3/4, 1/2)]
+    rightEqual (f "12..") [(1/4, 1/4), (2/4, 3/4)]
+    rightEqual (f "123.") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/2)]
     rightEqual (f "12_.") [(1/4, 1/4), (2/4, 1/4)]
     rightEqual (f "1_.2") [(1/4, 1/4), (4/4, 0)]
 
@@ -363,8 +368,8 @@ test_resolve_duration_bias_end = do
     rightEqual (f ".1.2.3.4") [(1/4, 1/4), (2/4, 1/4), (3/4, 1/4), (4/4, 0)]
     rightEqual (f "1.2.3.4.")
         [(1/8, 1/4), (3/8, 1/4), (5/8, 1/4), (7/8, 1/8)]
-    rightEqual (f "1") [(1, 0)]
-    rightEqual (f "1 | 23") [(1, 1/2), (1+1/2, 1/2), (2, 0)]
+    rightEqual (f "...1") [(1, 0)]
+    rightEqual (f "...1 | .2.3") [(1, 1/2), (1+1/2, 1/2), (2, 0)]
     rightEqual (f "12..") [(1/4, 1/4), (2/4, 2/4)]
     rightEqual (f "12_.") [(1/4, 1/4), (2/4, 1/4)]
     rightEqual (f "1_.2") [(1/4, 1/4), (4/4, 0)]
@@ -373,14 +378,15 @@ test_resolve_duration_damp_repeats :: Test
 test_resolve_duration_damp_repeats = do
     let f irama = fmap (map extract) . resolveTokens irama
         extract (t, n) = (t * 8, T.noteDuration n * 8)
-    -- A rest between the same pitch is a damp, so the duration depends on
-    -- the rhythm: 1/4 bar with 4 slots, 1/8 with 8.
-    rightEqual (f T.Dadi "5.5.") [(2, 2), (6, 0)]
+    -- A note followed by the same pitch is damped halfway to it.
+    rightEqual (f T.Dadi "5.5.") [(2, 2), (6, 4)]
+    rightEqual (f T.Dadi "55..") [(2, 1), (4, 6)]
     -- Different pitches still sustain.
-    rightEqual (f T.Dadi "5.6.") [(2, 4), (6, 0)]
+    rightEqual (f T.Dadi "5.6.") [(2, 4), (6, 4)]
     rightEqual (f T.Wiled ".53.3.21") [(2, 1), (3, 1), (5, 2), (7, 1), (8, 0)]
-    -- It's damped at the first rest.
-    rightEqual (f T.Dadi "5..5") [(2, 2), (8, 0)]
+    rightEqual (f T.Dadi "5..5") [(2, 3), (8, 0)]
+    -- A non-sustaining rest still damps first.
+    rightEqual (f T.Dadi "5_.5") [(2, 2), (8, 0)]
     -- Also across a barline.
     rightEqual (f T.Dadi "1235 | .561")
         [(2, 2), (4, 2), (6, 2), (8, 2), (12, 2), (14, 2), (16, 0)]
@@ -439,21 +445,21 @@ test_resolve_duration_damp_neighbor = do
     -- Or the same pitch.
     rightEqual (lh slendro "..2." "2...") [(2, 4)]
     -- Not a step.
-    rightEqual (lh slendro "..5." "2...") [(2, 6)]
-    rightEqual (lh slendro "..1." "2...") [(2, 6)]
+    rightEqual (lh slendro "..5." "2...") [(2, 8)]
+    rightEqual (lh slendro "..1." "2...") [(2, 8)]
     -- Only the next rh note counts.
-    rightEqual (lh slendro "..13" "2...") [(2, 6)]
+    rightEqual (lh slendro "..13" "2...") [(2, 8)]
 
     -- The rh is damped by the lh one step below, or the same pitch.
     rightEqual (rh slendro "2..." "..1.") [(2, 4)]
     rightEqual (rh slendro "2..." "..2.") [(2, 4)]
-    rightEqual (rh slendro "2..." "..3.") [(2, 6)]
+    rightEqual (rh slendro "2..." "..3.") [(2, 8)]
 
     -- The step depends on laras: above 6 is 7 in pelog barang, so 1 is out
     -- of range.  In pelog nem it's 1, and 7 is outside the pathet but still
     -- in range.
     rightEqual (lh T.PelogBarang "..7." "6...") [(2, 4)]
-    rightEqual (lh T.PelogBarang "..'1." "6...") [(2, 6)]
+    rightEqual (lh T.PelogBarang "..'1." "6...") [(2, 8)]
     rightEqual (lh T.PelogNem "..'1." "6...") [(2, 4)]
     rightEqual (lh T.PelogNem "..7." "6...") [(2, 4)]
 

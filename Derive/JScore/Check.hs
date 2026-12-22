@@ -93,9 +93,7 @@ forDb score = do
 
 -- | This takes the parsed score to a somewhat more normalized version.  So not
 -- the same as converting to tracklang, because I don't need actual times and
--- durations.  Also I have to 'normalizeHands' to make sure they are at the
--- same "zoom", but it's only since I don't want to convert from times back to
--- notes.
+-- durations.
 --
 -- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
 -- 'Derive.JScore.Db' use them.  If converted to a laras, only the first laras
@@ -253,7 +251,6 @@ checkTracks instrument bias = \case
     [rights, lefts] -> do
         lefts <- checkTokens bias lefts
         rights <- checkTokens bias rights
-        (lefts, rights) <- normalizeHands bias lefts rights
         checkHands lefts rights
         pure [rights, lefts]
     tracks -> do
@@ -577,7 +574,7 @@ iramaBars = \case
     T.Wiled -> 4
     T.Rangkep -> 8
 
--- | Laku is how many notes per balungan.
+-- | Laku is how many notes per balungan note.
 -- A gatra with 4 notes thus has 4*laku notes.
 iramaLaku :: T.Irama -> Int
 iramaLaku = \case
@@ -884,34 +881,43 @@ inferOctave (prevOct, Just prevPc) (T.ParsedPitch relOct pc) =
 
     The result is always end biased: a beat is at the end of its span, so
     there's nothing at 0, and the last beat of the bar is at its end.  Bias
-    only affects which slots are on the beat.  For BiasEnd it's the last slot
-    of the beat, so each note is at the end of its slot.  For BiasStart it's
+    only affects which slots are on the beat.  'normalizeBarlines' makes every
+    bar 8 slots, so there are 2 slots per beat.  For BiasEnd the beat is the
+    last slot, so each note is at the end of its slot.  For BiasStart it's
     the first slot, so each note is a whole beat after the start of its slot,
-    and a final note on an off-beat goes past the end of the bar.
-
-    Like 'Derive.JScore.Format.formatTokens', bars with 8 or more slots have
-    2 slots per beat, otherwise every slot is a beat.
+    and the last slot of the block goes past the end of the bar.
 
     A note lasts until the next note or non-sustaining rest, or through the
-    final sustaining rests.  Otherwise, the final note has 0 duration.
+    final sustaining rests to the end of the block.  For BiasStart, the end
+    of the block is where the next bar's first slot would be.
+
+    The note on the last beat has 0 duration.  For BiasEnd that's the final
+    token.  For BiasStart it's either of the last beat's 2 slots, so the
+    final token, or the one before if the final token is a rest.
+
+    For gender barung, a note followed by the same pitch is damped halfway to
+    it.
 -}
 resolveDurations :: Eq pitch => T.Instrument -> Bias
     -> [T.Token pos (T.Note pitch dur) T.Rest]
     -> [(T.Time, T.Note pitch T.Time)]
-resolveDurations instrument bias =
-    mapMaybe setDuration . Lists.zipNexts . concat . snd
-        . List.mapAccumL resolveBar 0 . Lists.split isBarline
+resolveDurations instrument bias tokens =
+    mapMaybe setDuration $ Lists.zipNexts $ concat bars
     where
-    resolveBar start bar = (if null slots then start else start + 1, onsets)
+    ((_, blockEnd), bars) = List.mapAccumL resolveBar (0, 0) $
+        Lists.split isBarline tokens
+    resolveBar (start, end) bar
+        | null slots = ((start, end), [])
+        | otherwise = ((start + 1, start + 1 + endShift), onsets)
         where
         onsets = zipWith
             (\i slot -> (start + fromIntegral i * dur + shift, slot))
             [0 :: Int ..] slots
         slots = mapMaybe slotOf bar
         dur = T.Time (1 / fromIntegral (length slots))
-        shift = case bias of
-            BiasStart | length slots >= 8 -> 2 * dur
-            _ -> dur
+        (shift, endShift) = case bias of
+            BiasStart -> (2 * dur, 2 * dur)
+            BiasEnd -> (dur, 0)
     slotOf = \case
         T.TBarline {} -> Nothing
         T.TRest _ rest -> Just (Left rest)
@@ -922,39 +928,40 @@ resolveDurations instrument bias =
     setDuration ((start, Right note), nexts) =
         Just (start, note { T.noteDuration = end - start })
         where
-        end = case List.find (stops repeated) nexts of
+        end = case List.find stops nexts of
+            Just (t, Right next) | repeated next -> (start + t) / 2
             Just (t, _) -> t
-            -- No note stops, either the end of the block, or 0 dur.
-            -- But if BiasStart, and there is only one rest remaining,
-            -- that's the "hangover" that logically doesn't exist.
-            Nothing -> maybe start fst $ case nexts of
-                [(_, Left rest)] | rest.restSustain && bias == BiasStart ->
-                    Nothing
-                _ -> Lists.last nexts
-        repeated = instrument == T.GenderBarung
-            && Lists.head [T.notePitch n | (_, Right n) <- nexts]
-                == Just (T.notePitch note)
+            Nothing -> case nexts of
+                [] -> start
+                -- On the last beat.
+                [_] | bias == BiasStart -> start
+                _ -> blockEnd
+        repeated next = instrument == T.GenderBarung
+            && T.notePitch next == T.notePitch note
     -- True if this note stops the current one.
-    stops _ (_, Right _) = True
-    stops repeated (_, Left rest) = repeated || not rest.restSustain
+    stops (_, Right _) = True
+    stops (_, Left rest) = not rest.restSustain
 
 -- | Verify bar durations, infer rests if necessary.  After this, all bars
--- should be a power of 2.
+-- should have 8 notes.
 normalizeBarlines :: Bias -> [T.Token T.Pos (T.Note pitch T.HasSpace) T.Rest]
     -> CheckM [T.Token T.Pos (T.Note pitch ()) T.Rest]
 normalizeBarlines bias = mapBars $ \case
     [] -> pure []
-    bar@(t : _)
-        | powerOf2 (length bar) -> pure $ map strip bar
-        | powerOf2 (length inferred) -> pure $ map strip inferred
-        | otherwise -> do
+    bar@(t : _) -> case expand bar <|> expand inferred of
+        Just ts -> pure ts
+        Nothing -> do
             warn (T.tokenPos t) $
-                "bar not a power of 2: " <> showt (length bar)
+                "bar should have 4 or 8 slots: " <> showt (length bar)
                 <> ", with inferred rests: " <> showt (length inferred)
             pure $ map strip bar
-        where
-        inferred = inferRests bias bar
-        strip = T.mapNote (\n -> n { T.noteDuration = () })
+        where inferred = inferRests bias bar
+    where
+    expand ts = map strip <$> case length ts of
+        8 -> Just ts
+        4 -> Just $ addRests bias ts
+        _ -> Nothing
+    strip = T.mapNote (\n -> n { T.noteDuration = () })
 
 -- | Transform a bar of tokens as a group.  The T.Tokens given to the function
 -- will not contain T.TBarline.  I could put it in the type, but it seems too
@@ -970,9 +977,6 @@ mapBars f tokens = concat . add <$> mapM f (pre : map snd posts)
     isBarline (T.TBarline pos) = Just pos
     isBarline _ = Nothing
 
-powerOf2 :: Int -> Bool
-powerOf2 n = snd (properFraction (logBase 2 (fromIntegral n))) == 0
-
 -- | If there aren't enough notes in the bar, infer a rest for each odd
 -- group of notes separated by space, where the bar's edges count as space.
 -- The space is an off-beat rest, so it goes on the side of the group that
@@ -980,7 +984,8 @@ powerOf2 n = snd (properFraction (logBase 2 (fromIntegral n))) == 0
 -- @.6.56 1@ is @.6.56.1.@, and @ .21612.@ is @..21612.@.  This is the
 -- inverse of 'Derive.JScore.Format.formatTokens', which writes off-beat
 -- rests as spaces.
-inferRests :: Bias -> [T.Token T.Pos (T.Note pitch T.HasSpace) T.Rest]
+inferRests :: Bias
+    -> [T.Token T.Pos (T.Note pitch T.HasSpace) T.Rest]
     -> [T.Token T.Pos (T.Note pitch T.HasSpace) T.Rest]
 inferRests bias = concatMap infer . Lists.splitAfter hasSpace
     where
@@ -995,70 +1000,14 @@ inferRests bias = concatMap infer . Lists.splitAfter hasSpace
         T.TNote _ note -> T.noteDuration note == T.HasSpace
         T.TRest _ rest -> T.restSpace rest == T.HasSpace
 
--- | Make the left and right hands line up slot for slot.  Each hand
--- divides a bar evenly, so a hand may be written at a lower resolution, e.g.
--- @1235@ against @.5.3.2.1@.  This pads the sparser hand with sustaining
--- rests so both have the same number of slots per bar, which lets the format
--- output align and lets 'checkHands' compare simultaneous notes.  Padding
--- goes after each note for BiasStart, and before it for BiasEnd, so notes
--- stay on their beats.
---
--- Bars are split on barlines and paired with zipPadded, and an unpaired bar
--- is a warning.
-normalizeHands :: Bias
-    -> [T.Token T.Pos note T.Rest] -> [T.Token T.Pos note T.Rest]
-    -> CheckM ([T.Token T.Pos note T.Rest], [T.Token T.Pos note T.Rest])
-normalizeHands bias lefts rights =
-    fmap (bimap joinBars joinBars . unzip) $ mapM normalize $
-    Lists.zipPadded (splitBars lefts) (splitBars rights)
-    where
-    normalize = \case
-        Lists.First (pos, lefts) -> do
-            warn pos "left hand with no right hand"
-            pure ((pos, lefts), (pos, []))
-        Lists.Second (pos, rights) -> do
-            warn pos "right hand with no left hand"
-            pure ((pos, []), (pos, rights))
-        Lists.Both (pos0, lefts) (pos1, rights) ->
-            case (log2 (length lefts), log2 (length rights)) of
-                (Nothing, _) -> do
-                    warn pos0 "not power of 2"
-                    pure ((pos0, lefts), (pos1, rights))
-                (_, Nothing) -> do
-                    warn pos1 "not power of 2"
-                    pure ((pos0, lefts), (pos1, rights))
-                (Just d1, Just d2)
-                    | delta >= 0 ->
-                        pure ((pos0, lefts), (pos1, expand pos1 delta rights))
-                    | otherwise ->
-                        pure ((pos0, expand pos0 delta lefts), (pos1, rights))
-                    where delta = d1 - d2
-    expand pos delta = case bias of
-        BiasEnd -> concatMap (\n -> rests ++ [n])
-        BiasStart -> concatMap (: rests)
-        where
-        -- A 2^delta ratio needs 2^delta - 1 rests per note.
-        rests = replicate (2 ^ abs delta - 1) (rest pos)
-    rest pos = T.TRest pos (T.Rest True T.NoSpace)
-
-log2 :: Int -> Maybe Int
-log2 n
-    | frac == 0 = Just i
-    | otherwise = Nothing
-    where (i, frac) = properFraction $ logBase 2 (fromIntegral n)
-
-splitBars :: [T.Token pos note rest] -> [(pos, [T.Token pos note rest])]
-splitBars [] = []
-splitBars tokens@(t0 : _) = (T.tokenPos t0, group0) : groups
-    where
-    (group0, groups) = Lists.splitWith isBarline tokens
-    isBarline (T.TBarline pos) = Just pos
-    isBarline _ = Nothing
-
-joinBars :: [(pos, [T.Token pos note rest])] -> [T.Token pos note rest]
-joinBars [] = []
-joinBars ((_, g0) : gs) = concat $ g0 : map join gs
-    where join (pos, tokens) = T.TBarline pos : tokens
+-- | Double the slots in a bar by adding a sustaining rest to each one.  It
+-- goes after for BiasStart, and before for BiasEnd, so notes stay on their
+-- beats.
+addRests :: Bias -> [T.Token T.Pos note T.Rest] -> [T.Token T.Pos note T.Rest]
+addRests bias = concatMap $ \t -> case bias of
+    BiasStart -> [t, extraRest]
+    BiasEnd -> [extraRest, t]
+    where extraRest = T.TRest T.fakePos $ T.Rest True T.NoSpace
 
 -- * check pitches
 

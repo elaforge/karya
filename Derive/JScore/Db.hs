@@ -218,10 +218,12 @@ vt100Normal = "\ESC[m\ESC[m"
 diffTracks :: [[Token ()]] -> [[Token ()]]
     -> Maybe ([[Token Bool]], [[Token Bool]])
 diffTracks tracks1 tracks2
+    -- Must have same number of hands!
     | length tracks1 /= length tracks2 = Nothing
     | otherwise = unzip <$> mapM track (zip tracks1 tracks2)
     where
     track (track1, track2)
+        -- Check.normalizeBarlines should have made them all 8.
         | length track1 /= length track2 = Nothing
         | otherwise = Just $ unzip $ zipWith diffTokens track1 track2
 
