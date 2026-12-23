@@ -18,13 +18,10 @@ module Derive.JScore.Check (
     , forIntegrate
     , resolveTokens
     -- * misc
-    , scoreBalungan
-    , convertBalungan
     , firstLaras
     , standardNames
     , specialNames
     , bukoName
-    , playOrder
     -- * Meta
     , Meta(..)
     , collectMetas
@@ -98,25 +95,21 @@ forDb score = do
 -- The 'T.ToplevelMeta's are kept, since 'Derive.JScore.Format' and
 -- 'Derive.JScore.Db' use them.  If converted to a laras, only the first laras
 -- meta is kept, since they are all the same.
-forFormat :: Maybe T.Laras -> T.ParsedScore -> CheckM (T.Score Block)
+forFormat :: Maybe T.Laras -> T.ParsedScore
+    -> CheckM (Maybe (T.Balungan T.Pitch), T.Score Block)
 forFormat toLaras score = do
     checkConversions toLaras score
-    checkBalungan score
     metaBlocks <- mapMaybeM toplevel (collectMetas score)
     -- The balungan is formatted separately, see 'scoreBalungan', so this is
     -- just for the checks.
-    _ <- extractBalunganM (convertBalungan toLaras (scoreBalungan score))
-        [ (meta, block)
-        | (Just meta, (_, T.BlockDefinition block)) <- metaBlocks
-        ]
-    -- Put back the balungan, which collectMetas omits, in its place.
-    let T.Score tops = score
-    pure $ T.Score $ maybe id replaceLaras toLaras $
-        Lists.sortOn (\(T.Pos p, _) -> p) $ map snd metaBlocks
-            ++ take 1
-                [ (pos, T.ToplevelBalungan b)
-                | (pos, T.ToplevelBalungan b) <- tops
-                ]
+    mbBalungan  <- getBalunganM toLaras
+        [(meta, b) | (Just meta, (_, T.BlockDefinition b)) <- metaBlocks]
+        score
+    pure
+        ( mbBalungan
+        , T.Score $ maybe id replaceLaras toLaras $
+            Lists.sortOn (\(T.Pos p, _) -> p) $ map snd metaBlocks
+        )
     where
     -- Similar to forIntegrate, except retain ToplevelMeta.
     toplevel (pos, Left meta) =
@@ -149,14 +142,12 @@ type Event = (T.Time, T.Note T.Pitch T.Time)
 forIntegrate :: Maybe T.Laras -> T.ParsedScore
     -> CheckM
         ( [(Meta, T.Block T.Pitch [[Event]])]
-        , Maybe [(Maybe T.Section, [T.Gatra T.Pitch])]
+        , Maybe (T.Balungan T.Pitch)
         )
 forIntegrate toLaras score = do
     checkConversions toLaras score
-    checkBalungan score
     metaBlocks <- mapMaybeM toplevel (collectMetas score)
-    mbBalungan <- extractBalunganM
-        (convertBalungan toLaras (scoreBalungan score)) metaBlocks
+    mbBalungan <- getBalunganM toLaras metaBlocks score
     pure (metaBlocks, mbBalungan)
     where
     toplevel (_, Left _) = pure Nothing
@@ -168,6 +159,27 @@ forIntegrate toLaras score = do
         block <- checkBlock pos meta block
         let blockTracks = resolveTokens meta block.blockTracks
         pure $ Just (meta, block { T.blockTracks })
+
+getBalunganM :: Maybe T.Laras -> [(Meta, T.Block T.Pitch tracks)]
+    -> T.Score a -> CheckM (Maybe (T.Balungan T.Pitch))
+getBalunganM toLaras metaBlocks score = do
+    (mbBalungan, mbBalunganLaras) <- getBalungan score
+    mbBalungan <- pure $ resolveBalungan <$> mbBalungan
+    mbBalungan <- pure $ case (mbBalunganLaras, toLaras) of
+        (Just fromLaras, Just toLaras) ->
+            convert fromLaras toLaras <$> mbBalungan
+        _ -> mbBalungan
+    whenJust mbBalungan $ \balungan ->
+        mapM_ convertErrs $ checkBalungans balungan metaBlocks
+    pure mbBalungan
+    where
+    convert fromLaras toLaras =
+        maybe id fmap (Transform.convertLaras fromLaras toLaras)
+    -- TODO mismatch between error types, T.Error could take multiple pos
+    convertErrs (msg, pos : poss) = do
+        warn pos msg
+        mapM_ (\p -> warn p "") poss
+    convertErrs (msg, []) = Logger.log $ T.Error Nothing msg
 
 -- | The laras to convert a score to by default.
 firstLaras :: T.Score a -> Maybe T.Laras
@@ -345,220 +357,76 @@ type Error = Text
 
 -- | An error with the positions involved.
 type ErrorPos = (Error, [T.Pos])
+type Gatra = T.Gatra T.Pitch
 
-type Sections = [(Maybe T.Section, [T.Gatra T.Pitch])]
-
--- | 'extractBalungan' in CheckM.
-extractBalunganM :: Sections -> [(Meta, T.Block T.Pitch tracks)]
-    -> CheckM (Maybe Sections)
-extractBalunganM balungan metaBlocks =
-    case extractBalungan balungan metaBlocks of
-        -- TODO mismatch between error types, T.Error could take multiple pos
-        Left (msg, pos : poss) -> do
-            warn pos msg
-            mapM_ (\p -> warn p "") poss
-            pure Nothing
-        Left (msg, []) -> do
-            Logger.log $ T.Error Nothing msg
-            pure Nothing
-        Right balungan -> pure $ Just balungan
-
-{- | Check that the balungan agrees between each instrument, and the
-    balungan, if there is one.  Return the balungan as written in the parts,
-    which may play a section more than once, so it lines up with them.
-
-    Use the explicit balungan if there is one, otherwise extract it from the
-    longest instrumental part.
-
-    Each instrument must have the same sections in the same order, with the
-    same gatras, though it may stop early.  A section can be played in
-    several irama, see 'sectionPasses', and each irama is written from the
-    beginning of the section.  Since the parts play together, they must all go
-    through the sections the same way as the longest one.  Bukos are skipped,
-    since not every instrument has one.
--}
-extractBalungan :: Sections -> [(Meta, T.Block T.Pitch tracks)]
-    -> Either ErrorPos Sections
-extractBalungan balungan metaBlocks = do
-    (buko, balungan) <- pure $ span ((== Just bukoName) . fst) balungan
-    let parts = filter (not . null) (map partSections byInst)
-    balungan <- pure $ if
-        | not (null balungan) -> balungan
-        -- If it wasn't given, infer it from the most complete instrument.
-        | otherwise -> fromMaybe [] $
-            Lists.maximumOn (length . concatMap snd)
-                (map (map (second longestGroup)) parts)
-    mapM_ (compareSections balungan) parts
-    parts <- pure $ map (map (\(section, groups) ->
-            (section, sectionPasses (sectionLength balungan section) groups)))
-        parts
-    let longest = fromMaybe [] $
-            Lists.maximumOn (length . concatMap (concat . snd)) parts
-    mapM_ (compareParts longest) parts
-    Right $ buko ++ expandedBalungan balungan longest
+-- | Check all parts against balungan.
+checkBalungans :: T.Balungan T.Pitch -> [(Meta, T.Block T.Pitch tracks)]
+    -> [ErrorPos]
+checkBalungans (T.Balungan balungan) metaBlocks =
+    -- Buko is allowed to differ, parts shouldn't have buko balungan anyway.
+    checkBalunganSections $ filter ((/= bukoName) . fst) $
+        balungan ++ concatMap snd extracted
     where
-    byInst = map snd $ Lists.keyedGroupStable (mInstrument . fst) metaBlocks
-    -- Each section, with a group of gatras for each irama.
-    partSections = map (second (map snd . Lists.groupAdjacentFst))
-        . Lists.groupAdjacentFst . map extract
-        . dropWhile ((bukoName `elem`) . (.blockNames) . snd)
-    extract (meta, block) = (meta.mSection, (meta.mIrama, block.blockGatra))
-    longestGroup = fromMaybe [] . Lists.maximumOn length
-    -- Each pass through a section, and padded out if the instrument ends
-    -- early.
-    expandedBalungan balungan part = case Lists.unsnoc (sectionGroups part) of
-        Nothing -> balungan
-        Just (groups, (section, gatras)) -> concat
-            [ groups
-            , [(section, gatras ++ drop (length gatras) rest)]
-            , drop (length part) balungan
-            ]
-            where rest = maybe [] (snd . fst) $ Lists.last (zip balungan part)
+    extracted = extractBalungan $
+        filter (Maybe.isNothing . (.blockTransition) . snd) metaBlocks
+        -- Transition replace part of the balungan, so skip them.
 
-{- | Each pass through a section of the given length, given the groups of a
-    section for each irama, each written from the beginning of the section.
-
-    When the irama changes, the section continues where it was in the new
-    irama.  That skips the beginning of the new irama, so once the section is
-    done, it's played again from the beginning.  If the previous irama
-    already covered the whole of the new one, there's nothing to continue, so
-    the new one starts from the beginning.
--}
-sectionPasses :: Int -> [[a]] -> [[a]]
-sectionPasses len = go []
+checkBalunganSections :: [(T.Section, [Gatra])] -> [ErrorPos]
+checkBalunganSections = concatMap checkSection . Lists.groupFst
     where
-    go pass = \case
-        [] -> [pass | not (null pass)]
-        group : rest
-            | null pass -> go group rest
-            | length pass >= length group -> pass : go group rest
-            | length continued == len -> continued : go group rest
-            | otherwise -> go continued rest
-            where continued = pass ++ drop (length pass) group
-
-sectionLength :: Sections -> Maybe T.Section -> Int
-sectionLength balungan section =
-    maximum $ 0 : [length gatras | (s, gatras) <- balungan, s == section]
-
--- | Put an instrument's blocks in the order they're played, see
--- 'sectionPasses'.
-playOrder :: Sections -> [(Meta, T.Block pitch tracks)]
-    -> [(Meta, T.Block pitch tracks)]
-playOrder balungan blocks =
-    bukos ++ concatMap play (Lists.keyedGroupAdjacent (mSection . fst) rest)
-    where
-    (bukos, rest) = span ((bukoName `elem`) . (.blockNames) . snd) blocks
-    play (section, blocks) = concat $
-        sectionPasses (sectionLength balungan section)
-            (Lists.groupAdjacent (mIrama . fst) blocks)
-
--- | Flatten a part's sections, each with its groups or passes.
-sectionGroups :: [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Sections
-sectionGroups part =
-    [(section, group) | (section, groups) <- part, group <- groups]
-
--- | There should be only one balungan.  'scoreBalungan' ignores the rest.
-checkBalungan :: T.Score a -> CheckM ()
-checkBalungan (T.Score tops) = sequence_
-    [ warn pos "only one balungan allowed, this one is ignored"
-    | (pos, T.ToplevelBalungan {}) <- drop 1 (filter (isBalungan . snd) tops)
-    ]
-    where
-    isBalungan (T.ToplevelBalungan {}) = True
-    isBalungan _ = False
-
-scoreBalungan :: T.Score block -> (Maybe T.Laras, Sections)
-scoreBalungan (T.Score toplevels) = go Nothing toplevels
-    where
-    go laras = \case
-        [] -> (laras, [])
-        (_, T.ToplevelMeta (T.Laras laras)) : tops -> go (Just laras) tops
-        (_, T.ToplevelBalungan (T.Balungan sections)) : _ ->
-            (laras, map resolveSection sections)
-            where
-            -- Octaves carry across gatras, as in a track, but each section
-            -- starts fresh.
-            resolveSection (section, gatras) =
-                ( Just section
-                , snd $ List.mapAccumL resolveGatraPitch noPrevPitch gatras
-                )
-        _ : tops -> go laras tops
-
--- | Convert 'scoreBalungan', like 'convertBlock'.
-convertBalungan :: Maybe T.Laras -> (Maybe T.Laras, Sections) -> Sections
-convertBalungan toLaras (laras, sections) =
-    map (second (map (fmap transform))) sections
-    where transform = maybe id (snd . convertFrom toLaras) laras
-
--- | Sections and gatras must be the same as the balungan, but it may stop
--- early.  Each group in a section is in a different irama, and starts the
--- section over.  All but the last group may also stop early.
-compareSections :: Sections -> [(Maybe T.Section, [[T.Gatra T.Pitch]])]
-    -> Either ErrorPos ()
-compareSections balungan part =
-    mapM_ check $ zip (Lists.zipPadded balungan part) [1 :: Int ..]
-    where
-    lastSection = length part -- final section can be incomplete
-    check = \case
-        (Lists.Both (s1, gs1) (s2, groups), n)
-            | s1 /= s2 -> Left
-                ( showSection s2 <> " should be " <> showSection s1
-                , firstPos (concat groups) ++ firstPos gs1
-                )
-            | otherwise -> sequence_
-                [ mapM_ (checkGatra canStop s1) (Lists.zipPadded gs1 gs2)
-                | (gs2, isLast) <- zip groups (map (== length groups) [1..])
-                , let canStop = n == lastSection || not isLast
-                ]
-        -- The part stopped early.
-        (Lists.First _, _) -> Right ()
-        (Lists.Second (s, groups), _) ->
-            Left ("extra section " <> showSection s, firstPos (concat groups))
-    checkGatra canStop section = \case
-        Lists.Both g1 g2
-            | T.gatraNotes g1 /= T.gatraNotes g2 -> Left
-                ( "inconsistent gatra in " <> showSection section
-                    <> ": " <> pretty g1 <> " vs " <> pretty g2
-                , [posOf g1, posOf g2]
-                )
-            | otherwise -> Right ()
-        Lists.First g
-            | canStop -> Right ()
-            | otherwise -> Left
-                ( showSection section <> " is missing gatra " <> pretty g
-                , [posOf g]
-                )
-        Lists.Second g -> Left
-            ( showSection section <> " has extra gatra " <> pretty g
-            , [posOf g]
+    checkSection (section, gatras) =
+        concatMap (check (section <> ": ")) $ Lists.rotate2 gatras
+    check section (Nothing : gs) =
+        [(section <> "extra gatras", map posOf (Maybe.catMaybes gs))]
+    check section (Just g0 : gs) = map mkError unequal
+        where
+        unequal = filter ((/= T.gatraNotes g0) . T.gatraNotes) $
+            Maybe.catMaybes gs
+        mkError g1 =
+            ( section <> pretty g0 <> " /= " <> pretty g1
+            , [posOf g0, posOf g1]
             )
+    check _ [] = []
 
--- | Parts play together, so they have to go through the sections the same
--- way, though they may stop early.
-compareParts :: [(Maybe T.Section, [[T.Gatra T.Pitch]])]
-    -> [(Maybe T.Section, [[T.Gatra T.Pitch]])] -> Either ErrorPos ()
-compareParts longest part =
-    case filter differs (zip3 isLast passes (sectionGroups longest)) of
-        (_, (s1, gs1), (s2, gs2)) : _ -> Left
-            ( "doesn't line up with other parts: " <> describe s1 gs1
-                <> " vs " <> describe s2 gs2
-            , firstPos gs1 ++ firstPos gs2
-            )
-        [] -> Right ()
+-- | Get the balungan parts implied by written blocks.
+extractBalungan :: [(Meta, T.Block T.Pitch tracks)]
+    -> [((T.Instrument, T.Irama), [(T.Section, [Gatra])])]
+extractBalungan = map (fmap Lists.groupFst) . Lists.groupFst . map extract
     where
-    passes = sectionGroups part
-    isLast = map (== length passes) [1..]
-    differs (lastPass, (s1, gs1), (s2, gs2))
-        | lastPass = s1 /= s2 || length gs1 > length gs2
-        | otherwise = s1 /= s2 || length gs1 /= length gs2
-    describe section gatras =
-        showSection section <> " with " <> showt (length gatras) <> " gatras"
+    extract (meta, block) =
+        ( (meta.mInstrument, meta.mIrama)
+        , (section, block.blockGatra)
+        )
+        where
+        section
+            | block.blockNames == [bukoName] = bukoName
+            | otherwise = meta.mSection
 
-firstPos :: [T.Gatra pitch] -> [T.Pos]
-firstPos = take 1 . map posOf
+getBalungan :: T.Score a
+    -> CheckM (Maybe (T.Balungan T.ParsedPitch), Maybe T.Laras)
+getBalungan (T.Score tops) = do
+    mapM_ extra (drop 1 balungans)
+    pure $ case Lists.head balungans of
+        Nothing -> (Nothing, Nothing)
+        Just (_, (b, mbLaras)) -> (Just b, mbLaras)
+    where
+    extra (pos, _) = warn pos "only one balungan allowed, this one is ignored"
+    balungans = Maybe.catMaybes $ snd $ List.mapAccumL collect Nothing tops
+    collect mbLaras = \case
+        (_, T.ToplevelMeta (T.Laras laras)) -> (Just laras, Nothing)
+        (pos, T.ToplevelBalungan a) -> (mbLaras, Just (pos, (a, mbLaras)))
+        _ -> (mbLaras, Nothing)
 
-showSection :: Maybe T.Section -> Text
-showSection = fromMaybe "(no section)"
+resolveBalungan :: T.Balungan T.ParsedPitch -> T.Balungan T.Pitch
+resolveBalungan (T.Balungan sections) =
+    T.Balungan $ map resolveSection sections
+    where
+    -- Octaves carry across gatras, as in a track, but each section
+    -- starts fresh.
+    resolveSection (section, gatras) =
+        ( section
+        , snd $ List.mapAccumL resolveGatraPitch noPrevPitch gatras
+        )
 
 posOf :: T.Gatra pitch -> T.Pos
 posOf (T.Gatra p _ _ _ _) = p
@@ -606,13 +474,13 @@ data Meta = Meta
     { mLaras :: T.Laras
     , mIrama :: T.Irama
     , mInstrument :: T.Instrument
-    , mSection :: Maybe T.Section
+    , mSection :: T.Section
     } deriving (Show, Eq)
 
 instance Pretty Meta where
     pretty (Meta laras irama instrument section) =
         "Meta:" <> Text.intercalate ","
-            [showt laras, showt irama, showt instrument, fromMaybe "" section]
+            [showt laras, showt irama, showt instrument, section]
 
 collectMetas :: T.Score a -> [(T.Pos, Either T.Meta (Either Text Meta, a))]
 collectMetas (T.Score tops) = go [] tops
@@ -631,7 +499,8 @@ makeMeta metas = do
     mIrama <- justErr "no irama" $ Lists.head [a | T.Irama a <- metas]
     mInstrument <- justErr "no instrument" $
         Lists.head [a | T.Instrument a <- metas]
-    let mSection = Lists.head [a | T.Section a <- metas]
+    -- Implicitly start in the buko pseudo-section.
+    let mSection = fromMaybe bukoName $ Lists.head [a | T.Section a <- metas]
     pure $ Meta { mLaras, mIrama, mInstrument, mSection }
 
 -- *
@@ -846,7 +715,7 @@ noPrevPitch = (0, Nothing)
 -- | Infer octaves starting from the previous pitch, and return the last one,
 -- so a following gatra can continue from it.
 resolveGatraPitch :: PrevPitch -> T.Gatra T.ParsedPitch
-    -> (PrevPitch, T.Gatra T.Pitch)
+    -> (PrevPitch, Gatra)
 resolveGatraPitch = List.mapAccumL resolve
     where
     resolve prev p = ((oct, Just pc), pitch)
@@ -1053,7 +922,7 @@ checkPitch inst laras = mapM_ (mapM_ check)
             where pc = T.pitchPc $ T.notePitch note
         _ -> pure ()
 
-checkGatraPitch :: T.Laras -> T.Gatra T.Pitch -> CheckM ()
+checkGatraPitch :: T.Laras -> Gatra -> CheckM ()
 checkGatraPitch laras gatra@(T.Gatra pos _ _ _ _) =
     mapM_ (warn pos) $ Lists.unique $ mapMaybe (larasError laras)
         [pc | T.BNote (Just (T.Pitch _ pc)) _ <- T.gatraNotes gatra]

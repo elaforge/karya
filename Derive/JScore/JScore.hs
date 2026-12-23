@@ -293,14 +293,18 @@ type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 convertScore :: Maybe T.Laras -> [Toplevel.Instrument] -> FilePath -> Text
     -> T.ParsedScore -> Either [Error] (ConvertedBlock, [ConvertedBlock])
 convertScore toLaras insts fname code score = do
-    let ((metaBlocks, balungan), errors) = Logger.runId $
+    let ((metaBlocks, mbBalungan), errors) = Logger.runId $
             Check.forIntegrate (toLaras <|> Check.firstLaras score) score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     let keys = blockKeys (map fst metaBlocks)
         explicit = map (not . null . T.blockTracks . snd) metaBlocks
     metaBlocks <- first (map mkError) $ resolveBlocks metaBlocks
+    -- If no balungan or score, I could just emit cengkok blocks.
+    balungan <- case mbBalungan of
+        Nothing -> Left ["score has no explicit balungan"]
+        Just balungan -> pure balungan
     let (blockTracks, blockDuration) =
-            Toplevel.generate insts (fromMaybe [] balungan) metaBlocks
+            Toplevel.generate insts balungan metaBlocks
     pure
         ( ConvertedBlock
             { blockName = toplevelName
@@ -334,7 +338,7 @@ blockKeys = snd . List.mapAccumL next Map.empty . map position
         , T.instrumentEnum meta.mInstrument
         , T.larasEnum meta.mLaras
         , T.iramaEnum meta.mIrama
-        , fromMaybe "-" meta.mSection
+        , meta.mSection
         ]
 
 -- | Blocks to integrate.  'disambiguateNames' gives blocks with the same name
@@ -369,7 +373,7 @@ checkDuplicates blocks =
     byName = Lists.uniqueOn T.blockTracks <$>
         Maps.multimap (Lists.keyOn T.blockNames blocks)
     make (name, blocks) =
-        ( "multiple differing blocks with name " <> toName name
+        ( "multiple differing blocks with name " <> Toplevel.toName name
             <> ":\n" <> Text.unlines (map (pretty . T.blockTracks) blocks)
         , map T.blockPos blocks
         )
@@ -407,14 +411,14 @@ resolveEmptyBlocks metaBlocks = mapM resolve metaBlocks
                 , block.blockPos : map (.blockPos) others
                 )
             where
-            matches = commas $ Lists.unique $ map blockCompleteName others
+            matches = commas $ Lists.unique $ map Toplevel.blockName others
         where
         candidates = filter (not . null . (.blockTracks)) $
             map snd (filter ((sameMeta meta) . fst) metaBlocks)
-        close = Lists.unique $ map (blockCompleteName . snd) $
+        close = Lists.unique $ map (Toplevel.blockName . snd) $
             samePrefix block.blockNames $ Lists.keyOn (.blockNames) candidates
         prefix = if null block.blockNames then ""
-            else toName block.blockNames <> ": "
+            else Toplevel.toName block.blockNames <> ": "
     commas = Text.intercalate ", "
     sameMeta m1 m2 = key m1 == key m2
         where key m = (m.mIrama, m.mInstrument)
@@ -541,7 +545,7 @@ simpleGatra = mconcatMap fmt . T.gatraNotes
 
 convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
 convertBlock key (meta, block) = ConvertedBlock
-    { blockName = toName (T.blockNames block)
+    { blockName = Toplevel.toName (T.blockNames block)
     , blockKey = key
     , blockTracks = map (Toplevel.instrumentTrack meta) $
         zip hands (reverse (T.blockTracks block))
@@ -554,16 +558,6 @@ convertBlock key (meta, block) = ConvertedBlock
     hands
         | length (T.blockTracks block) == 2 = [Just "l", Just "r"]
         | otherwise = repeat Nothing
-
-blockCompleteName :: T.Block pitch tracks -> Text
-blockCompleteName block = Text.unwords $ filter (/="") $
-    toName block.blockNames :
-        [ maybe "" pretty block.blockChord
-        , maybe "" (pretty . T.pitchPc) block.blockFinal
-        ]
-
-toName :: [T.Name] -> Text
-toName = Text.intercalate "-"
 
 iramaPrefix :: T.Irama -> Text
 iramaPrefix = \case

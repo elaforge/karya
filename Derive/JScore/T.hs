@@ -245,7 +245,7 @@ formEnum :: Form -> Text
 formEnum = Text.toLower . showt
 
 newtype Balungan pitch = Balungan [(Section, [Gatra pitch])]
-    deriving (Eq, Show)
+    deriving (Eq, Show, Functor)
 
 type ParsedBlock = Block ParsedPitch (Maybe Tracks)
 

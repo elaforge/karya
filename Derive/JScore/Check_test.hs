@@ -92,159 +92,53 @@ test_checkPitch = do
 
 test_balungan :: Test
 test_balungan = do
-    let header = "%laras = slendro-manyura\n%irama = tanggung\n"
-    let f = integrateBalungan . (header <>) . Text.unlines
+    let f = checkBalungan . ("%irama = tanggung" :)
         make = (<> " [ > 5555 | 5555 > 1111 | 1111 ]")
         barung = "%instrument = gender-barung"
-        panerus = "%instrument = gender-panerus"
         ompak = "%section = ompak"
         ngelik = "%section = ngelik"
-    rightEqual (f [barung, make "1235", make "5321"])
-        [(Nothing, "12355321")]
-    -- The longest part is the reference, others may stop early.
-    rightEqual (f [barung, make "1235", make "5321", panerus, make "1235"])
-        [(Nothing, "12355321")]
-    rightEqual (f [barung, make "1235", panerus, make "1235", make "5321"])
-        [(Nothing, "12355321")]
-    leftLike (f [barung, make "1235", make "5321", panerus, make "5321"])
-        "inconsistent gatra"
-    leftLike (f [barung, make "3231", panerus, make "5231"])
-        "inconsistent gatra in (no section): 3231 vs 5231"
-    -- Buko need not match.
-    rightEqual
-        (f [barung, make "1235 buko", make "5321", panerus, make "5321"])
-        [(Nothing, "5321")]
-    -- The explicit balungan is the reference.
-    let balungan = "balungan [ >buko ...1 >ompak 1235 >ngelik 5321 ]"
-    let bukoOmpakNgelik =
-            [ (Just "buko", "...1")
-            , (Just "ompak", "1235")
-            , (Just "ngelik", "5321")
-            ]
-    rightEqual (f [balungan]) bukoOmpakNgelik
-    rightEqual (f [balungan, barung, ompak, make "1235"]) bukoOmpakNgelik
-    -- Only the first one counts, see 'Check.checkBalungan'.
-    rightEqual (f [balungan, "balungan [ >ompak 5555 ]"]) bukoOmpakNgelik
+        balungan = "balungan [ >buko ...1 >ompak 1235 2356 >ngelik 5321 ]"
+    rightEqual (f [balungan, barung, ompak, make "1235", make "2356"]) ()
+    leftLike (f [balungan, barung, ngelik, make "5323"])
+        "ngelik: 5321 /= 5323"
     leftLike
-        (f [balungan, barung, ompak, make "1235", ngelik, make "5323"])
-        "inconsistent gatra in ngelik"
-    leftLike (f [balungan, barung, ngelik, make "1235"])
-        "ngelik should be ompak"
-    leftLike (f [balungan, barung, ompak, make "1235", make "5321"])
-        "ompak has extra gatra"
-    -- A part that goes on to the next section can't skip gatras.
-    leftLike
-        (f [ "balungan [ >ompak 1235 2356 >ngelik 5321 ]"
-           , barung, ompak, make "1235", ngelik, make "5321"
-           ])
-        "ompak is missing gatra"
+        (f [balungan, barung, ompak, make "1235", make "2356", make "5321"])
+        "ompak: extra gatras"
 
 test_balunganIrama :: Test
 test_balunganIrama = do
-    let f = integrateBalungan . ("%laras = slendro-manyura\n" <>) . Text.unlines
-        make = (<> " [ > 5555 | 5555 > 1111 | 1111 ]")
+    let f = checkBalungan
         barung = "%instrument = gender-barung"
-        panerus = "%instrument = gender-panerus"
         ompak = "%section = ompak"
         ngelik = "%section = ngelik"
-        tanggung = "%irama = tanggung"
-        dadi = "%irama = dadi"
+        lancar block = ["%irama = lancar", block <> " [ > 5555 > 1111 ]"]
+        tanggung block =
+            ["%irama = tanggung", block <> " [ > 5555 | 5555 > 1111 | 1111 ]"]
         balungan = "balungan [ >ompak 1235 2356 >ngelik 5321 ]"
-    -- A change of irama continues the section in the new irama, and then
-    -- plays it again since its beginning was skipped.
+    -- Each irama is written from the beginning of the section.
     rightEqual
-        (f [ balungan, barung, tanggung, ompak, make "1235"
-           , dadi, make "1235", make "2356", ngelik, make "5321"
-           ])
-        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
-        , (Just "ngelik", "5321")
-        ]
-    -- The whole section in both irama.
-    rightEqual
-        (f [ balungan, barung, tanggung, ompak, make "1235", make "2356"
-           , dadi, make "1235", make "2356"
-           ])
-        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
-        , (Just "ngelik", "5321")
-        ]
-    -- Each irama is written from the beginning.
-    leftLike
-        (f [balungan, barung, tanggung, ompak, make "1235", dadi, make "2356"])
-        "inconsistent gatra in ompak: 1235 vs 2356"
-    -- Without a balungan, the one extracted from the part has the whole
-    -- section.
-    rightEqual
-        (f [ barung, tanggung, ompak, make "1235"
-           , dadi, make "1235", make "2356"
-           ])
-        [(Just "ompak", "12352356"), (Just "ompak", "12352356")]
-    -- Parts can change irama in different places.
-    rightEqual
-        (f [ balungan, barung, tanggung, ompak, make "1235"
-           , dadi, make "1235", make "2356"
-           , panerus, tanggung, make "1235", make "2356"
-           ])
-        [ (Just "ompak", "12352356"), (Just "ompak", "12352356")
-        , (Just "ngelik", "5321")
-        ]
-    -- But they have to go through the sections the same way.
-    leftLike
-        (f [ balungan, barung, tanggung, ompak, make "1235"
-           , dadi, make "1235", make "2356", ngelik, make "5321"
-           , panerus, tanggung, ompak, make "1235", make "2356"
-           , ngelik, make "5321"
-           ])
-        "doesn't line up with other parts: ngelik with 1 gatras vs ompak\
-        \ with 2 gatras"
-
-test_sectionPasses :: Test
-test_sectionPasses = do
-    let f = Check.sectionPasses 8 -- a section of 8 gatras
-        group irama = map ((irama <>) . showt) :: [Int] -> [Text]
-    equal (f [group "t" [1..8]]) [group "t" [1..8]]
-    -- The irama changes after 3, so it continues at 4, and plays the new
-    -- irama again from the beginning.
-    equal (f [group "t" [1..3], group "d" [1..8]])
-        [group "t" [1..3] ++ group "d" [4..8], group "d" [1..8]]
-    -- The whole section in each irama.
-    equal (f [group "t" [1..8], group "d" [1..8]])
-        [group "t" [1..8], group "d" [1..8]]
-    -- Several changes in one pass.
-    equal (f [group "t" [1..3], group "d" [1..5], group "w" [1..8]])
-        [ group "t" [1..3] ++ group "d" [4..5] ++ group "w" [6..8]
-        , group "w" [1..8]
-        ]
-    -- The part stops early.
-    equal (f [group "t" [1..3], group "d" [1..5]])
-        [group "t" [1..3] ++ group "d" [4..5]]
+        (f $ [balungan, barung, ompak] ++ lancar "1235" ++ tanggung "1235"
+            ++ tanggung "2356" ++ [ngelik] ++ tanggung "5321")
+        ()
+    leftLike (f $ [balungan, barung, ompak] ++ lancar "1235" ++ tanggung "2356")
+        "ompak: 1235 /= 2356"
 
 test_checkBalungan :: Test
 test_checkBalungan = do
-    let f = runCheck . Check.checkBalungan . Testing.expectRight
-            . Parse.parseScore . Text.unlines
+    let f = fmap (const ()) . runCheck . Check.getBalungan
+            . Testing.expectRight . Parse.parseScore . Text.unlines
     rightEqual (f ["balungan [ >ompak 1235 ]"]) ()
     leftLike (f ["balungan [ >ompak 1235 ]", "balungan [ >ngelik 5321 ]"])
         "only one balungan allowed"
 
--- | Run 'Check.extractBalungan' and return the balungan, with each gatra's
--- pitch classes.  This only resolves the gatras, so the tracks needn't pass
--- the other checks.
-integrateBalungan :: Text -> Either Text [(Maybe T.Section, Text)]
-integrateBalungan source = do
-    score <- Parse.parseScore source
-    let (mbBalungan, errs) = Logger.runId $ Check.extractBalunganM
-            (Check.convertBalungan Nothing (Check.scoreBalungan score))
-            [ (meta, block { T.blockGatra = gatra })
-            | (_, Right (Right meta, block)) <- Check.collectMetas score
-            , let gatra = snd $
-                    Check.resolveGatraPitch (0, Nothing) (T.blockGatra block)
-            ]
-    unless (null errs) $
-        Left $ Text.unwords $ map (T.showError "fn" source) errs
-    pure $ maybe [] (map (second (mconcatMap gatra))) mbBalungan
+-- | Run 'Check.forIntegrate' and return any errors.
+checkBalungan :: [Text] -> Either Text ()
+checkBalungan lines
+    | null errs = Right ()
+    | otherwise = Left $ Text.unlines errs
     where
-    gatra = mconcatMap note . T.gatraNotes
-    note (T.BNote p _) = maybe "." (Text.singleton . T.pcChar . T.pitchPc) p
+    (_, errs) = forIntegrate $
+        Text.unlines ("%laras = slendro-manyura" : lines)
 
 test_normalizeName :: Test
 test_normalizeName = do
@@ -289,7 +183,7 @@ mkMeta mInstrument mIrama = Check.Meta
     { mLaras = T.SlendroManyura
     , mIrama
     , mInstrument
-    , mSection = Nothing
+    , mSection = ""
     }
 
 -- | Parse a single block.
@@ -520,12 +414,12 @@ resolveTracks mLaras mIrama sources
         { mLaras
         , mIrama
         , mInstrument = T.GenderBarung
-        , mSection = Nothing
+        , mSection = ""
         }
 
 forIntegrate :: Text
     -> ( ( [(Check.Meta, T.Block T.Pitch [[Check.Event]])]
-         , Maybe [(Maybe T.Section, [T.Gatra T.Pitch])]
+         , Maybe (T.Balungan T.Pitch)
          )
       , [Text]
       )

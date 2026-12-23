@@ -24,32 +24,34 @@ import           Types
 import           Util.Test.Global
 
 
--- Make sure there is a valid Meta.
-scoreMeta :: T.Instrument -> Text
-scoreMeta inst =
+-- | Make sure there is a valid Meta, and a balungan with the given gatras.
+scoreMeta :: T.Instrument -> Text -> Text
+scoreMeta inst balungan =
     "%irama = tanggung\n\
     \%laras = slendro-manyura\n\
+    \balungan [ >ompak " <> balungan <> " ]\n\
+    \%section = ompak\n\
     \%instrument = " <> T.instrumentEnum inst <> "\n"
 
 test_resolveEmpty :: Test
 test_resolveEmpty = do
-    let f = fmap (extract . fst . extractBlocks) . convertSource
-            . (scoreMeta T.GenderBarung <>) . mkBlocks
+    let f balungan = fmap (extract . fst . extractBlocks) . convertSource
+            . (scoreMeta T.GenderBarung balungan <>) . mkBlocks
         extract = map (map eventText . snd) . drop 1
     let k51 = Just ("5", "1")
-    leftLike (f
+    leftLike (f "3231 '5321"
         [ ("3231", "dualolo", k51)
         , ("5321", "tumurun", Nothing)
         ])
         "tumurun: no matches, candidates: dualolo kempyung 1"
     -- only show matching prefix candidates, if any
-    leftLike (f
+    leftLike (f "3231 '5321 '5321"
         [ ("3231", "dualolo gede", k51)
         , ("5321", "tumurun", k51)
         , ("5321", "dualolo", Nothing)
         ])
         "dualolo: no matches, candidates: dualolo-gede"
-    rightEqual (f
+    rightEqual (f "3231 '5321"
         [ ("3231", "dualolo", k51)
         , ("5321", "dualolo", Nothing)
         ])
@@ -61,48 +63,48 @@ test_resolveEmpty = do
     --     , ("5321", "dualolo", Nothing)
     --     ])
     --     "multiple matches: dualolo kempyung 1, dualolo 2"
-    rightEqual (f
+    rightEqual (f "3231 3231 '5321"
         [ ("3231", "dualolo", k51)
         , ("3231", "dualolo", Just ("5", "2"))
         , ("5321", "dualolo", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-2", "gb-t-dll-2"]]
     -- disambiguate with kempyung
-    rightEqual (f
+    rightEqual (f "3231 3231 '5321"
         [ ("3231", "dualolo", k51)
         , ("3231", "dualolo", Just ("5", "2"))
         , ("5321", "dll kp", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-2", "gb-t-dll-kp-1"]]
     -- if kempyung given, must match
-    leftLike (f
+    leftLike (f "3231 '5321"
         [ ("3231", "dualolo", Just ("5", "2"))
         , ("5321", "dll kp", Nothing)
         ])
         "no matches, candidates: dualolo 2"
     -- disambiguate with balungan
-    rightEqual (f
+    rightEqual (f "3231 '5321 '5321"
         [ ("3231", "dll", k51)
         , ("5321", "dualolo", Just ("6", "1"))
         , ("5321", "dualolo", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-1", "gb-t-dll-1"]]
     -- disambiguate with balungan seleh
-    rightEqual (f
+    rightEqual (f "3231 '5322 3321"
         [ ("3231", "dll", k51)
         , ("5322", "dualolo", Just ("6", "2"))
         , ("3321", "dualolo", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-kp-2", "gb-t-dll-kp-1"]]
     -- multiple identical matches not ambiguous
-    rightEqual (f
+    rightEqual (f "3231 3231 3231"
         [ ("3231", "dll", k51)
         , ("3231", "dll", k51)
         , ("3231", "dll", Nothing)
         ])
         [["gb-t-dll-kp-1", "gb-t-dll-kp-1", "gb-t-dll-kp-1"]]
     -- 66.. is a better match for ..6.
-    rightEqual (f
+    rightEqual (f "66.. ,2356 ..6."
         [ ("66..", "dll", k51)
         , ("2356", "dll", Just ("6", "1"))
         , ("..6.", "dll", Nothing)
@@ -111,12 +113,12 @@ test_resolveEmpty = do
 
 test_encodeNames :: Test
 test_encodeNames = do
-    let f = fmap (extract . fst . extractBlocks) . convertSource
-            . (scoreMeta T.GenderBarung <>)
+    let f balungan = fmap (extract . fst . extractBlocks) . convertSource
+            . (scoreMeta T.GenderBarung balungan <>)
         extract = map (map eventText . snd) . drop 1
     let make = Text.unlines . map mkBlock
             . map (\(a, b, (p1, p2)) -> (a, b, Just (showt p1, showt p2)))
-    rightEqual (f $ make
+    rightEqual (f "3211 '5211 '5311" $ make
         [ ("3211", "tumurun", (5, 1))
         , ("5211", "tumurun", (5, 1))
         , ("5311", "tumurun", (5, 1))
@@ -124,20 +126,20 @@ test_encodeNames = do
         [["gb-t-tm-kp-1", "gb-t-tm-kp-1", "gb-t-tm-kp-1"]]
     -- Same tracks get unified, and different final chords don't need
     -- disambiguation.
-    rightEqual (f $ make
+    rightEqual (f "3211 '5211 '5311" $ make
         [ ("3211", "tumurun", (5, 1))
         , ("5211", "tumurun", (5, 1))
         , ("5311", "tumurun", (6, 2))
         ])
         [["gb-t-tm-kp-1", "gb-t-tm-kp-1", "gb-t-tm-kp-2"]]
-    rightEqual (f $ make
+    rightEqual (f "1111 2222 1111" $ make
         [ ("1111", "tumurun", (5, 1))
         , ("2222", "tumurun", (6, 2))
         , ("1111", "tumurun", (5, 1))
         ])
         [["gb-t-tm-kp-1", "gb-t-tm-kp-2", "gb-t-tm-kp-1"]]
     -- Same name, chord, and gatra, but different tracks, needs an index.
-    rightEqual (f $ make [("1111", "tumurun", (5, 1))]
+    rightEqual (f "1111 1111" $ make [("1111", "tumurun", (5, 1))]
         <> "\n 1111 tumurun [ > 3555 | 5555 > 1111 | 1111 ]"
         )
         [["gb-t-tm-kp-1-1111-a", "gb-t-tm-kp-1-1111-b"]]
@@ -190,8 +192,8 @@ convertSource code =
 
 test_integrate_rename :: Test
 test_integrate_rename = do
-    let run state = Ui.exec state . JScore.integrate [] "fn"
-            . (scoreMeta T.GenderBarung <>)
+    let run state balungan = Ui.exec state . JScore.integrate [] "fn"
+            . (scoreMeta T.GenderBarung balungan <>)
         extract = map fst . UiTest.extractBlocks
         -- The first track and the pitch of the first note.
         firstTrack name state = do
@@ -206,20 +208,20 @@ test_integrate_rename = do
             trackId <- Ui.require "no tracks" . Lists.head
                 . Block.blockTrackIds =<< Ui.getBlock blockId
             Ui.insertEvent trackId (Event.event 0 1 "edit")
-    let state = edit "gb-t-dll-kp-1" $ expectRight $ run Ui.empty dll1
+    let state = edit "gb-t-dll-kp-1" $ expectRight $ run Ui.empty "3231" dll1
     equal (firstTrack "gb-t-dll-kp-1" state) $
         Just ([(0, 0.5, "edit")], ["31"])
     -- Changing the seleh changes the name, but it's the same block, so the
     -- edit is kept.
-    let renamed = expectRight $ run state dll2
+    let renamed = expectRight $ run state "3232" dll2
     equal (extract renamed) ["gb-t-dll-kp-2", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" renamed) $
         Just ([(0, 0.5, "edit")], ["32"])
 
     -- Two blocks can swap names.
     let state = edit "gb-t-dll-kp-1" $ expectRight $
-            run Ui.empty (dll1 <> dll2)
-    let swapped = expectRight $ run state (dll2 <> dll1)
+            run Ui.empty "3231 3232" (dll1 <> dll2)
+    let swapped = expectRight $ run state "3232 3231" (dll2 <> dll1)
     equal (extract swapped)
         ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" swapped) $
@@ -231,8 +233,8 @@ test_integrate_rename = do
     -- Changing the section changes the key but not the name, so the block
     -- with the name is adopted, and keeps the edit.
     let state = edit "gb-t-dll-kp-1" $ expectRight $
-            run Ui.empty ("%section = ompak\n" <> dll1)
-    let adopted = expectRight $ run state ("%section = ngelik\n" <> dll1)
+            run Ui.empty "3231" dll1
+    let adopted = expectRight $ run state "3231" ("%section = ngelik\n" <> dll1)
     equal (firstTrack "gb-t-dll-kp-1" adopted) $
         Just ([(0, 0.5, "edit")], ["31"])
     -- Also blocks from the old single "jscore" key.
@@ -244,14 +246,14 @@ test_integrate_rename = do
                 Ui.setIntegratedManual blockId key Nothing
             Ui.setIntegratedManual blockId "jscore"
                 (Just (concat (Map.elems manual)))
-    equal (firstTrack "gb-t-dll-kp-1" (expectRight (run oldKey dll1))) $
+    equal (firstTrack "gb-t-dll-kp-1" (expectRight (run oldKey "3231" dll1))) $
         Just ([(0, 0.5, "edit")], ["31"])
 
 test_buko :: Test
 test_buko = do
     -- A buko has its own length, and the bukos of different instruments end
     -- at the same time, where the gatras start.
-    let source = scoreMeta T.GenderBarung <>
+    let source = scoreMeta T.GenderBarung "3231" <>
             ".... buko [ > 5555 | 5555 | 5555 | 5555 ]\n\
             \3231 [ > 5555 | 5555 > 1111 | 1111 ]\n\
             \%instrument = gender-panerus\n\
@@ -284,6 +286,7 @@ test_laras = do
     -- balungan agrees.
     let source =
             "%irama = tanggung\n%laras = slendro-manyura\n\
+            \balungan [ >ompak 3231 ]\n%section = ompak\n\
             \%instrument = gender-barung\n\
             \3231 [ > 5555 | 5555 > 1111 | 1111 ]\n\
             \%laras = pelog-barang\n%instrument = gender-panerus\n\
@@ -304,18 +307,18 @@ test_laras = do
 
 test_gongKenong :: Test
 test_gongKenong = do
-    let f = fmap (extract . extractBlocks) . convertSource
-            . (scoreMeta T.GenderBarung <>)
+    let f balungan = fmap (extract . extractBlocks) . convertSource
+            . (scoreMeta T.GenderBarung balungan <>)
         extract = filter ((`elem` [">gong", ">kenong"]) . fst) . fst
     -- Kenong is pitched in octave 3, and also plays on gong.  Gong is just an
     -- O.
-    rightEqual (f "2126^ [ > 5555 | 5555 > 1111 | 1111 ]\n\
+    rightEqual (f "2126^ '3532)" "2126^ [ > 5555 | 5555 > 1111 | 1111 ]\n\
             \3532) [ > 5555 | 5555 > 2222 | 2222 ]\n")
         [ (">gong", [(8, 0, "O")])
         , (">kenong", [(4, 4, "36"), (8, 0, "32")])
         ]
     -- A rest plays the previous pitch.  Kenong lasts until the end.
-    rightEqual (f "33.^. [ > 3333 | 3333 > 1111 | 1111 ]\n")
+    rightEqual (f "33.^." "33.^. [ > 3333 | 3333 > 1111 | 1111 ]\n")
         [(">kenong", [(3, 1, "33")])]
     -- No marks, no tracks.
-    rightEqual (f "2126 [ > 5555 | 5555 > 1111 | 1111 ]\n") []
+    rightEqual (f "2126" "2126 [ > 5555 | 5555 > 1111 | 1111 ]\n") []

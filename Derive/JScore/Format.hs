@@ -51,13 +51,10 @@ data FormatState = FormatState
 formatScore :: Maybe T.Laras -> T.ParsedScore -> ([Text], [T.Error])
 formatScore toLaras score = (formatToplevels balungan state toplevels, errs)
     where
-    (T.Score toplevels, errs) = Logger.runId $ Check.forFormat laras score
+    ((mbBalungan, T.Score toplevels), errs) = Logger.runId $
+        Check.forFormat laras score
     laras = toLaras <|> Check.firstLaras score
-    balungan = formatBalungan
-        [ (section, gatras)
-        | (Just section, gatras)
-            <- Check.convertBalungan laras (Check.scoreBalungan score)
-        ]
+    balungan = maybe [] formatBalungan mbBalungan
     state = FormatState { stateMetas = [], statePrevIsBlock = False }
 
 formatToplevels :: [Text] -> FormatState -> [(T.Pos, T.Toplevel Check.Block)]
@@ -97,8 +94,8 @@ formatToplevels balungan = go
             ++ go (state { statePrevIsBlock = True }) tops
     separate s = if statePrevIsBlock s then [""] else []
 
-formatBalungan :: [(T.Section, [T.Gatra T.Pitch])] -> [Text]
-formatBalungan sections = "## Balungan" : concatMap fmt sections
+formatBalungan :: T.Balungan T.Pitch -> [Text]
+formatBalungan (T.Balungan sections) = "## Balungan" : concatMap fmt sections
     where
     fmt (section, gatras) =
         Text.justifyLeft width ' ' (">" <> section)

@@ -12,6 +12,7 @@ module Derive.JScore.Toplevel (
     , instrumentTrack
     -- * util
     , convertPitch
+    , blockName
     , toName
     , blockDuration
 #ifdef TESTING
@@ -34,10 +35,6 @@ import           Global
 import           Types
 
 
-type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
-
-type Gatra = (T.Time, T.Gatra T.Pitch)
-
 -- | Like T.Instrument, except they don't have separate parts, and are entirely
 -- generated here.
 data Instrument = Balungan | Gong | Kenong | Peking PekingStyle
@@ -59,19 +56,26 @@ instrumentOctave = \case
     Kenong -> 3
     Peking _ -> 5
 
--- | The balungan has been checked against the instruments by
--- 'Check.forIntegrate', so it can be trusted to line up with them.  Only
--- include the given instruments.
-generate :: [Instrument] -> [(Maybe T.Section, [T.Gatra T.Pitch])]
-    -> [(Check.Meta, Block)] -> (Convert.Tracks, T.Time)
-generate insts balungan sectionBlocks =
+type Score = [(T.Section, T.Irama, Maybe (Int, Int))]
+type Track = [(T.Time, T.Note T.Pitch T.Time)]
+type Block = T.Block T.Pitch [Track]
+type Gatra = (T.Time, T.Gatra T.Pitch)
+type Error = Text
+
+-- | The balungan is played the way the longest part plays it, which may play
+-- a section more than once, see 'playOrder'.  A part that stops early just
+-- has no more blocks.  Blocks with a transition are omitted.  Only include
+-- the given instruments.
+generate :: [Instrument] -> T.Balungan T.Pitch -> [(Check.Meta, Block)]
+    -> (Convert.Tracks, T.Time)
+generate insts (T.Balungan balungan) sectionBlocks =
     ( filter (not . isEmpty) $
         [ case inst of
             Balungan -> balunganTrack end balunganGatras
             Gong -> gongTrack balunganGatras
             Kenong -> kenongTrack end balunganGatras
             Peking style -> pekingTrack style end $
-                zip metas (drop (length balunganBuko) balunganGatras)
+                zip (map fst played) (drop (length balunganBuko) balunganGatras)
         | inst <- Lists.uniqueSort insts
         ] ++
         [ ( instTrack inst
@@ -85,29 +89,29 @@ generate insts balungan sectionBlocks =
     )
     where
     isEmpty = null . Convert.trackEvents . fst
-    -- The Meta of each balungan gatra after the buko, from the first
-    -- instrument.  After the buko each block is one gatra, so they line up,
-    -- and continue with the last one if the balungan is longer.
-    metas = case byInst of
-        (_, metaBlocks) : _
-            | blockMetas@(_ : _) <-
-                map fst $ dropWhile (isBuko . snd) metaBlocks ->
-                    blockMetas ++ repeat (List.last blockMetas)
-        _ -> []
-    balunganGatras = addTimes gatraDuration (maxBukoDur - balunganBukoDur) $
-        concatMap snd balungan
-    end = maybe 0 (\(t, g) -> t + gatraDuration g) (Lists.last balunganGatras)
+    -- The gatras after the buko as played by the longest part.  After the
+    -- buko each block is one gatra.
+    played = fromMaybe [] $ Lists.maximumOn length
+        [ [(meta, block.blockGatra) | (meta, block) <- afterBuko]
+        | (_, blocks) <- byInst
+        , let afterBuko = dropWhile (isBuko . snd) blocks
+        ]
+    balunganGatras = addTimes gatraDurationOf (maxBukoDur - balunganBukoDur) $
+        balunganBuko ++ if null played
+            then concatMap snd balunganRest else map snd played
+    end = maybe 0 (\(t, g) -> t + gatraDurationOf g) (Lists.last balunganGatras)
     -- Bukos can be different durations, so figure out how much to add to the
     -- beginning of each track to line it up.
     bukoDurs = map
         (Num.sum . map blockDuration . takeWhile isBuko . map snd . snd)
         byInst
-    balunganBukoDur = Num.sum $ map gatraDuration balunganBuko
-    balunganBuko = concatMap snd $
-        takeWhile ((== Just Check.bukoName) . fst) balungan
+    balunganBukoDur = Num.sum $ map gatraDurationOf balunganBuko
+    (balunganBuko, balunganRest) = first (concatMap snd) $
+        span ((== Check.bukoName) . fst) balungan
     maxBukoDur = maximum $ balunganBukoDur : bukoDurs
-    byInst = map (second (Check.playOrder balungan)) $
-        Lists.keyedGroupSort (Check.mInstrument . fst) sectionBlocks
+    byInst = map (second (playOrder balungan)) $
+        Lists.keyedGroupSort (Check.mInstrument . fst) $
+        filter (Maybe.isNothing . (.blockTransition) . snd) sectionBlocks
     instTrack inst startBlocks = Convert.Track
         { trackTitle = ">" <> T.instrumentName inst
         , trackEvents =
@@ -121,6 +125,42 @@ generate insts balungan sectionBlocks =
                 _ -> True
             ]
         }
+
+-- | Put an instrument's blocks in the order they're played, see
+-- 'sectionPasses'.
+playOrder :: [(T.Section, [T.Gatra T.Pitch])]
+    -> [(Check.Meta, T.Block pitch tracks)]
+    -> [(Check.Meta, T.Block pitch tracks)]
+playOrder balungan blocks =
+    bukos ++ concatMap play (Lists.keyedGroupAdjacent ((.mSection) . fst) rest)
+    where
+    (bukos, rest) = span ((Check.bukoName `elem`) . (.blockNames) . snd) blocks
+    play (section, blocks) = concat $
+        sectionPasses (sectionLength balungan section)
+            (Lists.groupAdjacent ((.mIrama) . fst) blocks)
+    sectionLength balungan section =
+        maximum $ 0 : [length gatras | (s, gatras) <- balungan, s == section]
+
+{- | Each pass through a section of the given length, given the groups of a
+    section for each irama, each written from the beginning of the section.
+
+    When the irama changes, the section continues where it was in the new
+    irama.  That skips the beginning of the new irama, so once the section is
+    done, it's played again from the beginning.  If the previous irama
+    already covered the whole of the new one, there's nothing to continue, so
+    the new one starts from the beginning.
+-}
+sectionPasses :: Int -> [[a]] -> [[a]]
+sectionPasses len = go []
+    where
+    go pass = \case
+        [] -> [pass | not (null pass)]
+        group : rest
+            | null pass -> go group rest
+            | length pass >= length group -> pass : go group rest
+            | length continued == len -> continued : go group rest
+            | otherwise -> go continued rest
+            where continued = pass ++ drop (length pass) group
 
 addTimes :: Num t => (a -> t) -> t -> [a] -> [(t, a)]
 addTimes durOf start xs = zip (scanl (+) start (map durOf xs)) xs
@@ -175,7 +215,7 @@ inferDurations laras inst irama = case inst of
     neighbor p n = p /= n
         && T.addPc laras (-1) p <= n && n <= T.addPc laras 1 p
     modify f note = note { T.noteDuration = f note.noteDuration }
-    -- A gatra is 4t, see 'gatraDuration'.
+    -- A gatra is 4t, see 'gatraDurationOf'.
     stepDur = 4 / fromIntegral
         (Check.iramaLaku irama2 * 4 * Check.instrumentMultiplier inst)
     -- The instrumentMultiplier 2 instruments are written with the same
@@ -285,7 +325,7 @@ pekingTrack style end =
         [ zip (Lists.range_ (start + step) step) notes
         | ((_, (start, gatra), _), notes)
             <- zip gatras (Lists.chunked perGatra pattern)
-        , let step = gatraDuration gatra / fromIntegral perGatra
+        , let step = gatraDurationOf gatra / fromIntegral perGatra
         ]
         where
         pattern = pekingPattern laras irama
@@ -341,12 +381,12 @@ pekingPattern laras irama pitches = case irama of
     written = [(a, b) | [a, b] <- Lists.chunked 2 pitches]
     avoidRepeat prev (a, b) next
         | compare_ a b /= EQ && unrepeated a = (a, b)
-        | otherwise = (fromMaybe (head order) (List.find unrepeated order), b)
+        | otherwise = (fromMaybe n1 (List.find unrepeated [n1, n2]), b)
         where
         unrepeated n = maybe True ((/= EQ) . compare_ n) prev
-        order = case next of
-            Just n | compare_ n b == GT -> [down, up]
-            _ -> [up, down]
+        (n1, n2) = case next of
+            Just n | compare_ n b == GT -> (down, up)
+            _ -> (up, down)
         up = T.addPc laras 1 b
         down = T.addPc laras (-1) b
     -- The neighbor of n on the other side from p.
@@ -371,6 +411,16 @@ compareCircular laras p n
         take 7 $ iterate (T.addPc laras 1) from
 
 -- * util
+
+blockName :: T.Block pitch tracks -> T.Name
+blockName block = Text.unwords $ filter (/="") $
+    toName block.blockNames :
+        [ maybe "" pretty block.blockChord
+        , maybe "" (pretty . T.pitchPc) block.blockFinal
+        ]
+
+toName :: [T.Name] -> Text
+toName = Text.intercalate "-"
 
 -- | A note track and its pitch track, with pitches relative to the
 -- 'instrumentOctave'.  Each note lasts until the next, and the last until the
@@ -399,9 +449,6 @@ balunganInstTrack inst end notes =
 convertPitch :: T.Pitch -> Text
 convertPitch (T.Pitch oct pc) = showt oct <> Text.singleton (T.pcChar pc)
 
-toName :: [T.Name] -> Text
-toName = Text.intercalate "-"
-
 -- | Names have been through 'encodeName', so they have an instrument and
 -- irama prefix.
 isBuko :: T.Block pitch tracks -> Bool
@@ -416,12 +463,15 @@ blockDuration block
         blockGatraDuration block : map fst (concat (T.blockTracks block))
     | otherwise = blockGatraDuration block
 
+gatraDuration :: T.Time
+gatraDuration = 4
+
 -- | Each balungan note is 1t, so a gatra is 4t.
-gatraDuration :: T.Gatra pitch -> T.Time
-gatraDuration = fromIntegral . length . T.gatraNotes
+gatraDurationOf :: T.Gatra pitch -> T.Time
+gatraDurationOf = fromIntegral . length . T.gatraNotes
 
 blockGatraDuration :: T.Block pitch tracks -> T.Time
-blockGatraDuration = gatraDuration . T.blockGatra
+blockGatraDuration = gatraDurationOf . T.blockGatra
 
 trackTime :: T.Time -> TrackTime
 trackTime = realToFrac
