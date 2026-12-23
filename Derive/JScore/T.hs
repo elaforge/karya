@@ -254,6 +254,7 @@ data Block pitch tracks = Block
     -- | Names have multiple words, which will be expanded according to the
     -- conventional abbreviations.
     , blockNames :: [Name]
+    , blockTransition :: Maybe (Transition, Section)
     -- | Inferred from the notes if possible.  Gatra has a seleh, but the
     -- pattern seleh may be different!  This is just the final note of the left
     -- hand.
@@ -264,6 +265,9 @@ data Block pitch tracks = Block
     } deriving (Eq, Show, Functor)
 
 type Name = Text
+
+data Transition = From | To
+    deriving (Eq, Show)
 
 data Chord = Kempyung | Gembyang
     deriving (Eq, Show)

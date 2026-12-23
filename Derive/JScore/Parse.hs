@@ -87,14 +87,20 @@ instance Parse.Element T.ParsedBlock where
         -- notation, like say "1234 names *"
         -- As a special hack, support 1/2 as a modifier, since it's common.
         blockNames <- P.many $ lexemeS (pName <|> "1/2")
+        blockTransition <- P.optional $ lexemeS (Parse.parse config)
         blockTracks <- P.optional $ Parse.parse config
         pure $ T.Block
-            { blockGatra, blockNames, blockTracks, blockPos
+            { blockGatra, blockNames, blockTransition, blockTracks, blockPos
             , blockFinal = Nothing, blockChord = Nothing
             }
-    unparse config (T.Block { blockGatra, blockNames, blockTracks }) =
-        Text.unwords $ Parse.unparse config blockGatra : blockNames
-            ++ maybe [] ((:[]) . Parse.unparse config) blockTracks
+    unparse config block = Text.unwords $ concat
+        [ [Parse.unparse config blockGatra]
+        , blockNames
+        , maybe [] ((:[]) . Parse.unparse config) blockTransition
+        , maybe [] ((:[]) . Parse.unparse config) blockTracks
+        ]
+        where
+        T.Block { blockGatra, blockNames, blockTransition, blockTracks } = block
 
 instance Parse.Element (T.Balungan T.ParsedPitch) where
     parse config = do
@@ -116,6 +122,14 @@ pName = Text.cons
     <$> P.satisfy (\c -> 'a' <= c && c <= 'z')
     <*> P.takeWhile1
         (\c -> 'a' <= c && c <= 'z' || '0' <= c && c <= '9' || c == '-')
+
+instance Parse.Element (T.Transition, T.Section) where
+    parse _ = (,)
+        <$> ("<-" *> pure T.From <|> "->" *> pure T.To)
+        <*> pName
+    unparse _ (trans, section) = case trans of
+        T.From -> "<-" <> section
+        T.To -> "->" <> section
 
 instance Parse.Element T.Tracks where
     parse config =

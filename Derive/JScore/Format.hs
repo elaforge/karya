@@ -185,6 +185,7 @@ formatTitle :: Block tracks -> Text
 formatTitle block = Text.unwords $ filter (/="")
     [ formatGatra blockGatra
     , Text.unwords blockNames
+    , maybe "" transition block.blockTransition
     , if inferred == "" then "" else "[" <> inferred <> "]"
     ]
     where
@@ -193,6 +194,9 @@ formatTitle block = Text.unwords $ filter (/="")
         , maybe "" (Text.singleton . T.pcChar . T.pitchPc) blockFinal
         ]
     T.Block { blockGatra, blockNames, blockChord, blockFinal } = block
+    transition (trans, section) = case trans of
+        T.From -> "<-" <> section
+        T.To -> "->" <> section
 
 formatGatra :: T.Gatra T.Pitch -> Text
 formatGatra = mconcatMap T.prettyBalunganNote . T.gatraNotes
