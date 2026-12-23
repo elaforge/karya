@@ -6,12 +6,12 @@ import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
-import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
 import qualified Derive.JScore.Toplevel as Toplevel
+import qualified Derive.JScore.Toplevel_test as Toplevel_test
 
 import qualified Ui.Block as Block
 import qualified Ui.Event as Event
@@ -165,34 +165,41 @@ mkBlock (balungan, name, mbPitches) = Text.unwords $
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)
 
-extractBlocks :: (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+-- | The section blocks' tracks laid out by the score, see
+-- 'Toplevel_test.flatten', and the tracks of each instrument block.
+extractBlocks
+    :: ( JScore.ConvertedBlock, [JScore.ConvertedBlock]
+       , [JScore.ConvertedBlock]
+       )
     -> ([Track], [[Track]])
-extractBlocks (top, bs) = (map eTop (JScore.blockTracks top), map eBlock bs)
+extractBlocks (score, sections, blocks) =
+    (Toplevel_test.flatten score sections, map eBlock blocks)
     where
-    eBlock = map (eTrack . fst) . JScore.blockTracks
+    eBlock = map (eTrack . fst) . Toplevel.cblockTracks
     eTrack track =
         (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
     eEvent e = (Event.start e, Event.duration e, Event.text e)
-    -- Show the toplevel's pitches in the text of their notes.
-    eTop (note, pitches) = second (zipWith addPitch pitchTexts) (eTrack note)
-        where
-        pitchTexts = map (Just . Event.text)
-            (concatMap Convert.trackEvents pitches) ++ repeat Nothing
-    addPitch mbPitch (s, d, text) =
-        (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
 
 convertSource :: Text
-    -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+    -> Either Text
+        ( JScore.ConvertedBlock, [JScore.ConvertedBlock]
+        , [JScore.ConvertedBlock]
+        )
 convertSource code =
     first (Text.intercalate "; ") $
     -- Peking has its own test in Toplevel_test.
-    JScore.convertScore Nothing
-        [Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong] "fn" code
+    JScore.convertScore
+        (config [Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong]) "fn" code
     =<< first (:[]) (Parse.parseScore code)
+
+-- | Only include the given toplevel instruments.
+config :: [Toplevel.Instrument] -> JScore.Config
+config insts =
+    JScore.defaultConfig { JScore.configToplevelInstruments = insts }
 
 test_integrate_rename :: Test
 test_integrate_rename = do
-    let run state balungan = Ui.exec state . JScore.integrate [] "fn"
+    let run state balungan = Ui.exec state . JScore.integrate (config []) "fn"
             . (scoreMeta T.GenderBarung balungan <>)
         extract = map fst . UiTest.extractBlocks
         -- The first track and the pitch of the first note.
@@ -214,7 +221,7 @@ test_integrate_rename = do
     -- Changing the seleh changes the name, but it's the same block, so the
     -- edit is kept.
     let renamed = expectRight $ run state "3232" dll2
-    equal (extract renamed) ["gb-t-dll-kp-2", "score -- cancel"]
+    equal (extract renamed) ["gb-t-dll-kp-2", "ompak", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" renamed) $
         Just ([(0, 0.5, "edit")], ["32"])
 
@@ -223,7 +230,7 @@ test_integrate_rename = do
             run Ui.empty "3231 3232" (dll1 <> dll2)
     let swapped = expectRight $ run state "3232 3231" (dll2 <> dll1)
     equal (extract swapped)
-        ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "score -- cancel"]
+        ["gb-t-dll-kp-1", "gb-t-dll-kp-2", "ompak", "score -- cancel"]
     equal (firstTrack "gb-t-dll-kp-2" swapped) $
         Just ([(0, 0.5, "edit")], ["32"])
     -- The repeated 5 damps it halfway.
@@ -260,13 +267,13 @@ test_buko = do
             \.... buko [ > 12121212 | 12121212 ]\n\
             \3231 [ > 21212121 | 21212121 ]\n"
         f = fmap extract . convertSource
-        extract (top, blocks) =
-            ( [ (Convert.trackTitle t, map eTime (Convert.trackEvents t))
-              | (t, _) <- drop 1 (JScore.blockTracks top)
+        extract converted@(_, _, blocks) =
+            ( [ (title, map (\(s, d, _) -> (s, d)) events)
+              | (title, events) <- fst (extractBlocks converted)
+              , title `elem` [">gb", ">gp"]
               ]
-            , map JScore.blockDuration blocks
+            , map (.cblockDuration) blocks
             )
-        eTime e = (Event.start e, Event.duration e)
     rightEqual (f source)
         ( [(">gb", [(0, 8), (8, 4)]), (">gp", [(4, 4), (8, 4)])]
         , [8, 4, 4, 4]
@@ -274,10 +281,13 @@ test_buko = do
     -- The buko's ruler is as long as the buko.
     let rulerEnds = UiTest.eval Ui.empty $ do
             _ <- either (Ui.throw . Text.unlines) pure
-                =<< JScore.integrate [] "fn" source
+                =<< JScore.integrate (config []) "fn" source
             blockIds <- Ui.allBlockIds
             mapM (\b -> (Id.identName b,) <$> Ui.blockRulerEnd b) blockIds
-    equal [(name, end) | (name, end) <- rulerEnds, "buko" `Text.isInfixOf` name]
+    equal
+        [ (name, end)
+        | (name, end) <- rulerEnds, "-buko" `Text.isSuffixOf` name
+        ]
         [("gb-t-buko", 8), ("gp-t-buko", 4)]
 
 test_laras :: Test
@@ -291,14 +301,13 @@ test_laras = do
             \3231 [ > 5555 | 5555 > 1111 | 1111 ]\n\
             \%laras = pelog-barang\n%instrument = gender-panerus\n\
             \3237 [ > 27272727 | 27272727 ]\n"
-        f toLaras = bimap (Text.intercalate "; ") (balungan . fst) $
-            JScore.convertScore toLaras [Toplevel.Balungan] "fn" source $
+        f toLaras = bimap (Text.intercalate "; ") balungan $
+            JScore.convertScore
+                ((config [Toplevel.Balungan]) { JScore.configLaras = toLaras })
+                "fn" source $
             expectRight (Parse.parseScore source)
-        balungan top =
-            [ Event.text e
-            | (_, pitches) <- take 1 (JScore.blockTracks top)
-            , track <- pitches, e <- Convert.trackEvents track
-            ]
+        balungan =
+            maybe [] (map eventText) . lookup ">balungan" . fst . extractBlocks
     rightEqual (f Nothing) ["33", "32", "33", "31"]
     -- Or the given one.
     rightEqual (f (Just T.PelogBarang)) ["33", "32", "33", "27"]

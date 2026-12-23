@@ -7354,6 +7354,62 @@ tscore:
       - search by balungan, or at least balungan shape?
     * gender-barung emits zero dur notes, e.g.
       . pangkur.jscore "dualolo kecil"
+    create score:
+      * Allow (section, irama) in any order.  Just collect by section name,
+        and do the balungan consistency check.
+      * Currently I play back the jscore as-is, which means score order
+        gets entangled with performance order, e.g.
+        wiled wiled -> ngelik wiled -> ngelik rangkep -> wiled rangkep
+        . Then the balungan check complains about extra section wiled.
+        . Instead, I should be able to write sections in any order, then
+          put them together with a plan like
+          [ ("ompak", T.Tanggung, (0, 4)), ("ompak", T.Dadi, (4, 8))
+          , ("ompak", T.Dadi, All)
+          , ("wiled", T.Wiled, All), ("ngelik", T.Wiled, All)
+          , ("wiled", T.Wiled, (0, 4)), ("wiled", T.Rangkep, (4, 99))
+          , ("ngelik", T.Rangkep, All)
+          ]
+        . I should also do the section sub-calls.
+        . Then: ("ompak-tanggung", 4) ("ompak-dadi-1", 4), ("ompak-dadi-2", 8)
+          ("wiled", 16), ...
+        . But then I have to make up names for the incomplete sections.  Next
+          step is emit complete sections, but leave irama for cengkok calls:
+          ompak: gender-barung: c tm 6532 1, ...
+          'c' takes (name, balungan, index) where all are optional.
+          It knows instrument and section from the env, then looks up
+          gb-tm-6532-1
+        . For alternate, it would be additional tag ->ngelik, which chooses
+          those cengkok.
+        . Is this ultimately where I want to go though?
+        . Less far would be, emit partial blocks with calls hardcoded, and
+          have to disambiguate with numbers.
+        . But then I'm generating the score, whereas it seems like jscore
+          should just create the block db, and I write the section structure.
+        . But if I still like generating exact calls, have to do the
+          disambiguation.
+        . Can I first commit the Check simplifications?
+      - Ok now that there is Order, how to provide it?
+        Maybe a little language?
+          . Wilujeng: buko tanggung, ompak tangung 0-3, ompak dadi 3-8,
+            ngelik, ompak
+          . pangkur-ngrenas: ompak tanggung, ompak dadi, ngelik, ompak
+          . pangkur: buko tanggung, ompak, ompak dadi,
+            wiled wiled, wiled rangkep, ngelik wiled, ngelik rangkep
+        Maybe build it into jscore?
+        Next step is surely to do the cengkok call thing, and just put
+        sections into tscore.  Then they become just each instrument with
+        N cengkok calls, per gatra.
+      - Alternate endings / beginnings.
+        . What if I put e.g. ->ngelik or <-buko into the name?
+        . These are substituted for the end or beginning of their section,
+          and can replace balungan, so... nothing to check, except I guess
+          they should be consistent with each other?
+        . For now just make them ignored when checking balungan, so I can
+          uncomment them.
+        . If I have the score plan, then I can use them to substitute.
+        . Except the balungan substitution, maybe this could be done via
+          normal block names?  E.g. to-ngelik, then set to-ngelik tag in the
+          block before ngelik.
     instrument specific tweaks:
       gender-panerus:
         - try out sustain control to modulate staccato in high irama
@@ -7379,9 +7435,19 @@ tscore:
           Can't put hint=1 because then it keeps going up.
           Can't put in first note, because then doesn't infer up for next bar.
           Or maybe simpler, assume right hand never goes below a pitch?
-          Probably it does, would need to override.
-        . eg 11113 1113
-      / I could also use " to repeat previous, for gender panerus and siter
+          Probably it does, would need to override, eg 1113
+        . This was too complicated, abandoned.
+        . Maybe what it should really have been was an implicit starting
+          pitch
+      - What if octave infer was influenced by instrument range?  So if
+        it's 36, but there's no high 6, then go low.
+        . It wouldn't fix all octave hints, e.g. 13 is valid either way, and
+          would make inference harder to understand.
+        . It also wouldn't fix the 2nd barline.
+        . I could do extra magic, like go up if down would cross the left
+          hand, but it gets even more complicated.
+      - I could also use " to repeat previous, for gender panerus and siter
+        . But it seems complicated, and defeated by a single difference.
       * gambang:
         / always precedes a ., I can just leave it out
           For gambng, / is a double strike: gontrol
@@ -7403,6 +7469,8 @@ tscore:
         . I could add per-measure " and write it by hand.
       - Write panerus as one part and infer lh/rh?
         . This sort of captures that in pipilan, hand division is flexible.
+        . But I'd need a chord notation, e.g. 1/5.
+        . And a heuristic to create hand division.
     db:
       * what happens with multiple names?
         . They are used for qualified, e.g. dualolo cilik, or for hybrid,

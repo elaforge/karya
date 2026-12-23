@@ -5,6 +5,11 @@
 {-# LANGUAGE CPP #-}
 module Derive.JScore.Toplevel (
     generate
+    , Order
+    , fakeOrder
+    , ConvertedBlock(..)
+    , sourceKey
+    , scoreName
     , Instrument(..)
     , PekingStyle(..)
     , instrumentName
@@ -20,15 +25,19 @@ module Derive.JScore.Toplevel (
 #endif
 ) where
 import qualified Data.List as List
+import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
+import qualified Util.Maps as Maps
 import qualified Util.Num as Num
+
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.T as T
+import qualified Ui.Block as Block
 import qualified Ui.Event as Event
 
 import           Global
@@ -56,111 +65,197 @@ instrumentOctave = \case
     Kenong -> 3
     Peking _ -> 5
 
-type Score = [(T.Section, T.Irama, Maybe (Int, Int))]
+type Order = [(T.Section, T.Irama, Maybe (Int, Int))]
 type Track = [(T.Time, T.Note T.Pitch T.Time)]
 type Block = T.Block T.Pitch [Track]
 type Gatra = (T.Time, T.Gatra T.Pitch)
 type Error = Text
+type BlockName = Text -- ^ name of a generated block
 
--- | The balungan is played the way the longest part plays it, which may play
--- a section more than once, see 'playOrder'.  A part that stops early just
--- has no more blocks.  Blocks with a transition are omitted.  Only include
--- the given instruments.
-generate :: [Instrument] -> T.Balungan T.Pitch -> [(Check.Meta, Block)]
-    -> (Convert.Tracks, T.Time)
-generate insts (T.Balungan balungan) sectionBlocks =
-    ( filter (not . isEmpty) $
-        [ case inst of
-            Balungan -> balunganTrack end balunganGatras
-            Gong -> gongTrack balunganGatras
-            Kenong -> kenongTrack end balunganGatras
-            Peking style -> pekingTrack style end $
-                zip (map fst played) (drop (length balunganBuko) balunganGatras)
-        | inst <- Lists.uniqueSort insts
-        ] ++
-        [ ( instTrack inst
-            (addTimes blockDuration padding (map snd metaBlocks))
-          , []
-          )
-        | ((inst, metaBlocks), padding)
-            <- zip byInst (map (maxBukoDur -) bukoDurs)
-        ]
-    , end
-    )
-    where
-    isEmpty = null . Convert.trackEvents . fst
-    -- The gatras after the buko as played by the longest part.  After the
-    -- buko each block is one gatra.
-    played = fromMaybe [] $ Lists.maximumOn length
-        [ [(meta, block.blockGatra) | (meta, block) <- afterBuko]
-        | (_, blocks) <- byInst
-        , let afterBuko = dropWhile (isBuko . snd) blocks
-        ]
-    balunganGatras = addTimes gatraDurationOf (maxBukoDur - balunganBukoDur) $
-        balunganBuko ++ if null played
-            then concatMap snd balunganRest else map snd played
-    end = maybe 0 (\(t, g) -> t + gatraDurationOf g) (Lists.last balunganGatras)
-    -- Bukos can be different durations, so figure out how much to add to the
-    -- beginning of each track to line it up.
-    bukoDurs = map
-        (Num.sum . map blockDuration . takeWhile isBuko . map snd . snd)
-        byInst
-    balunganBukoDur = Num.sum $ map gatraDurationOf balunganBuko
-    (balunganBuko, balunganRest) = first (concatMap snd) $
-        span ((== Check.bukoName) . fst) balungan
-    maxBukoDur = maximum $ balunganBukoDur : bukoDurs
-    byInst = map (second (playOrder balungan)) $
-        Lists.keyedGroupSort (Check.mInstrument . fst) $
-        filter (Maybe.isNothing . (.blockTransition) . snd) sectionBlocks
-    instTrack inst startBlocks = Convert.Track
-        { trackTitle = ">" <> T.instrumentName inst
+-- | Fake up an Order when there isn't an explicit one.
+fakeOrder :: [(Check.Meta, T.Block pitch tracks)] -> Order
+fakeOrder metaBlocks = Lists.unique
+    [ (blockSection mb, meta.mIrama, Nothing)
+    | mb@(meta, _) <- metaBlocks
+    ]
+
+-- | Toplevel score block just has section calls. (TODO use tscore?)
+-- Generate balungan track and immediately derived 'Instrument's.
+-- Also emit the section blocks.
+--
+-- Return the score block and the section blocks.
+generate :: [T.Instrument] -> [Instrument] -> Order -> T.Balungan T.Pitch
+    -> [(Check.Meta, Block)]
+    -> Either Error (ConvertedBlock, [ConvertedBlock])
+generate insts balunganInsts order balungan metaBlocks = do
+    (calls, sections) <- interpretScore insts order balungan
+        (filter (Maybe.isNothing . (.blockTransition) . snd) metaBlocks)
+    pure (scoreBlock calls, map (sectionBlock balunganInsts) sections)
+
+-- | Call each section block in turn.
+scoreBlock :: [(BlockName, T.Time)] -> ConvertedBlock
+scoreBlock calls = ConvertedBlock
+    { cblockName = scoreName
+    , cblockKey = sourceKey
+    , cblockTracks = (:[]) $ (, []) $ Convert.Track
+        { trackTitle = ">"
         , trackEvents =
-            [ Event.event
-                (trackTime t)
-                (trackTime (blockDuration block))
-                (toName (T.blockNames block))
-            | (t, block) <- startBlocks
-            , case block.blockNames of
-                [name] -> name `Set.notMember` Check.specialNames
-                _ -> True
+            [ Event.event (trackTime start) (trackTime dur) name
+            | (start, (name, dur)) <- addTimes snd 0 calls
             ]
         }
+    , cblockDuration = Num.sum (map snd calls)
+    }
 
--- | Put an instrument's blocks in the order they're played, see
--- 'sectionPasses'.
-playOrder :: [(T.Section, [T.Gatra T.Pitch])]
-    -> [(Check.Meta, T.Block pitch tracks)]
-    -> [(Check.Meta, T.Block pitch tracks)]
-playOrder balungan blocks =
-    bukos ++ concatMap play (Lists.keyedGroupAdjacent ((.mSection) . fst) rest)
+scoreName :: BlockName
+scoreName = "score"
+
+-- | SourceKey of the score block.  The keys of the other blocks start with
+-- it.
+sourceKey :: Block.SourceKey
+sourceKey = "jscore"
+
+-- | The balungan and its derived instruments, and a track for each
+-- instrument that calls its blocks.
+sectionBlock :: [Instrument] -> SectionBlock -> ConvertedBlock
+sectionBlock balunganInsts section = ConvertedBlock
+    { cblockName = section.sectionName
+    , cblockKey = sourceKey <> " section " <> section.sectionName
+    , cblockTracks = filter (not . null . Convert.trackEvents . fst) $
+        [ case inst of
+            Balungan -> balunganTrack end gatras
+            Gong -> gongTrack gatras
+            Kenong -> kenongTrack end gatras
+            Peking style -> pekingTrack style end $
+                map (section.sectionMeta,) peking
+        | inst <- Lists.uniqueSort balunganInsts
+        ] ++
+        [ (instTrack inst (addTimes blockDuration start blocks), [])
+        | (inst, (start, blocks)) <- section.sectionParts
+        ]
+    , cblockDuration = end
+    }
     where
-    (bukos, rest) = span ((Check.bukoName `elem`) . (.blockNames) . snd) blocks
-    play (section, blocks) = concat $
-        sectionPasses (sectionLength balungan section)
-            (Lists.groupAdjacent ((.mIrama) . fst) blocks)
-    sectionLength balungan section =
-        maximum $ 0 : [length gatras | (s, gatras) <- balungan, s == section]
+    end = section.sectionDuration
+    gatras = uncurry (addTimes (const gatraDuration)) section.sectionBalungan
+    -- Peking doesn't play the buko.
+    peking
+        | section.sectionMeta.mSection == Check.bukoName = []
+        | otherwise = gatras
 
-{- | Each pass through a section of the given length, given the groups of a
-    section for each irama, each written from the beginning of the section.
+data ConvertedBlock = ConvertedBlock
+    { cblockName :: Text
+    -- | Identity of the block across integrates.
+    , cblockKey :: Block.SourceKey
+    , cblockTracks :: Convert.Tracks
+    -- | Duration of the block, for its ruler.  A gatra is 4t, see
+    -- 'gatraDuration'.
+    , cblockDuration :: T.Time
+    } deriving (Show, Eq)
 
-    When the irama changes, the section continues where it was in the new
-    irama.  That skips the beginning of the new irama, so once the section is
-    done, it's played again from the beginning.  If the previous irama
-    already covered the whole of the new one, there's nothing to continue, so
-    the new one starts from the beginning.
--}
-sectionPasses :: Int -> [[a]] -> [[a]]
-sectionPasses len = go []
+-- | One block for each distinct entry in the 'Order'.
+data SectionBlock = SectionBlock
+    { sectionName :: BlockName
+    -- | The section and irama from the score, and laras from the parts.
+    , sectionMeta :: Check.Meta
+    -- | The balungan gatras, and when they start.
+    , sectionBalungan :: (T.Time, [T.Gatra T.Pitch])
+    -- | The blocks of each instrument that plays this section, and when they
+    -- start.
+    , sectionParts :: [(T.Instrument, (T.Time, [Block]))]
+    , sectionDuration :: T.Time
+    }
+
+-- | Reduce Order to toplevel section track, and section blocks.
+--
+-- Buko is special because it may be different lengths.  If "buko" section is
+-- given, emit them with padding so they end together.
+interpretScore :: [T.Instrument] -> Order -> T.Balungan T.Pitch
+    -> [(Check.Meta, Block)]
+    -> Either Error ([(BlockName, T.Time)], [SectionBlock])
+interpretScore insts order (T.Balungan balunganAll) metaBlocks = do
+    sections <- mapM interpret (zip entries (entryNames entries))
+    let byEntry = Map.fromList $ zip entries sections
+    pure
+        ( [ (section.sectionName, section.sectionDuration)
+          | Just section <- map (`Map.lookup` byEntry) order
+          ]
+        , sections
+        )
     where
-    go pass = \case
-        [] -> [pass | not (null pass)]
-        group : rest
-            | null pass -> go group rest
-            | length pass >= length group -> pass : go group rest
-            | length continued == len -> continued : go group rest
-            | otherwise -> go continued rest
-            where continued = pass ++ drop (length pass) group
+    entries = Lists.unique order
+    interpret ((section, irama, mbRange), name) = do
+        -- The balungan needn't have a buko.
+        balungan <- case lookup section balunganAll of
+            Nothing
+                | section == Check.bukoName -> Right []
+                | otherwise -> Left $ "balungan lacks " <> section
+            Just balungan -> Right balungan
+        balungan <- pure $ maybe id extract mbRange balungan
+        when (null balungan && section /= Check.bukoName) $ Left $
+            "empty range: " <> section <> ": " <> showt mbRange
+        let parts = filter (not . null . snd)
+                [ (inst, maybe id extract mbRange blocks)
+                | inst <- insts
+                , Just blocks <- [Map.lookup (inst, section, irama) byKey]
+                ]
+        meta <- case parts of
+            (_, (meta, _) : _) : _ -> Right meta
+            _ -> Left $ "no instrument has " <> section <> " at "
+                <> pretty irama
+        let balunganDur = gatrasDuration balungan
+            partDurs = map (Num.sum . map (blockDuration . snd) . snd) parts
+            dur = maximum $ balunganDur : partDurs
+            -- Bukos may be different lengths, but they end together.
+            start partDur
+                | section == Check.bukoName = dur - partDur
+                | otherwise = 0
+        pure $ SectionBlock
+            { sectionName = name
+            , sectionMeta = meta { Check.mSection = section }
+            , sectionBalungan = (start balunganDur, balungan)
+            , sectionParts =
+                [ (inst, (start partDur, map snd blocks))
+                | ((inst, blocks), partDur) <- zip parts partDurs
+                ]
+            , sectionDuration = dur
+            }
+    extract (from, to) = take (to - from) . drop from
+    byKey = Maps.multimap $ Lists.keyOn key metaBlocks
+    key mb@(meta, _) = (meta.mInstrument, blockSection mb, meta.mIrama)
+
+-- | A buko is its own section.
+blockSection :: (Check.Meta, T.Block pitch tracks) -> T.Section
+blockSection (meta, block)
+    | isBuko block = Check.bukoName
+    | otherwise = meta.mSection
+
+-- | Number the entries of a section that appears more than once.
+entryNames :: [(T.Section, a, b)] -> [BlockName]
+entryNames entries = snd $ List.mapAccumL name mempty entries
+    where
+    name seen (section, _, _)
+        | Map.findWithDefault 0 section counts <= (1 :: Int) = (seen, section)
+        | otherwise =
+            (Map.insert section n seen, section <> "-" <> showt n)
+        where n = Map.findWithDefault 0 section seen + 1
+    counts = Map.fromListWith (+) [(section, 1) | (section, _, _) <- entries]
+
+-- | Call each of an instrument's blocks.
+instTrack :: T.Instrument -> [(T.Time, Block)] -> Convert.Track
+instTrack inst startBlocks = Convert.Track
+    { trackTitle = ">" <> T.instrumentName inst
+    , trackEvents =
+        [ Event.event
+            (trackTime t)
+            (trackTime (blockDuration block))
+            (toName (T.blockNames block))
+        | (t, block) <- startBlocks
+        , case block.blockNames of
+            [name] -> name `Set.notMember` Check.specialNames
+            _ -> True
+        ]
+    }
 
 addTimes :: Num t => (a -> t) -> t -> [a] -> [(t, a)]
 addTimes durOf start xs = zip (scanl (+) start (map durOf xs)) xs
@@ -215,8 +310,7 @@ inferDurations laras inst irama = case inst of
     neighbor p n = p /= n
         && T.addPc laras (-1) p <= n && n <= T.addPc laras 1 p
     modify f note = note { T.noteDuration = f note.noteDuration }
-    -- A gatra is 4t, see 'gatraDurationOf'.
-    stepDur = 4 / fromIntegral
+    stepDur = gatraDuration / fromIntegral
         (Check.iramaLaku irama2 * 4 * Check.instrumentMultiplier inst)
     -- The instrumentMultiplier 2 instruments are written with the same
     -- density in Wiled as Dadi.  They may be given half-gatras or not.
@@ -323,9 +417,9 @@ pekingTrack style end =
     -- so it can avoid repeats between them.
     group ((laras, irama), gatras) = concat
         [ zip (Lists.range_ (start + step) step) notes
-        | ((_, (start, gatra), _), notes)
+        | ((_, (start, _), _), notes)
             <- zip gatras (Lists.chunked perGatra pattern)
-        , let step = gatraDurationOf gatra / fromIntegral perGatra
+        , let step = gatraDuration / fromIntegral perGatra
         ]
         where
         pattern = pekingPattern laras irama
@@ -460,18 +554,15 @@ isBuko = (Check.bukoName `elem`) . T.blockNames
 blockDuration :: Block -> T.Time
 blockDuration block
     | isBuko block = maximum $
-        blockGatraDuration block : map fst (concat (T.blockTracks block))
-    | otherwise = blockGatraDuration block
+        gatraDuration : map fst (concat (T.blockTracks block))
+    | otherwise = gatraDuration
 
+-- | Each balungan note is 1t, so a gatra is 4t.
 gatraDuration :: T.Time
 gatraDuration = 4
 
--- | Each balungan note is 1t, so a gatra is 4t.
-gatraDurationOf :: T.Gatra pitch -> T.Time
-gatraDurationOf = fromIntegral . length . T.gatraNotes
-
-blockGatraDuration :: T.Block pitch tracks -> T.Time
-blockGatraDuration = gatraDurationOf . T.blockGatra
+gatrasDuration :: [T.Gatra pitch] -> T.Time
+gatrasDuration = (* gatraDuration) . fromIntegral . length
 
 trackTime :: T.Time -> TrackTime
 trackTime = realToFrac

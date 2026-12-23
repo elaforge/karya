@@ -125,6 +125,17 @@ data Config = Config
     , configLaras :: Maybe T.Laras
     } deriving (Show, Eq)
 
+integrateConfig :: Config -> JScore.Config
+integrateConfig config = JScore.defaultConfig
+    { JScore.configLaras = config.configLaras
+    , JScore.configToplevelInstruments =
+        if null toplevelInsts then JScore.toplevelInstruments
+            else toplevelInsts
+    , JScore.configInstruments = insts
+    }
+    where
+    (insts, toplevelInsts) = config.configInstrument
+
 type Instruments = ([T.Instrument], [Toplevel.Instrument])
 
 parseConfig :: [Flag] -> Either Error Config
@@ -182,13 +193,10 @@ playScore tempo config mbDevice fname =
             Cmd.initialState cmdConfig
     source <- Text.IO.readFile fname
     score <- either (die . ((txt fname <> ": ") <>)) pure $
-        (if null insts then id else Transform.filterInstruments insts)
-        . withSection config <$> Parse.parseScore source
+        withSection config <$> Parse.parseScore source
     uiState <- either (die . pretty) pure $ Ui.exec Ui.empty $ do
-        result <- JScore.integrateScore config.configLaras
-            (if null toplevelInsts then JScore.toplevelInstruments
-                else toplevelInsts)
-            fname source score
+        result <- JScore.integrateScore (integrateConfig config) fname source
+            score
         val <- Ui.requireRight Text.unlines result
         case val of
             (Nothing, _) -> Ui.throw "no toplevel block"
@@ -199,8 +207,6 @@ playScore tempo config mbDevice fname =
     PlayScore.play "jscore" mbDevice midiInterface fname uiState cmdState
         blockId
     pure True
-    where
-    (insts, toplevelInsts) = config.configInstrument
 
 defaultKy :: Double -> Ky.Code
 defaultKy tempo =
@@ -225,8 +231,8 @@ checkScore config fname = do
     let errs = either id (const []) $ do
             score <- first (:[]) $ Parse.parseScore source
             -- TODO other flags?
-            JScore.convertScore Nothing JScore.toplevelInstruments fname
-                source (withSection config score)
+            JScore.convertScore (integrateConfig config) fname source
+                (withSection config score)
     mapM_ Text.IO.putStrLn errs
     pure $ null errs
 
@@ -263,12 +269,10 @@ dumpScore config prettyScore fname = do
     let unerror = either (Left . pretty) (either (Left . Text.unlines) Right)
     result <- pure $ unerror $ Ui.eval Ui.empty $
         -- TODO use exceptions to avoid nesting?
-        case withInst . withSection config <$> Parse.parseScore source of
+        case withSection config <$> Parse.parseScore source of
             Left err -> pure $ Left [txt fname <> ": " <> err]
             Right score -> do
-                result <- JScore.integrateScore config.configLaras
-                    (if null toplevelInsts then JScore.toplevelInstruments
-                        else toplevelInsts)
+                result <- JScore.integrateScore (integrateConfig config)
                     fname source score
                 case result of
                     Left errs -> pure $ Left errs
@@ -287,8 +291,6 @@ dumpScore config prettyScore fname = do
                 else Pretty.pprint blocks
             pure True
     where
-    (insts, toplevelInsts) = config.configInstrument
-    withInst = if null insts then id else Transform.filterInstruments insts
     simplify (idName, title, tracks, _skeleton) =
         ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
         , map simplifyTrack $ Maybe.catMaybes tracks

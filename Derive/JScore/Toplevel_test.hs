@@ -6,8 +6,10 @@ import qualified Data.List as List
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
+import qualified Util.Logger as Logger
 import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
+import qualified Derive.JScore.Check as Check
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.JScore.Parse as Parse
 import qualified Derive.JScore.T as T
@@ -22,93 +24,81 @@ import           Util.Test.Global
 
 test_generate :: Test
 test_generate = do
-    let header = "%irama = lancar\n%laras = slendro-manyura\n\
-            \%section = ompak\n"
-    let f = generate [Toplevel.Balungan] . (header <>)
-    let panerus = "%instrument = gender-panerus\n"
-        barung = "%instrument = gender-barung\n"
-    rightEqual (f $ ompak "3231" <> barung
-            <> mkBlock ("3231", "dualolo", [(5, 1)]))
-        [ (">balungan", mkEvents 1 "3231")
-        , (">gb", [(0, 4, "gb-l-dll-kp-1")])
-        ]
-    rightEqual (f $ ompak "3231 '5321" <> barung <> mkBlocks
-        [("3231", "dualolo", [(5, 1)]), ("5321", "dualolo", [])])
-        [ (">balungan", mkEvents 1 "32315321")
-        , (">gb", [(0, 4, "gb-l-dll-kp-1"), (4, 4, "gb-l-dll-kp-1")])
-        ]
-    -- Different instruments.
-    rightEqual (f $ Text.unlines
-        [ ompak "3231"
-        , barung, mkBlock ("3231", "dualolo", [(5, 1)])
-        , panerus, mkBlock ("3231", "", [(5, 1)])
-        ])
-        [ (">balungan", mkEvents 1 "3231")
-        , (">gb", [(0, 4, "gb-l-dll-kp-1")])
-        , (">gp", [(0, 4, "gp-l-seleh-1")])
-        ]
-    -- multiple buko parts, can be different lengths
-    rightEqual (f $ Text.unlines
-        [ "balungan [ >buko 1212 >ompak 3231 ]"
-        , barung
-        , "%section = ompak"
-        , mkBlock ("....", "buko", [(5, 1)])
-        , mkBlock ("3231", "dualolo", [(5, 1)])
-        , panerus
-        , mkBlock ("....", "buko", [(3, 2), (5, 1)])
-        , mkBlock ("3231", "", [(5, 1)])
-        ])
-        [ (">balungan", mkEvents 5 "12123231")
-        , (">gb", [(4, 4, "gb-l-buko"), (8, 4, "gb-l-dll-kp-1")])
-        , (">gp", [(0, 8, "gp-l-buko"), (8, 4, "gp-l-seleh-1")])
-        ]
-
-test_generate_playOrder :: Test
-test_generate_playOrder = do
-    let f = fmap (lookup ">balungan") . generate [Toplevel.Balungan]
-            . Text.unlines
-        lancar block = ["%irama = lancar", mkBlock block]
-        tanggung block = ["%irama = tanggung", mkBlock block]
-        score =
+    let f = generate [Toplevel.Balungan] order . Text.unlines
+        order =
+            [ ("buko", T.Tanggung, Nothing)
+            , ("ompak", T.Tanggung, Just (0, 1))
+            , ("ompak", T.Dadi, Just (1, 2))
+            , ("ngelik", T.Dadi, Nothing)
+            , ("ompak", T.Dadi, Nothing)
+            ]
+        tanggung = [(5, 1), (5, 1)]
+        dadi = replicate 4 (5, 1)
+    let source =
             [ "%laras = slendro-manyura"
-            , "balungan [ >ompak 3231 2321 ]"
-            , "%instrument = gender-panerus"
+            , "balungan [ >buko ...1 >ompak 1235 2356 >ngelik 5321 ]"
+            , "%instrument = gender-barung"
+            , "%irama = tanggung"
             , "%section = ompak"
-            ] ++ lancar ("3231", "", [(5, 1)])
-            ++ ["%instrument = gender-barung"]
-            ++ lancar ("3231", "dualolo", [(5, 1)])
-            ++ tanggung ("3231", "dualolo", [(5, 1), (5, 1)])
-            ++ tanggung ("2321", "dualolo", [(5, 1), (5, 1)])
-    -- The balungan follows the longest part: lancar continues in tanggung,
-    -- which is then played from the beginning.
-    rightEqual (f score) (Just (mkEvents 1 "3231232132312321"))
-    -- Blocks with a transition are omitted.
-    rightEqual
-        (f $ score ++ tanggung ("5326", "dualolo ->ngelik", [(5, 1), (5, 1)]))
-        (Just (mkEvents 1 "3231232132312321"))
-
-test_generate_balungan :: Test
-test_generate_balungan = do
-    let header =
-            "%irama = lancar\n%laras = slendro-manyura\n\
-            \%section = ompak\n%instrument = gender-barung\n"
-            <> ompak "3231^"
-    let f = generate
-            [ Toplevel.Balungan, Toplevel.Gong, Toplevel.Kenong
-            , Toplevel.Peking Toplevel.Yogya
-            ] . (header <>)
-    pprint (f $ mkBlocks [("3231^", "", [(5, 1)])])
+            , mkBlock ("....", "buko", replicate 4 (5, 1))
+            , mkBlock ("1235", "", tanggung)
+            , "%irama = dadi"
+            , mkBlock ("1235", "", dadi)
+            , mkBlock ("2356", "", dadi)
+            , "%section = ngelik"
+            , mkBlock ("5321", "", dadi)
+            , "%instrument = gender-panerus"
+            , "%irama = tanggung"
+            , "%section = ompak"
+            , mkBlock ("....", "buko", tanggung)
+            , mkBlock ("1235", "", tanggung)
+            ]
+    -- The order calls each section block.  Identical entries would call
+    -- the same block.
+    rightEqual (f source)
+        [ ("score", [(">",
+            [ (0, 8, "buko"), (8, 4, "ompak-1"), (12, 4, "ompak-2")
+            , (16, 4, "ngelik"), (20, 8, "ompak-3")
+            ])])
+        -- Bukos end together.
+        , ("buko",
+            [ (">balungan", [(8, 0, "31")])
+            , (">gb", [(0, 8, "gb-t-buko")])
+            , (">gp", [(4, 4, "gp-t-buko")])
+            ])
+        , ("ompak-1",
+            [ (">balungan", mkEvents 1 "1235")
+            , (">gb", [(0, 4, "gb-t-seleh-5")])
+            , (">gp", [(0, 4, "gp-t-seleh-5")])
+            ])
+        -- Only the second gatra, and gender-panerus doesn't play dadi.
+        , ("ompak-2",
+            [ (">balungan", mkEvents 1 "2356")
+            , (">gb", [(0, 4, "gb-d-seleh-6")])
+            ])
+        , ("ngelik",
+            [ (">balungan", mkEvents 1 "5321")
+            , (">gb", [(0, 4, "gb-d-seleh-1")])
+            ])
+        , ("ompak-3",
+            [ (">balungan", mkEvents 1 "12352356")
+            , (">gb", [(0, 4, "gb-d-seleh-5"), (4, 4, "gb-d-seleh-6")])
+            ])
+        ]
 
 test_peking :: Test
 test_peking = do
     -- 'test_pekingPattern' has the patterns for each irama.  Solo is the
     -- same notes as Yogya, each one step later, so the first step is empty
     -- and the last note is dropped.
-    let f style = fmap (map (\(s, _, p) -> (s, Text.last p))
-                . concatMap snd . filter ((== ">peking") . fst))
-            . generate [Toplevel.Peking style] . (header <>) . Text.unlines
+    let f style order = fmap (map (\(s, _, p) -> (s, Text.last p))
+                . concatMap snd . filter ((== ">peking") . fst)
+                . uncurry flatten)
+            . generateBlocks [Toplevel.Peking style] order . (header <>)
+            . Text.unlines
         yogya = f Toplevel.Yogya
         solo = f Toplevel.Solo
+        ompakOrder = [("ompak", T.Tanggung, Nothing)]
         header =
             "%irama = tanggung\n\
             \%laras = slendro-manyura\n\
@@ -118,51 +108,46 @@ test_peking = do
         block gatra name = mkBlock (gatra, name, [(5, 1), (5, 1)])
         dadiBlock gatra = mkBlock (gatra, "", replicate 4 (5, 1))
     -- Don't play buko.
-    let withBuko =
-            [ "balungan [ >buko 5321 >ompak 6532 ]"
-            , "%section = ompak"
-            , block "6532" ""
-            ]
-    rightEqual (yogya withBuko) (at 4.5 0.5 "66553322")
-    rightEqual (solo withBuko) (at 5 0.5 "6655332")
     let bukoBlock = [ompak "6532", block "...." "buko", block "6532" ""]
-    rightEqual (yogya bukoBlock) (at 4.5 0.5 "66553322")
-    rightEqual (solo bukoBlock) (at 5 0.5 "6655332")
+        bukoOrder = ("buko", T.Tanggung, Nothing) : ompakOrder
+    rightEqual (yogya bukoOrder bukoBlock) (at 4.5 0.5 "66553322")
+    rightEqual (solo bukoOrder bukoBlock) (at 5 0.5 "6655332")
     -- A rest is the previous pitch, so .3.2 is 2332.  Each A repeats the
     -- previous B, so it's replaced with a neighbor.
     let rest = [ompak "6532 .3.2", block "6532" "", block ".3.2" ""]
-    rightEqual (yogya rest) (at 0.5 0.5 "6655332255331122")
-    rightEqual (solo rest) (at 1 0.5 "665533225533112")
+    rightEqual (yogya ompakOrder rest) (at 0.5 0.5 "6655332255331122")
+    rightEqual (solo ompakOrder rest) (at 1 0.5 "665533225533112")
     -- .3.2 is lost
     let lost = [ompak ".3.2 '6532", block ".3.2" "", block "6532" ""]
-    rightEqual (yogya lost) (at 4.5 0.5 "66553322")
-    rightEqual (solo lost) (at 5 0.5 "6655332")
+    rightEqual (yogya ompakOrder lost) (at 4.5 0.5 "66553322")
+    rightEqual (solo ompakOrder lost) (at 5 0.5 "6655332")
 
-    -- In Solo, on an irama change, the last note of the gatra before goes
-    -- at the new speed.  The irama changes with the section, otherwise the
-    -- new irama would continue the section.
+    -- Each section is its own block, so in Solo, the last note of a section
+    -- isn't played at the start of the next one.
     let balungan = "balungan [ >a 2321 '5321 >b 3231 ]"
     let toDadi =
             [ balungan
             , "%section = a", block "2321" "", block "5321" ""
             , "%section = b", "%irama = dadi", dadiBlock "3231"
             ]
-    rightEqual (yogya toDadi) $
+        dadiOrder = [("a", T.Tanggung, Nothing), ("b", T.Dadi, Nothing)]
+    rightEqual (yogya dadiOrder toDadi) $
         at 0.5 0.5 "2233221155332211" ++ at 8.25 0.25 "3322332233113311"
-    rightEqual (solo toDadi) $
-        at 1 0.5 "223322115533221" ++ at 8.25 0.25 "1332233223311331"
+    rightEqual (solo dadiOrder toDadi) $
+        at 1 0.5 "223322115533221" ++ at 8.5 0.25 "332233223311331"
     let toTanggung =
             [ balungan
             , "%section = a", "%irama = dadi", dadiBlock "2321"
             , dadiBlock "5321"
             , "%section = b", "%irama = tanggung", block "3231" ""
             ]
-    rightEqual (yogya toTanggung) $
+        tanggungOrder = [("a", T.Dadi, Nothing), ("b", T.Tanggung, Nothing)]
+    rightEqual (yogya tanggungOrder toTanggung) $
         at 0.25 0.25 "22332233221122115533553322112211"
         ++ at 8.5 0.5 "33223311"
-    rightEqual (solo toTanggung) $
+    rightEqual (solo tanggungOrder toTanggung) $
         at 0.5 0.25 "2233223322112211553355332211221"
-        ++ at 8.5 0.5 "13322331"
+        ++ at 9 0.5 "3322331"
 
 test_instrumentTrack :: Test
 test_instrumentTrack = do
@@ -194,27 +179,6 @@ test_inferDurations = do
         ])
         [(0.125, 3/8), (0.5, 1/16), (0.75, 2/8), (1, 2/16)]
 
-test_sectionPasses :: Test
-test_sectionPasses = do
-    let f = Toplevel.sectionPasses 8 -- a section of 8 gatras
-        group irama = map ((irama <>) . showt) :: [Int] -> [Text]
-    equal (f [group "t" [1..8]]) [group "t" [1..8]]
-    -- The irama changes after 3, so it continues at 4, and plays the new
-    -- irama again from the beginning.
-    equal (f [group "t" [1..3], group "d" [1..8]])
-        [group "t" [1..3] ++ group "d" [4..8], group "d" [1..8]]
-    -- The whole section in each irama.
-    equal (f [group "t" [1..8], group "d" [1..8]])
-        [group "t" [1..8], group "d" [1..8]]
-    -- Several changes in one pass.
-    equal (f [group "t" [1..3], group "d" [1..5], group "w" [1..8]])
-        [ group "t" [1..3] ++ group "d" [4..5] ++ group "w" [6..8]
-        , group "w" [1..8]
-        ]
-    -- The part stops early.
-    equal (f [group "t" [1..3], group "d" [1..5]])
-        [group "t" [1..3] ++ group "d" [4..5]]
-
 test_pekingPattern :: Test
 test_pekingPattern = do
     let f irama = map (T.pcChar . T.pitchPc)
@@ -228,11 +192,7 @@ test_pekingPattern = do
     equal (skip $ f T.Wiled "1235") "12323565"
     -- nibani wiled, use neighbors but avoid repeating pitches
     equal (skip $ f T.Wiled "22332211") "1232532312326121"
-
-    -- TODO actual score, why doesn't it match?
-    equal (skip $ f T.Wiled "33223311")
-        -- "6353321223533161"
-        "5323123253232161"
+    equal (skip $ f T.Wiled "33223311") "5323123253232161"
     -- Octaves are ignored, so 6 is above 3 and below 1.  Each A after the
     -- first repeats the previous B, so it's replaced with a neighbor.
     equal (skip $ f T.Wiled "6332233113322116")
@@ -282,30 +242,66 @@ ompak gatras = "balungan [ >ompak " <> gatras <> " ]\n"
 type Track = (Text, [Event])
 type Event = (TrackTime, TrackTime, Text)
 
--- | Convert the score, and return the toplevel block's tracks, which are
--- from 'Toplevel.generate'.  Each note track's pitches are shown in the text
--- of its notes.
-generate :: [Toplevel.Instrument] -> Text -> Either Text [Track]
-generate insts = fmap (extract . fst) . convertSource insts
+-- | Put the section blocks' events where the score calls them, and merge the
+-- tracks with the same title.  Each note track's pitches are shown in the
+-- text of its notes.
+flatten :: Toplevel.ConvertedBlock -> [Toplevel.ConvertedBlock] -> [Track]
+flatten score sections =
+    [ (title, concatMap snd tracks)
+    | (title, tracks) <- Lists.keyedGroupStable fst
+        [ (title, map (shift start) events)
+        | (note, _) <- score.cblockTracks
+        , (start, _, name) <- map eEvent (Convert.trackEvents note)
+        , Just section <- [lookup name byName]
+        , (title, events) <- map eTrackPitch section.cblockTracks
+        ]
+    ]
     where
-    extract top = map eTrack (JScore.blockTracks top)
-    eTrack (note, pitches) =
-        ( Convert.trackTitle note
-        , zipWith addPitch pitchTexts (map eEvent (Convert.trackEvents note))
-        )
-        where
-        pitchTexts =
-            map (Just . Event.text) (concatMap Convert.trackEvents pitches)
-            ++ repeat Nothing
+    byName = [(section.cblockName, section) | section <- sections]
+    shift start (s, d, text) = (s + start, d, text)
+
+-- | Run 'Toplevel.generate', and return the tracks of each block.
+generate :: [Toplevel.Instrument] -> Toplevel.Order -> Text
+    -> Either Text [(Text, [Track])]
+generate insts order code = do
+    (scoreBlock, sections) <- generateBlocks insts order code
+    pure
+        [ (block.cblockName, map eTrackPitch block.cblockTracks)
+        | block <- scoreBlock : sections
+        ]
+
+-- | Check, resolve, and run 'Toplevel.generate'.
+generateBlocks :: [Toplevel.Instrument] -> Toplevel.Order -> Text
+    -> Either Text (Toplevel.ConvertedBlock, [Toplevel.ConvertedBlock])
+generateBlocks insts order code = do
+    parsed <- Parse.parseScore code
+    let ((metaBlocks, mbBalungan), errs) =
+            Logger.runId $ Check.forIntegrate Nothing parsed
+    unless (null errs) $
+        Left $ Text.unlines $ map (T.showError "fn" code) errs
+    balungan <- tryJust "no balungan" mbBalungan
+    metaBlocks <- first (Text.unlines . map fst) $
+        JScore.resolveBlocks metaBlocks
+    Toplevel.generate insts order balungan metaBlocks
+
+-- | Show a note track's pitches in the text of its notes.
+eTrackPitch :: (Convert.Track, [Convert.Track]) -> Track
+eTrackPitch (note, pitches) =
+    ( Convert.trackTitle note
+    , zipWith addPitch pitchTexts (map eEvent (Convert.trackEvents note))
+    )
+    where
+    pitchTexts = map (Just . Event.text) (concatMap Convert.trackEvents pitches)
+        ++ repeat Nothing
     addPitch mbPitch (s, d, text) =
         (s, d, Texts.join2 " " (fromMaybe "" mbPitch) text)
 
 -- | Convert the score, and return the tracks of each of its blocks, which
 -- are from 'Toplevel.instrumentTrack'.
 blockTracks :: Text -> Either Text [[Track]]
-blockTracks = fmap (map extract . snd) . convertSource []
+blockTracks = fmap (\(_, _, blocks) -> map extract blocks) . convertSource []
     where
-    extract = map (eTrack . fst) . JScore.blockTracks
+    extract = map (eTrack . fst) . Toplevel.cblockTracks
     eTrack track =
         (Convert.trackTitle track, map eEvent (Convert.trackEvents track))
 
@@ -313,8 +309,14 @@ eEvent :: Event.Event -> Event
 eEvent e = (Event.start e, Event.duration e, Event.text e)
 
 convertSource :: [Toplevel.Instrument] -> Text
-    -> Either Text (JScore.ConvertedBlock, [JScore.ConvertedBlock])
+    -> Either Text
+        ( JScore.ConvertedBlock, [JScore.ConvertedBlock]
+        , [JScore.ConvertedBlock]
+        )
 convertSource insts code =
     first (Text.intercalate "; ") $
-    JScore.convertScore Nothing insts "fn" code
+    JScore.convertScore config "fn" code
         =<< first (:[]) (Parse.parseScore code)
+    where
+    config = JScore.defaultConfig
+        { JScore.configToplevelInstruments = insts }

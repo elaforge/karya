@@ -33,7 +33,9 @@
     of Check, and all of TScore.
 -}
 module Derive.JScore.JScore (
-    integrateFile
+    Config(..)
+    , defaultConfig
+    , integrateFile
     , integrateCengkok
     -- * jscore
     , integrateScore
@@ -57,7 +59,6 @@ import qualified Util.Lists as Lists
 import qualified Util.Logger as Logger
 import qualified Util.Maps as Maps
 
-import qualified Cmd.Integrate.Convert as Convert
 import qualified Cmd.Integrate.Manual as Manual
 import qualified Cmd.Ruler.Gong as Gong
 import qualified Cmd.Ruler.RulerUtil as RulerUtil
@@ -81,32 +82,32 @@ import           Types
 
 -- * integrate
 
-data ConvertedBlock = ConvertedBlock
-    { blockName :: Text
-    -- | Identity of the block across integrates, see 'blockKeys'.
-    , blockKey :: Block.SourceKey
-    , blockTracks :: Convert.Tracks
-    -- | Duration of the block, for its ruler.  A gatra is 4t, see
-    -- 'gatraDuration'.
-    , blockDuration :: T.Time
+type ConvertedBlock = Toplevel.ConvertedBlock
+
+data Config = Config
+    { configLaras :: Maybe T.Laras
+    , configToplevelInstruments :: [Toplevel.Instrument]
+    , configInstruments :: [T.Instrument]
+    , configOrder :: Maybe Toplevel.Order
     } deriving (Show, Eq)
 
-type Error = Text
+defaultConfig :: Config
+defaultConfig = Config
+    { configLaras = Nothing
+    , configToplevelInstruments = toplevelInstruments
+    , configInstruments = [minBound ..]
+    , configOrder = Nothing
+    }
 
--- | SourceKey of the toplevel block.  Gatra blocks get 'blockKeys'.
-sourceKey :: Block.SourceKey
-sourceKey = "jscore"
+type Error = Text
 
 cengkokSourceKey :: Block.SourceKey
 cengkokSourceKey = "cengkok"
 
-toplevelName :: Text
-toplevelName = "score"
-
-integrateFile :: (MonadIO m, Ui.M m) => FilePath
+integrateFile :: (MonadIO m, Ui.M m) => Config -> FilePath
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrateFile fname =
-    integrate toplevelInstruments fname =<< liftIO (Text.IO.readFile fname)
+integrateFile config fname =
+    integrate config fname =<< liftIO (Text.IO.readFile fname)
 
 integrateCengkok :: Ui.M m => FilePath -> [Db.Entry] -> m Int
 integrateCengkok fname entries = do
@@ -115,7 +116,7 @@ integrateCengkok fname entries = do
     ns <- Ui.getNamespace
     forM_ entries $ \entry -> do
         let block = convert entry
-        rulerId <- gatraRuler ns (blockDuration block)
+        rulerId <- gatraRuler ns block.cblockDuration
         whenJustM (integrateBlock "" rulerId block) $ \blockId ->
             Ui.modifyBlockMeta blockId (const (Db.eTags entry))
     pure $ length old
@@ -128,12 +129,12 @@ integrateCengkok fname entries = do
             Map.lookup "file" block.blockMeta
         ]
     convert entry = converted
-        { blockName = Text.intercalate "-" $ filter (/="")
+        { Toplevel.cblockName = Text.intercalate "-" $ filter (/="")
             [ txt (FilePath.takeBaseName fname)
             , line
             , fromMaybe "" $ get "instrument"
             , fromMaybe "" $ get "irama"
-            , blockName converted
+            , converted.cblockName
             ]
         }
         where
@@ -147,11 +148,11 @@ integrateCengkok fname entries = do
 
 -- * implementation
 
-integrate :: Ui.M m => [Toplevel.Instrument] -> FilePath -> Text
+integrate :: Ui.M m => Config -> FilePath -> Text
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrate insts fname source =
+integrate config fname source =
     either (pure . Left . (:[]))
-        (integrateScore Nothing insts fname source)
+        (integrateScore config fname source)
         (Parse.parseScore source)
 
 -- | All the toplevel instruments.  The peking style is hardcoded for now.
@@ -164,28 +165,27 @@ toplevelInstruments =
 -- | Like 'integrate', but with an already parsed score.  The source is still
 -- needed for error positions.  Parts are converted to the given laras, or the
 -- score's first one.  The toplevel only has the given instruments.
-integrateScore :: Ui.M m => Maybe T.Laras -> [Toplevel.Instrument]
-    -> FilePath -> Text -> T.ParsedScore
+integrateScore :: Ui.M m => Config -> FilePath -> Text -> T.ParsedScore
     -> m (Either [Text] (Maybe BlockId, [BlockId]))
-integrateScore toLaras insts fname source score =
-    case convertScore toLaras insts fname source score of
+integrateScore config fname source score =
+    case convertScore config fname source score of
         Left errors -> pure $ Left errors
-        Right (toplevel, blocks) -> do
+        Right (toplevel, sections, blocks) -> do
             ns <- Ui.getNamespace
-            renameBlocks ns blocks
-            let toplevelId = blockIdOf ns toplevel
-            toplevelRid <- toplevelRuler toplevelId $
-                ceiling (blockDuration toplevel / 4)
-            toplevelBid <- integrateBlock toplevelTitle toplevelRid toplevel
-            gatraBids <- forM blocks $ \b -> do
-                rulerId <- gatraRuler ns (blockDuration b)
+            renameBlocks ns (sections ++ blocks)
+            let gongRuler b = toplevelRuler (blockIdOf ns b) $
+                    ceiling (b.cblockDuration / 4)
+            toplevelBid <- do
+                rulerId <- gongRuler toplevel
+                integrateBlock toplevelTitle rulerId toplevel
+            sectionBids <- forM sections $ \b -> do
+                rulerId <- gongRuler b
                 integrateBlock "" rulerId b
-            pure $ Right (toplevelBid, Maybe.catMaybes gatraBids)
-
-getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
-getRuler rulerId meter = Ui.lookupRuler (Id.RulerId rulerId) >>= \case
-    Just _ -> pure (Id.RulerId rulerId)
-    Nothing -> Ui.createRuler rulerId (Ruler.meterRuler meter)
+            gatraBids <- forM blocks $ \b -> do
+                rulerId <- gatraRuler ns b.cblockDuration
+                integrateBlock "" rulerId b
+            pure $ Right
+                (toplevelBid, Maybe.catMaybes (sectionBids ++ gatraBids))
 
 -- | A ruler for whole gatras.  Usually it's one gatra, but a buko can be
 -- longer.
@@ -195,13 +195,22 @@ gatraRuler ns dur = getRuler
     (Meter.modifySections (concat . replicate n) Gong.gatra)
     where n = max 1 (ceiling (dur / 4))
 
+getRuler :: Ui.M m => Id.Id -> Meter.Meter -> m RulerId
+getRuler rulerId meter = Ui.lookupRuler (Id.RulerId rulerId) >>= \case
+    Just _ -> pure (Id.RulerId rulerId)
+    Nothing -> Ui.createRuler rulerId (Ruler.meterRuler meter)
+
 toplevelRuler :: Ui.M m => BlockId -> Int -> m RulerId
 toplevelRuler blockId gatras = RulerUtil.replace blockId $ const $ Right $
-    Ruler.meterRuler $ Gong.java lines
+    Ruler.meterRuler $ Meter.modifySections trim $ Gong.java lines
     where
     lines = ceiling (fromIntegral gatras / 2)
     -- TODO hardcoded 2 gatras / kenong, but it depends on form
     -- I guess there should be %form=ketawang
+    -- An odd number of gatras ends on half a line.
+    trim
+        | odd gatras = Lists.mapLast $ \s -> s { Meter.sectionMeasures = 1 }
+        | otherwise = id
 
 -- | A gatra's final notes land on the end of its block, and how long they
 -- last depends on the gatra that follows.  They are left at 0 duration, so
@@ -214,11 +223,11 @@ integrateBlock :: Ui.M m => Text -> RulerId -> ConvertedBlock
     -> m (Maybe BlockId)
 integrateBlock title rulerId block = do
     ns <- Ui.getNamespace
-    Manual.block block.blockKey (blockIdOf ns block) rulerId title
-        block.blockTracks
+    Manual.block block.cblockKey (blockIdOf ns block) rulerId title
+        block.cblockTracks
 
 blockIdOf :: Id.Namespace -> ConvertedBlock -> BlockId
-blockIdOf ns block = Id.makeUnchecked $ Id.id ns block.blockName
+blockIdOf ns block = Id.makeUnchecked $ Id.id ns block.cblockName
 
 -- | Block names describe their contents, so they change when the contents
 -- do.  But identity is 'blockKey', so if a block with this key already exists
@@ -251,17 +260,17 @@ renameBlocks ns blocks = do
 findAdoptions :: Id.Namespace -> Map BlockId Block.Block -> [ConvertedBlock]
     -> [(BlockId, Block.SourceKey, Block.SourceKey)]
 findAdoptions ns old blocks =
-    [ (blockId, orphan, block.blockKey)
+    [ (blockId, orphan, block.cblockKey)
     | block <- blocks
-    , block.blockKey `Set.notMember` existing
+    , block.cblockKey `Set.notMember` existing
     , let blockId = blockIdOf ns block
     , Just exist <- [Map.lookup blockId old]
     , let keys = Map.keys (Block.blockIntegratedManual exist)
     , not (any (`Set.member` produced) keys)
-    , orphan : _ <- [filter (sourceKey `Text.isPrefixOf`) keys]
+    , orphan : _ <- [filter (Toplevel.sourceKey `Text.isPrefixOf`) keys]
     ]
     where
-    produced = Set.fromList (map (.blockKey) blocks)
+    produced = Set.fromList (map (.cblockKey) blocks)
     existing = Set.fromList $
         concatMap (Map.keys . Block.blockIntegratedManual) (Map.elems old)
 
@@ -278,7 +287,7 @@ findRenames ns old blocks = go candidates
     candidates =
         [ (oldId, newId)
         | block <- blocks
-        , Just oldId <- [Map.lookup block.blockKey byKey]
+        , Just oldId <- [Map.lookup block.cblockKey byKey]
         , let newId = blockIdOf ns block
         , oldId /= newId
         ]
@@ -290,11 +299,14 @@ findRenames ns old blocks = go candidates
 
 type Block = T.Block T.Pitch [[(T.Time, T.Note T.Pitch T.Time)]]
 
-convertScore :: Maybe T.Laras -> [Toplevel.Instrument] -> FilePath -> Text
-    -> T.ParsedScore -> Either [Error] (ConvertedBlock, [ConvertedBlock])
-convertScore toLaras insts fname code score = do
+-- | Return the score block, the section blocks, and the blocks of each
+-- instrument.
+convertScore :: Config -> FilePath -> Text -> T.ParsedScore
+    -> Either [Error] (ConvertedBlock, [ConvertedBlock], [ConvertedBlock])
+convertScore config fname code score = do
     let ((metaBlocks, mbBalungan), errors) = Logger.runId $
-            Check.forIntegrate (toLaras <|> Check.firstLaras score) score
+            Check.forIntegrate (config.configLaras <|> Check.firstLaras score)
+                score
     unless (null errors) $ Left $ map (T.showError fname code) errors
     let keys = blockKeys (map fst metaBlocks)
         explicit = map (not . null . T.blockTracks . snd) metaBlocks
@@ -303,15 +315,14 @@ convertScore toLaras insts fname code score = do
     balungan <- case mbBalungan of
         Nothing -> Left ["score has no explicit balungan"]
         Just balungan -> pure balungan
-    let (blockTracks, blockDuration) =
-            Toplevel.generate insts balungan metaBlocks
+    (score, sections) <- first (:[]) $
+        Toplevel.generate
+            config.configInstruments config.configToplevelInstruments
+            (fromMaybe (Toplevel.fakeOrder metaBlocks) config.configOrder)
+            balungan metaBlocks
     pure
-        ( ConvertedBlock
-            { blockName = toplevelName
-            , blockKey = sourceKey
-            , blockTracks
-            , blockDuration
-            }
+        ( score
+        , sections
         , map (uncurry convertBlock) $ uniqueNames $
             zip3 keys explicit metaBlocks
         )
@@ -334,7 +345,7 @@ blockKeys = snd . List.mapAccumL next Map.empty . map position
         (Map.insert pos (n + 1) counts, pos <> " " <> showt n)
         where n = Map.findWithDefault (0 :: Int) pos counts
     position meta = Text.unwords
-        [ sourceKey
+        [ Toplevel.sourceKey
         , T.instrumentEnum meta.mInstrument
         , T.larasEnum meta.mLaras
         , T.iramaEnum meta.mIrama
@@ -544,15 +555,15 @@ simpleGatra = mconcatMap fmt . T.gatraNotes
         Nothing -> "x" -- "." is already the block separator
 
 convertBlock :: Block.SourceKey -> (Check.Meta, Block) -> ConvertedBlock
-convertBlock key (meta, block) = ConvertedBlock
-    { blockName = Toplevel.toName (T.blockNames block)
-    , blockKey = key
-    , blockTracks = map (Toplevel.instrumentTrack meta) $
+convertBlock key (meta, block) = Toplevel.ConvertedBlock
+    { cblockName = Toplevel.toName (T.blockNames block)
+    , cblockKey = key
+    , cblockTracks = map (Toplevel.instrumentTrack meta) $
         zip hands (reverse (T.blockTracks block))
         -- Reverse tracks for same reason as tscore: when writing left to
         -- right, right hand goes above.  When top to bottom, right hand goes
         -- to the right.
-    , blockDuration = Toplevel.blockDuration block
+    , cblockDuration = Toplevel.blockDuration block
     }
     where
     hands
