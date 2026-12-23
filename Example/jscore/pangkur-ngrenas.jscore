@@ -1,12 +1,22 @@
 %piece = pangkur-ngrenas
 %source = joko-purwanto
 %laras = pelog-lima
+
+balungan [
+    >ompak ..1,5 6121^ 2353 2121)
+    >ngelik
+    55..  5653 .253 2121)
+    ..'12 3212 .165 2353)
+    ..3.  3123 5676 5323)
+    11.,5 6121 2353 2121)
+]
+
 %instrument = gender-barung
 
 %section = ompak
 %irama = tanggung
 
-..15 missing
+..1,5 missing
 ,6121^ missing
 2353  missing
 2121) missing
