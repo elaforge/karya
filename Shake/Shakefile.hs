@@ -270,20 +270,20 @@ data Flags = Flags
     , hcFlags :: [Flag]
     -- | Flags needed when linking haskell.  Doesn't include the -packages.
     , hLinkFlags :: [Flag]
-    -- | package db paths.
-    , packageDbs :: [FilePath]
-    , packageIds :: [Util.PackageId]
+    -- | Flags to select package dbs and make packages visible.  Use
+    -- 'packageFlags' to get the complete list.
+    , globalPackageFlags :: [Flag]
     } deriving (Show)
 
 -- TODO surely there is a GHC.Generic way to do this
 instance Semigroup Flags where
-    (<>)    (Flags a1 b1 c1 d1 e1 f1 g1 h1 i1)
-            (Flags a2 b2 c2 d2 e2 f2 g2 h2 i2) =
+    (<>)    (Flags a1 b1 c1 d1 e1 f1 g1 h1)
+            (Flags a2 b2 c2 d2 e2 f2 g2 h2) =
         Flags (a1<>a2) (b1<>b2) (c1<>c2) (d1<>d2) (e1<>e2) (f1<>f2) (g1<>g2)
-            (h1<>h2) (i1<>i2)
+            (h1<>h2)
 
 instance Monoid Flags where
-    mempty = Flags [] [] [] [] [] [] [] [] []
+    mempty = Flags [] [] [] [] [] [] [] []
 
 -- | Like 'cInclude' except for things which do not wind up using cc, which
 -- means that in a nix-shell they don't get the magic -I flags propagated via
@@ -696,12 +696,12 @@ configure = do
     ccVersion <- run "cc" ["--version"]
     -- When configured for v2 cabal, then use this package db.
     -- cabal.project should have had it write .ghc.environment.
-    packageDbIds <- if Config.useCabalV2 localConfig
+    globalPackageFlags <- if Config.useCabalV2 localConfig
         then maybe
             (Util.errorIO "useCabalV2=True but no .ghc.environment,\
                 \ should have been created by cabal build --only-dep")
-            (pure . Just) =<< Util.readGhcEnvironment ghcVersion
-        else pure Nothing
+            (pure . cabalV2PackageFlags) =<< Util.readGhcEnvironment ghcVersion
+        else enabledPackageFlags
     -- TODO this breaks if you run from a different directory
     rootDir <- Directory.getCurrentDirectory
     pure $ \mode -> Config
@@ -718,7 +718,7 @@ configure = do
                 }
             }
         , configFlags = setGlobalCcFlags mode $ mconcat
-            [ configFlags mode ghcVersion packageDbIds fltkCs
+            [ configFlags mode ghcVersion globalPackageFlags fltkCs
             , osFlags midi
             ]
         , ghcVersion = ghcVersion
@@ -726,7 +726,7 @@ configure = do
         , rootDir = rootDir
         }
     where
-    configFlags mode ghcVersion packageDbIds fltkCs = mempty
+    configFlags mode ghcVersion globalPackageFlags fltkCs = mempty
         { define = concat
             [ ["-DTESTING" | mode `elem` [Test, Profile]]
             , ["-DSTUB_OUT_FLTK" | mode == Test]
@@ -791,8 +791,7 @@ configure = do
             , map ("-framework-path="<>)
                 (Config.extraFrameworkPaths localConfig)
             ]
-        , packageDbs = maybe [] fst packageDbIds
-        , packageIds = maybe [] snd packageDbIds
+        , globalPackageFlags = globalPackageFlags
         }
     -- This one breaks the monoid pattern because it groups other flags,
     -- which is because the flags are a mess and not in any kind of normal
@@ -927,14 +926,41 @@ platformDefines :: [Flag]
 platformDefines = ["-D__APPLE__", "-D__linux__"]
 
 packageFlags :: Flags -> Maybe FilePath -> [Flag]
-packageFlags flags mbHs
-    | null (packageIds flags) = map ("-package="<>) $ extra ++ enabledPackages
-    | otherwise = "-no-user-package-db" : "-hide-all-packages"
-        : map ("-package-db="<>) (packageDbs flags)
-        ++ map (\(Util.PackageId pkg) -> "-package-id=" <> pkg)
-            (packageIds flags)
+packageFlags flags mbHs = globalPackageFlags flags ++ extra
     where
-    extra = maybe [] extraPackagesFor mbHs
+    extra
+        -- .ghc.environment should already have all the packages.
+        | Config.useCabalV2 localConfig = []
+        | otherwise = map ("-package="<>) $ maybe [] extraPackagesFor mbHs
+
+-- | Use exactly the packages from .ghc.environment.
+cabalV2PackageFlags :: ([FilePath], [Util.PackageId]) -> [Flag]
+cabalV2PackageFlags (packageDbs, packageIds) =
+    "-no-user-package-db" : "-hide-all-packages"
+        : map ("-package-db="<>) packageDbs
+        ++ map (\(Util.PackageId pkg) -> "-package-id=" <> pkg) packageIds
+
+-- | Get flags for 'enabledPackages' from the installed packages.
+--
+-- A package can have sublibraries, which ghc registers under the same package
+-- name.  Given -package=vector, ghc may choose vector's sublibrary, and hide
+-- vector itself.  -package-id avoids that.
+enabledPackageFlags :: IO [Flag]
+enabledPackageFlags = do
+    out <- Process.readProcess "ghc-pkg" ["field", "*", "name,id"] ""
+    let nameToIds = Map.fromListWith (++) $ parse $ words out
+    pure $ map (toFlag nameToIds) enabledPackages
+    where
+    toFlag nameToIds name = case Map.lookup name nameToIds of
+        Just [pkgId] -> "-package-id=" <> pkgId
+        -- If it's not installed, ghc will complain when it's needed.  If there
+        -- are multiple versions, ghc will choose the latest.
+        _ -> "-package=" <> name
+    -- Sublibraries have a mangled name, like z-vector-z-benchmarks-O2.
+    parse ("name:" : name : "id:" : pkgId : rest) =
+        (name, [pkgId]) : parse rest
+    parse [] = []
+    parse ws = error $ "can't parse ghc-pkg output: " <> unwords (take 4 ws)
 
 -- | This is a hack so I can add packages that aren't in 'enabledPackages'.
 -- This is for packages with tons of dependencies that I usually don't need.
@@ -1311,26 +1337,24 @@ getHaddockInterfaces packageDbFlags = do
     -- haddock?
     interfaces <- forM packages $ \package ->
         Process.readProcess "ghc-pkg"
-            (flags ++ ["field", package, "haddock-interfaces"])
+            (flags ++ ["field"] ++ package ++ ["haddock-interfaces"])
             ""
     -- Some pkgs, like primitive, don't seem to to include .haddock for some
     -- reason.
     filterM Directory.doesPathExist $ map extract interfaces
     where
-    -- --unit-id lets the -package-id flags work, necessary for v2.
     -- --global re-enables the global db, necessary for bootlibs.
     flags
-        | Config.useCabalV2 localConfig = "--unit-id" : "--global" : packageDbs
+        | Config.useCabalV2 localConfig = "--global" : packageDbs
         | otherwise = packageDbs
     -- ghc-pkg uses similar but not the same flags as ghc itself.
-    -- TODO get them directly from Flags, where packageDbs and packageIds are
-    -- still separated
     (packageDbs, packages) = Either.partitionEithers $
         Maybe.mapMaybe adjust packageDbFlags
     adjust flag
         | "-package-db=" `List.isPrefixOf` flag = Just $ Left $ "-" <> flag
-        | (pkg, True) <- Lists.dropPrefix "-package-id=" flag = Just $ Right pkg
-        | (pkg, True) <- Lists.dropPrefix "-package=" flag = Just $ Right pkg
+        | (pkg, True) <- Lists.dropPrefix "-package-id=" flag =
+            Just $ Right ["--unit-id", pkg]
+        | (pkg, True) <- Lists.dropPrefix "-package=" flag = Just $ Right [pkg]
         | flag `elem` ["-no-user-package-db", "-hide-all-packages"] = Nothing
         | otherwise = error $ "unrecognized packageDbFlags flag: " <> flag
     extract = drop 1 . dropWhile (/=' ') . takeWhile (/='\n')
