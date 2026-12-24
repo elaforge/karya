@@ -1,14 +1,13 @@
-{ mkDerivation, base, bytestring, containers, HUnit, mtl, pcre
-, lib
+{ mkDerivation, base, bytestring, containers, HUnit, lib, mtl
+, pcre2
 }:
 mkDerivation {
   pname = "pcre-light";
-  version = "0.4.1.0";
-  sha256 = "16f6bfaa320bba91cd0c1a502d871c1c7a3a2de2d58dfaa2d90dba6558d51b53";
+  version = "0.5.0.0";
+  sha256 = "05108d6aea2268c4279b87da65f86f40b843fa822964d4118aabe2c597afc681";
   libraryHaskellDepends = [ base bytestring ];
-  librarySystemDepends = [ pcre ];
+  librarySystemDepends = [ pcre2 ];
   testHaskellDepends = [ base bytestring containers HUnit mtl ];
-  homepage = "https://github.com/Daniel-Diaz/pcre-light";
   description = "Portable regex library for Perl 5 compatible regular expressions";
-  license = lib.licenses.bsd3;
+  license = lib.meta.getLicenseFromSpdxId "BSD-3-Clause";
 }
