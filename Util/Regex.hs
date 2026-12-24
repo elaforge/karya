@@ -23,9 +23,9 @@ import           Data.Text (Text)
 import qualified Data.Text.Encoding as Encoding
 
 import qualified GHC.Stack as Stack
-import qualified Text.Regex.PCRE.Heavy as PCRE
-import           Text.Regex.PCRE.Heavy (Regex)
-import qualified Text.Regex.PCRE.Light as PCRE
+import qualified Text.Regex.PCRE.Heavy as Heavy
+import qualified Text.Regex.PCRE.Light as Light
+import           Text.Regex.PCRE.Light (Regex)
 
 
 -- * compile
@@ -41,18 +41,18 @@ compile = compileOptions []
 
 compileOptions :: [Option] -> String -> Either String Regex
 compileOptions options text =
-    case PCRE.compileM (fromText (Text.pack text)) (convertOptions options) of
+    case Light.compileM (fromText (Text.pack text)) (convertOptions options) of
         Left msg -> Left $ "compiling regex " ++ show text ++ ": " ++ msg
         Right regex -> Right regex
 
-convertOptions :: [Option] -> [PCRE.PCREOption]
+convertOptions :: [Option] -> [Light.PCREOption]
 convertOptions = (options++) . map convert
     where
     convert opt = case opt of
-        CaseInsensitive -> PCRE.caseless
-        DotAll -> PCRE.dotall
-        Multiline -> PCRE.multiline
-    options = [PCRE.utf8, PCRE.no_utf8_check]
+        CaseInsensitive -> Light.caseless
+        DotAll -> Light.dotall
+        Multiline -> Light.multiline
+    options = [Light.utf8, Light.no_utf8_check]
 
 -- | Will throw a runtime error if the regex has an error!
 compileUnsafe :: Stack.HasCallStack => String -> Regex
@@ -65,28 +65,28 @@ compileOptionsUnsafe options = either error id . compileOptions options
 -- * match
 
 matches :: Regex -> Text -> Bool
-matches = flip (PCRE.=~)
+matches = flip (Heavy.=~)
 
 -- | Return (completeMatch, [groupMatch]).
 groups :: Regex -> Text -> [(Text, [Text])]
-groups = PCRE.scan
+groups = Heavy.scan
 
 -- | Half-open ranges of where the regex matches.
 groupRanges :: Regex -> Text -> [((Int, Int), [(Int, Int)])]
     -- ^ (entire, [group])
-groupRanges = PCRE.scanRanges
+groupRanges = Heavy.scanRanges
 
 -- * substitute
 
 -- | TODO this is not the usual thing where it replaces \1 \2 etc., but
 -- it replaces the entire match.
 substitute :: Regex -> Text -> Text -> Text
-substitute regex sub = PCRE.gsub regex sub
+substitute regex sub = Heavy.gsub regex sub
 
 substituteGroups :: Regex -> (Text -> [Text] -> Text)
     -- ^ (completeMatch -> groups -> replacement)
     -> Text -> Text
-substituteGroups = PCRE.gsub
+substituteGroups = Heavy.gsub
 
 -- * misc
 
