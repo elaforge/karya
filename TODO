@@ -9054,6 +9054,10 @@ Instrument DB / browser:
         but I want to use the inst name, not the score name...
 
 linux:
+  + build on nixos:
+    . I tried dropping all the pinned packages, but now pcre-light is broken:
+      Missing (or bad) C library: pcre
+    . That seems like a packaging error, cabal2nix it?
   - verify event_state() behaviour
     . I'm now relying on event_state() via Key.Modifier, but seems like
       on X11 I'll have to update it for the current key or mouse:

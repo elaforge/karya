@@ -3,8 +3,6 @@
 
 args=(
     --attr buildEnv
-    --arg withDocs true
-    --arg withDevelopment false
 )
 
 # nix-shell is really slow, because eval is really slow.

@@ -2,7 +2,6 @@
 { nixpkgs ? import ./nixpkgs.nix {} }:
 let
   stdenv = nixpkgs.stdenv;
-  llvm = nixpkgs.llvm_14;
 
   faustSrc = nixpkgs.fetchFromGitHub {
     owner = "grame-cncm";
@@ -10,39 +9,8 @@ let
     rev = "fbd6e12c81832fed47606796dc9879b695adfa2f"; # 2019-11-18
     sha256 = "0r0jwlv3xrnv2anhpm4v13d56fh07vs7lvlikx46b4dkani13b0y";
   };
-  faustLib = nixpkgs.fetchFromGitHub {
-    owner = "grame-cncm";
-    repo = "faustlibraries";
-    rev = "127e5bfcb35dc1d416d5f83ff0cd1fe38d458800";
-    sha256 = "0mqnxdfj1cz8d3dgq26rsqr1gsyg8qfm51yqwvzwvm8lxmz9nif6";
-  };
 
 in {
-  faust = stdenv.mkDerivation {
-    name = "faust";
-    src = faustSrc;
-
-    nativeBuildInputs = with nixpkgs; [
-        cmake
-        pkgconfig
-    ];
-    buildInputs = with nixpkgs; [
-        llvm
-    ];
-    phases = "unpackPhase buildPhase installPhase";
-    buildPhase = "make";
-    faustLib = faustLib.outPath;
-    installPhase = ''
-      mkdir $out
-      PREFIX=$out make install
-      # I don't know why, but install puts architecture files
-      # in share/faust, but looks for them in architecture, in addition to
-      # share/faust.  But it only looks for the stdlib in share/faust.
-      mv $out/share/faust $out/architecture
-      cp -R $faustLib $out/share/faust
-    '';
-  };
-
   mesh2faust = stdenv.mkDerivation {
     name = "mesh2faust";
     src = faustSrc;

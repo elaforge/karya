@@ -6,7 +6,7 @@ jobs:
   build:
     # https://docs.github.com/en/actions/using-jobs/using-a-build-matrix-for-your-jobs
     strategy:
-      fail-fast: false # it's common for one to fail and not the other
+      fail-fast: false # it's common for one OS fail and not the other
       matrix:
         # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idruns-on
         os: [ubuntu-latest, macos-latest]
@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
         with:
-          # Consistent with my-poison in nix/nixpkgs.nix, I have a pinned
-          # nixpkgs but maybe it'll download a bit less this way.
-          nix_path: nixpkgs=channel:nixos-23.11
+          # Try to keep consistent with my-poison in nix/nixpkgs.nix, so it'll
+          # download less?
+          nix_path: nixpkgs=channel:nixos-26.11
           # extra_nix_config: append to /etc/nix/nix.conf
           extra_nix_config: extra-experimental-features = nix-command
       - uses: cachix/cachix-action@v17

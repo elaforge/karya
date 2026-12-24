@@ -12,65 +12,25 @@
 # darwin for 19.09.
 { withLilypond ? false
 , withEkg ? false # ekg is really heavy
-, withDocs ? false # deps to build documentation
+, withDocs ? true # deps to build documentation
 , withDevelopment ? false # include some binaries that I use during development
 
 , useSystemCc ? false # if false use the nixpkgs c++ compiler
-, useSystemSupercollider ? true # if false use one declared here
-, useGhcVersion ? "9.2"
 
-# Enable profiling in hackage libraries.  Generally we want this to be able to
-# profile, but it's much faster to build without it.
-, profiling ? true
-# Whether to do auto-scc stuff in hackage.  I prefer manual SCCs since auto
-# ones defeat inlining and change performance too much, but it can be useful
-# to see into hackage libraries sometimes.
-# https://cabal.readthedocs.io/en/3.4/cabal-project.html#cfg-field-profiling-detail
-, profilingDetail ? "none"
 , isCi ? false
 }:
 
 let
+  ghcVersion = "ghc912";
+
   nixpkgs = import nix/nixpkgs.nix { inherit config; };
   nixpkgs-orig = import nix/nixpkgs.nix {};
   # Some things must use system versions, not my pinned versions.
   # However in CI, there is no system, or rather it's whatever version of
   # nixpkgs the github action uses, and I don't want to be broken by that.
   nixpkgs-sys = if isCi then nixpkgs else import <nixpkgs> {};
-  hackage = import nix/hackage.nix {
-    inherit ghcVersion profilingDetail;
-    inherit profiling;
-    # I could do this to reduce builds in CI, but then it makes it miss the
-    # cache I use for development.
-    # profiling = if isCi then false else profiling;
-  };
   inherit (nixpkgs) lib;
 
-  nixpkgsVersion = builtins.head
-    (builtins.match "([0-9]+\\.[0-9]+).*" nixpkgs.lib.version);
-  # I don't think all these old nixpkgs versions still work, due to
-  # hackage deps not in nix/hackage.
-  nixGhcVersions = {
-    "20.09" = { "8.10" = "8.10.3"; };
-    "21.11" = {
-      "8.10" = "8.10.7";
-      "9.2" = "9.2.1";
-    };
-    "22.11" = {
-      "9.2" = "9.2.5";
-      "9.4" = "9.4.3"; # TODO untested, probably doesn't work
-    };
-    "23.11" = {
-      "9.2" = "9.2.8";
-      "9.4" = "9.4.8"; # TODO untested, probably doesn't work
-    };
-  };
-  ghcVersionDots =
-    let v = nixGhcVersions.${nixpkgsVersion}.${useGhcVersion} or null;
-    in if v != null then v
-      else abort "ghc ${useGhcVersion} not in nixpkgs ${nixpkgsVersion}";
-
-  ghcVersion = "ghc" + builtins.replaceStrings ["."] [""] ghcVersionDots;
   ghc = nixpkgs.haskell.packages.${ghcVersion};
 
   # This should just hit the nixos cache.  The benefit is that it won't reuse
@@ -90,7 +50,7 @@ let
       haskell = pkgs.haskell // {
         packages = pkgs.haskell.packages // {
           "${ghcVersion}" = pkgs.haskell.packages.${ghcVersion}.override {
-            overrides = new: old: hackage.overrides old;
+            overrides = import nix/hackage.nix { inherit pkgs; };
           };
         };
       };
@@ -99,25 +59,25 @@ let
     # overlays = [overlay];
   };
 
-  # TODO: not used, couldn't get it to work
-  _overlay = final: prev:
-    let
-      inherit (final) pkgs;
-      # pkgs = self.pkgs;
-      hsPkgs = prev.haskell.packages.${ghcVersion}.override {
-        overrides = self: super: {
-          Diff = pkgs.haskell.lib.dontCheck (
-            self.callHackage "Diff" "0.4.0" {}
-          );
-        };
-      };
-    in {
-      haskell = prev.haskell // {
-        packages = prev.haskell.packages // {
-          "${ghcVersion}" = hsPkgs;
-        };
-      };
-    };
+  # # TODO: not used, couldn't get it to work
+  # _overlay = final: prev:
+  #   let
+  #     inherit (final) pkgs;
+  #     # pkgs = self.pkgs;
+  #     hsPkgs = prev.haskell.packages.${ghcVersion}.override {
+  #       overrides = self: super: {
+  #         Diff = pkgs.haskell.lib.dontCheck (
+  #           self.callHackage "Diff" "0.4.0" {}
+  #         );
+  #       };
+  #     };
+  #   in {
+  #     haskell = prev.haskell // {
+  #       packages = prev.haskell.packages // {
+  #         "${ghcVersion}" = hsPkgs;
+  #       };
+  #     };
+  #   };
 
   # util
   guard = bool: list: if bool then list else [];
@@ -128,20 +88,23 @@ let
 
   hsBool = b: if b then "True" else "False";
 
-  inherit (nixpkgs.stdenv) isDarwin isLinux;
+  inherit (nixpkgs.stdenv.hostPlatform) isDarwin isLinux;
   localPkgs = import nix/localPkgs.nix {
     inherit nixpkgs nixpkgs-sys;
     system = builtins.currentSystem;
   };
 in rec {
   # Put some things in here for convenience from `nix repl default.nix`.
-  inherit nixpkgs ghc hackage;
+  inherit nixpkgs ghc;
   inherit nixpkgs-orig;
   inherit nixpkgs-sys;
-  inherit (hackage) nixFiles;
 
-  inherit (localPkgs) faust fltk libjack2 libsamplerate rubberband
-    supercollider;
+  fltk = nixpkgs.fltk_1_4-minimal;
+  # TODO I did some faffing to try to get the same libjack2 as the system, see
+  # localPkgs.  Maybe it's still needed, maybe not.
+  libjack2 = nixpkgs.libjack2;
+
+  inherit (localPkgs) libsamplerate rubberband;
 
   hackageGhc =
     let wantPkg = pkg:
@@ -155,9 +118,6 @@ in rec {
     ));
 
   midiDeps = if isLinux then [
-    # Make sure to compile against the system version of jack, not my pinned
-    # nixpkgs one.  Jack apparently has no version control in the protocol,
-    # so version mismatches show up as random "Unknown request" junk.
     libjack2
   ] else if isDarwin then (with nixpkgs.darwin.apple_sdk.frameworks; [
     Cocoa
@@ -174,15 +134,12 @@ in rec {
     fltk
     hackageGhc
     (sharedHaskellBinary "cpphs")
-    midiDeps
     # Many scripts are in zsh, I can't be bothered to put ""s everywhere.
     nixpkgs.zsh
-  ] ++ guard isCi [
+  ] ++ midiDeps ++ guard isCi [
     nixpkgs.coreutils # at least one test uses cat
   ] ++ guard (!useSystemCc) [
     nixpkgs.stdenv.cc
-  ] ++ guard (!useSystemSupercollider) [
-    supercollider
   ];
 
   fontDeps = with nixpkgs; [
@@ -208,23 +165,23 @@ in rec {
     nixpkgs.ripgrep
   ];
 
-  vim = nixpkgs.vim_configurable.override {
-    features = "normal";
-    guiSupport = false;
-    pythonSupport = true;
-    rubySupport = false;
-    cscopeSupport = false;
-    netbeansSupport = false;
-    ftNixSupport = false;
-    ximSupport = true;
-  };
+  # vim = nixpkgs.vim-full.override {
+  #   features = "normal";
+  #   guiSupport = false;
+  #   pythonSupport = true;
+  #   rubySupport = false;
+  #   cscopeSupport = false;
+  #   netbeansSupport = false;
+  #   ftNixSupport = false;
+  #   ximSupport = true;
+  # };
 
   docDeps = [
     nixpkgs-orig.pandoc
   ];
 
   imDeps = [
-    faust
+    nixpkgs.faust
     libsamplerate
     nixpkgs.libsndfile
     nixpkgs.flac.dev nixpkgs.flac # libflac 1.3.3
@@ -273,6 +230,12 @@ in rec {
       localConfig = defaultConfig
           { useCabalV2 = False -- we're using nix, not cabal
           , enableEkg = ${hsBool withEkg}
+          -- Link by path, because -lsamplerate can find the official one, via
+          -- the -L flags that ghc adds for haskell packages.
+          , libsamplerate = C.ExternalLibrary
+              { C.libLink = ["${libsamplerate}/lib/libsamplerate.a"]
+              , C.libCompile = ["-I${libsamplerate}/include"]
+              }
           ${extraFrameworkPaths}
           }
     '';
@@ -301,7 +264,8 @@ in rec {
 
     # The ghc generated by nix doesn't need this, but GHC API as run by seq
     # does.
-    GHC_PACKAGE_PATH = "${hackageGhc}/lib/ghc-${ghcVersionDots}/package.conf.d";
+    GHC_PACKAGE_PATH =
+      "${hackageGhc}/lib/ghc-${hackageGhc.version}/lib/package.conf.d";
 
     # tools/nix-enter will run this.
     shellHook = nixpkgs.writeScript "setup.sh" ''
