@@ -505,21 +505,27 @@ imAddr = do
 
 imPlayMsgs :: FilePath -> BlockId -> Set ScoreT.Instrument -> RealTime
     -> Patch.Addr -> [LEvent.LEvent Midi.WriteMessage]
-imPlayMsgs scorePath blockId muted start (wdev, chan) =
-    zipWith msg ts $ concat
+imPlayMsgs scorePath blockId muted start (wdev, chan) = zipWith msg ts msgs
+    where
+    msgs = concat
         [ Im.Play.encodeTime start
         , Im.Play.encodePlayConfig scorePath blockId muted
         , [Im.Play.start]
         ]
-    where
     msg t = LEvent.Event . Midi.WriteMessage wdev t . Midi.ChannelMessage chan
     -- 'encodeTime' includes the bit position so it doesn't depend on order,
     -- but encodePlayConfig has to transmit text, so it does depend on order.
     -- With CoreMIDI it seems msgs stay in order even when they have the same
-    -- timestamp, I'll put on a timestamp just in case.  They're all in the
-    -- past, so they should still be "as fast as possible", and not 10ms, or
-    -- whatever it winds up being.
-    ts = map RealTime.milliseconds [0..]
+    -- timestamp, I'll put on a timestamp just in case.
+    --
+    -- The player adds the play's start time to every timestamp, so the
+    -- 'Im.Play.start' has to be at 0, otherwise play_cache starts a ms late
+    -- for each msg before it, and there's one for each 2 characters of the
+    -- path.  The msgs before it are in the past, so they should go out as fast
+    -- as possible.
+    ts = map (RealTime.milliseconds . negate)
+        [n - 1, n - 2 .. 0]
+        where n = fromIntegral (length msgs)
 
 -- | Merge a finite list of notes with an infinite list of MTC.
 mergeMidi :: [LEvent.LEvent Midi.WriteMessage]

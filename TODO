@@ -69,7 +69,7 @@ external:
 UNSORTED
   - im: make a newtype or at least type alias for Dyn values
   - what if tempo was in bpm instead of t/s units?
-  - MIDI / im desync bug when tempo decreases
+  * MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
     . Can't reproduce now.
     . But MIDI playback seems kind of wobbly now, is it really?
@@ -7317,6 +7317,7 @@ tscore:
     * shouldn't need to line up buko gatras
     - normalize section names?
       eg ompak vs umpak, buka vs buko
+      Also irama dados -> dadi
     - allow errors for integrate for jscore play
     cengkok call:
       . I should emit block calls that choose cengkok depending on irama.
@@ -7388,7 +7389,7 @@ tscore:
         . But if I still like generating exact calls, have to do the
           disambiguation.
         . Can I first commit the Check simplifications?
-      - Ok now that there is Order, how to provide it?
+      * Ok now that there is Order, how to provide it?
         Maybe a little language?
           . Wilujeng: buko tanggung, ompak tangung 0-3, ompak dadi 3-8,
             ngelik, ompak
