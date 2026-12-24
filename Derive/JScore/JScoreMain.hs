@@ -60,8 +60,11 @@ main = do
         [] -> usage []
         "check" : scores -> and <$> mapM (checkScore config) scores
         "format" : scores -> and <$> mapM (formatScore config) scores
-        "dump" : scores -> and <$>
-            mapM (dumpScore config (Pretty `elem` flags)) scores
+        "dump" : scores -> and <$> mapM (dumpScore config fmt) scores
+            where
+            fmt | FormatHorizontal `elem` flags = FormatH
+                | FormatVertical `elem` flags = FormatV
+                | otherwise = FormatRaw
         "db" : scores -> searchDb DbSearch config tags scores
         "db-diff" : scores -> searchDb DbDiff config tags scores
         "db-dump" : scores -> searchDb DbDump config tags scores
@@ -89,7 +92,8 @@ data Flag
     | Tags [Text]
     | Tempo Double
     | Transform String
-    | Pretty
+    | FormatHorizontal
+    | FormatVertical
     deriving (Eq, Show)
 
 options :: [GetOpt.OptDescr Flag]
@@ -109,7 +113,9 @@ options =
         "set tempo"
     , GetOpt.Option [] ["laras"] (GetOpt.ReqArg Transform "laras")
         "convert all parts to this laras"
-    , GetOpt.Option [] ["pretty"] (GetOpt.NoArg Pretty)
+    , GetOpt.Option [] ["horizontal"] (GetOpt.NoArg FormatHorizontal)
+        "pretty print output"
+    , GetOpt.Option [] ["vertical"] (GetOpt.NoArg FormatVertical)
         "pretty print output"
     ]
 
@@ -262,9 +268,12 @@ formatScore config fname = do
 
 -- * dump
 
+data Format = FormatRaw | FormatH | FormatV
+    deriving (Show, Eq)
+
 -- | Integrate into an empty Ui.State, and print the blocks it creates.
-dumpScore :: Config -> Bool -> FilePath -> IO Bool
-dumpScore config prettyScore fname = do
+dumpScore :: Config -> Format -> FilePath -> IO Bool
+dumpScore config format fname = do
     source <- Text.IO.readFile fname
     let unerror = either (Left . pretty) (either (Left . Text.unlines) Right)
     result <- pure $ unerror $ Ui.eval Ui.empty $
@@ -281,16 +290,16 @@ dumpScore config prettyScore fname = do
         Left err -> onError err
         Right (_, _, blocks) -> do
             blocks <- pure $ map simplify blocks
-            if prettyScore
-                then mapM_ Text.IO.putStrLn $ List.intercalate [""]
-                    [ Simple.formatBlocks 16
-                        (inferStepDur (map snd (snd block)))
-                        [block]
-                    | block <- blocks
-                    ]
-                else Pretty.pprint blocks
+            case format of
+                FormatRaw -> Pretty.pprint blocks
+                FormatH -> mapM_ Text.IO.putStrLn $ List.intercalate [""] $
+                    map (fmtBlock (Simple.horizontalFormat 16)) blocks
+                FormatV -> mapM_ Text.IO.putStrLn $
+                    concatMap (fmtBlock (Simple.verticalFormat 6)) blocks
             pure True
     where
+    fmtBlock formatter block = formatter stepDur block
+        where stepDur = inferStepDur (map snd (snd block))
     simplify (idName, title, tracks, _skeleton) =
         ( Texts.unwords2 idName (Text.strip $ Text.takeWhile (/='|') title)
         , map simplifyTrack $ Maybe.catMaybes tracks

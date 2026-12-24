@@ -23,7 +23,8 @@ test_dropUntilSection = do
                 T.ToplevelBalungan (T.Balungan sections) -> map fst sections
                 T.BlockDefinition block ->
                     [mconcatMap pretty (T.gatraNotes (T.blockGatra block))]
-                T.ToplevelMeta _ -> []
+                T.ToplevelMeta {} -> []
+                T.ToplevelOrder {} -> []
             | (_, top) <- tops
             ]
         score =

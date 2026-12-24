@@ -170,30 +170,18 @@ type EventT = (TrackTime, TrackTime, Text)
     A note track with no text followed by a "*" pitch track is merged, see
     'mergePitchTracks'.
 -}
-formatBlocks :: Int -> TrackTime -> [(Text, [(Text, [EventT])])] -> [Text]
-formatBlocks width dur = List.intercalate [""] . map formatBlock
-    where formatBlock (title, tracks) = title : formatTracks width dur tracks
+horizontalFormat :: Int -> TrackTime -> (Text, [(Text, [EventT])]) -> [Text]
+horizontalFormat width dur (title, tracks) =
+    title : horizontalTracks width dur tracks
 
-formatTracks :: Int -> TrackTime -> [(Text, [EventT])] -> [Text]
-formatTracks width dur tracks0 =
+horizontalTracks :: Int -> TrackTime -> [(Text, [EventT])] -> [Text]
+horizontalTracks width dur tracks0 =
     [ Text.stripEnd $ render $ (0, title) : map draw cells
     | (title, cells) <- rows
     ]
     where
     tracks = mergePitchTracks tracks0
-    rows = map (second (mapMaybe cell)) tracks
-    cell (start, d, text) = do
-        col <- onStep start
-        let end
-                | d > 0 = max (col + 1) (steps (start + d))
-                | d < 0 = max 0 $ min (col - 1) (steps (start + d))
-                | otherwise = col
-        pure (col, end, Text.take width text)
-    onStep t
-        | ApproxEq.eq 0.001 (fromIntegral n * dur) t = Just n
-        | otherwise = Nothing
-        where n = steps t
-    steps t = round (t / dur) :: Int
+    rows = map (second (stepCells width dur)) tracks
 
     -- Columns with text are wide enough for it and a space, others have just
     -- the one character.  Negative events draw their text to the left, so
@@ -226,6 +214,71 @@ formatTracks width dur tracks0 =
         where
         tlen = Texts.length text
         alen = Texts.length a
+
+{- | Like 'horizontalFormat', but each track is a column under its title,
+    and each row is a multiple of the duration.  An event is drawn in the
+    row where it starts, as "-" if it has zero duration, otherwise as an
+    arrow down to the row where it ends: "-", "|", ..., "v", or "⊤" if it only
+    has one row, or "^", "|", ..., "-" for negative durations.  Text, truncated
+    to the width, replaces the event's first row.  If events overlap, the
+    earlier one wins.
+-}
+verticalFormat :: Int -> TrackTime -> (Text, [(Text, [EventT])]) -> [Text]
+verticalFormat width dur (title, tracks) =
+    title : verticalTracks width dur tracks
+
+verticalTracks :: Int -> TrackTime -> [(Text, [EventT])] -> [Text]
+verticalTracks width dur tracks0 = map (Text.stripEnd . render) $
+    zip offsets (map fst tracks) :
+    [ [ (offset, text)
+      | (offset, column) <- zip offsets columns
+      , Just text <- [Map.lookup row column]
+      ]
+    | row <- rows
+    ]
+    where
+    tracks = mergePitchTracks tracks0
+    -- Insert in order of start, so the earlier event wins.
+    columns =
+        [ Map.fromListWith (\_ old -> old) $
+            concatMap draw (stepCells width dur events)
+        | (_, events) <- tracks
+        ]
+    rows = case concatMap Map.keys columns of
+        [] -> []
+        keys -> [0 .. maximum keys]
+    widths =
+        [ maximum $ Texts.length title : map Texts.length (Map.elems column)
+        | ((title, _), column) <- zip tracks columns
+        ]
+    offsets = scanl (+) 0 (map (+1) widths)
+    draw (row, end, text) = case compare end row of
+        EQ -> [(row, orMark "-")]
+        GT | end == row + 1 -> [(row, orMark "⊤")]
+           | otherwise -> (row, orMark "-")
+                : [(r, "|") | r <- [row + 1 .. end - 2]] ++ [(end - 1, "v")]
+        LT -> (row, orMark "-")
+            : [(r, "|") | r <- [end + 1 .. row - 1]] ++ [(end, "^")]
+        where orMark mark = if Text.null text then mark else text
+
+-- | Events as (start step, end step, text).  Events not on a step are
+-- omitted.  An event with a nonzero duration ends at least one step from its
+-- start, but not before 0.
+stepCells :: Int -> TrackTime -> [EventT] -> [(Int, Int, Text)]
+stepCells width dur = mapMaybe cell
+    where
+    cell (start, d, text) = do
+        col <- onStep start
+        let end
+                | d > 0 = max (col + 1) (steps (start + d))
+                | d < 0 = max 0 $ min (col - 1) (steps (start + d))
+                | otherwise = col
+        pure (col, end, Text.take width text)
+    onStep t
+        | ApproxEq.eq 0.001 (fromIntegral n * dur) t = Just n
+        | otherwise = Nothing
+        where n = steps t
+    steps t = round (t / dur) :: Int
 
 -- | If a note track has no event text and is followed by a "*" pitch track,
 -- the pitches become the text of the note events with the same start, and the
