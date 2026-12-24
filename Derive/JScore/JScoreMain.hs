@@ -131,7 +131,7 @@ integrateConfig config = JScore.defaultConfig
     , JScore.configToplevelInstruments =
         if null toplevelInsts then JScore.toplevelInstruments
             else toplevelInsts
-    , JScore.configInstruments = insts
+    , JScore.configInstruments = if null insts then [minBound ..] else insts
     }
     where
     (insts, toplevelInsts) = config.configInstrument

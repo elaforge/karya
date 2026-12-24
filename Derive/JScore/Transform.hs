@@ -48,6 +48,7 @@ dropUntilSection section mbIrama (T.Score toplevels) =
     -- found means the instrument has reached the section.
     go found metas = \case
         [] -> []
+        (_, T.ToplevelOrder {}) : tops -> go found metas tops
         top@(_, T.ToplevelMeta meta) : tops ->
             top : go (found && not (isInstrument meta)) (meta : metas) tops
         (pos, T.ToplevelBalungan (T.Balungan sections)) : tops ->

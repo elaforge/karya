@@ -164,8 +164,11 @@ type ParsedScore = Score ParsedBlock
 data Toplevel block
     = ToplevelMeta Meta
     | ToplevelBalungan (Balungan ParsedPitch)
+    | ToplevelOrder Order
     | BlockDefinition block
     deriving (Eq, Show, Functor, Foldable, Traversable)
+
+type Order = [(Section, Irama, Maybe (Int, Int))]
 
 data Meta
     = Source Text | Piece Text | Form Form

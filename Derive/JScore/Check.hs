@@ -490,6 +490,7 @@ collectMetas (T.Score tops) = go [] tops
         (pos, T.ToplevelMeta meta) : toplevels ->
             (pos, Left meta) : go (meta : metas) toplevels
         (_, T.ToplevelBalungan {}) : toplevels -> go metas toplevels
+        (_, T.ToplevelOrder {}) : toplevels -> go metas toplevels
         (pos, T.BlockDefinition block) : toplevels ->
             (pos, Right (makeMeta metas, block)) : go metas toplevels
 

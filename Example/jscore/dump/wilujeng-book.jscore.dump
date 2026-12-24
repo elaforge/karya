@@ -1,304 +1,304 @@
-file=wilujeng-book.jscore:19 form=ladrang instrument=gender-barung irama=tanggung name=buko orig-laras=slendro-manyura piece=wilujeng source=joko-purwanto
+form=ladrang instrument=gender-barung irama=tanggung name=buko orig-laras=slendro-manyura piece=wilujeng source=joko-purwanto
 .... buko
 . . . . 1̇ . 6 . | . . 5 . 6 . 1̇ . | 5 . 5 . 1̇ . 6 . | 5 . 6 . 1̇ . 6 .
 . . 1 . 3 . 2 . | 6̣ . 1 . 2 . 3 . | 1 . 1 . 3 . 2 . | . . 1 6̣ 2 1 6̣ .
 
-chord=kempyung file=wilujeng-book.jscore:26 final=3 form=ladrang instrument=gender-barung irama=tanggung name=gantung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang instrument=gender-barung irama=tanggung name=gantung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 gantung [kempyung 3]
 5 . . . 6 . 1̇ . | 6 . . . 6 . 1̇ .
 . . 3 . . . 1 . | . . 2 . . . 3 .
 
-chord=gembyang file=wilujeng-book.jscore:30 final=6 form=ladrang instrument=gender-barung irama=tanggung name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=tanggung name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ tumurun [gembyang 6]
 5 . 6 . 5 . 1̇ . | 5 . 6 . 1̇ . 6 .
 . . 1 . . . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-chord=gembyang file=wilujeng-book.jscore:34 final=6 form=ladrang instrument=gender-barung irama=tanggung name=gantung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=tanggung name=gantung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. gantung [gembyang 6]
 3 . . . 5 . 3 . | 5 . 6 . 1̇ . 6 .
 . . 3̣ . . . . . | 5̣ . 3̣ . 5̣ . 6̣ .
 
-chord=kempyung file=wilujeng-book.jscore:46 final=3 form=ladrang instrument=gender-barung irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang instrument=gender-barung irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [kempyung 3]
 2̇ . 3̇ . 2̇ . 6 . | 2̇ . 3̇ . 2̇ . 1̇ . | 2̇ . 3̇ . 2̇ . 6 . | 1̇ 2̇ . 1̇ 2̇ . 1̇ .
 . . 1 2 . 2 . . | 1 6̣ 1 . 1 6̣ 1 . | . . 3 5 . 5 . . | . . 6 . 6 5 3 .
 
-chord=gembyang file=wilujeng-book.jscore:50 final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ tumurun [gembyang 6]
 6 . 5 . 6 . . 5 | 6 . 5 . 6 . 1̇ . | 5 . 6 . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 6 .
 . . . . . 3 2 . | 1 . 2 1 6̣ . 1 . | . . 5̣ . 3̣ . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-chord=gembyang file=wilujeng-book.jscore:54 final=6 form=ladrang instrument=gender-barung irama=dadi name=puthut orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=puthut orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. puthut [gembyang 6]
 3 . . . 5 . 3 . | 6 . 5 . 6 . 1̇ . | 5 . 6 . 5 . 1̇ . | 5 . 6 . 1̇ . 6 .
 . . 3̣ . . . . . | . . 1 2 . 2 3 . | . . 1 . . . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-chord=kempyung file=wilujeng-book.jscore:60 final=2 form=ladrang instrument=gender-barung irama=dadi name=gelut orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang instrument=gender-barung irama=dadi name=gelut orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
 6532̂ gelut [kempyung 2]
 1̇ . 2̇ . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 3̇ . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
 . . . . 1 . 2 . | 3 2 1 . 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
 
-chord=kempyung file=wilujeng-book.jscore:64 final=3 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 5653 kutuk-kuning [kempyung 3]
 2̇ . 3̇ . . 2̇ . . | 2̇ . 3̇ . 2̇ . 6 . | 2̇ . 1̇ . 2̇ . . 1̇ | 2̇ . 3̇ . 2̇ . 1̇ .
 . . . . 2 . 3 . | 5 . 3 2 3 5 . . | . . . . . 6 5 . | 3 . 5 . 6 5 3 .
 
-chord=gembyang file=wilujeng-book.jscore:83 final=6 form=ladrang instrument=gender-barung irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 ..6. gantung [gembyang 6]
 . . 3 . 5 . . 3 | 5 . 3 . 5 . 6 . | 2̇ . . 1̇ 2̇ . 6 . | . 1̇ . 6 1̇ . 6 .
 . . . . . 2 1 . | 6̣ . 6̣ . 6̣ . 6̣ . | . 5̣ 6̣ . 6̣ . 3̣ 5̣ | 6̣ . 6̣ . 6̣ . 6̣ .
 
-chord=gembyang file=wilujeng-book.jscore:87 final=6 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 1̇51̇6̂ kutuk-kuning [gembyang 6]
 5 . 6 . . 5 . 3 | 5 . 6 . 5 . 1̇ . | 5 . 6 . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 6 .
 . . . . 5̣ . 6̣ . | 1 6̣ 5̣ . 6̣ 5̣ 3̣ . | . . 5̣ . 3̣ . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-file=wilujeng-book.jscore:91 final=1 form=ladrang instrument=gender-barung irama=dadi name=dualolo cilik orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
+final=1 form=ladrang instrument=gender-barung irama=dadi name=dualolo cilik orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
 3561̇ dualolo cilik [1]
 2̇ . 1̇ . 2̇ . 6 . | 2̇ . . 1̇ 2̇ . 1̇ . | 6 . . 5 6 . 2̇ . | 6 . 1̇ . 2̇ . 1̇ .
 . . 1 2 . 2 . . | . 5 3 . 2 . 3 . | . 2 1 . 1 . . . | . 3 2 1 . 1 . .
 
-chord=kempyung file=wilujeng-book.jscore:95 final=2 form=ladrang instrument=gender-barung irama=dadi name=jarik-kawung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang instrument=gender-barung irama=dadi name=jarik-kawung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 6532̂ jarik-kawung [kempyung 2]
 6 . . 5 6 . 1̇ . | 5 . 6 . 1̇ . 6 . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
 . . 2 . 6̣ . 3 . | . . 1 6̣ 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
 
-chord=kempyung file=wilujeng-book.jscore:101 final=2 form=ladrang instrument=gender-barung irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang instrument=gender-barung irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 1̇1̇32 gantung [kempyung 2]
 1̇ . . . 2̇ . 1̇ . | . 2̇ . 1̇ 2̇ . 1̇ . | 3 . . . 5 . 6 . | 5 . . 3 5 . 6 .
 . . 1 . . . 3 2 | 1 . 1 . 1 . 1 . | . . 2 . . 1 6̣ . | . 1 2 . 2 . 2 .
 
-chord=gembyang file=wilujeng-book.jscore:105 final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 .126̣⃝ tumurun [gembyang 6]
 5 . 3 . 5 . . 3 | 5 . 3 . 5 . 1̇ . | . . 2̇ . . . 3̇ . | . . 2̇ . 1̇ . 6 .
 . . . . . 2 1 . | 6̣ . 1 6̣ 5̣ . 3̣ . | . . 5̣ . . 3̣ 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-file=wilujeng-book.jscore:114 form=ladrang instrument=gender-panerus irama=tanggung name=buko orig-laras=slendro-manyura piece=wilujeng section=ompak source=joko-purwanto
+form=ladrang instrument=gender-panerus irama=tanggung name=buko orig-laras=slendro-manyura piece=wilujeng section=ompak source=joko-purwanto
 .... buko
 . . . 5 . 1̇ . 6 | . . . 5 . 1̇ . 6 | . 5 . 5 . 1̇ . 6 | . 3̇ . 2̇ . 1̇ . 6
 . . . 1 . 3 . 2 | . 6̣ . 1 . 2 . 3 | . 1 . 1 . 3 . 2 | 2 . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:119 final=3 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [3]
 . 3 . 3/ . 3 5 3 | 5 . 5 3 5 . 5 3
 2 . 2 1 2 . 2 . | . 1 2 . . 1 2 .
 
-file=wilujeng-book.jscore:123 final=6 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [6]
 . 3 . 3/ . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 2 1 2 . . . | . 2 . . . 2 1 .
 
-file=wilujeng-book.jscore:127 final=3 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=gender-panerus irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [3]
 . 3 . 3/ . 3 5 3 | 5 . 5 3 5 . 5 3
 2 . 2 1 2 . 2 . | . 1 2 . . 1 2 .
 
-file=wilujeng-book.jscore:140 final=3 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [3]
 . 1̇ . 1̇/ . 1̇ . 1̇/ | 6 . 6 5 6 . 6 1̇ | . 3 . 3 . 3 5 3 | 5 6 5 . 5 6 5 3
 2 1 2 . 2 1 2 . | . 3 . . . 3 2 . | 2 . 2 1 2 . . . | . . . 1 2 . 2 .
 
-file=wilujeng-book.jscore:144 final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [6]
 . 3 . . . 3 5 6 | . 5 6 1̇ 6 . 6 1̇ | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 2 1 2 . . . | 3 . . . . 3 2 . | 2 . 2 1 2 . . . | . 2 . . . 2 1 .
 
-file=wilujeng-book.jscore:148 final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [6]
 . 3 . . . 3 5 3 | 5 6 5 . 5 6 5 3 | . 3 5 6 1̇ 6 . 6 | 5 3 . . . 3 5 6
 2 . 2 1 2 . 2 . | . . . 2 . . 2 . | 2 . . . . . 5 . | . . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:153 final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
 6532̂ [6]
 . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 1̇ 6 . 6 . 6/ . 6
 2 . 2 1 2 . . . | 2 . 2 1 6̣ . 6̣ . | 6̣ . 6̣ 1 2 . 2 . | . . 5 . 5 3 2 .
 
-file=wilujeng-book.jscore:157 final=3 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 5653 [3]
 . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 3 | 5 6 5 . . 3 5 3
 2 . 2 1 2 . . . | 2 . 2 1 2 . . . | 2 . 2 1 2 . 2 . | . . . 1 2 . 2 .
 
-file=wilujeng-book.jscore:167 final=6 form=ladrang instrument=gender-panerus irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi name=gantung orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 ..6. gantung [6]
 . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | . 6 . 6 . . . 6
 2 . 2 1 2 . . . | 2 . 2 1 2 . . . | 2 . 2 1 2 . . . | 5 . 5 . 5 3 2 .
 
-file=wilujeng-book.jscore:171 final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 1̇51̇6̂ [6]
 . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 2̇ 1̇ . 1̇ . 1̇ 2̇ 3̇ | 2̇ 1̇ 6 . . 6 1̇ 6
 2 . 2 1 2 . . . | 2 . 2 1 2 . . . | . . 6̣ . 6̣ . . . | . . . 3̣ 5̣ . 5̣ .
 
-file=wilujeng-book.jscore:175 final=1 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
+final=1 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
 3561̇ [1]
 . 3 . 3/ . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 1̇ | 6 . 6 5 6 . 6 1̇
 2 . 2 1 2 . . . | 2 1 6̣ . 6̣ 1 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-file=wilujeng-book.jscore:182 final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang instrument=gender-panerus irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 1̇1̇32 [6]
 . 1̇ . 1̇/ . 1̇ . 1̇/ | 6 . 6 5 6 . 6 1̇ | . 3 . . . 3 5 6 | 1̇ 6 . 6 . . . 6
 2 1 2 . 2 1 2 . | . 3 . . . 3 2 . | 2 . 2 1 2 . . . | . . 5 . 5 3 2 .
 
-file=wilujeng-book.jscore:203 final=3 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [3]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 .
 
-file=wilujeng-book.jscore:207 final=6 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:211 final=3 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [3]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 .
 
-file=wilujeng-book.jscore:217 final=3 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [3]
 . 1̇ . 1̇/ . 1̇ . 3 | . 3̇ . . 3̇ 3̇ . 1̇ | 2̇ . 2̇ 3̇ 2̇ . . 2̇ | . 1̇ . 6 . 5 . 3
 2 . 2 . 2 . 2 . | 2 . 2 3 . . 2 . | . 1̇ . . . 6 1̇ . | 6 . 5 . 3 . 2 .
 
-file=wilujeng-book.jscore:221 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . . | 1̇ . 6 . . 1̇ . 6 | . 1̇ . . . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 1 | . 5 . 3 5 . 5 . | 5 . 5 3 2 . 2 .
 
-file=wilujeng-book.jscore:225 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 2̇ . 1̇ . 2̇ . 3̇ | . 3̇ 3̇ 3̇ . 3̇ 3̇ 3̇ | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ 1 2 . | . . . . . . . . | 2 . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:230 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
 6532̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 1̇ . 6 . . 1̇ . 6 | . 1̇ . . . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 5 . 3 5 . 5 . | 5 . 5 3 2 . 2 .
 
-file=wilujeng-book.jscore:234 final=3 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+final=3 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 5653 [3]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . 6 | 2̇ . 2̇ 3̇ 2̇ . . 2̇ | . 1̇ . 6 . 5 . 3
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 1̇ . . . 6 1̇ . | 6 . 5 . 3 . 2 .
 
-file=wilujeng-book.jscore:238 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 6 | 5 6 . . 5 6 . . | . 6 . 2̇ . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | . . 3̣ 5̣ . . 3̣ 5̣ | 6̣ . 6̣ . 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:246 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 ..6. [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:250 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 1̇51̇6̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . . | 2̇ 2̇ . 3̇ . 2̇ . . | 3̇ 3̇ . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 1 2 | . . 3 . 1 . 2 3 | . . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:254 final=1 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
+final=1 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
 3561̇ [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-file=wilujeng-book.jscore:258 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 6532̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇/ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-file=wilujeng-book.jscore:262 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 66.. [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3 . 2/ . 1 . 6̣
 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-file=wilujeng-book.jscore:267 final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 1̇1̇32 [6]
 2̇ . 2̇ . 2̇ . 2̇ . | . 3̇ . . 3̇ 3̇ . 1̇ | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 . 3 2 1 . 3 2 1 | 2 . 2 3 . . 2 . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-chord=gembyang file=wilujeng-book.jscore:279 final=3 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [gembyang 3]
 6 2̇ 2̇ 1̇ 1̇ 2̇ 2̇ 3̇ | 6 2̇ 2̇ 1̇ 1̇ 2̇ 2̇ 3̇
 6̣ 2 2 1 1 2 2 3 | 6̣ 2 2 1 1 2 2 3
 
-chord=gembyang file=wilujeng-book.jscore:280 final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [gembyang 6]
 . 1̇ 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 . 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang file=wilujeng-book.jscore:281 final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [gembyang 6]
 3 3 3 5 6 1̇ 2̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6/ . 5 6
 3̣ 3̣ 3̣ 5̣ 6̣ 1 2 3 | 3 5 2 1 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang file=wilujeng-book.jscore:288 final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [gembyang 3]
 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇ | 6 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 5̇ 3̇ 5̇ 6̇ | 6̇/ . 6̇ 5̇ 3̇/ . 5̇ 3̇
 6̣ 1 6̣ 1 2 6̣ 1 2 | 6̣ 2 6̣ 5̣ 3̣ 5̣ 6̣ 1 | 6̣ 1 2 3 5 3 5 6 | 6 1̇ 6 5 3 6 5 3
 
-chord=gembyang file=wilujeng-book.jscore:289 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [gembyang 6]
 1̇ 2̇ 6 1̇ 2̇ 1̇ 2̇ 3̇/ | . 5̇ 3̇ 2̇ 1̇/ . 6 1̇ | 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 1 2 6̣ 1 2 1 2 3 | 6 5 3 2 1 5̣ 6̣ 1 | 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang file=wilujeng-book.jscore:291 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 33.. [gembyang 6]
 3 3 3 5 6 1̇ 2̇ 3̇ | 2̇ 1̇/ . 1̇/ . 1̇ 2̇ 3̇ | 3̇ 5̇ 3̇ 5̇ 6̇ 1̈ 2̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇/ . 5̇ 6̇
 3̣ 3̣ 3̣ 5̣ 6̣ 1 2 3 | 2 1 6̣ 1 6̣ 1 2 3 | 3 5 3 5 6 1̇ 2̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 3 5 6
 
-chord=gembyang file=wilujeng-book.jscore:292 final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=2 source=joko-purwanto
 6532̂ [gembyang 2]
 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 3̇ 2̇ 1̇ 2̇ 6/ . 5 6 | 6/ . 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2/ . 1 2
 3 5 6 1̇ 6 2̇ 1̇ 6 | 3 2 1 2 6̣ 3̣ 5̣ 6̣ | 6̣ 3̣ 6̣ 5̣ 3̣ 2̣ 1̣ 6̤ | 6̤ 1̣ 6̤ 1̣ 2̣ 6̤ 1̣ 2̣
 
-chord=gembyang file=wilujeng-book.jscore:293 final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 5653 [gembyang 3]
 2̇ 3̇ 2̇ 3̇ 5̇/ . 3̇ 5̇ | 2̇ 3̇ 5̇ 6̇ 1̈ 6̇ 5̇ 6̇ | 2̈ 1̈ 2̈ 3̈ 2̈ 3̈ 1̈ 2̈ | 6̇ 1̈ 6̇ 5̇ 3̇/ . 2̇ 3̇
 2 3 2 3 5 2 3 5 | 2 3 5 6 1̇ 6 5 6 | 2̇ 1̇ 2̇ 3̇ 2̇ 3̇ 1̇ 2̇ | 6 1̇ 6 5 3 1 2 3
 
-chord=gembyang file=wilujeng-book.jscore:294 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣̂ [gembyang 6]
 3̇ 5̇ 3̇ 5̇ 6̇/ . 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 6̇ 3̇ 2̇ 1̇ | 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6 3 5 6
 3 5 3 5 6 3 5 6 | 3 5 6 1̇ 6 3 2 1 | 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang file=wilujeng-book.jscore:295 final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=3 source=joko-purwanto
 2123 [gembyang 3]
 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇ | 6 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 5̇ 3̇ 5̇ 6̇ | 6̇ 1̈ 6̇ 5̇ 3̇ 1̇ 2̇ 3̇
 6̣ 1 6̣ 1 2 6̣ 1 2 | 6̣ 2 6̣ 5̣ 3̣ 5̣ 6̣ 1 | 6̣ 1 2 3 5 3 5 6 | 6 1̇ 6 5 3 1 2 3
 
-chord=gembyang file=wilujeng-book.jscore:296 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ompak seleh=6 source=joko-purwanto
 2126̣⃝ [gembyang 6]
 1̇ 2̇ 6 1̇ 2̇ 1̇ 2̇ 3̇ | 6̇ 5̇ 3̇ 2̇ 1̇/ . 6 1̇ | 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6 3 5 6
 1 2 6̣ 1 2 1 2 3 | 6 5 3 2 1 5̣ 6̣ 1 | 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang file=wilujeng-book.jscore:302 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 ..6. [gembyang 6]
 . 3̇/ . 3̇/ . 3̇ 5̇ 6̇ | 5̇ 3̇/ . 3̇/ . 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇/ . 5̇ 6̇
 . 3 2 3 2 3 5 6 | 5 3 2 3 2 3 5 6 | 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 3 5 6
 
-chord=gembyang file=wilujeng-book.jscore:303 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 1̇51̇6̂ [gembyang 6]
 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇ 5̇ 6̇ 1̈ | 1̈ 1̈/ . 2̈ 1̈ 6̇ 5̇ 3̇ | 3̇ 5̇ 3̇ 5̇ 6̇/ . 5̇ 6̇
 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇ | 1̇ 1̇ 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6 3 5 6
 
-chord=gembyang file=wilujeng-book.jscore:304 final=1 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=1 source=joko-purwanto
 3561̇ [gembyang 1]
 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇ 5̇ 6̇ 5̇ | 6̇ 1̈ 2̈ 3̈ 3̈ 3̈ 3̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇ 5̇ 6̇ 1̈
 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 5 | 6 1̇ 2̇ 3̇ 3̇ 3̇ 3̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇
 
-chord=gembyang file=wilujeng-book.jscore:305 final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 6532̂ [gembyang 2]
 2̈ 1̈ 2̈ 3̈ 2̈ 3̈ 1̈ 2̈ | 6̇ 6̇/ . 1̈ 6̇ 3̇ 5̇ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 2̇ 1̇ 2̇ 3̇ 2̇ 3̇ 1̇ 2̇ | 6 6 2̇ 1̇ 6 3 5 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2
 
-chord=gembyang file=wilujeng-book.jscore:307 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 66.. [gembyang 6]
 2̇ 3̇ 2̇ 3̇ 5̇ 3̇ 5̇ 6̇ | 5̇ 3̇/ . 3̇/ . 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇/ . 5̇ 6̇
 2 3 2 3 5 3 5 6 | 5 3 2 3 2 3 5 6 | 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 3 5 6
 
-chord=gembyang file=wilujeng-book.jscore:309 final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=2 source=joko-purwanto
 1̇1̇32 [gembyang 2]
 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 6̇ 1̈ | 6̇ 5̇/ . 5̇ 3̇ 5̇ 6̇ 1̈ | 3̇ 3̇ 1̇ 2̇ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 3 5 6 1̇ 2̇ 1̇ 6 1̇ | 6 5 3 5 3 5 6 1̇ | 3 3 1 2 6̣ 1 2 3 | 1 2 6̣ 1 2 6̣ 1 2
 
-chord=gembyang file=wilujeng-book.jscore:310 final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=wilujeng section=ngelik seleh=6 source=joko-purwanto
 .126̣⃝ [gembyang 6]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇/ | . 5̇ 3̇ 2̇ 1̇/ . 6 1̇ | 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 6̣ 1 2 1 6̣ 1 2 3 | 6 5 3 2 1 5̣ 6̣ 1 | 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣

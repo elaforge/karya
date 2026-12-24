@@ -63,6 +63,7 @@ formatToplevels balungan = go
     where
     go state = \case
         [] -> []
+        (_, T.ToplevelOrder {}) : tops -> go state tops
         -- Not mapAccumL because it collects future tops.
         -- Metas with nothing after them apply to nothing, e.g. if parts were
         -- filtered out.

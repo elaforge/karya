@@ -11,6 +11,8 @@ balungan [
     11.,5 6121 2353 2121)
 ]
 
+order [ ompak tanggung, ompak dadi, ngelik, ompak ]
+
 %instrument = gender-barung
 
 %section = ompak

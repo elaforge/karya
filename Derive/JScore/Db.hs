@@ -50,7 +50,8 @@ printEntries entries = do
 
 dumpEntry :: Entry -> Text
 dumpEntry entry = Text.unlines $
-    formatTags entry.eTags
+    -- Drop file, because we know it, and because the line number changes.
+    formatTags (Map.delete "file" entry.eTags)
     : Format.formatTitle entry.eBlock
     : map dumpTrack entry.eBlock.blockTracks
 

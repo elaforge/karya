@@ -261,7 +261,7 @@ flatten score sections =
     shift start (s, d, text) = (s + start, d, text)
 
 -- | Run 'Toplevel.generate', and return the tracks of each block.
-generate :: [Toplevel.Instrument] -> Toplevel.Order -> Text
+generate :: [Toplevel.Instrument] -> T.Order -> Text
     -> Either Text [(Text, [Track])]
 generate insts order code = do
     (scoreBlock, sections) <- generateBlocks insts order code
@@ -271,7 +271,7 @@ generate insts order code = do
         ]
 
 -- | Check, resolve, and run 'Toplevel.generate'.
-generateBlocks :: [Toplevel.Instrument] -> Toplevel.Order -> Text
+generateBlocks :: [Toplevel.Instrument] -> T.Order -> Text
     -> Either Text (Toplevel.ConvertedBlock, [Toplevel.ConvertedBlock])
 generateBlocks insts order code = do
     parsed <- Parse.parseScore code
@@ -282,7 +282,7 @@ generateBlocks insts order code = do
     balungan <- tryJust "no balungan" mbBalungan
     metaBlocks <- first (Text.unlines . map fst) $
         JScore.resolveBlocks metaBlocks
-    Toplevel.generate insts order balungan metaBlocks
+    Toplevel.generate [minBound..] insts order balungan metaBlocks
 
 -- | Show a note track's pitches in the text of its notes.
 eTrackPitch :: (Convert.Track, [Convert.Track]) -> Track

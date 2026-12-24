@@ -1,199 +1,199 @@
-chord=gembyang file=pangkur-ngrenas.jscore:16 final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=5 source=joko-purwanto
+chord=gembyang final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=5 source=joko-purwanto
 ..15̣ gantung [gembyang 5]
 . . . . 6 . 5 . | . 6 . 5 6 . 5 . | 3 . . 2 3 . 6 . | 3 . 5 . 6 . 5 .
 . . . . . . 6̣ 5̣ | 1 . 1 . 1 . 1 . | . 6̣ 5̣ . 3̣ . 2̣ . | . . 3̣ 5̣ 2̣ 3̣ 5̣ .
 
-chord=kempyung file=pangkur-ngrenas.jscore:21 final=1 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
+chord=kempyung final=1 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
 6̣121̂ kutuk-kuning [kempyung 1]
 6 . 1̇ . . 6 . . | 6 . 1̇ . 6 . 2̇ . | 6 . 1̇ . . 2̇ . 1̇ | 2̇ . 1̇ . 6 . 5 .
 . . . . 6̣ . 1 . | 2 1 6̣ . 1 6̣ 5̣ . | . . 6̣ . 5̣ . 6̣ . | 1 . 2 . 3 2 1 .
 
-chord=kempyung file=pangkur-ngrenas.jscore:26 final=3 instrument=gender-barung irama=dadi name=rambatan orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
+chord=kempyung final=3 instrument=gender-barung irama=dadi name=rambatan orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
 2353 rambatan [kempyung 3]
 . . . . 5 . 6 . | 1̇ . . . 1̇ . 6 . | 2̇ . 1̇ . 2̇ . . 1̇ | 2̇ . 3̇ . 2̇ . 1̇ .
 2 . 3 . . . . . | . . 3 5 . 5 . . | . . . . . 6 5 . | 3 . 5 . 6 5 3 .
 
-chord=kempyung file=pangkur-ngrenas.jscore:31 final=1 instrument=gender-barung irama=dadi name=tumurun gede orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
+chord=kempyung final=1 instrument=gender-barung irama=dadi name=tumurun gede orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
 212① tumurun gede [kempyung 1]
 6 . 5 . 6 . . 5 | 6 . 1̇ . 6 . 5 . | 6 . 1̇ . . 2̇ . 1̇ | 2̇ . 1̇ . 6 . 5 .
 . . . . . 3 2 . | 1 . 2 . 6̣ 1 5̣ . | . . 6̣ . 5̣ . 6̣ . | 1 . 2 . 3 2 1 .
 
-chord=gembyang file=pangkur-ngrenas.jscore:38 final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 55.. gantung [gembyang 5]
 . . . . 6 . 5 . | . 6 . 5 6 . 5 . | 1̇ . . 6 1̇ . 5 . | . 6 . 5 6 . 5 .
 6̣ . 5̣ . . . 2̣ 3̣ | 5̣ . 5̣ . 5̣ . 5̣ . | . 3̣ 5̣ . 5̣ . 2̣ 3̣ | 5̣ . 5̣ . 5̣ . 5̣ .
 
-chord=gembyang file=pangkur-ngrenas.jscore:43 final=3 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 5653 tumurun [gembyang 3]
 3 . . . 3 . 5 . | . . 6 . 5 . 3 . | 2 . . 1 2 . 5 . | 2 . 3 . 5 . 3 .
 . . 6̣ 1 . 1 . . | 6̣ . 1 . 2 1 6̣ . | . 5̣ 3̣ . 2̣ . 1̣ . | . . 2̣ 3̣ 1̣ 2̣ 3̣ .
 
-file=pangkur-ngrenas.jscore:48 final=3 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 .253 [3]
 5 . 6 . . 5 . 3 | 5 . 6 . 5 . 3 . | 2 . . 1 2 . 5 . | 2 . 3 . 5 . 3 .
 . . . . 2̣ . 3̣ . | 5̣ . 1 6̣ 5̣ 1 6̣ . | . 5̣ 3̣ . 5̣ . . . | . 6̣ 5̣ 3̣ . 3̣ . .
 
-chord=kempyung file=pangkur-ngrenas.jscore:53 final=1 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
+chord=kempyung final=1 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
 212① gantung [kempyung 1]
 2 . . . 2 . . . | 2 . . 2 3 . 5 . | 6 . 1̇ . . 2̇ . 1̇ | 2̇ . 1̇ . 6 . 5 .
 . . 1 . . . 1 . | . . 1 . 6̣ . 5̣ . | . . 6̣ . 5̣ . 6̣ . | 1 . 2 . 3 2 1 .
 
-chord=kempyung file=pangkur-ngrenas.jscore:58 final=2 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
 ..1̇2̇ gantung [kempyung 2]
 . . . . 6 . 5 . | . 6 . 5 6 . 5 . | 3 . . . 5 . 6 . | 5 . . 3 5 . 6 .
 . . . . . 5̣ 6̣ . | 1 . 1 . 1 . 1 . | . . 2 . . . 6̣ . | . 1 2 . 2 . 2 .
 
-chord=kempyung file=pangkur-ngrenas.jscore:63 final=2 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
 3̇2̇1̇2̇ kutuk-kuning [kempyung 2]
 1̇ . 2̇ . 1̇ . . 6 | 1̇ . 2̇ . 1̇ . 5 . | 1̇ . 6 . 1̇ . . 6 | 1̇ . 2̇ . 1̇ . 6 .
 . . . . . 1 2 . | 3 . 2 3 . 3 . . | . . . . . 5 3 . | 2 . 3 . 5 3 2 .
 
-chord=gembyang file=pangkur-ngrenas.jscore:68 final=5 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 .1̇65 tumurun [gembyang 5]
 5 . . 3 5 . 6 . | 1̇ . . 6 1̇ . 5 . | 3 . . 2 3 . 6 . | 3 . 5 . 6 . 5 .
 . . 1 6̣ 5̣ . 2 . | . 1 2 . 3 2 1 . | . 6̣ 5̣ . 3̣ 5̣ 2̣ . | . . 3̣ 5̣ 2̣ 3̣ 5̣ .
 
-chord=gembyang file=pangkur-ngrenas.jscore:73 final=3 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 instrument=gender-barung irama=dadi name=tumurun orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 235③ tumurun [gembyang 3]
 3 . . . 3 . 5 . | . . 6 . 5 . 3 . | 2 . . 1 2 . 5 . | 2 . 3 . 5 . 3 .
 . . 6̣ 1 . 1 . . | 6̣ . 1 . 2 1 6̣ . | . 5̣ 3̣ . 2̣ . 1̣ . | . . 2̣ 3̣ 1̣ 2̣ 3̣ .
 
-chord=gembyang file=pangkur-ngrenas.jscore:78 final=3 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 ..3. gantung [gembyang 3]
 . . 1 . 2 . . 1 | 2 . 1 . 2 . 3 . | 6 . . 5 6 . 3 . | . 5 . 3 5 . 3 .
 . . . . . 6̣ 5̣ . | 3̣ . 3̣ . 3̣ . 3̣ . | . 2̣ 3̣ . 3̣ . 1̣ 2̣ | 3̣ . 3̣ . 3̣ . 3̣ .
 
-file=pangkur-ngrenas.jscore:83 final=3 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 3123 [3]
 5 . 6 . . 5 . 3 | 5 . 6 . 5 . 3 . | 2 . . 1 2 . 5 . | 2 . 3 . 5 . 3 .
 . . . . 2̣ . 3̣ . | 5̣ . 1 6̣ 5̣ 1 6̣ . | . 5̣ 3̣ . 5̣ . . . | . 6̣ 5̣ 3̣ . 3̣ . .
 
-chord=gembyang file=pangkur-ngrenas.jscore:88 final=6 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 instrument=gender-barung irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=6 source=joko-purwanto
 5676 [gembyang 6]
 5 . 6 . 5 . . 3 | 5 . 6 . 5 . 1̇ . | 5 . 6 . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 6 .
 . . . . . 5̣ 6̣ . | 1 6̣ 5̣ . 6̣ 5̣ 3̣ . | . . 5̣ . 3̣ . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-chord=gembyang file=pangkur-ngrenas.jscore:93 final=3 instrument=gender-barung irama=dadi name=kacaryan orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 instrument=gender-barung irama=dadi name=kacaryan orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 532③ kacaryan [gembyang 3]
 . 2̇ . 1̇ 2̇ . 6 . | . 3 . . 3 . 2 . | 5 . 6 . . 1̇ . 6 | 1̇ . 6 . 5 . 3 .
 2 . 3 . 5 . 2 . | 6̣ . 3̣ . 6̣ . 5̣ . | . . 2̣ . 1̣ . 2̣ . | 3̣ . 5̣ . 6̣ 5̣ 3̣ .
 
-chord=gembyang file=pangkur-ngrenas.jscore:98 final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 instrument=gender-barung irama=dadi name=gantung orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 11.5̣ gantung [gembyang 5]
 2 . . . 3 . 5 . | 3 . . 2 3 . 5 . | 3 . . 2 3 . 6 . | 3 . 5 . 6 . 5 .
 . . 1 . . . 5̣ . | . 6̣ 1 . 1 . 1 . | . 6̣ 5̣ . 3̣ . 2̣ . | . . 3̣ 5̣ 2̣ 3̣ 5̣ .
 
-chord=kempyung file=pangkur-ngrenas.jscore:103 final=1 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
+chord=kempyung final=1 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
 6̣121 kutuk-kuning [kempyung 1]
 6 . 1̇ . . 6 . . | 6 . 1̇ . 6 . 2̇ . | 6 . 1̇ . . 2̇ . 1̇ | 2̇ . 1̇ . 6 . 5 .
 . . . . 6̣ . 1 . | 2 1 6̣ . 1 6̣ 5̣ . | . . 6̣ . 5̣ . 6̣ . | 1 . 2 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:121 final=3 instrument=gender-panerus irama=tanggung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=tanggung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
 2353 [3]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 3
 2 . 2 1 2 . . . | 2 . 2 1 2 . . .
 
-file=pangkur-ngrenas.jscore:126 final=5 instrument=gender-panerus irama=tanggung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=tanggung orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
 212① [5]
 . 2 . 2/ . 2 3 5 | 6 5 . 5 . . . 5
 1 . 1 6̣ 5̣ . . . | . . 3 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:133 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=5 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=5 source=joko-purwanto
 ..15̣ [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | 6 . 5 . . 6 . 5 | 3 . 3 2 3 . 3 5
 1 . 1 6̣ 5̣ . . . | 1 . 1 6̣ 5̣ . . . | . 3 . 2 3 . 3 . | . 1 . . . 1 6̣ .
 
-file=pangkur-ngrenas.jscore:137 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
 6̣121̂ [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 2 . . . 2 3 5 | 6 5 . 5 . . . 5
 1 . 1 6̣ 1 . . . | 1 . 1 6̣ 1 . . . | 5̣ . 5̣ 6̣ 1 . . . | . . 3 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:141 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=3 source=joko-purwanto
 2353 [3]
 . 3 . . . 3 5 3 | 5 6 5 . . 3 5 3 | . . . 6 . . . 3 | 5 6 5 . . 3 5 3
 2 . 2 1 2 . . . | . . . 1 2 . . . | 2 1 6̣ . 6̣ 1 2 . | . . . 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:145 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ompak seleh=1 source=joko-purwanto
 212① [5]
 6 5 . 5 . . . 5 | . 2 . 2/ . 2 3 5 | . 2 . . . 2 3 5 | 6 5 . 5 . . . 5
 . . 3 . 3 2 1 . | 1 . 1 6̣ 5̣ . . . | 5̣ . 5̣ 6̣ 1 . . . | . . 3 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:152 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 55.. [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 6 . 6/ . 6 . 5 | 3 . 3 2 3 . 3 5
 1 . 1 6̣ 5̣ . . . | 1 . 1 6̣ 5̣ . . . | 1 6̣ 1 . 1 6̣ 1 . | . 1 . . . 1 6̣ .
 
-file=pangkur-ngrenas.jscore:156 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 5653 [3]
 . 2 . 2/ . 2 3 5 | . 3 5 6 1̇ 6 . 6 | 2̇ 1̇ 2̇ . . 2̇ 3̇ 2̇ | 1̇ 6 5 . . 3 5 3
 1 . 1 6̣ 1 . . . | 2 . . . . . 5 . | . . . 6 1̇ . . . | . . . 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:160 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 .253 [3]
 . 3 . . . 3 5 3 | 5 . 5 3 5 . 5 3 | 1̇ 6 1̇ . . 6 1̇ 6 | 1̇ 6 5 . 5 6 5 3
 2 . 2 1 2 . . . | . 1 2 . . 1 2 . | . . . 3 5 . 5 . | . . . 2 . . . .
 
-file=pangkur-ngrenas.jscore:164 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
 212① [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 2 . . . 2 3 5 | 6 5 . 5 . . . 5
 1 . 1 6̣ 1 . . . | 1 . 1 6̣ 1 . . . | 5̣ . 5̣ 6̣ 1 . . . | . . 3 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:169 final=2 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
+final=2 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
 ..1̇2̇ [2]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 2 | 3 5 3 . 3 5 3 2
 1 . 1 6̣ 1 . . . | 1 . 1 6̣ 1 . . . | 1 . 1 6̣ 1 . . . | . . . 6̣ 1 . 1 .
 
-file=pangkur-ngrenas.jscore:173 final=6 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
+final=6 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=2 source=joko-purwanto
 3̇2̇1̇2̇ [6]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 5 6 1̇ 6 . 6 | . 6 . 6 . . . 6
 2 . 2 1 2 . . . | 2 . 2 1 2 . . . | 2 . . . . . 5 . | 5 . 5 . 5 3 2 .
 
-file=pangkur-ngrenas.jscore:177 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 .1̇65 [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | 1̇ 6 . 6 . 6 1̇ 2̇ | 1̇ 6 5 . . 6 . 5
 1 . 1 6̣ 5̣ . . . | 1 . 1 6̣ 5̣ . . . | . . 5 . 5 . . . | . . . 2 3 . 3 .
 
-file=pangkur-ngrenas.jscore:181 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 235③ [3]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | 1̇ 6 1̇ . . 6 1̇ 6 | 1̇ 6 5 . . 6 5 3
 2 . 2 1 2 . . . | 2 1 6̣ . 6̣ 1 2 . | . . . 3 5 . 5 . | . . . 2 3 . . .
 
-file=pangkur-ngrenas.jscore:186 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 ..3. [3]
 2 1 . 1/ . 1 2 3 | 5 6 5 . 5 6 5 3 | . 3 5 6 1̇ 6 . 6 | 5 3 . . . 3 5 3
 . . 6̣ . 6̣ . . . | . . . 1 2 . . . | 2 . . . . . 5 . | . . 2 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:190 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 3123 [3]
 . 3 . . . 3 5 3 | 5 6 5 . 5 6 5 3 | . 3 5 6 1̇ 6 . 6 | 5 3 . . . 3 5 3
 2 . 2 1 2 . 2 . | . . . 1 2 . . . | 2 . . . . . 5 . | . . 2 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:194 final=6 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=6 source=joko-purwanto
+final=6 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=6 source=joko-purwanto
 5676 [6]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . 1̇ . 1̇/ . 1̇ 2̇ 6 | 5 . 5 3 5 . 5 6
 2 . 2 1 2 . . . | 2 1 6̣ . 6̣ 1 2 . | 2 1 2 . 2 1 2 . | . 2 . . . 2 1 .
 
-file=pangkur-ngrenas.jscore:199 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 532③ [3]
 . 3 . . . 3 5 3 | . 1̇ . 1̇/ . 1̇ . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3
 2 . 2 1 2 . . . | 2 1 2 . 2 1 2 . | 2 1 6̣ . 6̣ 1 2 . | . . . 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:204 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=5 source=joko-purwanto
 11.5̣ [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | 3 . 3 2 3 . 3 5
 1 . 1 6̣ 5̣ . . . | 1 . 1 6̣ 5̣ . . . | 1 . 1 6̣ 5̣ . . . | . 1 . . . 1 6̣ .
 
-file=pangkur-ngrenas.jscore:208 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
 6̣121 [5]
 . 2 . 2/ . 2 3 5 | . 2 . 2/ . 2 3 5 | . 2 . . . 2 3 5 | 6 5 . 5 . . . 5
 1 . 1 6̣ 1 . . . | 1 . 1 6̣ 1 . . . | 5̣ . 5̣ 6̣ 1 . . . | . . 3 . 3 2 1 .
 
-file=pangkur-ngrenas.jscore:212 final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
+final=3 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=3 source=joko-purwanto
 2353 [3]
 . 3 . . . 3 5 3 | . 1̇ . 1̇/ . 1̇ . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3
 2 . 2 1 2 . . . | 2 1 2 . 2 1 2 . | 2 1 6̣ . 6̣ 1 2 . | . . . 1 2 . 2 .
 
-file=pangkur-ngrenas.jscore:216 final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
+final=5 instrument=gender-panerus irama=dadi orig-laras=pelog-lima piece=pangkur-ngrenas section=ngelik seleh=1 source=joko-purwanto
 212① [5]
 6 5 . 5 . . . 5 | . 2 . 2/ . 2 3 5 | . 2 . . . 2 3 5 | 6 5 . 5 . . . 5
 . . 3 . 3 2 1 . | 1 . 1 6̣ 5̣ . . . | 5̣ . 5̣ 6̣ 1 . . . | . . 3 . 3 2 1 .

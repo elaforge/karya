@@ -6,10 +6,15 @@ module Derive.JScore.Parse (
     , parseScore
     , parseText
     , unparse
+    , pOrderList
 ) where
+import qualified Data.List as List
 import qualified Data.Text as Text
 
+import qualified Util.Lists as Lists
 import qualified Util.P as P
+import qualified Util.ParseM as ParseM
+
 import qualified Derive.JScore.T as T
 import qualified Derive.TScore.Parse as Parse
 import           Derive.TScore.Parse (Element, Parser)
@@ -37,13 +42,15 @@ instance Parse.Element T.ParsedScore where
 
 instance Parse.Element (T.Toplevel T.ParsedBlock) where
     parse config = Parse.lexeme $
-        T.ToplevelMeta <$> Parse.parse config
+        T.ToplevelOrder <$> Parse.parse config
         <|> T.ToplevelBalungan <$> Parse.parse config
+        <|> T.ToplevelMeta <$> Parse.parse config
         <|> T.BlockDefinition <$> Parse.parse config
     unparse config = \case
         T.ToplevelMeta a -> Parse.unparse config a
         T.ToplevelBalungan a -> Parse.unparse config a
         T.BlockDefinition a -> Parse.unparse config a
+        T.ToplevelOrder a -> Parse.unparse config a
 
 instance Parse.Element T.Meta where
     parse _ = do
@@ -227,6 +234,39 @@ instance Parse.Element T.BalunganAnnotation where
     unparse _ = \case
         T.Gong -> ")"
         T.Kenong -> "^"
+
+-- * Order
+
+-- | Same as Toplevel.Order
+type Order = [(T.Section, T.Irama, Maybe (Int, Int))]
+
+instance Parse.Element Order where
+    parse _ = do
+        Parse.keyword "order"
+        P.between (Parse.keyword "[") (Parse.keyword "]") pOrderList
+    unparse _ order =
+        mconcat $ "order [ " : List.intersperse ", " (map un order) ++ [" ]"]
+        where
+        un (section, irama, mbRange) = Text.unwords $
+            section : T.iramaEnum irama
+            : maybe [] (\(a, b) -> [showt a <> "-" <> showt b]) mbRange
+
+pOrderList :: Parser Order
+pOrderList = carry =<< P.sepBy1 entry (Parse.lexeme ",")
+    where
+    entry = do
+        section <- Parse.lexeme pName
+        mbIrama <- P.optional $ Parse.lexeme pName
+        mbIrama <- traverse (parseEnum "irama" id T.iramaEnum) mbIrama
+        mbRange <- P.optional $ Parse.lexeme $
+            (,) <$> ParseM.pNat <* "-" <*> ParseM.pNat
+        pure (section, mbIrama, mbRange)
+    carry = fmap snd . Lists.mapAccumLM carry1 Nothing
+    carry1 prevIrama (section, mbIrama, mbRange) = do
+        irama <- maybe (fail "no irama") pure $ mbIrama <|> prevIrama
+        pure (Just irama, (section, irama, mbRange))
+
+-- * util
 
 -- | Lexeme but no comments or newlines.
 lexemeS :: Parser a -> Parser a

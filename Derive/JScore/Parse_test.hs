@@ -5,7 +5,9 @@ module Derive.JScore.Parse_test where
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
 
+import qualified Util.ParseM as ParseM
 import qualified Derive.JScore.Parse as Parse
+import qualified Derive.JScore.T as T
 
 import           Global
 import           Util.Test.Global
@@ -15,6 +17,7 @@ everythingScore :: Text
 everythingScore =
     "%irama = tanggung\n\
     \%instrument = gender-barung -- comment\n\
+    \order [ buko tanggung, ompak tanggung ]\n\
     \balungan [\n\
     \    >buko 1235 5321\n\
     \    >ompak 5555^ 1111)\n\
@@ -40,6 +43,15 @@ test_roundtrip = do
     rightEqual (const () <$> normalized) ()
     equal normalized (trip =<< normalized)
     Text.IO.putStrLn $ either id id normalized
+
+test_parseOrder :: Test
+test_parseOrder = do
+    let f = ParseM.parse Parse.pOrderList
+    rightEqual (f "buko tanggung, ompak 0-3, ompak dadi 3-8, ngelik, ompak")
+        [ ("buko", T.Tanggung, Nothing), ("ompak", T.Tanggung, Just (0, 3))
+        , ("ompak", T.Dadi, Just (3, 8)), ("ngelik", T.Dadi, Nothing)
+        , ("ompak", T.Dadi, Nothing)
+        ]
 
 stripComments :: Text -> Text
 stripComments = Text.unlines . map (fst . Text.breakOn "--") . Text.lines

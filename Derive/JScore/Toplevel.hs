@@ -5,7 +5,6 @@
 {-# LANGUAGE CPP #-}
 module Derive.JScore.Toplevel (
     generate
-    , Order
     , fakeOrder
     , ConvertedBlock(..)
     , sourceKey
@@ -65,7 +64,6 @@ instrumentOctave = \case
     Kenong -> 3
     Peking _ -> 5
 
-type Order = [(T.Section, T.Irama, Maybe (Int, Int))]
 type Track = [(T.Time, T.Note T.Pitch T.Time)]
 type Block = T.Block T.Pitch [Track]
 type Gatra = (T.Time, T.Gatra T.Pitch)
@@ -73,7 +71,7 @@ type Error = Text
 type BlockName = Text -- ^ name of a generated block
 
 -- | Fake up an Order when there isn't an explicit one.
-fakeOrder :: [(Check.Meta, T.Block pitch tracks)] -> Order
+fakeOrder :: [(Check.Meta, T.Block pitch tracks)] -> T.Order
 fakeOrder metaBlocks = Lists.unique
     [ (blockSection mb, meta.mIrama, Nothing)
     | mb@(meta, _) <- metaBlocks
@@ -84,7 +82,7 @@ fakeOrder metaBlocks = Lists.unique
 -- Also emit the section blocks.
 --
 -- Return the score block and the section blocks.
-generate :: [T.Instrument] -> [Instrument] -> Order -> T.Balungan T.Pitch
+generate :: [T.Instrument] -> [Instrument] -> T.Order -> T.Balungan T.Pitch
     -> [(Check.Meta, Block)]
     -> Either Error (ConvertedBlock, [ConvertedBlock])
 generate insts balunganInsts order balungan metaBlocks = do
@@ -153,7 +151,7 @@ data ConvertedBlock = ConvertedBlock
     , cblockDuration :: T.Time
     } deriving (Show, Eq)
 
--- | One block for each distinct entry in the 'Order'.
+-- | One block for each distinct entry in the 'T.Order'.
 data SectionBlock = SectionBlock
     { sectionName :: BlockName
     -- | The section and irama from the score, and laras from the parts.
@@ -170,7 +168,7 @@ data SectionBlock = SectionBlock
 --
 -- Buko is special because it may be different lengths.  If "buko" section is
 -- given, emit them with padding so they end together.
-interpretScore :: [T.Instrument] -> Order -> T.Balungan T.Pitch
+interpretScore :: [T.Instrument] -> T.Order -> T.Balungan T.Pitch
     -> [(Check.Meta, Block)]
     -> Either Error ([(BlockName, T.Time)], [SectionBlock])
 interpretScore insts order (T.Balungan balunganAll) metaBlocks = do
@@ -201,8 +199,10 @@ interpretScore insts order (T.Balungan balunganAll) metaBlocks = do
                 ]
         meta <- case parts of
             (_, (meta, _) : _) : _ -> Right meta
-            _ -> Left $ "no instrument has " <> section <> " at "
-                <> pretty irama
+            _ -> Left $ Text.unwords $
+                "none of" : map T.instrumentEnum insts ++
+                [ "have", section, "in", pretty irama, "we have:"]
+                ++ map showt (Map.keys byKey)
         let balunganDur = gatrasDuration balungan
             partDurs = map (Num.sum . map (blockDuration . snd) . snd) parts
             dur = maximum $ balunganDur : partDurs

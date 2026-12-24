@@ -88,7 +88,7 @@ data Config = Config
     { configLaras :: Maybe T.Laras
     , configToplevelInstruments :: [Toplevel.Instrument]
     , configInstruments :: [T.Instrument]
-    , configOrder :: Maybe Toplevel.Order
+    , configOrder :: Maybe T.Order
     } deriving (Show, Eq)
 
 defaultConfig :: Config
@@ -318,8 +318,7 @@ convertScore config fname code score = do
     (score, sections) <- first (:[]) $
         Toplevel.generate
             config.configInstruments config.configToplevelInstruments
-            (fromMaybe (Toplevel.fakeOrder metaBlocks) config.configOrder)
-            balungan metaBlocks
+            (order metaBlocks) balungan metaBlocks
     pure
         ( score
         , sections
@@ -327,11 +326,16 @@ convertScore config fname code score = do
             zip3 keys explicit metaBlocks
         )
     where
+    order metaBlocks = fromMaybe (Toplevel.fakeOrder metaBlocks) $
+        config.configOrder <|> scoreOrder score
     mkError (msg, []) = T.showError fname code $ T.Error Nothing msg
     -- Yes this will format weird, and ParseM does support multiple positions,
     -- but not worth it right now.  Why do I have multiple positions?
     mkError (msg, p:ps) = T.showErrors fname code $
         T.Error (Just p) msg : [T.Error (Just p) "" | p <- ps]
+
+scoreOrder :: T.Score a -> Maybe T.Order
+scoreOrder (T.Score tops) = Lists.head [a | T.ToplevelOrder a <- map snd tops]
 
 {- | A block's identity is its position: the instrument, laras, irama,
     section, and index within that.  Unlike the name, this doesn't change when
