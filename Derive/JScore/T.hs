@@ -330,16 +330,23 @@ mapPitch f = map $ mapNote (\n -> n { notePitch = f (notePitch n) })
 
 data Note pitch dur = Note
     { notePitch :: pitch
-    -- | The generated event should have 0 duration.
-    , noteZeroDuration :: Bool
+    , noteSlash :: Bool -- ^ Has instrument-specific effects, mostly mute.
+    , noteCarat :: Bool -- ^ Carat flag, just gambang RH inference for now.
     , noteDuration :: dur
     } deriving (Eq, Ord, Show)
 
 instance (Pretty pitch, Pretty dur) => Pretty (Note pitch dur) where
-    pretty (Note pitch zeroDur dur) = mconcat
-        [ "Note ", pretty pitch, if zeroDur then "/" else ""
-        , " " <> pretty dur
+    pretty n = mconcat
+        [ "Note ", pretty n.notePitch
+        , noteSymbols n
+        , " ", pretty n.noteDuration
         ]
+
+noteSymbols :: Note pitch dur -> Text
+noteSymbols n = mconcat
+    [ if n.noteSlash then "/" else ""
+    , if n.noteCarat then "^" else ""
+    ]
 
 -- | Keep track if there was whitespace after notes and rests.
 -- I can use this to infer durations.

@@ -327,11 +327,11 @@ toEvent inst (start, note) =
     )
     where
     dur
-        | undamped inst || note.noteZeroDuration = 0
+        | undamped inst || note.noteSlash = 0
         | otherwise = trackTime (T.noteDuration note)
     -- If it's always zero dur, I need the / to disambiguate.
     text
-        | undamped inst && T.noteZeroDuration note = "/"
+        | undamped inst && T.noteSlash note = "/"
         -- Sounds dumb, panerus doesn't extend the pitch, also
         -- it should apply to first 2 notes across both hands.
         -- | inst == T.GenderPanerus && idx <= 1 = "? |"

@@ -21,7 +21,7 @@ import           Util.Test.Global
 test_checkTracks :: Test
 test_checkTracks = do
     let f = fmap (map (mconcatMap (pretty . T.mapNote T.notePitch)))
-            . checkTracks T.GenderBarung Check.BiasStart
+            . runCheckTracks T.GenderBarung
     -- normalizeBarlines makes every bar 8 slots.
     rightEqual (f "1235 [ > 1235 > .5.3.2.1 ]") ["1.2.3.5.", ".5.3.2.1"]
     -- Only 4 or 8 slots are allowed.
@@ -36,7 +36,7 @@ test_checkTracks = do
 test_inferGambang :: Test
 test_inferGambang = do
     let f = fmap (map (map (stripNote . pretty)))
-            . checkTracks T.Gambang Check.BiasStart
+            . runCheckTracks T.Gambang
         stripNote = Texts.dropPrefix "Note " . Texts.dropSuffix " ()"
     rightEqual (f "1235 [ > 11112/355 ]")
         [ [p 11, p 11, p 11, p 11, p 12 <> "/", ".", p 15, p 15]
@@ -143,7 +143,7 @@ checkBalungan lines
 test_normalizeName :: Test
 test_normalizeName = do
     let f source = fmap T.blockNames $ runCheck $ do
-            tracks <- Check.checkTracks T.GenderBarung Check.BiasStart
+            tracks <- checkTracks T.GenderBarung
                 (map T.trackTokens (parsedTracks block))
             Check.normalizeBlockName (mkMeta T.GenderBarung T.Lancar)
                 T.fakePos (block { T.blockTracks = tracks })
@@ -159,7 +159,7 @@ test_normalizeName = do
 test_inferChord :: Test
 test_inferChord = do
     let f source = fmap (\b -> (b.blockChord, b.blockFinal)) $ runCheck $ do
-            tracks <- Check.checkTracks T.GenderBarung Check.BiasStart
+            tracks <- checkTracks T.GenderBarung
                 (map T.trackTokens (parsedTracks block))
             Check.normalizeBlockName (mkMeta T.GenderBarung T.Lancar)
                 T.fakePos (block { T.blockTracks = tracks })
@@ -196,11 +196,21 @@ parsedTracks :: T.ParsedBlock -> [T.Track T.ParsedToken]
 parsedTracks = maybe [] (\(T.Tracks tracks) -> tracks) . T.blockTracks
 
 -- | Run 'Check.checkTracks' on a single block.
-checkTracks :: T.Instrument -> Check.Bias -> Text
-    -> Either Text [[Check.Token]]
-checkTracks inst bias =
-    runCheck . Check.checkTracks inst bias . map T.trackTokens . parsedTracks
-    . parseBlock
+runCheckTracks :: T.Instrument -> Text -> Either Text [[Check.Token]]
+runCheckTracks inst =
+    runCheck . Check.checkTracks (makeMeta inst) . map T.trackTokens
+    . parsedTracks . parseBlock
+
+checkTracks :: T.Instrument -> [[T.ParsedToken]] -> Check.CheckM [[Check.Token]]
+checkTracks inst = Check.checkTracks (makeMeta inst)
+
+makeMeta :: T.Instrument -> Check.Meta
+makeMeta mInstrument = Check.Meta
+    { mLaras = T.SlendroManyura
+    , mIrama = T.Tanggung
+    , mInstrument
+    , mSection = ""
+    }
 
 -- | Single track of tokens, with pitches resolved.
 tokens :: Text -> [Check.Token]

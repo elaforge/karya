@@ -223,7 +223,7 @@ formatToken fmtPos onBeat = \case
         | onBeat -> fmtPos pos $ if restSustain then "." else "_"
         | otherwise -> " "
     T.TNote pos n -> fmtPos pos $ T.prettyPitch (T.notePitch n)
-        <> if T.noteZeroDuration n then slash else ""
+        <> if T.noteSlash n then slash else ""
     where
     verticalLine = "\x2502" -- Box Drawings Light Vertical
     slash = if useSlash

@@ -217,8 +217,7 @@ convertBlock toLaras meta block =
 -- written in.
 resolveBlock :: Meta -> T.ParsedBlock -> CheckM Block
 resolveBlock meta block = do
-    blockTracks <- checkTracks meta.mInstrument (metaBias meta)
-        =<< unwrapTracks (parsedTracks block)
+    blockTracks <- checkTracks meta =<< unwrapTracks (parsedTracks block)
     checkPitch meta.mInstrument meta.mLaras blockTracks
     let blockGatra = snd $ resolveGatraPitch noPrevPitch (T.blockGatra block)
     -- TODO balungan can indeed have notes outside the laras, as accidentals.
@@ -256,10 +255,10 @@ checkLength meta pos block
     isBarline _ = False
     expected = iramaBars meta.mIrama
 
-checkTracks :: T.Instrument -> Bias -> [[T.ParsedToken]] -> CheckM [[Token]]
-checkTracks instrument bias = \case
+checkTracks :: Meta -> [[T.ParsedToken]] -> CheckM [[Token]]
+checkTracks meta = \case
     [] -> pure []
-    [track] -> inferHand instrument <$> checkTokens bias track
+    [track] -> inferHand meta <$> checkTokens bias track
     [rights, lefts] -> do
         lefts <- checkTokens bias lefts
         rights <- checkTokens bias rights
@@ -271,31 +270,33 @@ checkTracks instrument bias = \case
             _ -> Logger.log $
                 T.Error Nothing ">2 tracks but empty so no location"
         mapM (checkTokens bias) tracks
+    where bias = metaBias meta
 
-inferHand :: T.Instrument -> [Token] -> [[Token]]
-inferHand instrument tokens = case instrument of
-    T.Gambang -> inferGambangRh tokens
+inferHand :: Meta -> [Token] -> [[Token]]
+inferHand meta tokens = case meta.mInstrument of
+    T.Gambang -> inferGambangRh meta.mLaras tokens
     _ -> [tokens]
 
 -- create rh part up an octave from lh
 -- If there is a / note, put it on the rh part and omit the next rh note.
-inferGambangRh :: [Token] -> [[Token]]
-inferGambangRh = toList . unzip . snd . List.mapAccumL infer False
+-- If there is a * note, then RH is +2 pc higher.
+inferGambangRh :: T.Laras -> [Token] -> [[Token]]
+inferGambangRh laras = toList . unzip . snd . List.mapAccumL infer False
     where
     toList (a, b) = [a, b]
     infer prevGontrol = \case
         T.TNote pos note ->
-            ( note.noteZeroDuration
+            ( note.noteSlash
             , ( if prevGontrol
                 then T.TRest pos (T.Rest True T.NoSpace)
-                else T.TNote pos $ note
-                    { T.notePitch = T.addOct 1 note.notePitch
-                    }
-              , T.TNote pos $ note { T.noteZeroDuration = False }
+                else T.TNote pos $ note { T.notePitch = rhPitch note }
+              , T.TNote pos $ note { T.noteSlash = False }
               )
             )
         t@(T.TBarline {}) -> (prevGontrol, (t, t))
         t -> (False, (t, t))
+    rhPitch note = (if note.noteCarat then T.addPc laras 2 else id) $
+        T.addOct 1 note.notePitch
 
 -- | Resolve tokens down to a middle level where durations are still implicit.
 -- This is so I can format it as a high level score.  The final step is done by

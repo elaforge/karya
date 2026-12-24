@@ -23,8 +23,8 @@ everythingScore =
     \    >ompak 5555^ 1111)\n\
     \]\n\
     \3231^ dualolo cilik 1/2 <-buko [\n\
-    \    > '5653 | .6.56.1.\n\
-    \    >  .12_ | 6.2.321.\n\
+    \    > '5653/ | .6.56.1.\n\
+    \    >  .12_  | 6/^.2.321.\n\
     \]\n\
     \'1235 ranbatan -- comment\n\
     \1235) tumurun gede -- comment\n"

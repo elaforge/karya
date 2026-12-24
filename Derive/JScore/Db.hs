@@ -60,8 +60,7 @@ dumpTrack = Text.unwords . map fmt
     where
     fmt = \case
         T.TBarline {} -> "|"
-        T.TNote _ (T.Note pitch zeroDur ()) ->
-            pretty pitch <> if zeroDur then "/" else ""
+        T.TNote _ n -> pretty n.notePitch <> T.noteSymbols n
         T.TRest _ rest -> pretty rest
 
 printDiffs :: Entry -> [Entry] -> IO ()

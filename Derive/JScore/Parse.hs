@@ -186,16 +186,18 @@ instance Parse.Element T.Rest where
 instance Parse.Element (T.Note T.ParsedPitch T.HasSpace) where
     parse config = do
         notePitch <- Parse.parse config
-        noteZeroDuration <- P.option False (P.char '/' *> pure True)
+        noteSlash <- P.option False (P.char '/' *> pure True)
+        noteCarat <- P.option False (P.char '^' *> pure True)
         -- Parse.lexeme is omitted from the calling parser to support this.
         noteDuration <- pHasSpace
-        pure $ T.Note { notePitch, noteZeroDuration, noteDuration }
-    unparse config (T.Note { notePitch, noteZeroDuration, noteDuration }) =
-        Parse.unparse config notePitch
-        <> if noteZeroDuration then "/" else ""
-        <> case noteDuration of
+        pure $ T.Note { notePitch, noteSlash, noteCarat, noteDuration }
+    unparse config n = mconcat
+        [ Parse.unparse config n.notePitch
+        , T.noteSymbols n
+        , case n.noteDuration of
             T.NoSpace -> ""
             T.HasSpace -> " "
+        ]
 
 instance Parse.Element T.PitchClass where
     parse _ = maybe (fail "pitch must be 1-7") pure . T.charPc
