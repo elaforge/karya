@@ -91,22 +91,24 @@ test_peking = do
     -- 'test_pekingPattern' has the patterns for each irama.  Solo is the
     -- same notes as Yogya, each one step later, so the first step is empty
     -- and the last note is dropped.
-    let f style order = fmap (map (\(s, _, p) -> (s, Text.last p))
-                . concatMap snd . filter ((== ">peking") . fst)
-                . uncurry flatten)
+    let generate style order = fmap extract
             . generateBlocks [Toplevel.Peking style] order . (header <>)
             . Text.unlines
-        yogya = f Toplevel.Yogya
-        solo = f Toplevel.Solo
-        ompakOrder = [("ompak", T.Tanggung, Nothing)]
+        extract = map (\(s, _, p) -> (s, Text.last p))
+            . concatMap snd . filter ((== ">peking") . fst) . uncurry flatten
         header =
             "%irama = tanggung\n\
             \%laras = slendro-manyura\n\
             \%section = ompak\n\
             \%instrument = gender-barung\n"
+    let yogya = generate Toplevel.Yogya
+        solo = generate Toplevel.Solo
+        ompakOrder = [("ompak", T.Tanggung, Nothing)]
         at start step = zip (Lists.range_ start step)
         block gatra name = mkBlock (gatra, name, [(5, 1), (5, 1)])
         dadiBlock gatra = mkBlock (gatra, "", replicate 4 (5, 1))
+    rightEqual (yogya ompakOrder [ompak "..3.", block "..3." ""]) $
+        at 0.5 0.5 "55335533"
     -- Don't play buko.
     let bukoBlock = [ompak "6532", block "...." "buko", block "6532" ""]
         bukoOrder = ("buko", T.Tanggung, Nothing) : ompakOrder
@@ -117,10 +119,10 @@ test_peking = do
     let rest = [ompak "6532 .3.2", block "6532" "", block ".3.2" ""]
     rightEqual (yogya ompakOrder rest) (at 0.5 0.5 "6655332255331122")
     rightEqual (solo ompakOrder rest) (at 1 0.5 "665533225533112")
-    -- .3.2 is lost
-    let lost = [ompak ".3.2 '6532", block ".3.2" "", block "6532" ""]
-    rightEqual (yogya ompakOrder lost) (at 4.5 0.5 "66553322")
-    rightEqual (solo ompakOrder lost) (at 5 0.5 "6655332")
+    -- With no previous pitch, .3.2 is 3332.
+    let first = [ompak ".3.2 '6532", block ".3.2" "", block "6532" ""]
+    rightEqual (yogya ompakOrder first) (at 0.5 0.5 "5533112266553322")
+    rightEqual (solo ompakOrder first) (at 1 0.5 "553311226655332")
 
     -- Each section is its own block, so in Solo, the last note of a section
     -- isn't played at the start of the next one.

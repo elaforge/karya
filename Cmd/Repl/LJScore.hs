@@ -13,10 +13,11 @@ import qualified Data.Text as Text
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Create as Create
 import qualified Derive.JScore.Db as Db
-import           Derive.JScore.JScore (Config(..), defaultConfig)
 import qualified Derive.JScore.JScore as JScore
+import           Derive.JScore.JScore (Config(..), defaultConfig)
 import qualified Derive.JScore.T as T
 import           Derive.JScore.T (Laras(..))
+import qualified Derive.JScore.Toplevel as Toplevel
 
 import           Global
 
@@ -44,5 +45,7 @@ loadCengkok laras fname = do
 barang :: Config
 barang = defaultConfig
     { configLaras = Just T.PelogBarang
+    -- , configToplevelInstruments =
+    --     [Toplevel.Balungan, Toplevel.Gong, Toplevel.Peking Toplevel.Solo]
     , configInstruments = [T.GenderBarung, T.GenderPanerus]
     }

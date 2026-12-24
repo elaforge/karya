@@ -408,8 +408,11 @@ pekingTrack style end =
     fill prev (meta, gatra) =
         (List.last mbPitches, (meta, gatra,) <$> sequence mbPitches)
         where
+        -- With no previous pitch, leading rests take the first pitch.
         mbPitches = drop 1 $ scanl (\p (T.BNote mbPitch _) -> mbPitch <|> p)
-            prev (T.gatraNotes (snd gatra))
+            (prev <|> Lists.head (Maybe.mapMaybe bnotePitch notes)) notes
+        notes = T.gatraNotes (snd gatra)
+        bnotePitch (T.BNote mbPitch _) = mbPitch
     shift = case style of
         Yogya -> id
         Solo -> \notes -> zip (drop 1 (map fst notes)) (map snd notes)
