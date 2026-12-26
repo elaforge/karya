@@ -243,7 +243,7 @@ k3s = korvaiS adi mridangam $ map (nadai 5)
       . tri __ p6
     ]
     where
-    tangkita = su (tang . __ . kita.nakatiku)
+    tangkita = su (tang . __ . kita.takatari)
     mridangam = makeMridangam
         [ (dit, p&k)
         , (tang.__.kita, u.__.p.k)

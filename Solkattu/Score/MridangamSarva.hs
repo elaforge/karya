@@ -181,7 +181,7 @@ farans = sudhindra $ faran $ korvaiV adi $
         . repeat 2 (o.o.k.t.__.k) . o.o.k.t . long
     ]
     where
-    long = o.o.k.t.p.k.t.k.nakatiku
+    long = o.o.k.t.p.k.t.k.takatari
 
 
 -- * ganesh
@@ -293,7 +293,7 @@ yt_kanda_fast1 :: Korvai
 yt_kanda_fast1 = sarvalaghu $ date 2026 9 30 $ korvaiV Tala.kandaChapu
     -- tangu dingu din, tangu dingu tangu dingu
     [ let rh = "N_kD_kD_ N_kD_kN_kD_k"
-        in r2 rh . noThom rh . "n_kd_kd_" . "n_pk".nakatiku
+        in r2 rh . noThom rh . "n_kd_kd_" . "n_pk".takatari
     -- thaka dingu thakadin, thaka dingu thakadin thakadin
     , let rh = "n,d_"
         in r3 (r5 rh & "o__o__o____p") . r3 rh & "o__o__o" . "pvoovoov"
@@ -382,8 +382,8 @@ s_kandam1 :: Korvai
 s_kandam1 = elaforge $ date 2023 3 10 $ sarvalaghu $ korvaiV adi $ map (nadai 5)
     [ r3 "d,dn," . su "d_pkd_n_,_" . su (r2 "d_pkd_n_pk" . "d_pkd_n,^,"
         . "dpkd_pn_pk")
-    , su $ r2 $ r3 "dpkd_pn_pk" . "d_".nakatiku
-    , su $ r2 "d_pkd_n,p," . "d_pk" . nakatiku.nakatiku
+    , su $ r2 $ r3 "dpkd_pn_pk" . "d_".takatari
+    , su $ r2 "d_pkd_n,p," . "d_pk" . takatari.takatari
         . r2 "d_pkd_n_,_" . "dpkd_" . r3 p5
     , r3 "dlNN," . su "d_pkD_N_,_"
     . r2 "dlNN," .su "d_pkD_N_,_" . su "d,p,D_N,n,"
@@ -446,11 +446,11 @@ s_bhajan = date 2026 5 15 $ sarvalaghu $ korvaiV Tala.adi
     , r4 "_oonoooU"
     -- https://www.youtube.com/watch?v=ctpe5H1Snd0
     , r2 (r4 "nd_k" & "oo_oo_o_ ____ __o")
-        . (r4 "ndkn" & "oo_oo_o") . r2 "ndkn" . n . su ("ktktpk".nakatiku)
+        . (r4 "ndkn" & "oo_oo_o") . r2 "ndkn" . n . su ("ktktpk".takatari)
     -- California Radhakalyanam 2022 | Sampradhaya Bhajans - 2 |Ashtapadhi 7 -12
     -- https://www.youtube.com/watch?v=pIsrqyMtBg4
     , rh_nd & "oo_o" . "__nd_oNd" . rh_nd & "oo_o__o" . rh_nd & "_oo__oo"
-    , rh_nd & "o__o" . "__nd_oNd" . rh_nd & "o_oo" . su ("pktpktpk".nakatiku)
+    , rh_nd & "o__o" . "__nd_oNd" . rh_nd & "o_oo" . su ("pktpktpk".takatari)
     , r2 $ rh_nd2 & "oo_o" . rh_nd2 & "_____oo"
     , r4 "oktU_oou"
     , r4 "_kdd_kdd"
@@ -479,8 +479,8 @@ bhajan_o_nd = date 2026 7 23 $ sarvalaghu $ korvaiV Tala.adi
     [ r3 "o_nd_oNd" . "o_nd_" . su "ktktok"
     , r3 "N_nd_oNd" . "o_o" . su "ktktpknook"
     , r2 rh `replaceEnd` su ktok . r2 "ondnldNd" `replaceEnd` su ktok
-    , r2 rh `replaceEnd` su (ktok.nakatiku)
-    . r2 rh `replaceEnd` su (ktok.nakatiku."npk_pu_k")
+    , r2 rh `replaceEnd` su (ktok.takatari)
+    . r2 rh `replaceEnd` su (ktok.takatari."npk_pu_k")
     , r2 rh `replaceEnd` su "odpknook" . r2 rh
     , r4 rh `replaceEnd` ("ktkn".su ktok."okook")
     ]
@@ -499,7 +499,7 @@ s_bhajan_kanda = sarvalaghu $ korvaiV Tala.kandaChapu
         . "u_tktk" . su "nooknook" . "NkoNkoD_N_"
         . "N,NND,N,D," . "n,nnd,n,d,"
         . n.su "ktpk"."nd,n,d," . su "npktpk"."nd,n,d,"
-        . "n,d," . su ("n_pk".nakatiku) . "NkoNkoD_N_"
+        . "n,d," . su ("n_pk".takatari) . "NkoNkoD_N_"
 
     , sd $ __D 1 . "nnd_n_u_odDodDod" . od
     ]

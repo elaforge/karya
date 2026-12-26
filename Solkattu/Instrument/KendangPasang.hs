@@ -13,7 +13,7 @@ module Solkattu.Instrument.KendangPasang (
     , parseString
     , notes
     , defaultPatterns
-    , nakatiku
+    , takatari
 ) where
 import qualified Data.Map as Map
 
@@ -313,8 +313,8 @@ patterns :: [(S.Matra, SequenceR)]
     -> Either Realize.Error (Realize.PatternMap Stroke)
 patterns = Realize.patternMap . map (first Solkattu.pattern)
 
-nakatiku :: S.Sequence g (Solkattu.Note (Realize.Stroke Stroke))
-nakatiku = t.y.yy.k.p.o.i.k
+takatari :: S.Sequence g (Solkattu.Note (Realize.Stroke Stroke))
+takatari = t.y.yy.k.p.o.i.k
     where
     Strokes {..} = notes
     (.) = (<>)

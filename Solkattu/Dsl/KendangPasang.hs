@@ -79,8 +79,8 @@ realizeML paired = Dsl.Solkattu._printInstrument
 
 -- * strokes
 
-nakatiku :: Sequence
-nakatiku = namedT Solkattu.GPattern "8n" KendangPasang.nakatiku
+takatari :: Sequence
+takatari = namedT Solkattu.GPattern "8n" KendangPasang.takatari
 
 pp :: Sequence
 pp = hv p

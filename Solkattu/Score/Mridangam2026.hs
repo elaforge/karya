@@ -27,7 +27,7 @@ reduce3x to by seq = mconcatMap r3 (reduceToL to by seq)
 -- what is this from?
 end :: Korvai
 end = korvaiS1 adi $
-    "U__kD_onNNkD__NNkNNkD_oD_oD_" . nadai 6 (su ("__ok".nakatiku)).od
+    "U__kD_onNNkD__NNkNNkD_oD_oD_" . nadai 6 (su ("__ok".takatari)).od
 
 mohan_concert :: Korvai
 mohan_concert = date 2026 4 12 $ rohan $ korvaiS adi
@@ -269,9 +269,6 @@ kumar5 = date 2026 7 9 $ kumar $ korvaiV adi [sequence, nadai 6 sequence]
     sarva = takadimi.takajonu
     takadimi = "nkdd"
     takajonu = "nkdd"
-
-takatari :: Sequence
-takatari = nakatiku
 
 e_lh_exercise :: Korvai
 e_lh_exercise = date 2026 8 4 $ exercise $ korvaiV adi $ map pat

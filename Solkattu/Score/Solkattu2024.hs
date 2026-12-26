@@ -14,8 +14,6 @@ import qualified Solkattu.Score.SolkattuMohra as SolkattuMohra
 import           Solkattu.Dsl.Solkattu
 
 
-t0 = realizeScoreKon eureka_tani
-
 eureka_tani :: Score
 eureka_tani = tani
     [ Comment "farans"
@@ -35,15 +33,15 @@ farans = date 2024 1 8 $ korvai adi mempty $ map (fmap su)
     [ s $ r2 (sd "tang_gu" . tari.kita.taka) . sd "din_tat_"
       . r2 (sd "din_gu" . tari.kita.taka) . sd "din_tat_"
       . r2 (sd "tang_gu" . tari.kita.taka) . sd "din_tat_"
-      . r2 (sd "din_gu" . tari.kita.taka) . nakatiku
-    , s $ r2 "tam_takatat_din_kitataka" . nakatiku
-        . r2 ("tang_kita".nakatiku) . nakatiku
-    , s $ r2 (g "talang_gudin_" . tari.kita.taka) . nakatiku
-        . r3 (g "talang_gudin_") . tari.kita.taka.nakatiku
-    , x2 $ s $ r2 (g (na.kita.r3 takita)) . nakatiku
-        . r2 (g (r2 takita.na.kita.takita)) . nakatiku
-    , s $ r2 (taka.dugu.kita.taka.nakatiku) . r3 (taka.dugu.kita.taka).nakatiku
-        . r5 (g (taka.dugu)).kita.taka.nakatiku
-        . r5 (g (taka.dugu)).tat.__.taka.nakatiku
-    , s $ r3 (r2 (tang.__.kita.nakatiku).nakatiku) . tri (dim.__4) nakatiku
+      . r2 (sd "din_gu" . tari.kita.taka) . takatari
+    , s $ r2 "tam_takatat_din_kitataka" . takatari
+        . r2 ("tang_kita".takatari) . takatari
+    , s $ r2 (g "talang_gudin_" . tari.kita.taka) . takatari
+        . r3 (g "talang_gudin_") . tari.kita.taka.takatari
+    , x2 $ s $ r2 (g (na.kita.r3 takita)) . takatari
+        . r2 (g (r2 takita.na.kita.takita)) . takatari
+    , s $ r2 (taka.dugu.kita.taka.takatari) . r3 (taka.dugu.kita.taka).takatari
+        . r5 (g (taka.dugu)).kita.taka.takatari
+        . r5 (g (taka.dugu)).tat.__.taka.takatari
+    , s $ r3 (r2 (tang.__.kita.takatari).takatari) . tri (dim.__4) takatari
     ]

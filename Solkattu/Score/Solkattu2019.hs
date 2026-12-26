@@ -32,7 +32,7 @@ c_19_04_15 = date 2019 4 15 $ ganesh $ korvaiS adi mridangam
         ]
     ]
     where
-    start = startS . su nakatiku
+    start = startS . su takatari
     startS = tat.__.dit.__. su (kita.ki.na.ta.ki.taka)
     end = su $ dhom.__.takita.din.__.ga.dugu.takita.din.__.ga
     mridangam = makeMridangam

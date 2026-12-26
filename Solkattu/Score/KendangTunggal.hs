@@ -54,9 +54,9 @@ farans = faran $ korvaiV adi $ map su $ concat
         long . long
         . group pattern . group pattern . long
         . r2 short . fill1 . long
-        . r3 short . fill2 . nakatiku
+        . r3 short . fill2 . takatari
         where
-        long = group pattern . nakatiku
+        long = group pattern . takatari
         short = takeM 6 pattern
 
 exercise1 :: Korvai
@@ -70,7 +70,7 @@ exercise1 = exercise $ date 2026 1 25 $ korvaiV Tala.anyBeats
 
 korvais :: Korvai
 korvais = korvaiV adi
-    [ tri "o_pk" nakatiku
+    [ tri "o_pk" takatari
     , reduce3 2 p5 "p_p_yodyo__" . trin "o__" p5 ("pk".p5) ("pktk".p5)
     ,    tri "d_" (su $ reduce3 2 ø "p_p_okpktiyod_" . "kpkp")
     ]
@@ -96,22 +96,22 @@ mohra_sequence :: Korvai
 mohra_sequence = korvaiV adi $ map su
     -- tang gu, tarikitataka
     [ let trkttk = "tkttkt" in
-        r2 (sd "d__" . trkttk) . sd "d_p_" . r2 (sd "i__" . trkttk) . nakatiku
+        r2 (sd "d__" . trkttk) . sd "d_p_" . r2 (sd "i__" . trkttk) . takatari
     -- thom takadit thom kitataka
-    , r2 "t_okp_d_pkpk" . nakatiku . r2 ("d_pk".nakatiku) . nakatiku
+    , r2 "t_okp_d_pkpk" . takatari . r2 ("d_pk".takatari) . takatari
     -- takita takita
-    , r2 "tkppkppkppkt" . nakatiku . r2 "pkppkttkppkp" . nakatiku
+    , r2 "tkppkppkppkt" . takatari . r2 "pkppkttkppkp" . takatari
     -- faran
-    , r2 ("pkuopkpk" . nakatiku) . r3 "pkoupkpk" . nakatiku
-    , r5 "pkuo" . "pkpk" . nakatiku . r5 "pkuo" . "P_pk".nakatiku
-    , r3 (r2 ("d_pk".nakatiku) . nakatiku) . tri "d___" nakatiku
+    , r2 ("pkuopkpk" . takatari) . r3 "pkoupkpk" . takatari
+    , r5 "pkuo" . "pkpk" . takatari . r5 "pkuo" . "P_pk".takatari
+    , r3 (r2 ("d_pk".takatari) . takatari) . tri "d___" takatari
     ]
 
 k_mohra :: Korvai
 k_mohra = mohra $ korvaiS1 adi $ Mohra.make su Mohra.A1
-    ( "P___" . "y_pk".nakatiku
-    , "tkp_y_pk".nakatiku
-    , "P___" . "y_pk".nakatiku
+    ( "P___" . "y_pk".takatari
+    , "tkp_y_pk".takatari
+    , "P___" . "y_pk".takatari
     )
     ( "iy_pd_i_d_i_d___"
     , "iy_pd___"
@@ -310,6 +310,3 @@ kumar4_kanda = date 2026 6 12 $ kumar $ korvai adi $ map (fmap (nadai 5))
     d_nd_ = "D_ND_"
     takadinna = "kook"
 -}
-
-takatari :: Sequence
-takatari = nakatiku

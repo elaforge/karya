@@ -20,7 +20,7 @@ e_kanda = ganesh $ exercise $ korvaiS adi $ map (nadai 5)
     , su (o.t.o.k).on. su ktpk . r7 rh
     , su (o.t.o.k).on. su ktpk . r4 rh . r5 (g (n.su ktpk))
     , o&rh . r4 rh . r5 (g (n.su ktpk))
-    , od.__. r6 (g (n.su ktpk)) . od.__ . r3 (n.su (pk.nakatiku))
+    , od.__. r6 (g (n.su ktpk)) . od.__ . r3 (n.su (pk.takatari))
     , let th = o&t.k.n.su ktpk.n.su ktpk . r2 (t.k.t.k.n.su ktpk.n.su ktpk) in
         od.__9.k . o&t.k.th
         .  o&t.k.th.nang_kita_tat_thom . __.__.th.nang_kita_tat_thom
@@ -96,7 +96,7 @@ e_fours = date 2021 2 15 $ ganesh $ exercise $ korvaiS Tala.rupakaFast $
     ] ++
     [ sarva . su (k.o.on.k.d.p.n.k . r2 (g (d.o.on.k.d.p.n.k)))
     , make $ su $ on.__.su ktpk.n.o.su ktok
-    , sarva . su (r2 (on.__.su ktpk.n.o.su ktok) . on.__.su (ktpk.nakatiku))
+    , sarva . su (r2 (on.__.su ktpk.n.o.su ktok) . on.__.su (ktpk.takatari))
     ]
     where
     sarva = on.y.on.on.p&d.y.n.y.on.on.od.y

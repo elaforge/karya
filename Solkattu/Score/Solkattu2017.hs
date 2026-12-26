@@ -28,17 +28,17 @@ koraippu_janahan =
         , seq 2 . r3 p6 . thom.__4
         , seq 1 . r3 p7 . thom.__4
         ]
-    <> let seq = sequence (nang.kttk) (su nakatiku)
+    <> let seq = sequence (nang.kttk) (su takatari)
     in mconcat
         [ seq 4 . su nang_kita_nakatiku . taka.din.__.tat.__.thom.__4
         , seq 3 . r3 (su (thom.kita.ka.na.ka.kitataka)) . thom.__4
         , seq 2 . r3 (su nang_kita_nakatiku) . thom.__4
-        , seq 1 . r3 (su (nang.__.kitataka.nakatiku)) . thom.__4
+        , seq 1 . r3 (su (nang.__.kitataka.takatari)) . thom.__4
         ]
     <> let kitakita = su (kita.kita.taka)
         in sam.tam.__3 . kitakita . tam.__3
-            . kitakita . su (nakatiku . nang_kita_nakatiku) . tam.__3
-            . kitakita . su (nakatiku . r2 nang_kita_nakatiku . nakatiku)
+            . kitakita . su (takatari . nang_kita_nakatiku) . tam.__3
+            . kitakita . su (takatari . r2 nang_kita_nakatiku . takatari)
             . su nang_kita_nakatiku
             . taka.din.__.tat.__.thom.__4
     where
@@ -76,7 +76,7 @@ koraippu_janahan =
         ]
 
 nang_kita_nakatiku :: Sequence
-nang_kita_nakatiku = nang.__.kita.nakatiku
+nang_kita_nakatiku = nang.__.kita.takatari
 
 e_spacing :: Korvai
 e_spacing = exercise $ korvaiS adi (makeMridangam []) $ map (__sam adi) $
@@ -414,7 +414,7 @@ c_17_07_13 = date 2017 7 13 $ ganesh $ trikalam $
         -- TODO this od should be od when slow, and o when fast.  Should I try
         -- to express it with a stroke attribute, or a general
         -- instrument-specific realization heuristic?
-        -- TODO also okookook -> nakatiku at high speed
+        -- TODO also okookook -> takatari at high speed
         , (taka.din, k.o.od)
         , (din.na, od.k)
         , (na, k)

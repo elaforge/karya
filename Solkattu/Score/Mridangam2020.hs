@@ -19,14 +19,14 @@ e_20_02_24 = date 2020 2 24 $ ganesh $ tirmanam $ korvaiS1 adi $
 e_20_03_27 :: Korvai
 e_20_03_27 = date 2020 2 27 $ source "anand" $ exercise $ korvaiS adi $
     map (su • cycle)
-    [ n.p.k.__.u.__.pk.nakatiku
+    [ n.p.k.__.u.__.pk.takatari
     , n.p.k.__.u.__.o.k.n.o.u.o.k.t.o.k
     , n.p.ktkt.o.k . n.o.k.o&t.k.o.o&t.k
     , on.__.kt.k.o.o&t.k . n.o.kt.k.o.o&t.k
     ]
     where
     cycle = prefixes [prefix p, prefix k, prefix o, prefix n]
-    prefix stroke = stroke.__.ktkt.pk.nakatiku
+    prefix stroke = stroke.__.ktkt.pk.takatari
 
 e_20_05_01 :: Korvai
 e_20_05_01 = date 2020 5 1 $ source "anand" $ exercise $ korvaiS adi
@@ -137,9 +137,9 @@ sarva_20_02_27 = date 2020 2 27 $ ganesh $ korvai adi $
     , s $ o.__5.__5.k .d_N_ND_N.ktok
         . o&d_n_nd_n.ktpk.d_n_nd_n.ktok
     , x2 $ s $ r2 (d_N_ND_N.ktok)
-        . o&d_n_nd_n.ktpk . (n.ktok.on.ktpk . su nakatiku)
-    , s $ d_N_ND_N.ktpk . n.ktok.on.ktpk.su nakatiku
-        . d_n_nd_n.ktpk . n.ktok.on.ktpk.su nakatiku
+        . o&d_n_nd_n.ktpk . (n.ktok.on.ktpk . su takatari)
+    , s $ d_N_ND_N.ktpk . n.ktok.on.ktpk.su takatari
+        . d_n_nd_n.ktpk . n.ktok.on.ktpk.su takatari
     , s $ d_N_ND_N .ktok . o. tri __ (r3 (ktkt.o))
     , s $ k.__5.__5.k .d_N_ND_N.ktok . o&d_n_nd_n.ktpk.d_n_nd_n.ktok
         . r2 (d_N_ND_N.ktok)         . o&d_n_nd_n.ktpk.d_n_nd_n.ktok
@@ -189,27 +189,27 @@ sarva_20_05_08 = date 2020 5 8 $ ganesh $ korvai adi
     [ s $ od.__3.k.n.o.o.k . r3 (on.t.k.p&k.n.o.o.k)
         . sam . r4 (od.o.o.v.__.o.o.k)
         . sam . od.o.o.v.p.k.n.k.d.n.k.d.k.k.__.k.__.i.__.i.__
-            . k.n.k.t.k.v.su (pk.nakatiku)
+            . k.n.k.t.k.v.su (pk.takatari)
     , let rnaka = group $ u.p.k.t.p.k.t.p in
-        s $ su $ r2 (od.__4 . r2 rnaka.u.__.pk.nakatiku)
-        . sam . r2 (pk.o.__.u.__.pk.nakatiku)
+        s $ su $ r2 (od.__4 . r2 rnaka.u.__.pk.takatari)
+        . sam . r2 (pk.o.__.u.__.pk.takatari)
             . pk.o.__.u.__.pk.pk.o.__.u.__ . pk.sd (p.k.__.k.__.i.__.i)
     -- farans
     , s $ nadai 6 $
-        sd (__.v.p.k.t.k.v) . pk.nakatiku . pk.pk . sd (o.k.t.k.v) . pk.nakatiku
-        . sam . o.u.__.k.o.u.__.k.nakatiku.nakatiku
-              . o.k.p.k.p.k.t.k.nakatiku.nakatiku
-        . sam . o.o.k.n.p.k.t.n.nakatiku.nakatiku
-              . p.k.o.o.k.t.p.k.nakatiku.nakatiku
+        sd (__.v.p.k.t.k.v) . pk.takatari . pk.pk . sd (o.k.t.k.v) . pk.takatari
+        . sam . o.u.__.k.o.u.__.k.takatari.takatari
+              . o.k.p.k.p.k.t.k.takatari.takatari
+        . sam . o.o.k.n.p.k.t.n.takatari.takatari
+              . p.k.o.o.k.t.p.k.takatari.takatari
     , s $ nadai 6 $
-        n.p.u.__.k.__ . pk.nakatiku . n.p.u.p.k.t.p.u
-        . __.k.p.k . sd (o.u.p.k.u) . pk.nakatiku
+        n.p.u.__.k.__ . pk.takatari . n.p.u.p.k.t.p.u
+        . __.k.p.k . sd (o.u.p.k.u) . pk.takatari
     -- mohra
     , s $ nadai 6 $
-        r2 (od.__.p.k.nakatiku . r2 (n.__.p.k.nakatiku) . r3 (p.k.o.__))
-          . od.__.p.k.nakatiku . r2 (n.__.p.k.nakatiku) . p.u.__.k.o.__
-          . n.__.p.k.nakatiku . p.u.__.k.o.__
-          . n.__.p.k.nakatiku . r3 (p.u.__.k.o.__.k.__)
+        r2 (od.__.p.k.takatari . r2 (n.__.p.k.takatari) . r3 (p.k.o.__))
+          . od.__.p.k.takatari . r2 (n.__.p.k.takatari) . p.u.__.k.o.__
+          . n.__.p.k.takatari . p.u.__.k.o.__
+          . n.__.p.k.takatari . r3 (p.u.__.k.o.__.k.__)
     -- mohra korvai -- 2+4 + 2+3 + 3+3 = 17
     , s $ nadai 6 $ r3 $ k.__.od.__4.pk.od.__3.k.pk.od.__3.r3 p5
     -- alternates, for practice:
@@ -325,12 +325,12 @@ e_20_07_03 = date 2020 7 3 $ exercise $ korvaiS adi
     ]
     where
     pknpv = su (p.k.n.p).v.__
-    prefix = p.__.ktkt.pk.nakatiku .n.p.k.__.u.__.pk.nakatiku
+    prefix = p.__.ktkt.pk.takatari .n.p.k.__.u.__.pk.takatari
 
 e_20_07_17 :: Korvai
 e_20_07_17 = date 2020 7 17 $ exercise $ ganesh $ korvaiS adi
-    [ su $ r3 (p.__.kt.kt.pk) . nakatiku . theme
-    , su $ r3 (p.__.kt.kt.pk) . nakatiku . theme2
+    [ su $ r3 (p.__.kt.kt.pk) . takatari . theme
+    , su $ r3 (p.__.kt.kt.pk) . takatari . theme2
     , su $ nadai 5 $ r4 (takeD 5 theme)
     , r5 (od.__.k) . r3 (od.__.k.__.o) . od.__
     ]
@@ -345,18 +345,18 @@ tani_exercise = date 2020 7 3 $ exercise $ korvai adi
     [ s $ r2 (od.__.o.su (ktkt.pk)) . od.__.k.__
         . r2 (d.__.p.su (ktkt.pk)) . d.__.k.__
         . r2 (od.__.o.su (ktkt.pk)) . od.__.k.__
-        . r2 (d.__.p.su (ktkt.pk)) . su nakatiku
-    , s $ su $ r2 (on.__.pk.t.__.o.__.ktpk) . nakatiku
-        . r2 (on.__.pk.nakatiku) . nakatiku
-    , s $ su $ r2 (p.u.__.k.o.__.ktkt.pk) . nakatiku
-        . r3 (p.u.__.k.o.__) . ktkt.pk.nakatiku
-    , x2 $ s $ su $ r2 (n.pk . r3 (t.pk)) . nakatiku
-        . r2 (r2 (t.pk).n.pk.t.pk) . nakatiku
-    , s $ su $ r2 (t.k.o.o.ktpk.nakatiku)
-        . r3 (t.k.o.o.ktpk) . nakatiku
-        . t.k . r5 (o.o.kt).pk . nakatiku
-        . t.k . r4 (o.o.kt).o.o.k.__.pk . nakatiku
-    , s $ su $ r3 (r2 (on.__.pk.nakatiku).nakatiku) . tri (od.__4) nakatiku
+        . r2 (d.__.p.su (ktkt.pk)) . su takatari
+    , s $ su $ r2 (on.__.pk.t.__.o.__.ktpk) . takatari
+        . r2 (on.__.pk.takatari) . takatari
+    , s $ su $ r2 (p.u.__.k.o.__.ktkt.pk) . takatari
+        . r3 (p.u.__.k.o.__) . ktkt.pk.takatari
+    , x2 $ s $ su $ r2 (n.pk . r3 (t.pk)) . takatari
+        . r2 (r2 (t.pk).n.pk.t.pk) . takatari
+    , s $ su $ r2 (t.k.o.o.ktpk.takatari)
+        . r3 (t.k.o.o.ktpk) . takatari
+        . t.k . r5 (o.o.kt).pk . takatari
+        . t.k . r4 (o.o.kt).o.o.k.__.pk . takatari
+    , s $ su $ r3 (r2 (on.__.pk.takatari).takatari) . tri (od.__4) takatari
     , commentS "mohra" $ s mempty
     ]
 
@@ -387,4 +387,4 @@ sketch_20_11_08 = date 2020 11 8 $ korvaiS adi
 
 e_20_12_06 :: Korvai
 e_20_12_06 = date 2020 12 6 $ ganesh $ exercise $ korvaiS1 adi $
-    r2 (on.__.pk.nakatiku) . su (r2 (t.__.o.__.ktpk))
+    r2 (on.__.pk.takatari) . su (r2 (t.__.o.__.ktpk))

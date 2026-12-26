@@ -189,7 +189,7 @@ yt_karaikudi1 = source "Karaikudi Mani" $
         . theme . r3 (r2 nakadinna . din.__)
         . theme . r3 (nakadinna.din)
 
-    theme = group $ su $ theme1 . nakatiku
+    theme = group $ su $ theme1 . takatari
     theme1 = tat.__.dit.__.kita.ki.na.ta.ki.taka
     nakadinna = group $ su $ na.ka.din.na
     kitatakatam = kttk.tam.__
@@ -364,7 +364,7 @@ c_18_05_25 = date 2018 5 25 $ ganesh $
         ]
     ]
     where
-    theme1 = group $ theme1_.nakatiku
+    theme1 = group $ theme1_.takatari
     theme1_ = tat.__4.dit.__4.kita.ki.na.ta.ki.taka
     theme2 = group theme2_
     theme2_ = dit.__.tat.__.di.mi.kita.dugu.dugu.talang.__.ga
@@ -382,7 +382,7 @@ c_18_05_25 = date 2018 5 25 $ ganesh $
 
 -- | Shri HSS speaks it this way.
 dikutarikitataka :: Sequence
-dikutarikitataka = nakatiku
+dikutarikitataka = takatari
 
 print_misra_tani :: IO ()
 print_misra_tani = realizeScoreM (abstract patterns) misra_tani
@@ -776,21 +776,21 @@ adi_tani1 = date 2018 8 3 $ sudhindra $ korvai adi mridangam
         . kttk. sd (din.din.na) . talang_gu
     , x2 $ s $ r2 $ sd (na.din.din.na) . talang_gu
     , s $ tri (din.__4) talang_gu
-    , x2 $ s $ sarva2 6 . su (faran1.nakatiku)
-    , s $ r2 (sarva2 2 . su (faran1.nakatiku))
-        . r4 (su (faran1.nakatiku))
-        . tri (din.__4) (su (faran1.nakatiku))
+    , x2 $ s $ sarva2 6 . su (faran1.takatari)
+    , s $ r2 (sarva2 2 . su (faran1.takatari))
+        . r4 (su (faran1.takatari))
+        . tri (din.__4) (su (faran1.takatari))
     , s $ r2 (sarva3a.sarva3')
         . r2 (sarva3b.sarva3')
         . r2 (sarva3c.sarva3')
         . r2 (sarva3d.sarva3')
-    , s $ sarva3b.sarva3' . sarva3b . su (faran2.nakatiku)
-        . r2 (sarva3b . su (faran2.nakatiku))
-    , s $ r4 (su (faran2.nakatiku))
-        . tri (din.__4) (su (faran2.nakatiku))
+    , s $ sarva3b.sarva3' . sarva3b . su (faran2.takatari)
+        . r2 (sarva3b . su (faran2.takatari))
+    , s $ r4 (su (faran2.takatari))
+        . tri (din.__4) (su (faran2.takatari))
     -- , endOn 4 $ s $
-    --     r2 (su (faran2.nakatiku))
-    --     . tri (din.__4) (su (faran2.nakatiku))
+    --     r2 (su (faran2.takatari))
+    --     . tri (din.__4) (su (faran2.takatari))
     ]
     where
     talang_gu = su $ talang.__.gu.talang.__.gu.taka.taka.talang.__.gu
@@ -963,7 +963,7 @@ c_18_08_03 = date 2018 8 3 $ sudhindra $
     . dit_tang.din.__4.tat.__4.din.__4
     . tri123 dingu p6
     where
-    dit_tang = dit.__.tang.su (kita.nakatiku) -- spoken taka.tari.kita.taka
+    dit_tang = dit.__.tang.su (kita.takatari) -- spoken taka.tari.kita.taka
     mridangam = makeMridangam
         [ (dit.tang.kita, k.u.p.k)
         , (din, od)
@@ -980,7 +980,7 @@ c_18_08_03_misra = date 2019 2 26 $ ganesh $
     . tri123 dingu p6
     where
     -- alternate starts: dit.__3, tat.tat.__
-    takita_tang = takita.tang.su (kita.nakatiku) -- spoken taka.tari.kita.taka
+    takita_tang = takita.tang.su (kita.takatari) -- spoken taka.tari.kita.taka
     mridangam = makeMridangam
         [ (takita.tang.kita, o.k.o.u.p.k)
         , (din, od)
@@ -990,10 +990,10 @@ c_18_08_03_misra = date 2019 2 26 $ ganesh $
 
 adi_tani_farans :: Korvai
 adi_tani_farans = date 2018 8 3 $ sudhindra $ korvaiS adi mridangam
-    [ restD 4 . su (tri (tam.__4) nakatiku)
+    [ restD 4 . su (tri (tam.__4) takatari)
     , r2 $ r2 (din.__.gu.trkt.tk) . dim.__.tat.__
     , r2 $ din.__.gu . tri (dim.__) (trkt.tk)
-    , r2 $ r2 (din.__.gu.trkt.tk) . su nakatiku
+    , r2 $ r2 (din.__.gu.trkt.tk) . su takatari
     , r2 $ r2 (dim.su (taka.tikutarikitataka)) . su dikutarikitataka
     , su $ r4 (faran1.dikutarikitataka)
         . r2 (r4 (takeM 4 faran1) . faran1.dikutarikitataka)
@@ -1004,7 +1004,7 @@ adi_tani_farans = date 2018 8 3 $ sudhindra $ korvaiS adi mridangam
         . r3 (tri (tam.__4) dikutarikitataka)
     ]
     where
-    -- said this way, played dikutarikitataka aka nakatiku
+    -- said this way, played dikutarikitataka aka takatari
     -- TODO maybe there should be a way to set sollus for set patterns
     -- effectively it's konnakol realization
     tikutarikitataka = dikutarikitataka
@@ -1139,7 +1139,7 @@ misra_trikalam = trikalam $ date 2018 8 20 $ ganesh $
 
 c_18_09_25 :: Korvai
 c_18_09_25 = date 2018 9 25 $ ganesh $ korvaiS1 adi mridangam $
-    r3 (su (takadugutarikita.nakatiku).din.__3.tat.__3.din.__3)
+    r3 (su (takadugutarikita.takatari).din.__3.tat.__3.din.__3)
     . tri (tat.__4.tam.__4) p5 `sandi` (tri (tam.__) p5)
     where
     p5 = pattern $ su $ ta.__.di.__.ta.di.__.ki.ta.thom
@@ -1154,7 +1154,7 @@ c_18_09_25 = date 2018 9 25 $ ganesh $ korvaiS1 adi mridangam $
 c_18_09_25_misra :: Korvai
 c_18_09_25_misra = date 2018 9 25 $ ganesh $
         korvaiS1 Tala.misraChapu mridangam $ sd $
-    r3 (su (takadugutarikita.nakatiku).din.__3.tat.__3.din.__3)
+    r3 (su (takadugutarikita.takatari).din.__3.tat.__3.din.__3)
     . tri (tam.__4) p5 `sandi` r3 p5
     where
     p5 = pattern $ su $ ta.__.di.__.ta.di.__.ki.ta.thom
@@ -1214,8 +1214,8 @@ tisra_mohra = ganesh $ date 2018 12 7 $
     SolkattuMohra.korvai1 adi mridangam (su • nadai 6)
         (a1, a2, a1) (b1, b2, b3)
     where
-    a1 = gugu.mi.na.dit.__4.tang.__.kita.nakatiku
-    a2 = na.ka.dit.__.tang.__.kita.nakatiku
+    a1 = gugu.mi.na.dit.__4.tang.__.kita.takatari
+    a2 = na.ka.dit.__.tang.__.kita.takatari
     b1 = ta.langa.din.__.tat.__.gugu.tat.__.dim.__3.ka
     b2 = ta.langa.dim.__3.ka
     b3 = tri (dim.__4) (ta.langa.gugu.tat.__)

@@ -31,7 +31,7 @@ e_1 :: Korvai
 e_1 = ganesh $ date 2017 9 18 $ exercise $ korvaiS adi
     [ pkt . t.k.t.k . d.n.pk . t.k.t.k . r3 (d.n.pk)
     , pkt . r3 (t.k.t.k . d.n.pk)
-    , su (r6 pkt) . nakatiku
+    , su (r6 pkt) . takatari
     ]
     where
     pkt = p.kt.p.kt.pk

@@ -63,8 +63,8 @@ realizeK = Dsl.Solkattu._printInstrument Just Korvai.IKendangTunggal
 
 -- * strokes
 
-nakatiku :: Sequence
-nakatiku = namedT Solkattu.GPattern "8n" KendangTunggal.nakatiku
+takatari :: Sequence
+takatari = namedT Solkattu.GPattern "8n" KendangTunggal.takatari
 
 pp :: Sequence
 pp = hv p

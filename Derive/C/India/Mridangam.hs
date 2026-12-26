@@ -48,7 +48,7 @@ library = Library.generators
     , ("tir", cTirmanam)
 
     -- standard sequences
-    -- nakatarikitataka - dikutarikitataka is also standard: tpupktpk
+    -- nakatarikitataka - takatarikitataka is also standard: tpupktpk
     , ("8n", cSequence (p "npupktpk"))
     , ("tk", cSequence (p "kp"))
     , ("tknk", cSequence (p "kpnp"))

@@ -27,7 +27,7 @@ misc_sarva = date 2024 7 5 $ elaforge $ sarvalaghu $ korvaiS adi
 e_24_06_30 :: Korvai
 e_24_06_30 = date 2024 6 30 $ ganesh $ exercise $
     comment "use different sarvalaghu, add speed w/ simpler sarva" $ korvaiS adi
-    [ tkon $ su ("ktktpk".nakatiku) . sarvaD_ 2 ]
+    [ tkon $ su ("ktktpk".takatari) . sarvaD_ 2 ]
     where
     tkon = prefixes [p, k, o, n]
     -- r2 NNNdnNNd
@@ -62,16 +62,16 @@ c_24_08_18 = date 2024 8 18 $ ganesh $
     -- === dropD 1, dropD 1, dropD 0
     -- 1/2 avartanam: dropD 2, dropD 1, dropD 2, dropD 0
     -- TODO suppress technique tk -> kk, I really want t_k_
-    [ sarvaD_ 5.5 . "P_" . su (ktkn.nakatiku)
-    . sarvaD_ 5 . "P_X_" . su (ktkn.nakatiku)
-    . sarvaD_ 2 . su (ktkn.nakatiku) . sarvaD_ 1.5 . "P_" . su (ktkn.nakatiku)
-    . sarvaD_ 2 . su (ktkn.nakatiku) . sarvaD_ 1 . "P_X_" . su (ktkn.nakatiku)
+    [ sarvaD_ 5.5 . "P_" . su (ktkn.takatari)
+    . sarvaD_ 5 . "P_X_" . su (ktkn.takatari)
+    . sarvaD_ 2 . su (ktkn.takatari) . sarvaD_ 1.5 . "P_" . su (ktkn.takatari)
+    . sarvaD_ 2 . su (ktkn.takatari) . sarvaD_ 1 . "P_X_" . su (ktkn.takatari)
     ] ++ map su
-    [ sequence ("P_X_ktknokTk".nakatiku."t_k_oktkokokou_k") (o.__6)
+    [ sequence ("P_X_ktknokTk".takatari."t_k_oktkokokou_k") (o.__6)
         [0, 0, 0, 5, 5, 7, 7]
     , sequence theme5 (o.__6) [0, 1, 2, 6, 6, 8, 8]
     , sequence theme52 (od.__8) [0, 1, 2, 6, 6, 8, 8, 10, 10]
-    , sequence ("P___X___ktknokTk".nakatiku."D_kpkD_kookpkD_k") (od.__6)
+    , sequence ("P___X___ktknokTk".takatari."D_kpkD_kookpkD_k") (od.__6)
         [0, 1, 2, 6, 6, 8, 8]
     ]
     where
@@ -80,7 +80,7 @@ c_24_08_18 = date 2024 8 18 $ ganesh $
         | (d, last) <- zipLast drops
         ]
     ktkn = "ktknokTk"
-    theme5 = "P___X___".ktkn.nakatiku."t_k_oktkokokou_k"
+    theme5 = "P___X___".ktkn.takatari."t_k_oktkokokou_k"
     theme52 = theme5."o_k_"
 
 c_24_09_28 :: Korvai
@@ -96,10 +96,10 @@ c_24_09_28 = date 2024 9 28 $ ganesh $
 
 e_thadithomnam_sarva :: Korvai
 e_thadithomnam_sarva = date 2024 12 31 $ ganesh $ korvaiS adi
-    [ sequence $ \s -> s.__.ktktpk.nakatiku.sarvaD_ 4
-    , sequence $ \s -> s.__.ktktpk.su (s.__.ktktpk.nakatiku).sarvaD_ 4
-    , sequence $ \s -> su (s.__.ktktpk.nakatiku."tkooktpk".nakatiku).sarvaD_ 4
-    , sequence $ \s -> su (s.__.ktktpk.nakatiku."tkooktpk".nakatiku)
+    [ sequence $ \s -> s.__.ktktpk.takatari.sarvaD_ 4
+    , sequence $ \s -> s.__.ktktpk.su (s.__.ktktpk.takatari).sarvaD_ 4
+    , sequence $ \s -> su (s.__.ktktpk.takatari."tkooktpk".takatari).sarvaD_ 4
+    , sequence $ \s -> su (s.__.ktktpk.takatari."tkooktpk".takatari)
     ]
     where
     sequence rest = mconcatMap rest pkon

@@ -162,9 +162,9 @@ patterns :: [(S.Matra, SequenceR)]
     -> Either Realize.Error (Realize.PatternMap Stroke)
 patterns = Realize.patternMap . map (first Solkattu.pattern)
 
-nakatiku :: S.Sequence g (Solkattu.Note (Realize.Stroke Stroke))
--- nakatiku = t.i.u.k.p.o.i.k -- tiykpoik
-nakatiku = p.k.t.o.i.p.k.p -- or pktoipkt
+takatari :: S.Sequence g (Solkattu.Note (Realize.Stroke Stroke))
+-- takatari = t.i.u.k.p.o.i.k -- tiykpoik
+takatari = p.k.t.o.i.p.k.p -- or pktoipkt
     where
     Strokes {..} = notes
     (.) = (<>)

@@ -231,9 +231,9 @@ farans = exercise $ faran $ korvaiS adi $ map su $ concat
         long . long
         . group pattern . group pattern . long
         . r2 short . fill1 . long
-        . r3 short . fill2 . nakatiku
+        . r3 short . fill2 . takatari
         where
-        long = group pattern . nakatiku
+        long = group pattern . takatari
         short = takeM 6 pattern
 
 -- * fragments
@@ -246,7 +246,7 @@ eddupu6 = korvaiS (beats 3)
     , r2 (o.o.t.__.k.__)
     , k.p.k.__.t.__.k.t.__.k.n.o
     , __.__.u.__3.k.o.o&t.k.n.o.k
-    , su $ r2 $ o&n . __ . p.k.nakatiku
+    , su $ r2 $ o&n . __ . p.k.takatari
     ]
 
 eddupu10 :: Korvai

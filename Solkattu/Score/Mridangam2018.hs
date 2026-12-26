@@ -172,7 +172,7 @@ e_misra_tisram = exercise $ date 2018 9 11 $ ganesh $
     , su (n.p.kt.pk) . nang_kita . r2 (su (n.p.kt.pk)) . nang_kita
     ]
     where
-    nang_kita = n . su (pk.nakatiku)
+    nang_kita = n . su (pk.takatari)
     ndk = n.d.k
 
 e_18_11_12 :: Korvai
@@ -222,7 +222,7 @@ e_18_12_08_b = exercise $ date 2018 12 8 $ ganesh $ korvai adi $ variations
     [nadai 6 $ a.b.a.b.a.b.a]
     where
     a = group $ n.p.k.t.p.k.t.p.k.t.p.k
-    b = n.p.k.__.u.__.p.k.nakatiku
+    b = n.p.k.__.u.__.p.k.takatari
 
 p5_variations :: Korvai
 p5_variations = exercise $ korvai adi $ variations $
@@ -249,7 +249,7 @@ exercises_18_12_19 = tani
 
 e_npkt :: Korvai
 e_npkt = exercise $ ganesh $ korvaiS1 adi $
-    r2 $ su $ r2 (n.p.k . r3 (t.p.k)) . nakatiku
+    r2 $ su $ r2 (n.p.k . r3 (t.p.k)) . takatari
 
 e_18_12_19 :: Korvai -- 65mm, to 85mm
 e_18_12_19 = exercise $ date 2018 12 19 $ ganesh $ korvai adi $ variations

@@ -227,7 +227,7 @@ kendang_farans = faran $ korvaiS adi (k1<>k2) $ map su $ concat
         long . long
         . group pattern . group pattern . long
         . r2 short . fill1 . long
-        . r3 short . fill2 . nakatiku
+        . r3 short . fill2 . takatari
         where
-        long = group pattern . nakatiku
+        long = group pattern . takatari
         short = takeM 6 pattern

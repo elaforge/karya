@@ -54,7 +54,7 @@ c_22_03_02 = date 2022 3 2 $ ganesh $ korvaiS adi
     [ "NNkD__NkNNkD__nknnkd__nknnkd" . p.u.su ktok
     , "NNkD__NkNNkD__nknnkd_knd_knd__k_"
     , make "kktkkooko"
-    , make (su ("ktknpktk".nakatiku) . o)
+    , make (su ("ktknpktk".takatari) . o)
     , make (su (r2 "Nkpknook") . o)
     ]
     where
@@ -90,8 +90,8 @@ s_22_09_25 :: Korvai
 s_22_09_25 = sollu $ korvaiS (beats 2) $ map su
     [ "ktokou_kokokou_k"
     , "okou_kokou_kou_k"
-    , "npk_u_pk".nakatiku
-    , "____u_pk".nakatiku
+    , "npk_u_pk".takatari
+    , "____u_pk".takatari
     , "kookD_kookD_kook"
     , r2 "o_knookn"
     , "___kpktknkoN_N_k"
@@ -104,7 +104,7 @@ e_22_10_16 :: Korvai
 e_22_10_16 = exercise $ date 2022 10 16 $ korvaiS adi
     [ r2 $ r2 "nddd" & "oooo_oo_" . r2 "nddd" & "___o_oo"
     , r4 "n,nd" & "o_oo_oo" . r2 "n,nd" & "o_oo_oo"
-        . "pku".su ("pk".nakatiku)
+        . "pku".su ("pk".takatari)
     ]
 
 t_endaro_ending :: Korvai
@@ -113,9 +113,9 @@ t_endaro_ending =
     recording "Endaro Mahanubhavulu 2017-01-16.mp3" "13:43" $
     date 2017 1 16 $ korvaiS adi
     [ __D 3 . "__" . "noD".su "_k"."od"
-    . "pkd".su "pknpk_u_pk".su nakatiku."ooou"
-    . "pkd".su "pknpk_u_pk".su nakatiku.su nakatiku
-    . su (r2 (r2 ("N_pk".nakatiku).nakatiku) . r4 (g "N_ktok"))
+    . "pkd".su "pknpk_u_pk".su takatari."ooou"
+    . "pkd".su "pknpk_u_pk".su takatari.su takatari
+    . su (r2 (r2 ("N_pk".takatari).takatari) . r4 (g "N_ktok"))
                                                 -- . "oktk ok oktk oko")
     ]
 

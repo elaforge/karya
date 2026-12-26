@@ -161,6 +161,6 @@ takadinna, kook :: Sequence
 takadinna = k.o.o.k
 kook = k.o.o.k
 
-nakatiku :: Sequence
-nakatiku = namedT Solkattu.GPattern "8n" (n.p.u.p.k.t.p.k)
+takatari :: Sequence
+takatari = namedT Solkattu.GPattern "8n" (n.p.u.p.k.t.p.k)
     -- also t.p.u.k.t.p.k

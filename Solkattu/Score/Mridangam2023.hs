@@ -149,13 +149,13 @@ mohra_bs = date 2023 3 30 $ korvaiS adi
     [ su $ r2 (a1.a2.a3.b1)
         . a1.a2.a3."o_k_D___"
         . "o_k_u_pk"."npupktok" . "o_k_D___"
-        . "o_k_u_pk".nakatiku . r2 ("N_pk".nakatiku).nakatiku
+        . "o_k_u_pk".takatari . r2 ("N_pk".takatari).takatari
     , "k_t_kD_k_D_" . "ktk".su "kn" . o.__
     . "i_kD_k_D_"  . "ktk".su "kn" . o.__
     . nadai 6 (tri p5 "kD_k_D_" . tri __ p5)
     ]
     where
-    a1 = "K___u_pk".nakatiku
+    a1 = "K___u_pk".takatari
     a2 = "npk_u_pk"."npupkto_"
     a3 = "K___u_pk"."npupktok"
     b1 = "o_k_D__ko_k_D___"
@@ -183,7 +183,7 @@ tihais :: Korvai
 tihais = korvaiS adi
     [ su $ tihai (tihai "U_U_" "U___") "U_"
     , su $ tihai (tihai "ktpk" "D___") "D_"
-    , su $ tihai (tihai (su nakatiku) "D___") "D_"
+    , su $ tihai (tihai (su takatari) "D___") "D_"
     ]
 
 tihai :: Sequence -> Sequence -> Sequence

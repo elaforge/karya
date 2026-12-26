@@ -166,12 +166,13 @@ oknp = namedT Solkattu.GFiller "4t" $ Solkattu.Standard ^ tarikita
 ktktoknp = namedT Solkattu.GFiller "8t" $
     Solkattu.Standard ^ (taka.tiku.tarikita)
 
-nakatiku :: Sequence
-nakatiku = namedT Solkattu.GPattern "8n" $
+takatari :: Sequence
+takatari = namedT Solkattu.GPattern "8n" $
     Solkattu.Standard ^ (taka.tari.kita.taka)
-    -- original was (naka.tiku.tari.kita)
-    -- also diku.tari.kita.taka
-    -- also taka.tari.kita.taka
+    -- alternates:
+    -- naka.tiku.tari.kita
+    -- diku.tari.kita.taka
+    -- taka.tari.kita.taka
 
 -- * instruments
 
@@ -293,7 +294,7 @@ _mridangamStrokes =
     , (kpnp, k.p.n.p)
     , (oknp, o.k.n.p) -- fast version: pktp
     , (ktktoknp, k.t.k.t.o.k.n.p)
-    , (nakatiku, n.p.u.p.k.t.p.k)
+    , (takatari, n.p.u.p.k.t.p.k)
         -- alternate: t.p.u.p.k.t.p.k
         -- alternate: t.p.u.o.k.t.p.k
     ]
@@ -313,7 +314,7 @@ _kendangStrokes1 =
     , (kpnp, p.k.t.k)
     , (oknp, o.k.t.o)
     , (ktktoknp, k.p.k.p.o.k.t.o)
-    , (nakatiku, KendangTunggal.nakatiku)
+    , (takatari, KendangTunggal.takatari)
     ]
     where KendangTunggal.Strokes {..} = KendangTunggal.notes
 
@@ -330,7 +331,7 @@ _kendangStrokes2 =
     , (kpnp, k.p.t.l)
     , (oknp, i.t.l.o)
     , (ktktoknp, k.p.k.p.i.t.l.o)
-    , (nakatiku, KendangPasang.nakatiku)
+    , (takatari, KendangPasang.takatari)
     ]
     where KendangPasang.Strokes {..} = KendangPasang.notes
 
@@ -341,7 +342,7 @@ _reyongStrokes =
     , (lang, o)
     , (cham, o)
     , (talang, b.o)
-    , (nakatiku, i.r3.i.r2.r3.i.r3.r2)
+    , (takatari, i.r3.i.r2.r3.i.r3.r2)
         -- TODO melodic version, there could also be a rhythmic version
     ]
     where Reyong.Strokes {..} = Reyong.notes

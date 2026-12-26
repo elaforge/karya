@@ -33,8 +33,8 @@ sollus :: Korvai
 sollus = sollu $ korvaiV adi
     [ sarvaD_ 5.5 . "koD".su "_k"."DkDkD_"
     , sarvaD_ 4.5 . "kktku".su (pk.r2 (g takatiku))
-    , sarvaD_ 4.5 . "kktku".su (pk.g takatiku.nakatiku)
-    , sarvaD_ 5.5 . "kktku".su (pk.nakatiku)
+    , sarvaD_ 4.5 . "kktku".su (pk.g takatiku.takatari)
+    , sarvaD_ 5.5 . "kktku".su (pk.takatari)
     , sarvaD_ 5 . su "u_pktpktpu_kt_k_u_pknook"
     , sarvaD_ 6.5 . "rknu".su "ktpk"
     -- from tabla, dha trakra dhet tette dhinna gena
@@ -55,9 +55,9 @@ ganesh_sollus = date 2024 12 1 $ sollu $ korvaiV adi
     , sarvaD_ 6 . su "okoTknpktkoTknpk" -- or start with t
     , sarvaD_ 6 . su ("okoTkn".su ktpk."tkoTkn".su ktpk)
     , sarvaD_ 6 . su (__.tri "D__" "ook") -- 5*3
-    , sarvaD_ 6.25 . k.u.su (p.k.nakatiku)
-    , sarvaD_ 6 . su ("kook".nakatiku."nook")
-    , sarvaD_ 6 . su ("kookN_pk".nakatiku)
+    , sarvaD_ 6.25 . k.u.su (p.k.takatari)
+    , sarvaD_ 6 . su ("kook".takatari."nook")
+    , sarvaD_ 6 . su ("kookN_pk".takatari)
     , sarvaD_ 6 . su "kooknpkD_kD_N_k_" -- 4 + 6
     , sarvaD_ 6 . su "tkpknook npk_pu_k"
     , sarvaD_ 6 . su "npk_pu_kpu_kpu_k"
@@ -125,7 +125,7 @@ sollu_variations :: Korvai
 sollu_variations = sollu $ korvaiV adi
     [ su $ r4 theme
         . r2 (g "Nkdpn ptkNkdpn") . r2 (g "Nkdpn") . tri "d__" "Nk"
-        . od.__8.nakatiku
+        . od.__8.takatari
     , su $ theme . r2 (g "Nkdpn ptkNkdpn") . r2 (g "Nkdpn") . tri "d__" "Nk"
         . od
     -- , __D 6 . su "kt_kk_ktkk_oN_k_".od

@@ -60,8 +60,8 @@ c_mohra = ganesh $ korvais adi (mridangam<>kendang) su
     , ((a1, a2, a1), (b12, b22, b32))
     ]
     where
-    a1 = dit.__4     .tang.__.kita.nakatiku
-    a2 = na.ka.dit.__.tang.__.kita.nakatiku
+    a1 = dit.__4     .tang.__.kita.takatari
+    a2 = na.ka.dit.__.tang.__.kita.takatari
     b1 = ta.langa.din.__.tat.__.din.__.tat.__.dim.__4
     b2 = ta.langa.dim.__4
     b3 = tri (dim.__4) (ta.langa.din.__.tat.__)
@@ -97,7 +97,7 @@ c_mohra = ganesh $ korvais adi (mridangam<>kendang) su
 c_mohra2 :: Korvai
 c_mohra2 = janahan $ korvai1 adi mridangam su (a1, a2, a3) (b1, b2, b3)
     where
-    a_ = kitataka.nakatiku
+    a_ = kitataka.takatari
     a1 = dit.__4.tang.__ . a_
     a2 = dit.__2.tang.__ . a_
     a3 = dit.tang . a_
@@ -117,10 +117,10 @@ c_mohra_youtube = source "Melakkaveri Balaji" $
     recording "https://www.youtube.com/watch?v=eq-DZeJi8Sk" "59-2:07" $
     makeMohra2 adi mridangam su (a1, a2, a3) (b1, b2, b3)
     where
-    -- he says "tikutaka tarikita" instead of "nakatiku tarikita"
-    a1 = __.dhom.ta.ka.ta .__.ki.ta . nakatiku
-    a2 = ka.din.__.din.__. ta.ki.ta . nakatiku
-    a3 = ka.dhom.ta.ka.ta .__.ki.ta . nakatiku
+    -- he says "tikutaka tarikita" instead of "takatari tarikita"
+    a1 = __.dhom.ta.ka.ta .__.ki.ta . takatari
+    a2 = ka.din.__.din.__. ta.ki.ta . takatari
+    a3 = ka.dhom.ta.ka.ta .__.ki.ta . takatari
     b1 = taka . tang.__3.ga . tang.__3.ga . tang.__3.ga . tang.__
     b2 = taka . tang.__3.ga.tang.__
     b3 = taka . tri (tang.__.kitataka) (tang.__3.ga.din.__)
@@ -142,8 +142,8 @@ misra1 :: Korvai
 misra1 = date 2019 4 14 $ ganesh $ korvai1 Tala.misraChapu mridangam id
     (a1, a2, a1) (b1, b2, b3)
     where
-    a1 = tam.__.taka.nakatiku
-    a2 = na.ka.dit.__.tang.__.kita.nakatiku
+    a1 = tam.__.taka.takatari
+    a2 = na.ka.dit.__.tang.__.kita.takatari
     b1 = ta.langa.din.__.tat.__.din.__.tat.__.dim.__4
     b2 = ta.langa.dim.__4
     b3 = tri (dim.__4) (ta.langa.din.__.tat.__)

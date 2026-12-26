@@ -33,7 +33,7 @@ s_nnd = date 2025 2 17 $ elaforge $ sarvalaghu $ korvaiV adi
 
 e_sarva :: Korvai
 e_sarva = date 2025 3 13 $ elaforge $ sarvalaghu $ korvaiV adi
-    [ "N_D_ND_" . r2 (g "npndpndp") . __ . su ("t_o_ktpk".nakatiku)
+    [ "N_D_ND_" . r2 (g "npndpndp") . __ . su ("t_o_ktpk".takatari)
     , "N_D_ND_" . r2 (g "npndpndp") . g "npndp" . "nook"
     , "N_D_ND_" . r2 (g "npndpndp") . n.su ktok."Tk_D_d"
     , "N_D_ND_" . r2 (g "npndpndp") . n.su ktok."Tko".on.su ktok
@@ -44,12 +44,12 @@ e_sarva = date 2025 3 13 $ elaforge $ sarvalaghu $ korvaiV adi
 
 simple_korvai :: Korvai
 simple_korvai = date 2025 5 2 $ rohan $ korvaiS adi
-    [ tri "D_" ("P_" .su ("u_pk".nakatiku)."o_k_") . od.__3 . r3 p7
+    [ tri "D_" ("P_" .su ("u_pk".takatari)."o_k_") . od.__3 . r3 p7
     , theme . su "pkno".theme . su "ktktpkno" . theme
         . __ . r3 p5
     ]
     where
-    theme = su ("P___u_pk".nakatiku)."o_k_D_"
+    theme = su ("P___u_pk".takatari)."o_k_D_"
 
 s_tirmanams :: Korvai
 s_tirmanams = elaforge $ tirmanam $ korvaiV adi
@@ -80,9 +80,10 @@ yella_tani = tani
 yella_sequence :: Korvai
 yella_sequence = date 2025 9 13 $ korvai adi $
     [ x2 $ s $ "N_D_D_N_".ktpk."D_D_N_" . "N_d_d_n_".su "ktpkd___o_ktktpk"
-    , x2 $ s $ "N_D_D_N_".ktpk."D_D_N_" . "N_d_d_n_".su ("o_ktktpk".nakatiku)
-    , s $ "N_D_D_N_".su ("o_ktktpk".nakatiku) . "N_d_d_n_".su ("o_ktktpk".nakatiku)
-    , s $ tri "D___" (su ("o_ktktpk".nakatiku))
+    , x2 $ s $ "N_D_D_N_".ktpk."D_D_N_" . "N_d_d_n_".su ("o_ktktpk".takatari)
+    , s $ "N_D_D_N_".su ("o_ktktpk".takatari)
+        . "N_d_d_n_".su ("o_ktktpk".takatari)
+    , s $ tri "D___" (su ("o_ktktpk".takatari))
 
     , s $ "N_D_D_N_".ou_k."D_D_N_" . "N_d_d_n_".ou_k.od.__.ou_k.ou_k
     , s $ "N_D_D_N_".ou_k."D_D_N_" . "N_d_d_n_".n.o.r3 ou_k
@@ -100,14 +101,14 @@ yella_sequence = date 2025 9 13 $ korvai adi $
     ++ nd_k_seq (g (n.o.ktok))
     ++ nd_k_seq (g (su "kpkD_kD_"))
     ++ map (s • su)
-    [ r2 (r2 (sd "D__"."ktktpk").nakatiku)
-    , r2 (r2 ("N_pk".nakatiku).nakatiku)
-    , r2 (r2 "npktpk tptkpk".nakatiku)
-    , r4 ("t_o_ktpk".nakatiku) -- volume on nakatiku
-    . r7 "t_o_ktpk".nakatiku
-    . r2 (r3 "t_o_ktpk".nakatiku)
-    . r4 ("t_o_ktpk".nakatiku)
-    . r8 nakatiku
+    [ r2 (r2 (sd "D__"."ktktpk").takatari)
+    , r2 (r2 ("N_pk".takatari).takatari)
+    , r2 (r2 "npktpk tptkpk".takatari)
+    , r4 ("t_o_ktpk".takatari) -- volume on takatari
+    . r7 "t_o_ktpk".takatari
+    . r2 (r3 "t_o_ktpk".takatari)
+    . r4 ("t_o_ktpk".takatari)
+    . r8 takatari
     ]
     where
     nd_k_seq end =
@@ -118,7 +119,7 @@ yella_sequence = date 2025 9 13 $ korvai adi $
     nd_k = "ND_k"
     nd_k' = "nd_k"
     d_nd = "D_ND_DN_"
-    t_o_faran = su ("t_o_ktpk".nakatiku)
+    t_o_faran = su ("t_o_ktpk".takatari)
     ou_k = su "ou_k"
     pu_k = su "pu_k"
     ktpk = su "ktpk"
@@ -127,8 +128,8 @@ yella_sequence = date 2025 9 13 $ korvai adi $
 yella_mohra_korvai :: Korvai
 yella_mohra_korvai = date 2025 9 13 $ korvaiS adi
     [ purvangam . r3 ("u_i_".su"ktkt".o)
-    , purvangam . r3 (su $ "pu_k__".nakatiku)
-    , purvangam . r3 (su $ "pu__kp".nakatiku)
+    , purvangam . r3 (su $ "pu_k__".takatari)
+    , purvangam . r3 (su $ "pu__kp".takatari)
     , purvangam . r3 (su $ "u___ktkt pkpto_") -- or pktp ktkto
     ]
     where
@@ -136,9 +137,9 @@ yella_mohra_korvai = date 2025 9 13 $ korvaiS adi
 
 yella_ending :: Korvai
 yella_ending = date 2025 9 13 $ korvaiV adi
-    [ su $ sd (sd "NDDN") . "nod_ktpk".nakatiku
-    . r2 (tri "N_pk" nakatiku)
-    . nakatiku . "N_pk".nakatiku . r4 "N_k"
+    [ su $ sd (sd "NDDN") . "nod_ktpk".takatari
+    . r2 (tri "N_pk" takatari)
+    . takatari . "N_pk".takatari . r4 "N_k"
     ]
 
 s_sketch :: Korvai

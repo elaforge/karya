@@ -207,10 +207,10 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Mridangam2025",66,"k_tatdit") $ Single Solkattu.Score.Mridangam2025.k_tatdit
     , setLocation ("Solkattu.Score.Mridangam2025",72,"yella_tani") $ Solkattu.Score.Mridangam2025.yella_tani
     , setLocation ("Solkattu.Score.Mridangam2025",80,"yella_sequence") $ Single Solkattu.Score.Mridangam2025.yella_sequence
-    , setLocation ("Solkattu.Score.Mridangam2025",127,"yella_mohra_korvai") $ Single Solkattu.Score.Mridangam2025.yella_mohra_korvai
-    , setLocation ("Solkattu.Score.Mridangam2025",137,"yella_ending") $ Single Solkattu.Score.Mridangam2025.yella_ending
-    , setLocation ("Solkattu.Score.Mridangam2025",144,"s_sketch") $ Single Solkattu.Score.Mridangam2025.s_sketch
-    , setLocation ("Solkattu.Score.Mridangam2025",156,"trichy_reverse") $ Single Solkattu.Score.Mridangam2025.trichy_reverse
+    , setLocation ("Solkattu.Score.Mridangam2025",128,"yella_mohra_korvai") $ Single Solkattu.Score.Mridangam2025.yella_mohra_korvai
+    , setLocation ("Solkattu.Score.Mridangam2025",138,"yella_ending") $ Single Solkattu.Score.Mridangam2025.yella_ending
+    , setLocation ("Solkattu.Score.Mridangam2025",145,"s_sketch") $ Single Solkattu.Score.Mridangam2025.s_sketch
+    , setLocation ("Solkattu.Score.Mridangam2025",157,"trichy_reverse") $ Single Solkattu.Score.Mridangam2025.trichy_reverse
     , setLocation ("Solkattu.Score.Mridangam2026",12,"c_tadin") $ Single Solkattu.Score.Mridangam2026.c_tadin
     , setLocation ("Solkattu.Score.Mridangam2026",18,"karaikudi_korvai") $ Single Solkattu.Score.Mridangam2026.karaikudi_korvai
     , setLocation ("Solkattu.Score.Mridangam2026",28,"end") $ Single Solkattu.Score.Mridangam2026.end
@@ -223,17 +223,17 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Mridangam2026",203,"kumar4_transition") $ Single Solkattu.Score.Mridangam2026.kumar4_transition
     , setLocation ("Solkattu.Score.Mridangam2026",224,"kumar4_kanda") $ Single Solkattu.Score.Mridangam2026.kumar4_kanda
     , setLocation ("Solkattu.Score.Mridangam2026",262,"kumar5") $ Single Solkattu.Score.Mridangam2026.kumar5
-    , setLocation ("Solkattu.Score.Mridangam2026",276,"e_lh_exercise") $ Single Solkattu.Score.Mridangam2026.e_lh_exercise
-    , setLocation ("Solkattu.Score.Mridangam2026",285,"misra_nadai") $ Single Solkattu.Score.Mridangam2026.misra_nadai
-    , setLocation ("Solkattu.Score.Mridangam2026",300,"song_tirmanams") $ Single Solkattu.Score.Mridangam2026.song_tirmanams
-    , setLocation ("Solkattu.Score.Mridangam2026",306,"misc_ending") $ Single Solkattu.Score.Mridangam2026.misc_ending
-    , setLocation ("Solkattu.Score.Mridangam2026",314,"yt_kalyani_vinay") $ Single Solkattu.Score.Mridangam2026.yt_kalyani_vinay
-    , setLocation ("Solkattu.Score.Mridangam2026",329,"yt_balaji_9_22") $ Single Solkattu.Score.Mridangam2026.yt_balaji_9_22
-    , setLocation ("Solkattu.Score.Mridangam2026",356,"yt_kalyani_vinay2") $ Single Solkattu.Score.Mridangam2026.yt_kalyani_vinay2
-    , setLocation ("Solkattu.Score.Mridangam2026",362,"improv1") $ Single Solkattu.Score.Mridangam2026.improv1
-    , setLocation ("Solkattu.Score.Mridangam2026",368,"endings1") $ Single Solkattu.Score.Mridangam2026.endings1
-    , setLocation ("Solkattu.Score.Mridangam2026",378,"dorai_endings1") $ Single Solkattu.Score.Mridangam2026.dorai_endings1
-    , setLocation ("Solkattu.Score.Mridangam2026",387,"residency") $ Single Solkattu.Score.Mridangam2026.residency
+    , setLocation ("Solkattu.Score.Mridangam2026",273,"e_lh_exercise") $ Single Solkattu.Score.Mridangam2026.e_lh_exercise
+    , setLocation ("Solkattu.Score.Mridangam2026",282,"misra_nadai") $ Single Solkattu.Score.Mridangam2026.misra_nadai
+    , setLocation ("Solkattu.Score.Mridangam2026",297,"song_tirmanams") $ Single Solkattu.Score.Mridangam2026.song_tirmanams
+    , setLocation ("Solkattu.Score.Mridangam2026",303,"misc_ending") $ Single Solkattu.Score.Mridangam2026.misc_ending
+    , setLocation ("Solkattu.Score.Mridangam2026",311,"yt_kalyani_vinay") $ Single Solkattu.Score.Mridangam2026.yt_kalyani_vinay
+    , setLocation ("Solkattu.Score.Mridangam2026",326,"yt_balaji_9_22") $ Single Solkattu.Score.Mridangam2026.yt_balaji_9_22
+    , setLocation ("Solkattu.Score.Mridangam2026",353,"yt_kalyani_vinay2") $ Single Solkattu.Score.Mridangam2026.yt_kalyani_vinay2
+    , setLocation ("Solkattu.Score.Mridangam2026",359,"improv1") $ Single Solkattu.Score.Mridangam2026.improv1
+    , setLocation ("Solkattu.Score.Mridangam2026",365,"endings1") $ Single Solkattu.Score.Mridangam2026.endings1
+    , setLocation ("Solkattu.Score.Mridangam2026",375,"dorai_endings1") $ Single Solkattu.Score.Mridangam2026.dorai_endings1
+    , setLocation ("Solkattu.Score.Mridangam2026",384,"residency") $ Single Solkattu.Score.Mridangam2026.residency
     , setLocation ("Solkattu.Score.MridangamBali",12,"legong_mridangam") $ Single Solkattu.Score.MridangamBali.legong_mridangam
     , setLocation ("Solkattu.Score.MridangamKendang",12,"sinom_pengawak") $ Single Solkattu.Score.MridangamKendang.sinom_pengawak
     , setLocation ("Solkattu.Score.MridangamKendang",36,"sinom_pengecet_wadon") $ Single Solkattu.Score.MridangamKendang.sinom_pengecet_wadon
@@ -441,38 +441,38 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Solkattu2018",334,"c_18_05_25") $ Single Solkattu.Score.Solkattu2018.c_18_05_25
     , setLocation ("Solkattu.Score.Solkattu2018",390,"misra_tani") $ Solkattu.Score.Solkattu2018.misra_tani
     , setLocation ("Solkattu.Score.Solkattu2018",406,"misra_tani1") $ Single Solkattu.Score.Solkattu2018.misra_tani1
-    , setLocation ("Solkattu.Score.Solkattu2018",431,"misra_tani2") $ Single Solkattu.Score.Solkattu2018.misra_tani2
-    , setLocation ("Solkattu.Score.Solkattu2018",453,"misra_to_mohra1a") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra1a
-    , setLocation ("Solkattu.Score.Solkattu2018",477,"misra_to_mohra1b") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra1b
-    , setLocation ("Solkattu.Score.Solkattu2018",525,"to_mohra_farans") $ Single Solkattu.Score.Solkattu2018.to_mohra_farans
-    , setLocation ("Solkattu.Score.Solkattu2018",559,"misra_to_mohra3") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra3
-    , setLocation ("Solkattu.Score.Solkattu2018",578,"misra_to_mohra4") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra4
-    , setLocation ("Solkattu.Score.Solkattu2018",611,"misra_mohras") $ Single Solkattu.Score.Solkattu2018.misra_mohras
-    , setLocation ("Solkattu.Score.Solkattu2018",637,"misra_muktayi1") $ Single Solkattu.Score.Solkattu2018.misra_muktayi1
-    , setLocation ("Solkattu.Score.Solkattu2018",659,"trikalam1") $ Single Solkattu.Score.Solkattu2018.trikalam1
-    , setLocation ("Solkattu.Score.Solkattu2018",682,"trikalam2") $ Single Solkattu.Score.Solkattu2018.trikalam2
-    , setLocation ("Solkattu.Score.Solkattu2018",693,"e_sarva1") $ Single Solkattu.Score.Solkattu2018.e_sarva1
-    , setLocation ("Solkattu.Score.Solkattu2018",704,"e_sarva2") $ Single Solkattu.Score.Solkattu2018.e_sarva2
-    , setLocation ("Solkattu.Score.Solkattu2018",720,"e_misra_tisra") $ Single Solkattu.Score.Solkattu2018.e_misra_tisra
-    , setLocation ("Solkattu.Score.Solkattu2018",736,"adi_tani") $ Solkattu.Score.Solkattu2018.adi_tani
-    , setLocation ("Solkattu.Score.Solkattu2018",754,"adi_tani_misra") $ Solkattu.Score.Solkattu2018.adi_tani_misra
-    , setLocation ("Solkattu.Score.Solkattu2018",767,"adi_tani1") $ Single Solkattu.Score.Solkattu2018.adi_tani1
-    , setLocation ("Solkattu.Score.Solkattu2018",824,"e_sarva1_tisra") $ Single Solkattu.Score.Solkattu2018.e_sarva1_tisra
-    , setLocation ("Solkattu.Score.Solkattu2018",842,"e_adi_tisra_misra2") $ Single Solkattu.Score.Solkattu2018.e_adi_tisra_misra2
-    , setLocation ("Solkattu.Score.Solkattu2018",899,"e_adi_tisra") $ Single Solkattu.Score.Solkattu2018.e_adi_tisra
-    , setLocation ("Solkattu.Score.Solkattu2018",954,"c_18_08_03") $ Single Solkattu.Score.Solkattu2018.c_18_08_03
-    , setLocation ("Solkattu.Score.Solkattu2018",970,"c_18_08_03_misra") $ Single Solkattu.Score.Solkattu2018.c_18_08_03_misra
-    , setLocation ("Solkattu.Score.Solkattu2018",987,"adi_tani_farans") $ Single Solkattu.Score.Solkattu2018.adi_tani_farans
-    , setLocation ("Solkattu.Score.Solkattu2018",1021,"adi_tani2_misra") $ Single Solkattu.Score.Solkattu2018.adi_tani2_misra
-    , setLocation ("Solkattu.Score.Solkattu2018",1048,"adi_muktayi") $ Single Solkattu.Score.Solkattu2018.adi_muktayi
-    , setLocation ("Solkattu.Score.Solkattu2018",1071,"adi_muktayi_misra") $ Single Solkattu.Score.Solkattu2018.adi_muktayi_misra
-    , setLocation ("Solkattu.Score.Solkattu2018",1090,"misra_trikalam") $ Single Solkattu.Score.Solkattu2018.misra_trikalam
-    , setLocation ("Solkattu.Score.Solkattu2018",1136,"c_18_09_25") $ Single Solkattu.Score.Solkattu2018.c_18_09_25
-    , setLocation ("Solkattu.Score.Solkattu2018",1149,"c_18_09_25_misra") $ Single Solkattu.Score.Solkattu2018.c_18_09_25_misra
-    , setLocation ("Solkattu.Score.Solkattu2018",1162,"c_18_10_06") $ Single Solkattu.Score.Solkattu2018.c_18_10_06
-    , setLocation ("Solkattu.Score.Solkattu2018",1173,"c_18_10_22") $ Single Solkattu.Score.Solkattu2018.c_18_10_22
-    , setLocation ("Solkattu.Score.Solkattu2018",1187,"c_18_10_29") $ Single Solkattu.Score.Solkattu2018.c_18_10_29
-    , setLocation ("Solkattu.Score.Solkattu2018",1205,"tisra_mohra") $ Single Solkattu.Score.Solkattu2018.tisra_mohra
+    , setLocation ("Solkattu.Score.Solkattu2018",433,"misra_tani2") $ Single Solkattu.Score.Solkattu2018.misra_tani2
+    , setLocation ("Solkattu.Score.Solkattu2018",456,"misra_to_mohra1a") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra1a
+    , setLocation ("Solkattu.Score.Solkattu2018",480,"misra_to_mohra1b") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra1b
+    , setLocation ("Solkattu.Score.Solkattu2018",528,"to_mohra_farans") $ Single Solkattu.Score.Solkattu2018.to_mohra_farans
+    , setLocation ("Solkattu.Score.Solkattu2018",562,"misra_to_mohra3") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra3
+    , setLocation ("Solkattu.Score.Solkattu2018",581,"misra_to_mohra4") $ Single Solkattu.Score.Solkattu2018.misra_to_mohra4
+    , setLocation ("Solkattu.Score.Solkattu2018",614,"misra_mohras") $ Single Solkattu.Score.Solkattu2018.misra_mohras
+    , setLocation ("Solkattu.Score.Solkattu2018",640,"misra_muktayi1") $ Single Solkattu.Score.Solkattu2018.misra_muktayi1
+    , setLocation ("Solkattu.Score.Solkattu2018",662,"trikalam1") $ Single Solkattu.Score.Solkattu2018.trikalam1
+    , setLocation ("Solkattu.Score.Solkattu2018",685,"trikalam2") $ Single Solkattu.Score.Solkattu2018.trikalam2
+    , setLocation ("Solkattu.Score.Solkattu2018",696,"e_sarva1") $ Single Solkattu.Score.Solkattu2018.e_sarva1
+    , setLocation ("Solkattu.Score.Solkattu2018",707,"e_sarva2") $ Single Solkattu.Score.Solkattu2018.e_sarva2
+    , setLocation ("Solkattu.Score.Solkattu2018",723,"e_misra_tisra") $ Single Solkattu.Score.Solkattu2018.e_misra_tisra
+    , setLocation ("Solkattu.Score.Solkattu2018",739,"adi_tani") $ Solkattu.Score.Solkattu2018.adi_tani
+    , setLocation ("Solkattu.Score.Solkattu2018",757,"adi_tani_misra") $ Solkattu.Score.Solkattu2018.adi_tani_misra
+    , setLocation ("Solkattu.Score.Solkattu2018",770,"adi_tani1") $ Single Solkattu.Score.Solkattu2018.adi_tani1
+    , setLocation ("Solkattu.Score.Solkattu2018",828,"e_sarva1_tisra") $ Single Solkattu.Score.Solkattu2018.e_sarva1_tisra
+    , setLocation ("Solkattu.Score.Solkattu2018",846,"e_adi_tisra_misra2") $ Single Solkattu.Score.Solkattu2018.e_adi_tisra_misra2
+    , setLocation ("Solkattu.Score.Solkattu2018",903,"e_adi_tisra") $ Single Solkattu.Score.Solkattu2018.e_adi_tisra
+    , setLocation ("Solkattu.Score.Solkattu2018",958,"c_18_08_03") $ Single Solkattu.Score.Solkattu2018.c_18_08_03
+    , setLocation ("Solkattu.Score.Solkattu2018",974,"c_18_08_03_misra") $ Single Solkattu.Score.Solkattu2018.c_18_08_03_misra
+    , setLocation ("Solkattu.Score.Solkattu2018",991,"adi_tani_farans") $ Single Solkattu.Score.Solkattu2018.adi_tani_farans
+    , setLocation ("Solkattu.Score.Solkattu2018",1025,"adi_tani2_misra") $ Single Solkattu.Score.Solkattu2018.adi_tani2_misra
+    , setLocation ("Solkattu.Score.Solkattu2018",1052,"adi_muktayi") $ Single Solkattu.Score.Solkattu2018.adi_muktayi
+    , setLocation ("Solkattu.Score.Solkattu2018",1075,"adi_muktayi_misra") $ Single Solkattu.Score.Solkattu2018.adi_muktayi_misra
+    , setLocation ("Solkattu.Score.Solkattu2018",1094,"misra_trikalam") $ Single Solkattu.Score.Solkattu2018.misra_trikalam
+    , setLocation ("Solkattu.Score.Solkattu2018",1140,"c_18_09_25") $ Single Solkattu.Score.Solkattu2018.c_18_09_25
+    , setLocation ("Solkattu.Score.Solkattu2018",1154,"c_18_09_25_misra") $ Single Solkattu.Score.Solkattu2018.c_18_09_25_misra
+    , setLocation ("Solkattu.Score.Solkattu2018",1168,"c_18_10_06") $ Single Solkattu.Score.Solkattu2018.c_18_10_06
+    , setLocation ("Solkattu.Score.Solkattu2018",1179,"c_18_10_22") $ Single Solkattu.Score.Solkattu2018.c_18_10_22
+    , setLocation ("Solkattu.Score.Solkattu2018",1193,"c_18_10_29") $ Single Solkattu.Score.Solkattu2018.c_18_10_29
+    , setLocation ("Solkattu.Score.Solkattu2018",1211,"tisra_mohra") $ Single Solkattu.Score.Solkattu2018.tisra_mohra
     , setLocation ("Solkattu.Score.Solkattu2019",16,"c_19_04_15") $ Single Solkattu.Score.Solkattu2019.c_19_04_15
     , setLocation ("Solkattu.Score.Solkattu2019",46,"c_19_06_17") $ Single Solkattu.Score.Solkattu2019.c_19_06_17
     , setLocation ("Solkattu.Score.Solkattu2019",67,"c_19_07_15") $ Single Solkattu.Score.Solkattu2019.c_19_07_15
@@ -496,8 +496,8 @@ scores = map Korvai.inferMetadataS
     , setLocation ("Solkattu.Score.Solkattu2023",13,"haripriya") $ Single Solkattu.Score.Solkattu2023.haripriya
     , setLocation ("Solkattu.Score.Solkattu2023",26,"yt_1") $ Single Solkattu.Score.Solkattu2023.yt_1
     , setLocation ("Solkattu.Score.Solkattu2023",44,"colby1") $ Single Solkattu.Score.Solkattu2023.colby1
-    , setLocation ("Solkattu.Score.Solkattu2024",19,"eureka_tani") $ Solkattu.Score.Solkattu2024.eureka_tani
-    , setLocation ("Solkattu.Score.Solkattu2024",33,"farans") $ Single Solkattu.Score.Solkattu2024.farans
+    , setLocation ("Solkattu.Score.Solkattu2024",17,"eureka_tani") $ Solkattu.Score.Solkattu2024.eureka_tani
+    , setLocation ("Solkattu.Score.Solkattu2024",31,"farans") $ Single Solkattu.Score.Solkattu2024.farans
     , setLocation ("Solkattu.Score.Solkattu2025",14,"k_tatdit") $ Single Solkattu.Score.Solkattu2025.k_tatdit
     , setLocation ("Solkattu.Score.Solkattu2025",42,"yella") $ Single Solkattu.Score.Solkattu2025.yella
     , setLocation ("Solkattu.Score.SolkattuMohra",57,"c_mohra") $ Single Solkattu.Score.SolkattuMohra.c_mohra

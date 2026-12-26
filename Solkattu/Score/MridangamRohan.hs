@@ -49,7 +49,7 @@ kanda1 = korvaiS Tala.kandaChapu
     . "okk_ o_o_ k_o_ D___ n___" . "A___" . ktkno
     , "o_k_ o_o_ k_o_ D___ n___" . "A___" . ktkno
     , "o_k_ o_o_ k_o_ D___".ktkno. on.__8
-    . ktkno. "N_pk" . nakatiku . "N_pk npk_ ____"
+    . ktkno. "N_pk" . takatari . "N_pk npk_ ____"
     , "N___ o___ n_o_ D___ n_o_" . "D___ o_d_ D___ D___ n___"
     , trin (k.__8.i.__8)
         (g (u.__4 . ktkno . "k_kt_kno"))
@@ -58,7 +58,7 @@ kanda1 = korvaiS Tala.kandaChapu
     , "N___ ____ n_o_ D___ n_o_" . on.__8.expand3 (on.__4) 2 "k_t_kt_kno"
     ]
     where
-    ktkno = "ktknoktk".nakatiku
+    ktkno = "ktknoktk".takatari
 
 expand3 :: Sequence -> S.FMatra -> Sequence -> Sequence
 expand3 sep dur pat = join sep (expands 3 dur pat)
@@ -121,21 +121,21 @@ kanda4_farans :: Korvai
 kanda4_farans = korvaiS Tala.kandaChapu
     [ sd "u__N_N_N_k" . sd "d__n_n_n_k"
     . sd "u_oNkTkNok" . sd "d_knktknpk"
-    -- first nakatiku is npupktokD
-    . "d___ __ktktpk" . nakatiku . "D___ __npktpk" . nakatiku
-    , "d___ p_npktpk" . nakatiku . "D___ o_N_pknp" . nakatiku
+    -- first takatari is npupktokD
+    . "d___ __ktktpk" . takatari . "D___ __npktpk" . takatari
+    , "d___ p_npktpk" . takatari . "D___ o_N_pknp" . takatari
     , "d___ __ktktpkd___ __ktktpkd___ __ktktpkN_k_"
-    . "d___ __ktktpkd___ __ktktpkd___ N_pk" . nakatiku
-    , "N___ t_o_ktpk" . nakatiku . "N_N_ pu_o ktpk" . nakatiku
-    . "N_N_ pko_N_pk" . nakatiku . "N_N_ N_pk nook" . nakatiku
-    , "N_pk t_o_N_pk t_o_ktpk" . "N_pk". r2 nakatiku
+    . "d___ __ktktpkd___ __ktktpkd___ N_pk" . takatari
+    , "N___ t_o_ktpk" . takatari . "N_N_ pu_o ktpk" . takatari
+    . "N_N_ pko_N_pk" . takatari . "N_N_ N_pk nook" . takatari
+    , "N_pk t_o_N_pk t_o_ktpk" . "N_pk". r2 takatari
     , "pu_ko_k_pu_ko_ktktpk" . "N_N_pu_ko_pu_ko_pu_k"
     ]
 
 kanda5_mohra :: Korvai
 kanda5_mohra = mohra $ korvaiS1 Tala.kandaChapu $ Mohra.make id Mohra.A1
     ( sd "ktknok_N_" . "ktktpk"
-    , "t_o_ktpk".nakatiku
+    , "t_o_ktpk".takatari
     , sd "oktknokN_" . "ktktpk"
     )
     ( "N_k_o__kN_k_o___"
@@ -145,11 +145,11 @@ kanda5_mohra = mohra $ korvaiS1 Tala.kandaChapu $ Mohra.make id Mohra.A1
 
 kanda5_mohra_raw :: Korvai
 kanda5_mohra_raw = korvaiS Tala.kandaChapu
-    [ "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . nakatiku
+    [ "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . takatari
     . "o_k_t_k_ n_o_k_N_ __kt" . "ktpkN_k_o__k N_k_o___"
-    , "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . nakatiku
+    , "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . takatari
     . "o_k_t_k_ n_o_k_N_ __kt" . "ktpkN_k_o__k N_k_o___"
-    , "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . nakatiku
+    , "k_t_k_n_ o_k___N_ __kt" . "ktpkt_o_ktpk" . takatari
     . "o_k_t_k_ n_o_k_N_ __kt" . "ktpko_k_o___ k_t_k_n_"
     . "o_k___N_ __ktktpk o_k_" . "o___k_t_k_n_ o_k___N_"
     . "__ktktpk pu_ko_k_ N___" . "pu_ko_k_N___ pu_ko_k_"
@@ -160,7 +160,7 @@ kanda_korvai4 = korvai Tala.kandaChapu
     [ x3 $ s $ reduceTo3 4 2 "p_k_t_k_kto_" . r2 (r2 "D___" . r3 "kto_")
     , s $ "N___ ____ n_o_ D___ n_o_"
     . r3 (g "k_kto_") . "N___" . r3 (g "k_k_kto_") . "N___"
-    . r3 (g (o.k.nakatiku))
+    . r3 (g (o.k.takatari))
     ]
 
 tri122 :: Sequence -> Sequence -> Sequence
@@ -193,7 +193,7 @@ misra1 = korvaiS Tala.misraChapu
     . "kookokookokook"
     . tri o (su "kookkook")
     . tri123 o (su "kook")
-    , sd $ (u.__4) . r6 (u.__3).u.__ . su ("n_pk" . su nakatiku)
+    , sd $ (u.__4) . r6 (u.__3).u.__ . su ("n_pk" . su takatari)
     . "D_nnd___d_nnd_" . "u_nnd_n_d_nnd_"
     . "N_NND___D_NND_" . "u_nnd_nddDnDDd"
     . "ndd ndd ndd DnDDd"
@@ -240,7 +240,7 @@ misra2_tisram = korvaiS Tala.misraChapu $
     , "d__ ktk d__ u__ ktk d__ ktk" --
     . "d__ ktk d__ d__ ktk d__ kpk"
     . "o__ ktk d__ u__ ook ook ook"
-    . "d__ ktk d__ k_p ktk" . su ("n_pk".nakatiku)
+    . "d__ ktk d__ k_p ktk" . su ("n_pk".takatari)
     . "d__ ktk d__ k__ ktk npu ook"
     . "ook ook d__ k__ ktk npu ook"
     ]
@@ -258,19 +258,19 @@ misra_korvai3 = korvaiS Tala.misraChapu $ map (nadai 3) $
 
 misra_farans :: Korvai
 misra_farans = korvaiS Tala.misraChapu $
-    [ "u___ __k_ p_k_ t_k_ N_pk".nakatiku
+    [ "u___ __k_ p_k_ t_k_ N_pk".takatari
     . "N_kd _kN_ kd_k N_kd _ktk tkoo".ktok."Tk"
     . "N_kd _kn_ kd_k n_kd _ktk tkoo".ktok."Tk"
     . "onkd _kN_ kd_k N_kd _ktk tkoo".ktok."Tk"
     . "tkoo" . ktok."Tk tkoo" . ktok."Tk tkoo".ktok."Tk tkoo"
     . ktok."Tk N___ tkoo".ktok."Tk N___ tkoo".ktok."Tk"
     , on.__6 . r3 (ktktpk.d.__6) . ktktpk.on.__4.k.__4
-    , on.__6 . r3 (ktktpk.d.__6) . ktktpk.nakatiku
+    , on.__6 . r3 (ktktpk.d.__6) . ktktpk.takatari
     -- Farans
-    , "t_o_ktpk".nakatiku . "N_pk".nakatiku
-    . "pu_oktpk".nakatiku . "N_pk".nakatiku
-    . "N_pkt_o_ ktpkN_pkt_o_" . nakatiku
-    . r3 "pu_ko_" . o.k.nakatiku
+    , "t_o_ktpk".takatari . "N_pk".takatari
+    . "pu_oktpk".takatari . "N_pk".takatari
+    . "N_pkt_o_ ktpkN_pkt_o_" . takatari
+    . r3 "pu_ko_" . o.k.takatari
     ]
     where
     ktok = su "ktok"
@@ -278,9 +278,9 @@ misra_farans = korvaiS Tala.misraChapu $
 
 misra_mohra :: Korvai
 misra_mohra = mohra $ korvaiS1 Tala.misraChapu $ Mohra.make id Mohra.A2
-    ( "upkto_k_ __N_ __npktpk".nakatiku
-    , "tpupkt_o k_N_ __npktpk".nakatiku
-    , "upkto_k_ __N_ __npktpk".nakatiku
+    ( "upkto_k_ __N_ __npktpk".takatari
+    , "tpupkt_o k_N_ __npktpk".takatari
+    , "upkto_k_ __N_ __npktpk".takatari
     )
     ( r2 "pu_ko_k_ N_ ____"
     , "pu_ko_k_ N_____"
@@ -374,17 +374,17 @@ rupaka_farans :: Korvai
 rupaka_farans = korvaiS Tala.rupaka $ map su
     [ "d_____n_ ktpkd___ __n_ktpk d_____n_ ktpkD_D_ __N_ktpk" --
     . "D_____np ktpkd___ __npktpk d_____np ktpkD_D_ __N_ktpk"
-    . r3 (g "Tkoktknpktpk") . "N_pk".nakatiku
+    . r3 (g "Tkoktknpktpk") . "N_pk".takatari
     -- Farans
-    , "t_o_ktpk" . nakatiku.nakatiku. "pu_oktpk" . nakatiku.nakatiku --
-    . "pko_N_pk" . nakatiku.nakatiku. "N_pknook" . nakatiku.nakatiku
-    . r2 "N_pkt_o_ktpk" . r2 ("N_pk".nakatiku)
+    , "t_o_ktpk" . takatari.takatari. "pu_oktpk" . takatari.takatari --
+    . "pko_N_pk" . takatari.takatari. "N_pknook" . takatari.takatari
+    . r2 "N_pkt_o_ktpk" . r2 ("N_pk".takatari)
     . r2 "pu_ko_ktktpk" . r4 "pu_ko_"
     ]
 
 rupaka_mohra :: Korvai
 rupaka_mohra = mohra $ korvaiS1 Tala.rupaka $ Mohra.make su Mohra.A3
-    ("N_pk".nakatiku, "oktpu___", "N_pk".nakatiku)
+    ("N_pk".takatari, "oktpu___", "N_pk".takatari)
     ( "o_k_N__ko_k_N___", "pu_ko___", r3 "pu_ko_k_")
 
 rupaka_mohra_korvai :: Korvai
@@ -392,8 +392,8 @@ rupaka_mohra_korvai = korvai Tala.rupaka $
     [ x2 $ s $ reduce3 2 ø theme . r3 ("PPP_".p5)
     , s $ reduce3 2 ø theme . r3 (su "oktpu___".p5)
     , s $ r2 "NkNNdk" . r4 "Nd_"
-    , s $ su $ tri "N___" nakatiku . tri "N_pk" nakatiku
-        . nakatiku . r3 "N_ktpk" . "N_o_k_D"
+    , s $ su $ tri "N___" takatari . tri "N_pk" takatari
+        . takatari . r3 "N_ktpk" . "N_o_k_D"
     ]
     where theme = "k_t_".su "ko"."D_N_"
 
@@ -418,8 +418,8 @@ featuringFives_start = korvaiS adi
     . r2 (nd_k "noo_ktpk")
     . r2 (nd_k "tkookook")
     . r2 (nd_k "okookook")
-    . nd_k "n_o_ktpk" . nd_k ("ktknoktk".nakatiku)
-    . nd_k ("ktknoktk".nakatiku) . nd_k ("ktknoktk".nakatiku)
+    . nd_k "n_o_ktpk" . nd_k ("ktknoktk".takatari)
+    . nd_k ("ktknoktk".takatari) . nd_k ("ktknoktk".takatari)
     , trin (on.__5) (arudhiA 1) (arudhiA 2) (arudhiA 3)
 
     , "N_pk nook tkoo nook" . tri "N_" (su "t_o_ktpk")
@@ -438,7 +438,7 @@ featuringFives_start = korvaiS adi
     ]
     where
     nd_k e1 = "Nd_k nd_k nd_k nd_k" `replaceEnd` su e1
-    arudhiA count = "k_" . su ("ktknoktk".nakatiku . repeat count "k_kt_kno")
+    arudhiA count = "k_" . su ("ktknoktk".takatari . repeat count "k_kt_kno")
     arudhiB fast5_ =
         sd (sd p5) .fast5.d.__ . spread 3 "kDkno" .fast5.d.__.sd p5.fast5
         where fast5 = g fast5_
@@ -486,9 +486,9 @@ featuringFives_farans = korvaiS adi $ map su
 
 featuringFives_mohra :: Korvai
 featuringFives_mohra = mohra $ korvaiS1 adi $ Mohra.makeA id Mohra.A3 Mohra.A1
-    ( "p_k_N" . su (p.k.nakatiku)
-    , "k_N" . su (p.k.nakatiku)
-    , on . su (p.k.nakatiku)
+    ( "p_k_N" . su (p.k.takatari)
+    , "k_N" . su (p.k.takatari)
+    , on . su (p.k.takatari)
     )
     ( su "pu_ko_k_o_k_o___"
     , su "pu_ko___"
@@ -505,8 +505,8 @@ featuringFives_mohra_korvai = korvaiS adi
 
 featuringFives_end :: Korvai
 featuringFives_end = korvaiS adi $
-    [ "N_pk nook tkoo nook" . tri "N_" (su nakatiku)
-    , su $ tri "N_pk" nakatiku . nakatiku . r3 "N_ktpk" . sd "Nok"
+    [ "N_pk nook tkoo nook" . tri "N_" (su takatari)
+    , su $ tri "N_pk" takatari . takatari . r3 "N_ktpk" . sd "Nok"
     ]
 
 -- * advanced
@@ -586,8 +586,8 @@ adi_trikalam = rohan $ trikalam $ date 2026 1 10 $ korvaiV adi
 
 adi_tirmanams :: Korvai
 adi_tirmanams = rohan $ tirmanam $ date 2026 1 10 $ korvaiV adi
-    [ tri "o_" ("k_" . su ("N_pk".nakatiku."npk_k_pk".nakatiku) . "o_k_")
-    , su $ suffixes ("ktooktpk".nakatiku) ["pko_", "pkpko_", "pkpkpko"]
+    [ tri "o_" ("k_" . su ("N_pk".takatari."npk_k_pk".takatari) . "o_k_")
+    , su $ suffixes ("ktooktpk".takatari) ["pko_", "pkpko_", "pkpkpko"]
     , "N_" . r3 (p6 . nadai 6 p6) -- 30 matras can also go in kanda chapu
     , __D 7.75 . r3 (tri "d_" (su "kook") . su "tp")
     , tri "o_" (su $ reduce3 2 ø "k_t_oknpupkto_" . "ktkt") . o
@@ -607,18 +607,18 @@ makeMohra = rohan • date 2026 1 10 • mohra • korvaiS1 adi
 
 adi_mohra1 :: Korvai
 adi_mohra1 = makeMohra $ Mohra.make id Mohra.A1
-    (a1, su $ "t_o_ktpk".nakatiku, a1)
+    (a1, su $ "t_o_ktpk".takatari, a1)
     ( su "pu_k" . "oko___"
     , su "pu_ko___"
     , tri "o_" (su "pu_k" . "ok")
     )
     where
     a1 = "N__k".tangkita . "o_k__N__".tangkita
-    tangkita = su $ "N_pk".nakatiku
+    tangkita = su $ "N_pk".takatari
 
 adi_mohra2 :: Korvai
 adi_mohra2 = makeMohra $ Mohra.make su Mohra.A1
-    (a1, "npk_k_pk" . nakatiku , a1)
+    (a1, "npk_k_pk" . takatari , a1)
     ( r2 "__Nd_ou_"
     , "__Nd_ou_"
     , tri "u" "__Nd_ou_o_"
@@ -692,7 +692,7 @@ adi_kanda :: Korvai
 adi_kanda = rohan $ date 2026 1 10 $ korvaiV adi $ map (nadai 5)
     [ "k_o" . r2 "N_N_N_k d__" . r2 "N_N_kd__" . r2 "N_kd__"
         . tri "d___" "N_N_N_k"
-    , suffixes ("k_" . su ("N_pk".nakatiku))
+    , suffixes ("k_" . su ("N_pk".takatari))
         ["kookN__", "kook_kookN__", "kook_kook_kookN__"]
         . r3 p5 . tri __ p6 . tri "D_" p7
     -- transition / korvai

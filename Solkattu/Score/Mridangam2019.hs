@@ -257,12 +257,12 @@ c_19_06_24_a = date 2019 6 24 $ ganesh $
     , ending $
         -- TODO I should be able to do this variation automatically with a
         -- replace, see below.
-        -- p&k.__.u . su (pk.nakatiku).o.__.k.__
-        p&k.__.u . su (pk.nakatiku).su (o.__3.o.k.__.o.k)
-        -- . n6 (od.__8.o&n.__.pk.nakatiku.o.__4.k.__4.od.__)
-        . n6 (od.__8.o&n.__.pk.nakatiku.o.__3.o.k.__.o.k.od.__)
-        -- . __5 . su nakatiku.o.__.k.__.od.__4
-        . __5 . su nakatiku.su (o.__3.o.k.__.o.k).od.__4
+        -- p&k.__.u . su (pk.takatari).o.__.k.__
+        p&k.__.u . su (pk.takatari).su (o.__3.o.k.__.o.k)
+        -- . n6 (od.__8.o&n.__.pk.takatari.o.__4.k.__4.od.__)
+        . n6 (od.__8.o&n.__.pk.takatari.o.__3.o.k.__.o.k.od.__)
+        -- . __5 . su takatari.o.__.k.__.od.__4
+        . __5 . su takatari.su (o.__3.o.k.__.o.k).od.__4
         -- . n6 (__.__.o.__4.k.__4.od.__8)
         . n6 (__.__.o.__3.o.k.__.o.k.od.__8)
 
@@ -279,7 +279,7 @@ c_19_06_24_a = date 2019 6 24 $ ganesh $
     -- I'm not using sollus.
     n6 = nadai 6
     ktkno = [k, t, k, n, o]
-    t12 = t1 . nakatiku
+    t12 = t1 . takatari
     t1 = group $ o'.__.kt.kt.pk
 
 -- TODO reduce copy-paste with c_19_06_24_a
@@ -349,7 +349,7 @@ e_19_08_05_gumiki = date 2019 8 5 $ ganesh $ exercise $ korvaiS adi
 e_19_08_19 :: Korvai
 e_19_08_19 = date 2019 8 25 $ ganesh $ exercise $ korvaiS1 adi $
     mconcatMap cycle [p, k, o, n]
-    where cycle x = su (x.__.kt.kt.p.k.nakatiku) . sarvaD_ 2
+    where cycle x = su (x.__.kt.kt.p.k.takatari) . sarvaD_ 2
 
 -- tirmanam: td--t-d-- (4+5) * 3
 -- tisram: c_19_06_24_a
@@ -401,11 +401,11 @@ c_19_09_23 = date 2019 9 23 $ ganesh $ trikalam $
 
 e_19_09_30_gumiki :: Korvai
 e_19_09_30_gumiki = date 2019 9 30 $ ganesh $ exercise $ korvaiS adi
-    [ r2 (o'.__.kt.kt.pk.nakatiku)
-        . r3 (o'.__.kt.kt.pk) . nakatiku
-        . r2 (o'.__.kt.kt) . o'.__.kt . (o'.__.kt.kt.pk.nakatiku)
-        . r3 (o'.__.kt.kt) . o'.__.kt.pk.nakatiku
-    , sd (on.od.on.p'&d.n.od.on.d).o'.__.kt.kt.pk.nakatiku
+    [ r2 (o'.__.kt.kt.pk.takatari)
+        . r3 (o'.__.kt.kt.pk) . takatari
+        . r2 (o'.__.kt.kt) . o'.__.kt . (o'.__.kt.kt.pk.takatari)
+        . r3 (o'.__.kt.kt) . o'.__.kt.pk.takatari
+    , sd (on.od.on.p'&d.n.od.on.d).o'.__.kt.kt.pk.takatari
     ]
 
 -- Start from 70mm, aim for 90mm.

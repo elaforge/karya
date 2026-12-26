@@ -23,12 +23,12 @@ c_16_09_28 = date 2016 9 28 $ ganesh $
     . r3 (p6 . kp.p6 . kpnp.p6)
 
     -- TODO the old one kind of looks nicer though...
-    -- tat.__.dit.__.kitakina . nakatiku . tri __ (na.ka.takadinna.dim) . __6
-    --       .dit.__.kitakina . nakatiku . tri __       (takadinna.dim) . __6
-    --              .kitakina . nakatiku . tri __            (taka.dim) . __6
+    -- tat.__.dit.__.kitakina . takatari . tri __ (na.ka.takadinna.dim) . __6
+    --       .dit.__.kitakina . takatari . tri __       (takadinna.dim) . __6
+    --              .kitakina . takatari . tri __            (taka.dim) . __6
     -- . r3 (p6 . kp.p6 . kpnp.p6)
     where
-    tat_dit_ = tat.__.dit.__.kitakina . nakatiku
+    tat_dit_ = tat.__.dit.__.kitakina . takatari
     nakataka = na.ka.takadinna.dim
 
     kitakina = ki.ta.ki.na.ta.ki.ta.ka
@@ -48,11 +48,11 @@ c_16_12_06_sriram1 = date 2016 12 6 $ source "sriram" $ korvaiS adi mridangam $
     ]
     where
     purvangam =
-        1^tat.__.1^dit.__ . su (kitakina.nakatiku . r3 (dinnaka.takadinna))
+        1^tat.__.1^dit.__ . su (kitakina.takatari . r3 (dinnaka.takadinna))
             . din.din.__.tat.tat.__.thom.__
-                .1^dit.__ . su (kitakina.nakatiku . r3 dinnaka)
+                .1^dit.__ . su (kitakina.takatari . r3 dinnaka)
             . din.__.tat.__.thom.__
-                          . su (kitakina.nakatiku . r3 takadinna)
+                          . su (kitakina.takatari . r3 takadinna)
             . din.tat.thom.__
 
     dinnaka = group $ din.na.ka.din.na.ka.ta.ka
