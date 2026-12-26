@@ -146,7 +146,7 @@ e_21_04_25 = date 2021 4 25 $ ganesh $ korvaiS adi mridangam
     ]
     where
     purvangam = sd $ tri (din.__3) (g (ta.__3.ta.takadinna))
-        . sandi (ta.takadinna) (tri (din.__) (g (ta.takadinna)))
+        `sandi` tri (din.__) (g (ta.takadinna))
     spread32111 seq = g (spread 3 seq) . g (spread 2 seq) . r3 (g seq)
     tdgnt3 = g $ ta.__3.din.__3.gin.__3.na.__3.thom.__
     t7 = g $ tat.__.dit.__.su tarikita.thom

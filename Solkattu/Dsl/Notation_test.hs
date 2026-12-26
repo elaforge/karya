@@ -59,6 +59,22 @@ test_takeDrop = do
     equal (e_pretty $ dropM_ 2 (takeM 3 tdgn)) ["gin"]
     equal (e_pretty $ dropM_ 2 (takeM 2 tdgn)) []
 
+test_sandi :: Test
+test_sandi = do
+    let f a b = e_pretty $ sandi @Solkattu.Sollu a b
+    -- The longest overlap is dropped from the second sequence.
+    equal (f (ta <> di <> ta <> ka) (ta <> ka <> din))
+        ["ta", "di", "ta", "ka", "din"]
+    -- "ta ka" also overlaps, but the longer "ta ka ta ka" wins.
+    equal (f (ta <> ka <> ta <> ka) (ta <> ka <> ta <> ka <> din))
+        ["ta", "ka", "ta", "ka", "din"]
+    -- A dropped part of a reduction doesn't count.
+    equal (f (dropM 1 (ta <> ka) <> di) (di <> na))
+        ["(1, Before)(ta ka)", "di", "na"]
+    -- Durations must match.
+    throws (f (ta <> ka) (su (ta <> ka))) "no overlap"
+    throws (f ta din) "no overlap"
+
 test_spaceM :: Test
 test_spaceM = do
     let f = Num.sum . map (S.noteFMatra S.defaultTempo) . S.toList

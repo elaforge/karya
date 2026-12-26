@@ -1136,8 +1136,7 @@ misra_trikalam = trikalam $ date 2018 8 20 $ ganesh $
 c_18_09_25 :: Korvai
 c_18_09_25 = date 2018 9 25 $ ganesh $ korvaiS1 adi mridangam $
     r3 (su (takadugutarikita.nakatiku).din.__3.tat.__3.din.__3)
-    . tri (tat.__4.tam.__4) p5
-    . sandi p5 (tri (tam.__) p5)
+    . tri (tat.__4.tam.__4) p5 `sandi` (tri (tam.__) p5)
     where
     p5 = pattern $ su $ ta.__.di.__.ta.di.__.ki.ta.thom
     mridangam = makeMridangam
@@ -1151,8 +1150,7 @@ c_18_09_25_misra :: Korvai
 c_18_09_25_misra = date 2018 9 25 $ ganesh $
         korvaiS1 Tala.misraChapu mridangam $ sd $
     r3 (su (takadugutarikita.nakatiku).din.__3.tat.__3.din.__3)
-    . tri (tam.__4) p5
-    . sandi p5 (r3 p5)
+    . tri (tam.__4) p5 `sandi` r3 p5
     where
     p5 = pattern $ su $ ta.__.di.__.ta.di.__.ki.ta.thom
     mridangam = makeMridangam

@@ -182,7 +182,6 @@ c_17_04_04 = date 2017 4 4 $ source "subash chandran" $
 
 c_17_04_23 :: Korvai
 c_17_04_23 = date 2017 4 23 $ ganesh $ korvaiS adi mridangam $
-    map sd -- remove for melkalam
     [ purvangam . utarangam (g (kp.tdgnt)) (g (kp.tdgnt))
     , purvangam . su (r32111 tdgnt . r32111 (taka.tdgnt)
         . r32111 (taka.na.ka.tdgnt))
@@ -191,7 +190,7 @@ c_17_04_23 = date 2017 4 23 $ ganesh $ korvaiS adi mridangam $
     where
     r32111 ns = g (spread 3 ns) . g (spread 2 ns) . r3 (g ns)
     purvangam = tri (din.__3) (g (ta.__3.ta.takadinna))
-        . sandi (g (ta.takadinna)) (tri (din.__2) (g (ta.takadinna)))
+        `sandi` tri (din.__2) (g (ta.takadinna))
     utarangam p7 p7' = mconcat
         [ sd p7 . p7 . su end
         | end <- [p7', p7'.p7', p7'.p7'.p7']
@@ -312,7 +311,7 @@ c_17_06_15 = date 2017 6 15 $ ganesh $ korvaiS adi mridangam $
 c_17_06_19 :: Korvai
 c_17_06_19 = date 2017 6 19 $ ganesh $ korvaiS1 adi inst $
     reduce3 2 ø (tat.__.dit.__.takadinna.din.__3.p5)
-        . sandi p5 (trin (tam.__3) p5 (kp.p5) (kpnp.p5))
+        `sandi` trin (tam.__3) p5 (kp.p5) (kpnp.p5)
     where
     inst = mridangam <> kendang <> sargam
     mridangam = makeMridangam
@@ -506,8 +505,8 @@ c_17_08_29 = date 2017 8 29 $ ganesh $
     where
     sequence t =
         tri (tat.__4.tam.__8) (t4.t3.t2)
-        . sandi (t3.t2) (tri (tat.__4.tam.__8) (t3.t2))
-        . sandi t2      (tri (tat.__.tam.__8) (tri_nomid (tat.__4.tam.__4) t2))
+        `sandi` tri (tat.__4.tam.__8) (t3.t2)
+        `sandi` tri (tat.__.tam.__8) (tri_nomid (tat.__4.tam.__4) t2)
         . tat.__.tam
         where [t4, t3, t2] = take 3 $ reduceToL 0 2 t
     -- (4  3  2)  2  4

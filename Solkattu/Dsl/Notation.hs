@@ -283,20 +283,50 @@ rtakeD = rtakeM . dToM
 
 -- * structures
 
--- | Drop sollus equal in length to some others.  This is intenedd for
--- repeated sequences that get elided away, e.g. @tri p7 . sandi p7 (p7.p6.p5)@.
---
--- I considered an annotation that automatically drops stuff from before which
--- matches stuff afterwards, but it seemed more complicated and less reliable
--- than just dropping explicitly.
-sandi :: (HasCallStack, Pretty sollu) => SequenceT sollu -> SequenceT sollu
-    -> SequenceT sollu
-sandi dropped = dropM_ (matrasOf dropped)
-    -- dropM_ means don't create a group.  At the moment, making a group means
-    -- it gets highlighted, which I definitely don't want.  It seems like if
-    -- I sandi away part of a sequence I may no longer match strokes, or match
-    -- different ones, but at least so far no one does that.
-    -- TODO I probably want a non-highlighting group.
+-- | Drop sollus in common with the end of seq1 and the beginning of seq2.
+-- So for instance @"tadinginnathomtaka" `sandi` "takadinnathom"
+-- would yield @"tadinginnathomtakadinnathom"@
+-- Drop from seq2 rather than seq1.  In theory it doesn't matter since they
+-- are the same, but if the dropped sequence is a group in seq2 e.g.
+-- "dintaka" `sandi` (g "taka".thom), it should stay a group.
+sandi :: (HasCallStack, Eq sollu, Pretty sollu) => SequenceT sollu
+    -> SequenceT sollu -> SequenceT sollu
+sandi seq1 seq2 = case List.find overlaps [len, len-1 .. 1] of
+    Nothing -> throw $ "no overlap between " <> pretty seq1
+        <> " and " <> pretty seq2
+    Just n -> seq1 <> dropM_ (dToM (Num.sum (map fst (take n notes2)))) seq2
+    where
+    overlaps n = drop (length notes1 - n) notes1 == take n notes2
+    len = min (length notes1) (length notes2)
+    notes1 = sandiNotes seq1
+    notes2 = sandiNotes seq2
+
+infixl 5 `sandi`
+
+-- | Notes with their durations, for 'sandi' to compare.  Reductions are
+-- applied, and sarva groups are kept whole, since their notes don't have the
+-- group's duration.
+sandiNotes :: Pretty sollu => SequenceT sollu
+    -> [(Duration, Either (Solkattu.Note sollu)
+        (S.Flat Solkattu.Group (Solkattu.Note sollu)))]
+sandiNotes = go . S.flatten . reduce . S.toList
+    where
+    go = concatMap $ \case
+        S.FNote tempo n -> [(S.noteDuration tempo n, Left n)]
+        flat@(S.FGroup _ (Solkattu.GMeta (Solkattu.Meta (Just _) _ _)) _) ->
+            [(Solkattu.flatDuration flat, Right flat)]
+        S.FGroup _ _ children -> go children
+    reduce = concatMap $ \case
+        S.Group (Solkattu.GReduction r) children ->
+            S.toList $ pick r $
+                splitM_ (Solkattu._split r) (S.fromList (reduce children))
+        S.Group g children -> [S.Group g (reduce children)]
+        S.TempoChange change children ->
+            [S.TempoChange change (reduce children)]
+        n -> [n]
+    pick r = case Solkattu._side r of
+        Solkattu.Before -> snd
+        Solkattu.After -> fst
 
 -- | Repeat thrice, with the given separator.  The _nomid variant doesn't
 -- add the 'mid' tag, which is useful for nested calls.
