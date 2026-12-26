@@ -1,954 +1,954 @@
-form=ladrang instrument=gender-barung irama=tanggung name=buko orig-laras=slendro-manyura piece=pangkur source=joko-purwanto
+form=ladrang gatra=.... instrument=gender-barung irama=tanggung name=buko orig-laras=slendro-manyura piece=pangkur source=joko-purwanto
 .... buko
 . . . . . . 6 . | . . 1̇ . . . 6 . | 2̇ . . 1̇ 2̇ . 6 . | 2̇ . 1̇ . 2̇ . 6 .
 . . 2 . 1 . 6̣ . | . . 3 . . . 2 . | . . 3 . 1 . 2 . | . . 1 6̣ . 6̣ . .
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=tanggung name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=3231 instrument=gender-barung irama=tanggung name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 dualolo [gembyang 1]
 5 . 6 . 5 . 3 . | . 6 . 5 6 . 1̇ .
 . . 1 . 2 . _ . | 6̣ . 2 . 3 2 1 .
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=tanggung name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gender-barung irama=tanggung name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ tumurun [gembyang 6]
 5 . 6 . . 1̇ . 6 | 1̇ . 2̇ . 1̇ . 6 .
 . . 5̣ . 3̣ . 5̣ . | 6̣ . 1 . 2 1 6̣ .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=tanggung name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=1632 instrument=gender-barung irama=tanggung name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 kutuk-kuning [kempyung 2]
 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
 . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=tanggung name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3532 instrument=gender-barung irama=tanggung name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 jarik-kawung [gembyang 6]
 6 . . 5 6 . 1̇ . | 5 . 6 . 1̇ . 6 .
 . . 2 1 6̣ . 3 . | . . 1 . 2 1 6̣ .
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=dadi name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=3231 instrument=gender-barung irama=dadi name=dualolo orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 dualolo [gembyang 1]
 5 . 6 . . 5 . . | 5 . 6 . 5 . 3 . | 6 . . 5 6 . 1̇ . | . 6 . 5 6 . 1̇ .
 . . . . 6̣ . 1 . | 2 . 1 2 6̣ . 5̣ 6̣ | 3̣ . 5̣ . 3̣ . 5̣ . | 6̣ . 2 . 3 2 1 .
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gender-barung irama=dadi name=tumurun orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ tumurun [gembyang 6]
 6 . . 5 6 . 1̇ . | 2̇ . . 1̇ 2̇ . 6 . | 5 . . 3 5 . 1̇ . | 5 . 6 . 1̇ . 6 .
 . . 2 1 6̣ . 3 . | . 2 3 . 5 3 2 . | . 1 6̣ . 5̣ . 3̣ . | . . 5̣ 6̣ 3̣ 5̣ 6̣ .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=1632 instrument=gender-barung irama=dadi name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 kutuk-kuning [kempyung 2]
 1̇ . 2̇ . . 1̇ . . | 1̇ . 2̇ . 1̇ . 3̇ . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
 . . . . 1 . 2 . | 3 2 1 . 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=dadi name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=3532 instrument=gender-barung irama=dadi name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 jarik-kawung [kempyung 2]
 6 . . 5 6 . 1̇ . | 5 . 6 . 1̇ . 6 . | 1̇ . 2̇ . . 3̇ . 2̇ | 3̇ . 2̇ . 1̇ . 6 .
 . . 2 1 6̣ . 3 . | . . 1 . 2 1 6̣ . | . . 1 . 6̣ . 1 . | 2 . 3 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-barung irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=gender-barung irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 puthut-semedi [6]
 . 1̇ _ _ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 3̇ 2̇ _ 1̇ _ _ | 1̇ 6 1̇ _ _ 1̇ _ 6 | 1̇ 6 _ 6 . 1̇ . 6
 . . 3 5 _ _ _ _ | _ _ _ _ 6 _ 6 3 | _ _ _ 3 5 _ 5 _ | _ _ 5 . 5 3 2 .
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=.3.1 instrument=gender-barung irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .3.1 dualolo [gembyang 1]
 . 5 . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . . 6 . 6 . 6 1̇ | . 6 . 5 . 6 . 1̇
 . . 2 1 6̣ 1 2 . | 6̣ . . 5̣ 3̣ . 3̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | . . 6̣ 2 1 6̣ 2 1
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=.3.2 instrument=gender-barung irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [kempyung 2]
 . 6 . 5 . 6 . 1̇ | . 5 . 6 . 1̇ . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
 . 2 3 . 3 . 3 . | 3 . 3 2 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
 
-final=6 form=ladrang instrument=gender-barung irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=.1.6 instrument=gender-barung irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .1.6̣̂ tumurun [6]
 . 5 . 3 . 5 . 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
 . . 1 6̣ 1 . 1 . | . 6̣ 5̣ 6̣ . 6̣ 5̣ 3̣ | . . 5̣ 6̣ 1 . 1 . | . . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=11.. instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 1̇1̇.. gantung [1]
 . 3 . 5 . 6 . 1̇ | 6 . 6 . 6 . 6 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . 3̣ 5̣ 6̣ . 6̣ . | . 3 2 1 . 1 . . | . . 6̣ 1 2 . 2 . | . . 3 2 1 . 1 .
 
-final=6 form=ladrang instrument=gender-barung irama=wiled name=debyang-debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=6 form=ladrang gatra=3253 instrument=gender-barung irama=wiled name=debyang-debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3̇2̇53 debyang-debyung [6]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6
 . . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | 6̣ 1 2 . 3 2 1 2 | 3 . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=gender-barung irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=1 form=ladrang gatra=..53 instrument=gender-barung irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 ..53 puthut [1]
 . 6 . 5 . 6 . 1̇ | . 2̇ . 1̇ . 2̇ . 3̇ | . 1̇ _ _ _ 1̇ 2̇ 3̇ | 2̇ 1̇ _ 1̇ _ _ 6 1̇
 . 2 3 . 3 . 3 . | . 2 . 1 2 6̣ . 3 | . . 3 5 6 _ _ _ | _ _ 6 _ 3 5 _ _
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6532 instrument=gender-barung irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532 gelut [kempyung 2]
 2̇ 1̇ 2̇ _ 1̇ 2̇ 3̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6
 _ _ _ 6 _ _ _ _ | 6 _ _ 6 _ _ 6 3 | _ 5 _ 3 5 _ 5 _ | 3 . 3 1 2 6̣ 1 2
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=ayu-kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6132 instrument=gender-barung irama=wiled name=ayu-kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6̣132 ayu-kuning [kempyung 2]
 . . . . . . . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 6
 . . . . . 2 1 6̣ | . 2 . 6̣ . 2 . 1 | . 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=.612 instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .61̇2̇⃝ gantung ->ngelik [kempyung 2]
 . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=.3.2 instrument=gender-barung irama=rangkep name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 puthut-semedi [kempyung 2]
 . 1̇ _ _ 6 1̇ _ _ | 6 1̇ _ _ 6 1̇ _ _ | . . 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 . . 3 5 _ _ 3 5 | _ _ 3 5 _ _ 3 5 | 6 1̇ _ _ _ 6 _ _ | 6 _ _ 6 _ _ 6 3 | . 5 _ 3 5 _ 5 _ | 3 _ 2 1 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=.3.1 instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .3.1 dualolo [gembyang 1]
 . 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 6 . 5 . 6 . 1̇ | . . . . 6 . 6 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ . . 5̣ 3̣ . 3̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | . 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | . . 3 2 1 3 2 1
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=.3.2 instrument=gender-barung irama=rangkep name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [kempyung 2]
 . 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 . 2 3 . 3 . 3 . | 3 2 1 6̣ 5̣ 1 2 _ | 3 2 1 2 6̣ 1 2 _ | 3 . 2 1 6̣ . 6̣ . | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=rangkep name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=.1.6 instrument=gender-barung irama=rangkep name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .1.6̣̂ tumurun [gembyang 6]
 . 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 5 6 1̇ 6 . 6 1̇ | . 5 . 6 . 5 . 1̇ | . 5 . 6 . 5 . 3 | . . 5 . 5 . 5 6 | . . 5 . 5 . 5 6
 . . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | . . . . . 3 2 1 | . . 5̣ 6̣ 1 . 1 . | . . 6̣ 5̣ 3̣ . 3̣ . | . 5̣ 3̣ 5̣ . 3̣ . 5̣ | . 6̣ . 1 6̣ 2 1 6̣
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=11.. instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 1̇1̇.. gantung [gembyang 1]
 . 3 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . 3̣ 5̣ 6̣ . 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | 1 . 6̣ 1 2 1 6̣ . | . . 6̣ 1 2 . 2 . | . . 3 2 1 3 2 1
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6612 instrument=gender-barung irama=rangkep name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 661̇2̇ gantung-6 seleh-2 [kempyung 2]
 . 5 . 6 . 1̇ . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 . . 2 1 6̣ . 6̣ . | 3 . 3 . 3 . 3 . | 3 . 3 . 3 . 3 . | 3 . 2 1 6̣ . 6̣ . | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=kempyung final=3 form=ladrang instrument=gender-barung irama=rangkep name=gantung-2 seleh-3 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang gatra=3253 instrument=gender-barung irama=rangkep name=gantung-2 seleh-3 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3̇2̇53 gantung-2 seleh-3 [kempyung 3]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 6 . 1̇ . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
 . . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 . | . . . . 1 6̣ . 6̣ | 2 . 6̣ 1 2 . 2 3
 
-final=1 form=ladrang instrument=gender-barung irama=rangkep name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=1 form=ladrang gatra=..53 instrument=gender-barung irama=rangkep name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 ..53 puthut [1]
 . 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . 2̇ . 1̇ . 2̇ . 3̇ | . . . . . . . . | . 2̇ . 1̇ . 2̇ . 3̇ | . . . . . 1̇ 2̇ 3̇ | 2̇ 1̇ . 1̇ . . 6 1̇
 . 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | . 2 . 1 2 6̣ . 3 | . . . . . . . . | . 2 . 1 2 6̣ . 3 | . . 3 5 6 . . . | . . 6 . 3 5 . .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6532 instrument=gender-barung irama=rangkep name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532 gelut [kempyung 2]
 2̇ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ _ 2̇ 3̇ 2̇ _ 1̇ 2̇ | _ 1̇ 2̇ _ 2̇ 1̇ _ _ | 1̇ _ 6 _ _ 1̇ _ 6 | . 5 . 6 . 1̇ . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 _ 1̇ _ _ _ 6 _ _ | 6 1̇ _ _ _ 6 _ _ | 6 1̇ _ _ _ 6 _ _ | 6 _ _ 6 _ _ 6 3 | _ 5 _ 3 5 _ 5 _ | 3 . 2 1 6̣ . 6̣ . | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=rangkep name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3253 instrument=gender-barung irama=rangkep name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3253 debyang [gembyang 6]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . . 5 . 5 . 5 6
 . . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | . 3̣ 5̣ . 5̣ 3̣ 5̣ 6̣
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6532 instrument=gender-barung irama=rangkep name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532̂ debyung [kempyung 2]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 5 . 6 . 1̇ . 6 | . . 1̇ 2̇ 1̇ . 1̇ 6 | 1̇ . 1̇ 2̇ 1̇ . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 . 3 . 3 . 3 . 3 | . 3 . 3 . 3 . 3 | . 3 . 3 . 3 . 3 | 3 . 2 1 6̣ 2 1 6̣ | . 3 _ _ _ 3 5 _ | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=6132 instrument=gender-barung irama=rangkep name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6̣132 ayu [kempyung 2]
 . . . . . . . . | . 6 . 2̇ . 1̇ . 6 | . . . 2̇ . . . 3̇ | . . . 2̇ . . . 1̇ | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 1̇ . 3̇ . . | . 3̇ . 2̇ . 1̇ . 6
 . . . . . . . . | . 6̣ . 2 . 1 . 6̣ | . . 2 6̣ . . 2 6̣ | . . 2 6̣ . . 2 1 | . . 6̣ 1 . 6̣ . 1 | . 6̣ . 1 . 6̣ . 3 | . . 2 3 . 2 . 3 | . 2 . 3 . 5 3 2
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=6321 instrument=gender-barung irama=rangkep name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 6321 kuning [gembyang 1]
 . . . . . 2̇ . 1̇ | . 2̇ . 3̇ . . . . | . 2̇ . 1̇ . 2̇ . 3̇ | . 2̇ . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . . . . 2 . 1 | 2 6̣ . 3 . . . . | . 2 . 1 2 6̣ . 3 | . 2 . 6̣ . 5̣ . 3̣ | . . 6̣ 5̣ 3̣ 5̣ 6̣ . | 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | 2 . 3 2 1 3 2 1
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=.612 instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .61̇2̇⃝ gantung ->ngelik [kempyung 2]
 . . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 6 | . . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | . 3 . 3 . 3 . 3 | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=..2. instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [kempyung 2]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
 . . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
 
-chord=kempyung final=3 form=ladrang instrument=gender-barung irama=wiled name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang gatra=5323 instrument=gender-barung irama=wiled name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ kutuk-kuning [kempyung 3]
 . 1̇ . 6 . 1̇ . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
 . 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 . | 2 . 2 1 6̣ . 6̣ . | 2 . 6̣ 1 2 . 2 3
 
-final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo cilik orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=1 form=ladrang gatra=..35 instrument=gender-barung irama=wiled name=dualolo cilik orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ dualolo cilik [1]
 . . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . 1 2 3 . 3 . 3 | . 1 2 3 . 3 . 3 | . . 2 1 2 . 2 . | . . 3 2 1 . 1 .
 
-final=6 form=ladrang instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6156 instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56̂ duduk [6]
 . 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 2̇ | . . 3̇ . 2̇ . . 3̇ | . . . 2̇ . 1̇ . 6
 . 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2 | . . 3 1 2 . 2 3 | . . 2 1 6̣ . 6̣ .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=22.. instrument=gender-barung irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [kempyung 2]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 6
 . . . 3 . 2 1 2 | 6̣ 1 2 . 3 2 1 2 | . 1 6̣ 1 . 6̣ . 1 | . 2 . 3 . 5 3 2
 
-chord=kempyung final=5 form=ladrang instrument=gender-barung irama=wiled name=kacaryan orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=kempyung final=5 form=ladrang gatra=3265 instrument=gender-barung irama=wiled name=kacaryan orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan [kempyung 5]
 . 6 . 5 . 6 . 1̇ | . . . 6 . 1̇ . 2̇ | . . . 1̇ . 3̇ . 2̇ | . 6 . 5 . 3 . 2
 . 2 3 . 3 . 3 . | 3 2 1 2 3 2 1 2 | . . . 1 2 3 . 2 | . 6̣ . 5̣ . 3̣ . 5̣
 
-final=3 form=ladrang instrument=gender-barung irama=wiled orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=1653 instrument=gender-barung irama=wiled orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 1̇653̂ [3]
 . 5 . 3 . 5 . 2 | . 5 . 6 . 5 . 3 | . 2 . 1 . 2 . 5 | . 2 . 3 . 5 . 3
 . . 3̣ 5̣ 2̣ 3̣ 5̣ . | 2̣ 3̣ 5̣ . 1 6̣ 5̣ 6̣ | . . 5̣ 3̣ 5̣ . 5̣ . | . . 6̣ 5̣ 3̣ . 3̣ .
 
-final=5 form=ladrang instrument=gender-barung irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=..35 instrument=gender-barung irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [5]
 . . 5 . 5 . 5 3 | . . 5 . 5 . 5 3 | . 2 . 1 . 2 . 3 | . . . 2 . 3 . 5
 . 6̣ 5̣ 3̣ . 3̣ . . | 2̣ 3̣ . 3̣ . 3̣ . . | . . 5̣ 3̣ 5̣ . 5̣ . | . . 6̣ 5̣ 3̣ . 3̣ .
 
-final=6 form=ladrang instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6156 instrument=gender-barung irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56 duduk [6]
 . 6 . . . 1̇ . 6 | . . 1̇ . . 1̇ . 2̇ | . . 3̇ . 2̇ . . 3̇ | . . . 2̇ . 1̇ . 6
 . . . 6̣ . . . . | . 1 . 3 2 1 . 2 | . . 3 1 2 . 2 3 | . . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=gender-barung irama=wiled name=dualolo kecil orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=3561 instrument=gender-barung irama=wiled name=dualolo kecil orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 3561̇ dualolo kecil [1]
 . 2̇ . 1̇ . 2̇ . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . . 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 . 1 .
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=..2. instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [kempyung 2]
 . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 . . . . 3 2 1 2 | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 . 3 . 3 . 3 | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=kempyung final=3 form=ladrang instrument=gender-barung irama=rangkep name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+chord=kempyung final=3 form=ladrang gatra=5323 instrument=gender-barung irama=rangkep name=kutuk-kuning orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ kutuk-kuning [kempyung 3]
 . 1̇ . 6 . 1̇ . 2̇ | . . . 1̇ . . . 2̇ | . . . 1̇ . . . 2̇ | . 3̇ . 2̇ . 1̇ . 6 | . . . 2̇ . . . 6 | . . . 2̇ . . . 6 | . 2̇ . 1̇ . 2̇ . 6 | . 3 . 5 . 6 . 1̇
 . 3 5 . 5 . 5 . | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | 2 3 5 3 2 3 5 _ | . . . 1 6̣ . 6̣ . | 2 . 6̣ 1 2 . 2 3
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=..35 instrument=gender-barung irama=rangkep name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ gantung-3 seleh-1 [gembyang 1]
 . . . . . 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . . 2̇ . 1̇ 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . . . . . . 1 | 2 3 . 3 . 3 . 3 | 2 3 . 3 . 3 . 3 | 2 3 . 3 . 3 . 3 | . . 2 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 3 2 1
 
-chord=gembyang final=6 form=ladrang instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=6156 instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56̂ duduk [gembyang 6]
 . 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . . 6 . 6 1̇ . 2̇ | . . 3̇ . . 2̇ . . | 3̇ . . 2̇ . 1̇ . 6 | . 5 . 3 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
 . 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | 3 5 . 5 . 5 3 2 | . . 3 . 1 2 1 2 | 3 . 2 3 2 5 3 2 | . . 1 6̣ 1 . 1 . | . . 2 1 6̣ 2 1 6̣
 
-chord=kempyung final=2 form=ladrang instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=kempyung final=2 form=ladrang gatra=22.. instrument=gender-barung irama=rangkep name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [kempyung 2]
 . . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . . . 1̇ . . . 6 | . 2̇ . 2̇ . . 1̇ 6 | . 2̇ . 2̇ . . 1̇ 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 6̣ 1 2 _ 3 2 1 _ | 6̣ 1 2 _ 3 2 1 _ | . 3 . 3 . 3 . 3 | . 3 2 1 . 2 1 6̣ | . 1 6̣ 1 . 6̣ . 1 | . 2 . 1 3 2 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=5321 instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 5̇3̇2̇1̇ dualolo [gembyang 1]
 . 5 . 6 . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . . . 6 . 5 . 3 | . 6 . 5 . 6 . 1̇ | . 3̇ . 3̇ . . 2̇ 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . 1 2 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 1 2 1 6̣ 1 2 . | 6̣ 5̣ 3̣ . 3̣ . 3̣ . | . . 6̣ 5̣ 3̣ 5̣ 6̣ . | 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ . | 1 . 6̣ 1 2 . 2 . | 2 . 3 2 1 3 2 1
 
-chord=kempyung final=5 form=ladrang instrument=gender-barung irama=rangkep name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=kempyung final=5 form=ladrang gatra=3265 instrument=gender-barung irama=rangkep name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan-a [kempyung 5]
 . 6 . 5 . 6 . 1̇ | . . . 6 . . . 1̇ | . . . 6 . . . 1̇ | . . 6 . 6 1̇ . 2̇ | . . . 1̇ . 3̇ . 2̇ | . 6 . 5 . 3 . 2 | . . 3 . 2 . 3 5 | . . 3 . 2 . 3 2
 . 2 3 . 3 . 3 . | 3 2 1 2 6̣ 1 2 . | 3 2 1 2 6̣ 1 2 . | 3 5 . 5 . 5 3 2 | . . . 1 2 3 . 2 | . 6̣ . 5̣ . 3̣ . 2̣ | . 3̣ 2̣ 3̣ . 2̣ . 3̣ | . 5̣ . 3̣ 6̣ 5̣ 3̣ 5̣
 
-chord=gembyang final=3 form=ladrang instrument=gender-barung irama=rangkep name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang gatra=1653 instrument=gender-barung irama=rangkep name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 1̇653̂ kacaryan-b [gembyang 3]
 . 5 . 3 . 5 . 2 | . . . 5 . . . 2 | . . . 5 . . . 2 | . 5 . 6 . 5 . 3 | . 2 . 1 . 2 . 5 | . 2 . 3 . 2 . 1 | . . 2 . 1 2 . 3 | . . 2 . 1 2 . 3
 . . 3̣ 5̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ 5̣ _ | 2̣ 3̣ 5̣ _ 1 6̣ 5̣ 6̣ | . . 5̣ 3̣ 5̣ . 5̣ . | 5̣ 3̣ 2̣ 3̣ 5̣ 3̣ 2̣ 3̣ | 2̣ 1̣ . 2̣ . 1̣ . 2̣ | . 3̣ . 5̣ . 6̣ 5̣ 3̣
 
-chord=gembyang final=5 form=ladrang instrument=gender-barung irama=rangkep name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 form=ladrang gatra=..35 instrument=gender-barung irama=rangkep name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [gembyang 5]
 . 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 6 . 6 . . 5 3 | . 5 6 5 . 6 . 5 | . 6 . 5 . 3 . 2 | . . 3 . 2 3 . 5 | . . 3 . 2 3 . 5
 . . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | 3̣ . 2̣ 3̣ . 3̣ 2̣ . | . 5̣ 6̣ 5̣ . 6̣ . 5̣ | . 6̣ . 5̣ . 3̣ . 2̣ | . 3̣ 2̣ 3̣ . 2̣ . 3̣ | . 5̣ . 6̣ . 1 6̣ 5̣
 
-final=6 form=ladrang instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6156 instrument=gender-barung irama=rangkep name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56 duduk [6]
 . 6 . . 1̇ . 1̇ 6 | . . 1̇ . 6 1̇ . 6 | . . 1̇ . 6 1̇ . 2̇ | . . 1̇ . 6 1̇ . 2̇ | . . 3̇ . . 2̇ . . | 3̇ . . 2̇ . 1̇ . 6 | . 5 . 3 . 5 . 1̇ | . 5 . 6 . 1̇ . 6
 . . . 6̣ . . . . | 1 2 . 2 . 2 . 2 | 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . 2 | 1 2 3 . 1 2 1 2 | 3 . 2 3 2 5 3 2 | . . 1 6̣ 1 . 1 . | . . 2 3 6 . 6 .
 
-chord=gembyang final=1 form=ladrang instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=3561 instrument=gender-barung irama=rangkep name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 3561̇ dualolo [gembyang 1]
 . 2̇ . 1̇ . 2̇ . 6 | . . . 2̇ . . . 6 | . . . 2̇ . . . 6 | . 2̇ . 3̇ . 2̇ . 1̇ | . 6 . 1̇ . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇ | . 6 . 5 . 6 . 2̇ | . 6 . 1̇ . 2̇ . 1̇
 . . 2 1 2 . 2 . | 6̣ 1 2 1 6̣ 1 2 _ | 6̣ 1 2 1 6̣ 1 2 _ | 6̣ 1 2 . 5 3 2 3 | . . 6̣ 1 2 . 2 . | 5 3 2 3 5 3 2 3 | . . 2 1 2 . 2 . | . . 3 2 1 3 2 1
 
-final=7 form=ladrang instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=3237 instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
 3237̣ dualolo [7]
 7 6 7 . . 6 7 6 | . . 6 7 6 . 6 7
 . . . 3 5 . . . | 3 5 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=tanggung name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3276 instrument=gender-panerus irama=tanggung name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
 327̣6̣̂ tumurun [6]
 . 3 . 3/ . 3 5 6 | 5 . 5 . 5 . 5 6
 2 . 2 7̣ 6̣ . . . | . 2 . 3 . 2 7̣ .
 
-final=7 form=ladrang instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=7 form=ladrang gatra=7632 instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 7632 kutuk-kuning-kempyung [7]
 . 3 . 3/ . 3 5 6 | 7 6 . 6 . . 6 7
 2 . 2 7̣ 6̣ . . . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=5327 instrument=gender-panerus irama=tanggung name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
 5327̣̂ dualolo [7]
 . 3 5 . 5 6 5 3 | . 7 . 7/ . 7 . 7
 2 . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=tanggung name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=3532 instrument=gender-panerus irama=tanggung name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 jarik-kawung [6]
 . 3 . . . 3 5 6 | 7 6 . 6 . . 5 6
 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=gender-panerus irama=tanggung name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 6532̂ kutuk-kuning-kempyung [6]
 . 3 . 3/ . 3 5 6 | 7 6 . 6 . . . 6
 2 . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=3237 instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
 3237̣ dualolo [7]
 . 3 . 3/ . 3 5 6 | 7 6 . 6 . . . 6 | . 5 6 7 . 7 2̇ 6 | . 5 6 7 6 . 6 7
 2 . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 . | 3 . . . 6 . . . | 3 . . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3276 instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
 327̣6̣̂ tumurun [6]
 . 3 . . . 3 5 3 | . 3 . . . 3 5 6 | . 3 . 5/ . 3 5 6 | 5 . 5 3 5 . 5/ 6
 2 . 6̣ 7̣ 2 . . . | 2 . 6̣ 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | . 2 . . . 2 7̣ .
 
-final=6 form=ladrang instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=7632 instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 7632 kutuk-kuning-kempyung [6]
 . 3 . . . 3 5 7 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . 2 . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=5327 instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
 5327̣̂ dualolo [7]
 . 3 . 3/ . 3 5 3 | 5 6 5 . 5 3 . 3 | 6 5 6 . 5 6 7 6 | . 5 6 7 6 . 6 7
 2 . 6̣ 7̣ 2 . 2 . | . . . 7̣ 2 . 2 . | . . . 3 . . . . | 3 . . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=dadi name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=3532 instrument=gender-panerus irama=dadi name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 jarik-kawung [6]
 . 3 . . . 3 5 3 | . 3 . . . 3 5 6 | 7 . 6 . . 7 . 6 | 7 6 . 6 . . 5 6
 2 . 6̣ 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | . 5 . 3 5 . 5 . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=gender-panerus irama=dadi name=kutuk-kuning-kempyung orig-laras=pelog-barang piece=pangkur section=ompak seleh=2 source=joko-purwanto
 6532̂ kutuk-kuning-kempyung [6]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . 5 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=5327 instrument=gender-panerus irama=dadi name=dualolo orig-laras=pelog-barang piece=pangkur section=ompak seleh=7 source=joko-purwanto
 5327̣ dualolo [7]
 . 3 . 3/ . 3 5 3 | 5 6 5 . 5 6 5 3 | 6 5 6 . 5 6 7 6 | . 5 6 7 6 . 6 7
 2 . 6̣ 7̣ 2 . 2 . | . . . 7̣ 2 . 2 . | . . . 3 . . . . | 3 . . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3276 instrument=gender-panerus irama=dadi name=tumurun orig-laras=pelog-barang piece=pangkur section=ompak seleh=6 source=joko-purwanto
 327̣6̣⃝ tumurun [6]
 . 3 . . . 3 5 3 | . 3 . . . 3 5 6 | . 3 . 5/ . 3 5 6 | 5 . 5 . 5 . 5/ 6
 2 . 6̣ 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . . . | . 2 . 3 . 2 7̣ .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=puthut-semedi orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=gender-panerus irama=wiled name=puthut-semedi orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 puthut-semedi [6]
 . 7 6 . . 6 7 6 | 5 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 5 3 . . . 3 5 6
 3 . . 3 5 . . . | . . 2 7̣ 6̣ . . . | . . . 3 5 . . . | . . 2 7̣ 6̣ . . .
 
-final=7 form=ladrang instrument=gender-panerus irama=wiled name=dualolo orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=.3.7 instrument=gender-panerus irama=wiled name=dualolo orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
 .3.7̣ dualolo [7]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [6]
 . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . 6/ . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=.7.6 instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .7̣.6̣̂ tumurun [6]
 . 7 . 7/ . 7 . 7 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 2 7̣ 2 . 2 . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . 2 . . . 2 7̣ .
 
-final=7 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=77.. instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
 77.. gantung [7]
 . 5 6 7 2̇ 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 3 . . . . . 6 . | . . 3 . 3 . 3 . | . . 3 . 3 . 3 . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung-6 seleh-2 orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6672 instrument=gender-panerus irama=wiled name=gantung-6 seleh-2 orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6672̇ gantung-6 seleh-2 [6]
 . 3 . . . 3 5 6 | 5 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | . 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . . . | . . . 3̣ 5̣ . . . | 5̣ . 5̣ . 5̣ 3̣ 2̣ .
 
-final=3 form=ladrang instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=3253 instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3̇2̇53 [3]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=wiled name=puthut orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=7 form=ladrang gatra=..53 instrument=gender-panerus irama=wiled name=puthut orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
 ..53 puthut [7]
 . 3 . . . 3 5 3 | 5 6 . 5 6 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | 2̇ 7 6 . 6 . 6 7
 2 . 2 7̣ 2 . 2 . | . . 3 . . . . . | 6 . . . 6 . . . | . . . 3 . 3 . .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=gelut orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=gender-panerus irama=wiled name=gelut orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532 gelut [6]
 . 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=debyang orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=6 form=ladrang gatra=3253 instrument=gender-panerus irama=wiled name=debyang orig-laras=pelog-barang piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3253 debyang [6]
 . 3 . . . 3 . 3/ | . 3 . . . 3 . 3/ | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . . . | . 2 . . . 2 7̣ .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=debyung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=gender-panerus irama=wiled name=debyung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532̂ debyung [6]
 . 3 . . . 3 . 3/ | . 3 . . . 3 . 3/ | 7 6 7 . . 6 7 6 | . 6 . 6 . . . 6
 2 . 6̣ 7̣ 2 . 2 . | 2 . 6̣ 7̣ 2 . 2 . | . . . 3 5 . . . | 5 . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=ayu orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6732 instrument=gender-panerus irama=wiled name=ayu orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6̣7̣32 ayu [6]
 . 3 . . . 3 5 6 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=wiled name=kuning orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=6327 instrument=gender-panerus irama=wiled name=kuning orig-laras=pelog-barang piece=pangkur section=wiled seleh=7 source=joko-purwanto
 6327̣ kuning [7]
 . 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=gender-panerus irama=wiled name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [6]
 . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=.7.6 instrument=gender-panerus irama=wiled name=tumurun orig-laras=pelog-barang piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .7̣.6̣⃝ tumurun [6]
 . 7 . 7/ . 7 . 7 | . 5 6 7 6 . 6 7 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 2 7̣ 2 . 2 . | 3 . . . . 3 2 . | 2 . 2 7̣ 2 . . . | . 2 . . . 2 7̣ .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.672 instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .672̇⃝ gantung ->ngelik [6]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=..2. instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [6]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
 
-final=3 form=ladrang instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=5323 instrument=gender-panerus irama=wiled orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ [3]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=wiled name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=7 form=ladrang gatra=..35 instrument=gender-panerus irama=wiled name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ gantung-3 seleh-7 [7]
 . 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6756 instrument=gender-panerus irama=wiled name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 6756̂ duduk [6]
 . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 2̇ 7 . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | . . 6 . 6 . . . | . . . 3 5 . 5 .
 
-final=6 form=ladrang instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=22.. instrument=gender-panerus irama=wiled name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [6]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
 
-final=5 form=ladrang instrument=gender-panerus irama=wiled name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=3265 instrument=gender-panerus irama=wiled name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan-a [5]
 . 3 . . . 3 5 6 | . . 5 6 7 . 5 6 | . . 5 6 7 . 7 2̇ | 7 6 5 . . 5 6 5
 2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | 2 3 . . . 6 . . | . . . 2 3 . 3 .
 
-final=3 form=ladrang instrument=gender-panerus irama=wiled name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=7653 instrument=gender-panerus irama=wiled name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 7653̂ kacaryan-b [3]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . 3/ . 3 5 3 | 5 6 5 . 5 6 5 3
 2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 . 2 7̣ 2 . . . | . . . 7̣ 2 . 2 .
 
-final=5 form=ladrang instrument=gender-panerus irama=wiled name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=..35 instrument=gender-panerus irama=wiled name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [5]
 . 3 . . . 5 . 3 | . . . 6 . . . 3 | . 3 5 6 . 6 7 2̇ | 7 6 5 . . 5 6 5
 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . . . 5 . . . | . . . 2 3 . . .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=..2. instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [6]
 . 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 3 . . . 7 . 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . 6̣ . | . . . 3 5 . . . | . . 5 . 5 3 2 .
 
-final=3 form=ladrang instrument=gender-panerus irama=rangkep orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=5323 instrument=gender-panerus irama=rangkep orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ [3]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 2̇ 7 2̇ . 7 2̇ 3̇ 2̇ | 7 6 5 . . 3 5 3
 2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . . 6̣ . . . . | . . . 7̣ 2 . 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=rangkep name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=7 form=ladrang gatra=..35 instrument=gender-panerus irama=rangkep name=gantung-3 seleh-7 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ gantung-3 seleh-7 [7]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 5 . 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6756 instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 6756̂ duduk [6]
 . 3 . . . 3 5 6 | . 7 . 7/ . 7 . 6 | . 3 . . . 3 5 6 | . 7 . 7/ . 7 . 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 7 2̇ . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | 2 . 2 7̣ 2 . 2 . | . . 7̣ . 7̣ . . . | . . . 3 5 . 5 .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=22.. instrument=gender-panerus irama=rangkep name=gantung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [6]
 . 3 5 6 7 6 . 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 7 . . 6 7 6 | 7 6 . 6 . . . 6
 2 . . . . . 5 . | . . 2 7̣ 6̣ . . . | 2 . 2 7̣ 2 . . . | . . 2 7̣ 6̣ . . . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . . . | . . . 3 5 . . . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=rangkep name=dualolo orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=5327 instrument=gender-panerus irama=rangkep name=dualolo orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
 5̇3̇2̇7 dualolo [7]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 5 6 7 . 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | 3 . . . 6 . 6 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=5 form=ladrang instrument=gender-panerus irama=rangkep name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=3265 instrument=gender-panerus irama=rangkep name=kacaryan-a orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan-a [5]
 . 3 . . . 3 5 6 | . 3 . . . 3 5 6 | . . 5 6 7 . 7 2̇ | 7 6 . 6 . . . 6 | . 3 . . . 3 5 6 | . . 5 6 7 . 5 6 | . . 5 6 7 . 7 2̇ | 7 6 5 . . 5 6 5
 2 . 2 7̣ 6̣ . . . | 2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | . . 5 . 5 3 2 . | 2 . 2 7̣ 6̣ . . . | 2 3 . . . 3 . . | 2 3 . . . 6 . . | . . . 2 3 . . .
 
-final=3 form=ladrang instrument=gender-panerus irama=rangkep name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=7653 instrument=gender-panerus irama=rangkep name=kacaryan-b orig-laras=pelog-barang piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 7653̂ kacaryan-b [3]
 . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 3 | . . . 6 . . . 3 | . 3 . 3 . 3 5 3 | 5 6 5 . 5 6 5 3
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . 2 7̣ 2 . . . | . . . 7̣ 2 . 2 .
 
-final=5 form=ladrang instrument=gender-panerus irama=rangkep name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=..35 instrument=gender-panerus irama=rangkep name=gantung-3 seleh-5 orig-laras=pelog-barang piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [5]
 . 3 . . . 5 . 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 5 . 3 | . . . 6 . . . 3 | . 3 5 6 . 6 7 2̇ | 7 6 5 . . 5 6 5
 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 . . . 5 . . . | . . . 2 3 . . .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6756 instrument=gender-panerus irama=rangkep name=duduk orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 6756 duduk [6]
 . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . 3/ . 3 5 6 | . 3 . 3/ . 3 5 6 | 2̇ 7 . 7 . 7 2̇ 3̇ | 2̇ 7 6 . . 6 7 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 2 . . . | . . 6 . 6 . . . | . . . 3 5 . 5 .
 
-final=7 form=ladrang instrument=gender-panerus irama=rangkep name=puthut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=3567 instrument=gender-panerus irama=rangkep name=puthut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
 3567 puthut [7]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | . 3 5 6 . 5 6 7 | 5 6 . 5 6 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | . 7 2̇ 3̇ . 7 2̇ 3̇ | 2̇ 7 6 . 6 . 6 7
 2 . 2 7̣ 2 . 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 6 . . . 3 . . . | . . 3 . . . . . | 6 . . . 6 . . . | 6 . . . 6 . . . | . . . 3 . 3 . .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=gelut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=gender-panerus irama=rangkep name=gelut orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 6532̂ gelut [6]
 . 5 6 7 . 7 2̇ 6 | . 5 6 7 . 7 2̇ 6 | . 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 5 6 7 . 7 2̇ 6 | 5 3 . . . 3 5 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 3 . . . 6 . . . | 3 . . . 6 . . . | 3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 3 . . . 6 . . . | . . 2 7̣ 6̣ . . . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=ayu orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6732 instrument=gender-panerus irama=rangkep name=ayu orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 673̇2̇ ayu [6]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=7 form=ladrang instrument=gender-panerus irama=rangkep name=kuning orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
+final=7 form=ladrang gatra=6327 instrument=gender-panerus irama=rangkep name=kuning orig-laras=pelog-barang piece=pangkur section=ngelik seleh=7 source=joko-purwanto
 6327̣ kuning [7]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | . . . 6 . . . 3 | 5 6 5 . 5 6 5 3 | . 3 . . . 3 5 6 | . 5 6 7 . 7 . 7 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7
 2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . . 7̣ 2 . 2 . | 2 . 2 7̣ 6̣ . . . | 3 . . . 6 . 6 . | . . 3 . 3 . . . | . 3 . . . 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=gender-panerus irama=rangkep name=jarik-kawung orig-laras=pelog-barang piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [6]
 . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 7 6 . 6 . . . 6
 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . . 5 . 5 3 2 .
 
-final=6 form=ladrang instrument=gender-panerus irama=rangkep name=tumurun orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=.7.6 instrument=gender-panerus irama=rangkep name=tumurun orig-laras=pelog-barang piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 .7̣.6̣⃝ tumurun [6]
 . 3 . . . 3 5 3 | . . . 6 . . . 3 | 6 5 . 5/ . 5 6 7 | 6 . 6 5 6 . 6 7 | . 3 . . . 3 5 6 | . 3 . . . 7 . 6 | . 3 . . . 3 5 6 | 5 . 5 3 5 . 5 6
 2 . 2 7̣ 6̣ . . . | 2 7̣ 6̣ . 6̣ 7̣ 2 . | . . 3 . 3 . . . | . 3 . . . 3 2 . | 2 . 2 7̣ 2 . . . | 2 . 2 7̣ 6̣ . 6̣ . | 6̣ . 6̣ 7̣ 2 . . . | . 2 . . . 2 7̣ .
 
-final=1 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=3231 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 1
 
-final=6 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3216 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=1 form=ladrang gatra=1632 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 [1]
 . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 1̇ . 1̇/ . 1̇ . .
 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=5321 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321̂ [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 1
 
-final=6 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=3532 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=1 form=ladrang gatra=6532 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 6532̂ [1]
 . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 1̇ . 1̇/ . 1̇ . .
 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=5321 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321 [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 1
 
-final=6 form=ladrang instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3216 instrument=siter irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣⃝ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=3231 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 6 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 6̣ . 6̣ 5̣ 3̣ . 3̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3216 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 5 6 . . 5 6 . . | . 6 . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . . 3̣ 5̣ . . 3̣ 5̣ | 6̣ . 6̣ . 6̣ . 6̣ .
 
-final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=1632 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 3̇ . 2̇/ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 1 6̣ . 2 . | . 2 . 2 . 2 . 2 | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=5321 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321̂ [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 6̣ . 6̣ 5̣ 3̣ . 3̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=3532 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 [6]
 1̇ 1̇ . . 3̇ 3̇ . 1̇ | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 . . 2 3 . . 2 . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 6532̂ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=5321 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321 [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 6 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 6̣ . 6̣ 5̣ 3̣ . 3̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=3216 instrument=siter irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣⃝ [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 5 6 . . 5 6 . . | . 6 . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . . 3̣ 5̣ . . 3̣ 5̣ | 6̣ . 6̣ . 6̣ . 6̣ .
 
-final=6 form=ladrang instrument=siter irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=siter irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 puthut-semedi [6]
 1̇ 6 1̇ . . 6 1̇ 6 | . 1̇ . 1̇/ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 . . . 3 5 . . . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=.3.1 instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .3.1 dualolo [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇ | . 1̇ . 1̇/ . 1̇ . .
 . 2 . 2 1 6̣ . 2 | 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=siter irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 1̇ . 6 . . 1̇ . 6 | . 1̇ . . . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 5 . 3 5 . 5 . | 5 . 5 3 2 . 2 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=.1.6 instrument=siter irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .1.6̣̂ tumurun [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 6 | 5 6 . . 5 6 . . | . 6 . 2̇ . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | . . 3̣ 5̣ . . 3̣ 5̣ | 6̣ . 6̣ . 6̣ . 6̣ .
 
-final=1 form=ladrang instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=11.. instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 1̇1̇.. gantung [1]
 . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . 1̇ | 1̇ 1̇ . 1̇ . 1̇ 2̇ 3̇ | 2̇ 1̇ 6 . 6 . . 1̇
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | . . 6 . 6 . . . | . . . 3 . 3 2 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6612 instrument=siter irama=wiled name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 661̇2̇ gantung-6 seleh-2 [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=3 form=ladrang instrument=siter irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=3253 instrument=siter irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3̇2̇53 seleh [3]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 2̇ . 2̇ 3̇ 2̇ . . 2̇ | . 1̇ . 6 . 5 . 3
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 1̇ . . . 6 1̇ . | 6 . 5 . 3 . 2 .
 
-final=1 form=ladrang instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=.2.1 instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .2.1̂ dualolo [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 6̣ . 6̣ 5̣ 3̣ . 3̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=6 form=ladrang gatra=..53 instrument=siter irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 ..53 puthut [6]
 . 1̇ . 1̇/ . 1̇ . 3 | . 2̇ . 1̇ . 2̇ . 3̇ | . 3̇ 3̇ 3̇ . 3̇ 3̇ 3̇ | . 3̇ . 2̇ . 1̇ . 6
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ 1 2 . | . . . . . . . . | 2 . 2 1 6̣ . 6̣ .
 
-final=6 form=ladrang instrument=siter irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=siter irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532 gelut [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+final=6 form=ladrang gatra=3253 instrument=siter irama=wiled name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3253 debyang [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ .
 
-final=6 form=ladrang instrument=siter irama=wiled name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6532 instrument=siter irama=wiled name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532̂ debyung [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 1̇ . 6 . . 1̇ . 6 | . 1̇ . . . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 5 . 3 5 . 5 . | 5 . 5 3 2 . 2 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=6132 instrument=siter irama=wiled name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6̣132 ayu [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . . 3̇ 3̇ . 1̇ | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 3 . . 2 . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=wiled name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=6321 instrument=siter irama=wiled name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 6321 kuning [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=6 form=ladrang instrument=siter irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.3.2 instrument=siter irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇/ . 1̇ . 6 | 1̇ . 6 . . 1̇ . 6 | . 1̇ . . . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 6̣ . | . 5 . 3 5 . 5 . | 5 . 5 3 2 . 2 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=.612 instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .61̇2̇⃝ gantung ->ngelik [6]
 . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 2̇ | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=..2. instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [6]
 . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 2̇ | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=3 form=ladrang instrument=siter irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=5323 instrument=siter irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ seleh [3]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | 2̇ . 2̇ 3̇ 2̇ . . 2̇ | . 1̇ . 6 . 5 . 3
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | . 1̇ . . . 6 1̇ . | 6 . 5 . 3 . 2 .
 
-final=1 form=ladrang instrument=siter irama=wiled name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=1 form=ladrang gatra=..35 instrument=siter irama=wiled name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ gantung-3 seleh-1 [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | 1̇ 1̇ . 1̇ . 1̇ 2̇ 3̇ | 2̇ 1̇ 6 . 6 . . 1̇
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | . . 6 . 6 . . . | . . . 3 . 3 2 .
 
-final=6 form=ladrang instrument=siter irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+final=6 form=ladrang gatra=6156 instrument=siter irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56̂ duduk [6]
 . 3̇ . 1̇ . 3̇ . 6 | . 3̇ . 2̇ . 1̇ . . | 2̇ 2̇ . 3̇ . 2̇ . . | 3̇ 3̇ . 2̇ . 1̇ . 6
 2 . 2 . 2 . 2 . | 2 . 2 1 6̣ . 1 2 | . . 3 . 1 . 2 3 | . . 2 1 6̣ . 6̣ .
 
-final=6 form=ladrang instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+final=6 form=ladrang gatra=22.. instrument=siter irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [6]
 . . 1̇ . 1̇ . 1̇ 2̇ | . . 1̇ . 1̇ . 1̇ 2̇ | . 2̇ . 2̇/ 2̇ 2̇ . 2̇/ | . 2̇ . 2̇/ 2̇ 2̇ . 6
 1 2 . 2 . 2 . . | 1 2 . 2 . 2 . . | 1 . 1 2 . . 3 . | 3 . 1 2 . . 1 .
 
-final=1 form=ladrang instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+final=1 form=ladrang gatra=5321 instrument=siter irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 5̇3̇2̇1̇ dualolo [1]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 1̇/ | . 1̇ . 1̇/ . 1̇ . .
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 6̣ . | 3̣ . 3̣ 5̣ 6̣ . 6̣ 1
 
-final=5 form=ladrang instrument=siter irama=wiled name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=3265 instrument=siter irama=wiled name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan-a [5]
 . 3̇ . 1̇ . 3̇ . 6 | . 2̇ . 6 . 1̇ . 2̇ | . 3 5 6 . 6 1̇ 2̇ | . 2̇ . . . 6 . 5
 2 . 2 . 2 . 2 . | 2 . 2 . 2 . 2 . | 2 . . . 5 . . . | 1 . 1 6̣ 5̣ . 5̣ .
 
-final=3 form=ladrang instrument=siter irama=wiled name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+final=3 form=ladrang gatra=1653 instrument=siter irama=wiled name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 1̇653̂ kacaryan-b [3]
 . 3 5 6 . 3 5 6 | . 3 . 2 . 1 . 6̣ | . 3 . . . 3 5 3 | 2 1 . . . 1 2 3
 2 . . . 2 . . . | 2 . 2 1 6̣ . 6̣ . | 2 . 2 1 6̣ . . . | . . 6̣ 5̣ 3̣ . 3̣ .
 
-final=5 form=ladrang instrument=siter irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+final=5 form=ladrang gatra=..35 instrument=siter irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [5]
 . 1̇ . 1̇/ . 1̇ . 3 | . 1̇ . 1̇/ . 1̇ . 3 | . 3 5 6 . 6 1̇ 2̇ | . 2̇ . 1̇ . 6 . 5
 2 . 2 1 6̣ . 2 . | 2 . 2 1 6̣ . 2 . | 2 . . . 5 . . . | 1 . 1 6̣ 5̣ . 5̣ .
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=3231 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 [gembyang 1]
 1̇ 2̇ 6 1̇ 2̇^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇
 1 2 6̣ 1 6̣^ 1 2 3 | 1 2 6̣ 5̣ 3̣ 5̣ 6̣ 1
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ [gembyang 6]
 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=1632 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 [gembyang 2]
 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 6̇/ . 5̇ 3̇ 2̇ 6 1̇ 2̇
 3̣ 5̣ 6̣ 1 2 3 5 6 | 6 1̇ 5 3 2 6̣ 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=5321 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321̂ [gembyang 1]
 6 1̇ 2̇ 1̇ 2̇^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇
 6̣ 1 2 1 6̣^ 1 2 3 | 1 2 6̣ 5̣ 3̣ 5̣ 6̣ 1
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=3532 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 [gembyang 2]
 6 1̇ 2̇ 3̇ 5̇ 3̇ 5̇ 6̇ | 6̇/ . 5̇ 3̇ 2̇/ . 1̇ 2̇
 6̣ 1 2 3 5 3 5 6 | 6 1̇ 5 3 2 6̣ 1 2
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gambang irama=tanggung orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣⃝ [gembyang 6]
 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=3231 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 3231 [gembyang 1]
 6 1̇ 6 1̇ 2̇ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇/ . 1̇ 2̇ | 6 2̇ 6 5 3 3 3 3/ | . 5 6^ 5 6 5 3 1̇
 6̣ 1 6̣ 1 2 1 2 3 | 1 2 6̣ 1 2 6̣ 1 2 | 6̣ 2 6̣ 5̣ 3̣ 3̣ 3̣ 3̣ | 6̣ 5̣ 3̣^ 5̣ 6̣ 5̣ 3̣ 1
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣̂ [gembyang 6]
 6̇ 1̈ 2̈ 1̈ 6̇ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 3̈ 2̈ | 2̈/ . 3̈ 2̈ 1̈ 6̇ 5̇ 3̇ | 3̇ 5̇ 3̇ 5̇ 6̇/ . 5̇ 6̇
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 1̇ 3̇ 2̇ | 2̇ 1̇ 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6 3 5 6
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=1632 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 1̇632 [gembyang 2]
 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 3̣ 5̣ 6̣ 1 2 3 5 6 | 3 5 6 1̇ 6 2̇ 1̇ 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=5321 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321̂ [gembyang 1]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 6 2̇ 6 5 3 3 3 3/ | . 5 6^ 5 6 5 3 1̇
 6̣ 1 2 1 6̣ 1 2 3 | 2 1 6̣ 1^ 6̣ 1 2 3 | 6̣ 2 6̣ 5̣ 3̣ 3̣ 3̣ 3̣ | 6̣ 5̣ 3̣^ 5̣ 6̣ 5̣ 3̣ 1
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=3532 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 3532 [gembyang 2]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 3̇/ . 2̇ 1̇ 6/ . 5 6 | 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 6/ . 5̇ 3̇ 2̇/ . 1̇ 2̇
 6̣ 1 2 1 6̣ 1 2 3 | 3 5 2 1 6̣ 3̣ 5̣ 6̣ | 3̣ 5̣ 6̣ 1 2 3 5 6 | 6̣ 1 5 3 2 6̣ 1 2
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6532 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=2 source=joko-purwanto
 6532̂ [gembyang 2]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | . 3 5 6 5 3 5 6 | 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 6̇/ . 5̇ 3̇ 2̇/ . 1̇ 2̇
 6̣ 1 2 1 6̣ 1 2 3 | . 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ | 3̣ 5̣ 6̣ 1 2 3 5 6 | 6 1 5 3 2 6̣ 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=5321 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=1 source=joko-purwanto
 5321 [gembyang 1]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 2̇ 6 2̇ 1̇
 6̣ 1 2 1 6̣ 1 2 3 | 2 1 6̣ 1^ 6̣ 1 2 3 | 1 2 6̣ 5̣ 3̣ 5̣ 6̣ 1 | 6̣ 1 2 3 2 6̣ 2 1
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3216 instrument=gambang irama=dadi orig-laras=slendro-manyura piece=pangkur section=ompak seleh=6 source=joko-purwanto
 3216̣⃝ [gembyang 6]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 1̇ 3̇ 2̇ | 2̇/ . 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 6̣ 1 2 1 6̣ 1 2 3 | 1 2 6̣ 1 2 1 3 2 | 2 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=.3.2 instrument=gambang irama=wiled name=puthut-semedi orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 puthut-semedi [gembyang 2]
 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 3̣ 5̣ 6̣ 1 2 3 5 6 | 3 5 6 1̇ 6 2̇ 1̇ 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=.3.1 instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .3.1 dualolo [gembyang 1]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 6̇ 1̈ 6̇ 2̈ 1̈ 6̇ 2̈ 1̈ | 6̇/ . 6̇ 5̇ 6̇ 3̇ 2̇ 1̇
 6̣ 1 2 1 6̣ 1 2 3 | 2 1 6̣ 1^ 6̣ 1 2 3 | 6 1̇ 6 2̇ 1̇ 6 2̇ 1̇ | 6 3 6 5 6 3 2 1
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=.3.2 instrument=gambang irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [gembyang 2]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | . 3 5 6 5 3 5 6 | 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 6̇/ . 5̇ 3̇ 2̇/ . 1̇ 2̇
 6̣ 1 2 1 6̣ 1 2 3 | . 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ | 3̣ 5̣ 6̣ 1 2 3 5 6 | 6 1 5 3 2 6̣ 1 2
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=.1.6 instrument=gambang irama=wiled name=tumurun orig-laras=slendro-manyura piece=pangkur section=wiled seleh=6 source=joko-purwanto
 .1.6̣̂ tumurun [gembyang 6]
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇/ | . 5̇ 3̇ 2̇ 1̇/ . 6 1̇ | 1̇ 1̇/ . 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 6̣ 1 2 1 6̣ 1 2 3 | 6 5 3 2 1 5̣ 6̣ 1 | 1 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=11.. instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 1̇1̇.. gantung [gembyang 1]
 3 3 3 5 6 5 6 1̇ | 1̇/ . 1̇ 2̇ 3̇ 5̇ 6̇ 1̈ | 6̇ 5̇/ . 1̈/^ . 5̇ 6̇ 1̈ | 6̇ 1̈ 2̈ 3̈ 2̈/ . 2̈ 1̈
 3̣ 3̣ 3̣ 5̣ 6̣ 5̣ 6̣ 1 | 1 2 1 2 3 5 6 1̇ | 6 5 3 5^ 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 2̇ 6 2̇ 1̇
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6612 instrument=gambang irama=wiled name=gantung-6 seleh-2 orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 661̇2̇ gantung-6 seleh-2 [gembyang 2]
 6̇ 1̈ 2̈ 1̈ 6̇ 1̈ 2̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇ 1̈ 2̈ 6̇ | 6̇ 1̈ 2̈ 1̈ 2̈^ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 1̇ 2̇ 6 | 6 1̇ 2̇ 1̇ 6^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 
-chord=gembyang final=3 form=ladrang instrument=gambang irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang gatra=3253 instrument=gambang irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3̇2̇53 seleh [gembyang 3]
 6̇ 1̈ 2̈ 3̈ 2̈/ . 3̈ 2̈ | 1̈ 6̇/ . 2̈/^ . 6̇ 1̈ 2̈ | 6̇ 1̈ 2̈ 1̈ 2̈^ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇/ . 5̇ 3̇
 6 1̇ 2̇ 3̇ 2̇ 5̇ 3̇ 2̇ | 1̇ 6 5 6^ 5 6 1̇ 2̇ | 6 1̇ 2̇ 1̇ 6^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 6 5 3
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=.2.1 instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 .2.1̂ dualolo [gembyang 1]
 1̇ 2̇ 6 1̇ 2̇ 1̇ 2̇ 3̇ | 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 2̇/ . 2̇ 1̇
 1 2 6̣ 1 2 1 2 3 | 2 1 6̣ 1^ 6̣ 1 2 3 | 1 2 6̣ 5̣ 3̣ 5̣ 6̣ 1 | 6̣ 1 2 3 2 6̣ 2 1
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=..53 instrument=gambang irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 ..53 puthut [gembyang 6]
 6 1̇ 2̇ 1̇ 2̇^ 1̇ 2̇ 3̇ | 3̇ 5̇ 3̇ 5̇ 6̇ 1̈ 2̈ 3̈ | . 2̈ 1̈ 2̈ 3̈ 3̈ 3̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇/ . 5̇ 6̇
 6̣ 1 2 1 6̣^ 1 2 3 | 3 5 3 5 6 1̇ 2̇ 3̇ | . 2̇ 1̇ 2̇ 3̇ 3̇ 3̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 3 5 6
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6532 instrument=gambang irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532 gelut [gembyang 2]
 . 3̈ 3̈ 3̈ 2̈ 1̈/ . 2̈ | 6̇ 6̇/ . 1̈ 6̇/ . 5̇ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 . 3̇ 3̇ 3̇ 2̇ 1̇ 3̇ 2̇ | 6 6 2̇ 1̇ 6 3 5 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3253 instrument=gambang irama=wiled name=debyang orig-laras=slendro-manyura piece=pangkur section=wiled seleh=3 source=joko-purwanto
 3253 debyang [gembyang 6]
 6 1̇ 2̇ 3̇ 2̇/ . 3̇ 2̇ | 1̇ 6/ . 2̇/^ . 6 1̇ 2̇ | 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | . 3 5 6 5 3 5 6
 6̣ 1 2 3 2 5 3 2 | 1 6̣ 5̣ 6̣^ 5̣ 6̣ 1 2 | 6̣ 1 2 1 6̣ 1 2 3 | . 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6532 instrument=gambang irama=wiled name=debyung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6532̂ debyung [gembyang 2]
 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 3̣ 5̣ 6̣ 1 2 3 5 6 | 3 5 6 1̇ 6 2̇ 1̇ 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6132 instrument=gambang irama=wiled name=ayu orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 6̣132 ayu [gembyang 2]
 2̇ 3̇ 2̇ 1̇ 2̇ 3̇ 5̇ 6̇ | 2̈ 3̈ 2̈ 6̇ 2̈ 3̈ 2̈ 1̈ | . 6̇ 1̈ 2̈ 3̈ 3̈ 3̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈
 2 3 2 1 2 3 5 6 | 2̇ 3̇ 2̇ 6 2̇ 3̇ 2̇ 1̇ | . 6 1̇ 2̇ 3̇ 3̇ 3̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=6321 instrument=gambang irama=wiled name=kuning orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1 source=joko-purwanto
 6321 kuning [gembyang 1]
 6̇ 6̇ 2̈ 2̈ 6̇ 6̇ 3̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇/ . 5̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 2̇/ . 2̇ 1̇
 6 6 2̇ 2̇ 6 6 3̇ 3̇ | 1̇ 2̇ 6 5 3 6 5 3 | 1 2 6̣ 5̣ 3̣ 5̣ 6̣ 1 | 6̣ 1 2 3 2 6̣ 2 1
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=.3.2 instrument=gambang irama=wiled name=jarik-kawung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .3.2 jarik-kawung [gembyang 2]
 6 1̇ 2̇ 1̇ 2̇^ 1̇ 2̇ 3̇ | . 3 5 6 5 3 5 6 | 3 5 6 1̇ 2̇ 3̇ 5̇ 6̇ | 6̇/ . 5̇ 3̇ 2̇/ . 1̇ 2̇
 6̣ 1 2 1 6̣^ 1 2 3 | . 3̣ 5̣ 6̣ 5̣ 3̣ 5̣ 6̣ | 3̣ 5̣ 6̣ 1 2 3 5 6 | 6 1 5 3 2 6̣ 1 2
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=.612 instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=wiled seleh=2 source=joko-purwanto
 .61̇2̇⃝ gantung ->ngelik [gembyang 2]
 6 1̇ 2̇ 3̇ 5̇ 6̇ 1̈ 2̈ | 1̈ 6̇/ . 2̈/ . 6̇ 1̈ 2̈ | 6̇ 1̈ 2̈ 3̈ 3̈ 3̈ 3̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈
 6̣ 1 2 3 5 6 1̇ 2̇ | 1̇ 6 5̇ 6̇ 5̇ 6 1̇ 2̇ | 6 1̇ 2̇ 3̇ 3̇ 3̇ 3̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=..2. instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 ..2̇. gantung [gembyang 2]
 1̈ 6̇/ . 2̈/^ . 6̇ 1̈ 2̈ | 1̈ 6̇/ . 2̈/^ . 6̇ 1̈ 2̈ | 6̇ 1̈ 2̈ 1̈ 6̇ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈
 1̇ 6 5 6^ 5 6 1̇ 2̇ | 1̇ 6 5 6^ 5 6 1̇ 2̇ | 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 
-chord=gembyang final=3 form=ladrang instrument=gambang irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang gatra=5323 instrument=gambang irama=wiled name=seleh orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 5̇3̇2̇3̇ seleh [gembyang 3]
 6̇ 1̈ 2̈ 1̈ 2̈^ 1̈ 2̈ 3̈ | 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 1̈ 2̈ 3̈ 5̈ 3̈/ . 5̈ 3̈
 6 1̇ 2̇ 1̇ 6^ 1̇ 2̇ 3̇ | 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 3̇ 5̇ 3̇ 6̇ 5̇ 3̇
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=..35 instrument=gambang irama=wiled name=gantung-3 seleh-1 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..3̇5̇ gantung-3 seleh-1 [gembyang 1]
 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇ 5̇ 6̇ 1̈ | 6̇ 1̈ 2̈ 3̈ 2̈/ . 2̈ 1̈
 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 5 6 1̇ | 6 1̇ 2̇ 3̇ 2̇ 6 2̇ 1̇
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=6156 instrument=gambang irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56̂ duduk [gembyang 6]
 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇/ . 1̇ 2̇ | 2̇/ . 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6/ . 5 6
 2 1 6̣ 1^ 6̣ 1 2 3 | 1 2 6̣ 1 2 6̣ 1 2 | 2 1 3 2 1 6̣ 5̣ 3̣ | 3̣ 5̣ 3̣ 5̣ 6̣ 3̣ 5̣ 6̣
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=22.. instrument=gambang irama=wiled name=gantung orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 2̇2̇.. gantung [gembyang 2]
 6̇ 1̈ 6̇ 1̈ 2̈/ . 1̈ 2̈ | 1̈ 6̇/ . 2̈/^ . 6̇ 1̈ 2̈ | 6̇ 1̈ 2̈ 1̈ 2̈^ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈
 6 1̇ 6 1̇ 2̇ 6 1̇ 2̇ | 1̇ 6 5 6^ 5 6 1̇ 2̇ | 6 1̇ 2̇ 1̇ 6^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇
 
-chord=gembyang final=1 form=ladrang instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+chord=gembyang final=1 form=ladrang gatra=5321 instrument=gambang irama=wiled name=dualolo orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 5̇3̇2̇1̇ dualolo [gembyang 1]
 6̇ 1̈ 2̈ 1̈ 6̇ 1̈ 2̈ 3̈ | 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇ 3̇ 3̇ 3̇ | 6̇ 5̇/ . 1̈/^ . 5̇ 6̇ 1̈
 6 1̇ 2̇ 1̇ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 3 3 3 | 6 5 3 5^ 3 5 6 1̇
 
-chord=gembyang final=5 form=ladrang instrument=gambang irama=wiled name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 form=ladrang gatra=3265 instrument=gambang irama=wiled name=kacaryan-a orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 3̇2̇65 kacaryan-a [gembyang 5]
 6̇ 1̈ 2̈ 1̈ 2̈^ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 1̈ 2̈/ . 1̈ 2̈ | 2̈/ . 2̈ 1̈ 6̇ 5̇ 3̇ 2̇ | 2̇ 3̇ 2̇ 3̇ 5̇/ . 3̇ 5̇
 6 1̇ 2̇ 1̇ 6^ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 1̇ 2̇ 6 1̇ 2̇ | 2̇ 6 2̇ 1̇ 6 5 3 2 | 2 3 2 3 5 2 3 5
 
-chord=gembyang final=3 form=ladrang instrument=gambang irama=wiled name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
+chord=gembyang final=3 form=ladrang gatra=1653 instrument=gambang irama=wiled name=kacaryan-b orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=3 source=joko-purwanto
 1̇653̂ kacaryan-b [gembyang 3]
 2̇ 3̇ 5̇ 3̇ 2̇ 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 2̈ 1̈ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 1̈ 2̈ 6̇ 5̇ 3̇/ . 2̇ 3̇
 2 3 5 3 2 3 5 6 | 3 5 6 1̇ 6 2̇ 1̇ 6 | 2̇ 1̇ 6 1̇ 2̇ 1̇ 2̇ 3̇ | 1̇ 2̇ 6 5 3 1 2 3
 
-chord=gembyang final=5 form=ladrang instrument=gambang irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
+chord=gembyang final=5 form=ladrang gatra=..35 instrument=gambang irama=wiled name=gantung-3 seleh-5 orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=5 source=joko-purwanto
 ..35 gantung-3 seleh-5 [gembyang 5]
 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 2̇ 1̇/ . 3̇/^ . 1̇ 2̇ 3̇ | 2̇ 3̇ 5̇ 6̇ 1̈ 6̇ 1̈ 2̈ | 2̈/ . 1̈ 6̇ 5̇/ . 3̇ 5̇
 2 1 6̣ 1^ 6̣ 1 2 3 | 2 1 6̣ 1^ 6̣ 1 2 3 | 2 3 5 6 1̇ 6 1̇ 2̇ | 2̇ 3̇ 1̇ 6 5 2 3 5
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=6156 instrument=gambang irama=wiled name=duduk orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=6 source=joko-purwanto
 61̇56 duduk [gembyang 6]
 2̇ 3̇ 5̇ 3̇ 5̇^ 3̇ 5̇ 6̇ | 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 3̈/ . 3̈ 2̈ 1̈ 6̇ 5̇ 3̇ | 3̇ 5̇ 3̇ 5̇ 6̇/ . 5̇ 6̇
 2 3 5 3 2^ 3 5 6 | 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 3̇ 1̇ 3̇ 2̇ 1̇ 6 5 3 | 3 5 3 5 6 3 5 6
 
-chord=gembyang final=6 form=ladrang instrument=gambang irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
+chord=gembyang final=6 form=ladrang gatra=3561 instrument=gambang irama=wiled name=puthut orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=1 source=joko-purwanto
 3561̇ puthut [gembyang 6]
 3̇ 5̇ 6̇ 1̈ 2̈ 1̈ 2̈ 3̈ | 2̈ 1̈/ . 3̈/^ . 1̈ 2̈ 3̈ | 2̈ 1̈ 2̈ 3̈ 3̈ 3̈ 3̈ 3̈ | 3̈/ . 2̈ 1̈ 6̇/ . 5̇ 6̇
 3 5 6 1̇ 2̇ 1̇ 2̇ 3̇ | 2̇ 1̇ 6 1̇^ 6 1̇ 2̇ 3̇ | 2̇ 1̇ 2̇ 3̇ 3̇ 3̇ 3̇ 3̇ | 3̇ 5̇ 2̇ 1̇ 6 3 5 6
 
-chord=gembyang final=2 form=ladrang instrument=gambang irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
+chord=gembyang final=2 form=ladrang gatra=6532 instrument=gambang irama=wiled name=gelut orig-laras=slendro-manyura piece=pangkur section=ngelik seleh=2 source=joko-purwanto
 6532̂ gelut [gembyang 2]
 3̇ 5̇ 6̇ 1̈ 6̇/ . 1̈ 6̇ | 3̈ 2̈ 1̈ 2̈ 6̇/ . 5̇ 6̇ | 6̇/ . 6̇ 5̇ 3̇ 2̇ 1̇ 6 | 6 1̇ 6 1̇ 2̇/ . 1̇ 2̇
 3 5 6 1̇ 6 2̇ 1̇ 6 | 3̇ 2̇ 1̇ 2̇ 6 3 5 6 | 6 3 6 5 3 2 1 6̣ | 6̣ 1 6̣ 1 2 6̣ 1 2

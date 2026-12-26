@@ -159,12 +159,18 @@ makeTags fname block =
 blockTags :: Block pos -> Tags
 blockTags block = Map.fromList $ concat
     [ [("seleh", pretty pc) | Just pc <- [T.seleh (T.blockGatra block)]]
+    , [("gatra", gatra)]
     , [("final", pretty p.pitchPc) | Just p <- [block.blockFinal]]
     , [("chord", pretty chord) | Just chord <- [block.blockChord]]
     , [ ("name", Text.unwords (T.blockNames block))
       | not (null (T.blockNames block))
       ]
     ]
+    where
+    gatra = mconcat
+        [ maybe "." (pretty . T.pitchPc) pitch
+        | T.BNote pitch _ <- T.gatraNotes block.blockGatra
+        ]
 
 metaToTag :: T.Meta -> (Tag, Text)
 metaToTag = \case
