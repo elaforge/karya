@@ -173,10 +173,6 @@ nakatiku = namedT Solkattu.GPattern "8n" $
     -- also diku.tari.kita.taka
     -- also taka.tari.kita.taka
 
-takadugutarikita :: Sequence
-takadugutarikita = namedT Solkattu.GPattern "8t" $
-    Solkattu.Standard ^ (taka.dugu.tari.kita)
-
 -- * instruments
 
 -- Bring into scope k t n p o etc.
@@ -291,6 +287,7 @@ _mridangamStrokes =
     , (cham, u)
     , (talang, p.u)
     , (takadinna, k.o.o.k)
+    , (tarikita, k.t.p.k)
     , (tdgnt, k.t.k.n.o)
     , (kp, k.p)
     , (kpnp, k.p.n.p)
@@ -299,7 +296,6 @@ _mridangamStrokes =
     , (nakatiku, n.p.u.p.k.t.p.k)
         -- alternate: t.p.u.p.k.t.p.k
         -- alternate: t.p.u.o.k.t.p.k
-    , (takadugutarikita, t.k.o.o.k.t.p.k)
     ]
     where Mridangam.Strokes {..} = Mridangam.notes
 
@@ -311,13 +307,13 @@ _kendangStrokes1 =
     , (cham, y)
     , (talang, o.y)
     , (takadinna, p.o.i.p)
+    , (tarikita, p.k.t.k)
     , (tdgnt, i.p.k.t.o)
     , (kp, p.k)
     , (kpnp, p.k.t.k)
     , (oknp, o.k.t.o)
     , (ktktoknp, k.p.k.p.o.k.t.o)
     , (nakatiku, KendangTunggal.nakatiku)
-    , (takadugutarikita, k.p.o.o.p.k.t.k)
     ]
     where KendangTunggal.Strokes {..} = KendangTunggal.notes
 
@@ -335,7 +331,6 @@ _kendangStrokes2 =
     , (oknp, i.t.l.o)
     , (ktktoknp, k.p.k.p.i.t.l.o)
     , (nakatiku, KendangPasang.nakatiku)
-    , (takadugutarikita, k.p.o.o.t.l.k.p)
     ]
     where KendangPasang.Strokes {..} = KendangPasang.notes
 

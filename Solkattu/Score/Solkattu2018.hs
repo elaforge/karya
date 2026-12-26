@@ -418,12 +418,14 @@ misra_tani1 = date 2018 7 16 $ sudhindra $
     mridangam = makeMridangam
         [ (tam, p&v)
         , (taka.jonu, k.o.o.k)
+        , (taka.dugu, "tkoo")
         , (na, on)
         , (din, od)
         ]
     kendang = makeKendang1
         [ (tam, o)
         , (taka.jonu, p.o.i.p)
+        , (taka.dugu, k.p.o.o)
         , (na, t)
         , (din, o)
         ] where KendangTunggal.Strokes {..} = KendangTunggal.notes
@@ -446,6 +448,7 @@ misra_tani2 = date 2018 7 16 $ sudhindra $ korvai Tala.misraChapu mridangam
         [ (taka.ta.ta.din, on.k.on.on.od)
         , (ta.ta.din, on.on.od)
         , (taka.taka, o&j.y.o&j.y)
+        , (taka.dugu, "tkoo")
         , (din, od)
         ]
 
@@ -808,6 +811,7 @@ adi_tani1 = date 2018 8 3 $ sudhindra $ korvai adi mridangam
         , (kita.taka, k.t.p.k)
         , (talang.gu, p.u.k)
         , (taka.taka, o.k.o.k)
+        , (taka.dugu, "tkoo")
         , (sarva2Sollu, let rh = "n,nd_nd_" in
               rh & "o_oo_oo_"
             . rh & "__oo_oo_"
@@ -1143,6 +1147,7 @@ c_18_09_25 = date 2018 9 25 $ ganesh $ korvaiS1 adi mridangam $
         [ (din.tat.din, od.k.od)
         , (tat.tam, k.i)
         , (tam, u)
+        , (taka.dugu, "tkoo")
         , (p5, k.__.t.__.k.t.__.k.n.o)
         ]
 
@@ -1156,6 +1161,7 @@ c_18_09_25_misra = date 2018 9 25 $ ganesh $
     mridangam = makeMridangam
         [ (din.tat.din, od.k.od)
         , (tam, u), (mid^tam, i)
+        , (taka.dugu, "tkoo")
         , (p5, k.__.t.__.k.t.__.k.n.o)
         ]
 
@@ -1223,3 +1229,6 @@ tisra_mohra = ganesh $ date 2018 12 7 $
         , (dim, od)
         , (ka, k)
         ]
+
+takadugutarikita :: Sequence
+takadugutarikita = taka.dugu.tari.kita
