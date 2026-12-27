@@ -257,6 +257,11 @@ runMkblock = run empty . mkblock
 mkblock :: Ui.M m => [TrackSpec] -> m [TrackId]
 mkblock = fmap snd . mkblockNamed . (defaultBlockName,)
 
+mkblockTitle :: Ui.M m => Text -> [TrackSpec] -> m (BlockId, [TrackId])
+mkblockTitle title tracks = do
+    rulerId <- mkDefaultRuler
+    mkblockRulerId rulerId defaultBlockId title tracks
+
 mkblockNamed :: Ui.M m => BlockSpec -> m (BlockId, [TrackId])
 mkblockNamed (spec, tracks) = do
     let (blockId, title, hasRuler) = parseBlockSpec spec
@@ -267,15 +272,17 @@ mkblockNamed (spec, tracks) = do
             ifM (Maybe.isJust <$> Ui.lookupRuler (Id.RulerId rid))
                 (pure (Id.RulerId rid))
                 (Ui.createRuler rid (mkruler44 len 1))
-        else maybe
-            (Ui.createRuler (Id.unpackId defaultRulerId) defaultRuler)
-            (const (pure defaultRulerId))
-                =<< Ui.lookupRuler defaultRulerId
+        else mkDefaultRuler
     mkblockRulerId rulerId blockId title tracks
     where
     eventEnd :: [TrackSpec] -> Int
     eventEnd = ceiling . ScoreTime.toDouble . maximum . (0:)
         . concatMap (map (\(s, d, _) -> max s (s+d)) . snd)
+
+mkDefaultRuler :: Ui.M m => m RulerId
+mkDefaultRuler = maybe
+    (Ui.createRuler (Id.unpackId defaultRulerId) defaultRuler)
+    (const (pure defaultRulerId)) =<< Ui.lookupRuler defaultRulerId
 
 mkblocksSkel :: Ui.M m => [(BlockSpec, [Skeleton.Edge])] -> m ()
 mkblocksSkel blocks = forM_ blocks $ \(block, skel) -> do
@@ -430,7 +437,7 @@ instNoteTrack :: Text -> [EventSpec] -> [TrackSpec]
 instNoteTrack inst pitches = noteSpec (inst, pitches, [])
 
 instNoteTrack1 :: Text -> [Text] -> [TrackSpec]
-instNoteTrack1 title pitches = noteSpec (title, notes, [])
+instNoteTrack1 inst pitches = noteSpec (inst, notes, [])
     where notes = [(s, 1, p) | (s, p) <- zip (Lists.range_ 0 1) pitches]
 
 controlTrack :: [(ScoreTime, Text)] -> [EventSpec]

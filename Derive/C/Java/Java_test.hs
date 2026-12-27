@@ -7,10 +7,13 @@ import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 
+import qualified Derive.Derive as Derive
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.JScore as JScore
 import qualified Derive.Score as Score
+import qualified Derive.ShowVal as ShowVal
+import qualified Derive.Stream as Stream
 
 import qualified Ui.Ui as Ui
 import qualified Ui.UiTest as UiTest
@@ -23,16 +26,14 @@ test_cengkok :: Test
 test_cengkok = do
     let run irama call = first (take 2) $ DeriveTest.extract extract $
             DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
-                state top
+                state blockId
             where
-            (top, state) = UiTest.run Ui.empty $ do
+            ((blockId, _), state) = UiTest.run Ui.empty $ do
                 load
-                head <$> UiTest.mkblocks
-                    [ ( "top=ruler -- import java | scale=pelog-lima"
-                      , [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
-                        , (">gb", [(0, 4, call)])
-                        ]
-                      )
+                UiTest.mkblockTitle
+                    "import java | scale=pelog-lima"
+                    [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
+                    , (">gb", [(0, 4, call)])
                     ]
         extract e = (Score.eventStart e, DeriveTest.ePitch e)
     -- Irama 1 is tanggung.
@@ -41,10 +42,49 @@ test_cengkok = do
     equal (run 2 "cengkok 2") ([(0.25, "32"), (0.25, "35")], [])
     equal (run 2 "cengkok 3")
         ([], ["no cengkok: instrument=gender-barung irama=dadi seleh=3"])
+
     -- Loading again replaces the blocks.
     equal (Map.size $ Ui.stateBlocks $ snd $ UiTest.run Ui.empty $
             load >> load)
         4
+
+-- I considered inferring it from a pitch track, but went for integrate instead.
+-- test_cengkok_balungan :: Test
+-- test_cengkok_balungan = do
+--     let run irama balungan call = DeriveTest.extract extract $
+--             DeriveTest.deriveBlockSetup
+--                 (DeriveTest.withPatches ["balungan", "gb"])
+--                 state blockId
+--             where
+--             ((blockId, _), state) = UiTest.run Ui.empty $ do
+--                 load
+--                 UiTest.mkblockTitle "import java | scale=pelog-lima" $
+--                     UiTest.instNoteTrack1 "balungan" balungan ++
+--                     [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
+--                     , (">gb", [(0, 4, call)])
+--                     ]
+--         extract e = (Score.eventStart e, DeriveTest.ePitch e)
+--     pprint (run 1 ["45", "43", "42", "41"] "cengkok")
+
+test_cengkok_integrate :: Test
+test_cengkok_integrate = do
+    let result = DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
+            state blockId
+        ((blockId, _), state) = UiTest.run Ui.empty $ do
+                load
+                UiTest.mkblockTitle "import java | scale=pelog-lima"
+                    [ ("cengkok-irama", [(0, 0, "1")])
+                    , (">gb | <", [(0, 4, "cengkok 1")])
+                    ]
+        extract (Derive.CollectedEvent _ inst e) =
+            ( inst, Derive.eventStart e, Derive.eventDuration e
+            , ShowVal.showVal (Derive.eventExpr e)
+            )
+    -- It integrates to the block call, and not the block's notes.
+    equal (map (\i -> (map extract (Derive.integratedParsed i),
+            length (Stream.eventsOf (Derive.integratedEvents i))))
+            (Derive.rIntegrated result))
+        [([(Just "gb", 0, 4, "untitled/db-4-gender-barung-tanggung")], 0)]
 
 load :: Ui.M m => m ()
 load = void $ JScore.integrateCengkok "db.jscore" entries

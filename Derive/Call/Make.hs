@@ -16,6 +16,7 @@ import qualified Derive.Call.Tags as Tags
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Env as Env
+import qualified Derive.Eval as Eval
 import qualified Derive.Flags as Flags
 import qualified Derive.Library as Library
 import qualified Derive.Score as Score
@@ -112,15 +113,19 @@ addFlag module_ name doc flags =
 -- * modify
 
 -- | Make a modified version of an existing call.  Args are the same.
-modifyGenerator :: Module.Module -> Derive.CallName -> Doc.Doc
-    -> Derive.TransformerF a -> Derive.Generator a -> Derive.Generator a
+modifyGenerator :: Derive.CallableExpr a => Module.Module -> Derive.CallName
+    -> Doc.Doc -> Derive.TransformerF a -> Derive.Generator a
+    -> Derive.Generator a
 modifyGenerator module_ name doc transform =
     modifyCall module_ name doc $ \gfunc -> gfunc
-        { Derive.gfuncF = \args -> transform args (Derive.gfuncF gfunc args)
+        { Derive.gfuncF = \args -> fmap Derive.Events $ transform args $
+            Eval.withoutIntegrate $
+                Eval.resolveResult (Derive.passedCtx args)
+                    =<< Derive.gfuncF gfunc args
         }
 
 -- | Like 'modifyGenerator', but inherit metadata from the original call.
-modifyGenerator_ :: Doc.Doc
+modifyGenerator_ :: Derive.CallableExpr a => Doc.Doc
     -> Derive.TransformerF a -> Derive.Generator a -> Derive.Generator a
 modifyGenerator_ docPrefix transform call =
     modifyGenerator (Derive.cdocModule cdoc) (Derive.callName call)
@@ -143,7 +148,7 @@ modifyTransformer_ docPrefix transform call =
     where cdoc = Derive.callDoc call
 
 -- | Modify a generator transformer pair, inheriting metadata.
-modifyCalls_ :: Doc.Doc
+modifyCalls_ :: Derive.CallableExpr a => Doc.Doc
     -> Derive.TransformerF a
     -> Library.Calls a -> Library.Calls a
 modifyCalls_ docPrefix transform (Library.Calls gen trans) = Library.Calls

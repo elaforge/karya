@@ -6,7 +6,7 @@
 -- | The 'convert' function and support.
 module Cmd.Integrate.Convert (
     Track(..), Tracks
-    , convert
+    , convert, convertParsed
 #ifdef TESTING
     , module Cmd.Integrate.Convert
 #endif
@@ -108,7 +108,7 @@ allocateTracks :: Map TrackId TrackNum -> [Score.Event]
     -> [(TrackKey, [Score.Event])]
 allocateTracks tracknums = concatMap overlap . Lists.keyedGroupSort groupKey
     where
-    overlap (key, events) = map ((,) key) (splitOverlapping events)
+    overlap (key, events) = map ((,) key) (splitOverlapping overlaps events)
     -- Sort by tracknum so an integrated block's tracks come out in the same
     -- order as the original.
     groupKey :: Score.Event -> TrackKey
@@ -122,9 +122,9 @@ allocateTracks tracknums = concatMap overlap . Lists.keyedGroupSort groupKey
     tracknumOf tid = Map.lookup tid tracknums
 
 -- | Split events into separate lists of non-overlapping events.
-splitOverlapping :: [Score.Event] -> [[Score.Event]]
-splitOverlapping [] = []
-splitOverlapping events = track : splitOverlapping rest
+splitOverlapping :: (a -> a -> Bool) -> [a] -> [[a]]
+splitOverlapping _ [] = []
+splitOverlapping overlaps events = track : splitOverlapping overlaps rest
     where
     -- Go through the track and collect non-overlapping events, then do it
     -- recursively until there are none left.
@@ -172,6 +172,27 @@ integrateTrack (getCallMap, defaultScaleId)
     -- Instruments like mridangam '(natural)' call use this for ambient pitch.
     noScale = scaleId == PSignal.pscaleScaleId PSignal.noScale
     sid = if scaleId == defaultScaleId then Pitch.emptyScale else scaleId
+
+-- | Convert expressions returned by generators back into note tracks.  They
+-- are split by instrument, and into separate tracks if they overlap.
+convertParsed :: [Derive.CollectedEvent] -> Tracks
+convertParsed =
+    map ((, []) . toTrack) . concatMap split
+    . Lists.keyedGroupSort Derive.collectedInstrument
+    where
+    split (inst, events) =
+        map (inst,) $ splitOverlapping overlapping $
+            Lists.sortOn (Derive.eventStart . Derive.collectedEvent) events
+    toTrack (inst, events) =
+        makeTrack (maybe ">" ParseTitle.instrumentToTitle inst)
+            (map toEvent events)
+    toEvent (Derive.CollectedEvent stack _ event) =
+        uiEvent stack (Derive.eventStart event) (Derive.eventDuration event)
+            (ShowVal.showVal (Derive.eventExpr event))
+    overlapping e1 e2 = start e2 < end e1 || start e1 == start e2
+        where
+        start = Derive.eventStart . Derive.collectedEvent
+        end e = start e + Derive.eventDuration (Derive.collectedEvent e)
 
 -- ** note
 

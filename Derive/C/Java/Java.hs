@@ -8,22 +8,22 @@ import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Map as Map
 
 import qualified Util.Lists as Lists
-
 import qualified Derive.Args as Args
-import qualified Derive.C.Prelude.Block as Prelude.Block
 import qualified Derive.Call as Call
 import qualified Derive.Call.Module as Module
 import qualified Derive.Call.Tags as Tags
 import qualified Derive.Derive as Derive
 import qualified Derive.EnvKey as EnvKey
-import qualified Derive.Eval as Eval
+import qualified Derive.Expr as Expr
 import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.T as T
 import qualified Derive.Library as Library
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.Sig as Sig
+import qualified Derive.Stream as Stream
 
 import qualified Ui.Block as Block
+import qualified Ui.Id as Id
 import qualified Ui.Ui as Ui
 
 import           Global
@@ -53,23 +53,23 @@ library = mconcat
     Assuming there are >=1 matches, the call will dispatch to a
     randomly chosen one of those blocks.
 
-    TODO eventually it would be nice to get seleh or gatra from another track.
+    This returns the block call as an expression, so integrating it will
+    produce the block call.
 -}
 cCengkok :: Derive.Generator Derive.Note
-cCengkok = Derive.generator module_ "cengkok" Tags.inst
+cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
     "Emit cengkok."
     $ Sig.call ((,,,)
     <$> Sig.required "seleh" "destination pitch as a number"
     <*> Sig.required "irama" "irama as number"
-    -- <*> Sig.requiredEnviron "laras"
     <*> Sig.requiredEnvironKey EnvKey.instrument "instrument"
     <*> cengkokTags
     ) $ \(seleh :: Int, irama, inst, tags) args -> do
+        -- Parse the short T.instrumentName, which is what is actually used in
+        -- tracklang.
         inst <- Derive.require ("no jscore instrument: " <> pretty inst) $
             List.find ((== ScoreT.instrumentName inst) . T.instrumentName)
                 [minBound ..]
-        -- inst <- Derive.requireRight ("no jscore instrument: " <>) $
-        --     T.parseEnum T.instrumentEnum (ScoreT.instrumentName inst)
         irama <- pure $ round @Double @Int irama
         irama <- Derive.require ("irama should be 0 to 4: " <> showt irama) $
             Lists.at [minBound ..] irama
@@ -86,8 +86,12 @@ cCengkok = Derive.generator module_ "cengkok" Tags.inst
         blockId <- case NonEmpty.nonEmpty matches of
             Nothing -> Derive.throw $ "no cengkok: " <> Db.formatTags wanted
             Just blockIds -> Call.pick blockIds <$> Call.random
-        Eval.applyGenerator (Args.context args)
-            (Prelude.Block.cBlock blockId) []
+        pure $ Stream.fromEvent $ Derive.ParsedEvent
+            { eventStart = Args.start args
+            , eventDuration = Args.duration args
+            , eventExpr = Expr.generator0 $
+                Expr.Symbol $ Id.showId $ Id.unpackId blockId
+            }
 
 -- chord=gembyang file=pangkur.jscore:234 final=1 form=ladrang
 -- instrument=gender-barung irama=rangkep name=kuning

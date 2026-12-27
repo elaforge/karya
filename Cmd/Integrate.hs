@@ -99,8 +99,8 @@ cmdIntegrate _ = pure Cmd.Continue
 -- | Integrate the track information into the current state.
 integrate :: Cmd.M m => BlockId -> Derive.Integrated -> m ()
 integrate derivedBlockId integrated = do
-    tracks <- Convert.convert derivedBlockId
-        (Derive.integratedEvents integrated)
+    tracks <- (<> Convert.convertParsed (Derive.integratedParsed integrated))
+        <$> Convert.convert derivedBlockId (Derive.integratedEvents integrated)
     case Derive.integratedSource integrated of
         Left blockId -> integrateBlock blockId tracks
         Right trackId -> integrateTracks derivedBlockId trackId tracks

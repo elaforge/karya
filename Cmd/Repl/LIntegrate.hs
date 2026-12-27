@@ -199,5 +199,6 @@ integrated = do
     integrated <- Cmd.perfIntegrated <$> (Perf.get =<< Cmd.getFocusedBlock)
     pure $ Text.unlines $ concatMap fmt integrated
     where
-    fmt (Derive.Integrated source events) =
+    fmt (Derive.Integrated source events parsed) =
         pretty source : Stream.shortEvents events
+            ++ map (pretty . Derive.collectedEvent) parsed

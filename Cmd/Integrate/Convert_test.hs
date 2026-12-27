@@ -9,10 +9,13 @@ import qualified Util.Texts as Texts
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Derive.Attrs as Attrs
 import qualified Derive.Derive as Derive
+import qualified Derive.DeriveT as DeriveT
 import qualified Derive.DeriveTest as DeriveTest
+import qualified Derive.Expr as Expr
 import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
+import qualified Derive.Stack as Stack
 import qualified Derive.Stream as Stream
 
 import qualified Perform.Pitch as Pitch
@@ -203,9 +206,38 @@ test_integrate = do
     event = DeriveTest.mkevent
     inst = "inst"
 
+test_convert_parsed :: Test
+test_convert_parsed = do
+    let f = map (bimap extract (map extract)) . Convert.convertParsed
+            . map make
+        make (inst, start, dur, call) = Derive.CollectedEvent
+            { collectedStack = Stack.empty
+            , collectedInstrument = ScoreT.Instrument <$> inst
+            , collectedEvent = Derive.ParsedEvent
+                { eventStart = start
+                , eventDuration = dur
+                , eventExpr = Expr.generator $ Expr.call call
+                    [DeriveT.num 1]
+                }
+            }
+        extract (Convert.Track title events) =
+            (title, map UiTest.extractEvent events)
+    -- Grouped by instrument, and split when they overlap.
+    equal (f [(Just "a", 0, 4, "x"), (Just "b", 0, 4, "y")])
+        [ ((">a", [(0, 4, "x 1")]), [])
+        , ((">b", [(0, 4, "y 1")]), [])
+        ]
+    equal (f [(Just "a", 4, 4, "x"), (Just "a", 0, 4, "y")
+            , (Just "a", 2, 4, "z")])
+        [ ((">a", [(0, 4, "y 1"), (4, 4, "x 1")]), [])
+        , ((">a", [(2, 4, "z 1")]), [])
+        ]
+    equal (f [(Nothing, 0, 1, "x")]) [((">", [(0, 1, "x 1")]), [])]
+
 test_split_overlapping :: Test
 test_split_overlapping = do
-    let f = map (map extract) . Convert.splitOverlapping . map mkevent
+    let f = map (map extract) . Convert.splitOverlapping Convert.overlaps
+            . map mkevent
         mkevent (s, e) =
             DeriveTest.mkevent (s, e, "4c", [], ScoreT.emptyInstrument)
         extract e = (Score.eventStart e, Score.eventDuration e)

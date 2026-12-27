@@ -7,7 +7,7 @@ module Derive.Eval (
     -- * eval / apply
     evalToplevel, evalQuoted, evalQuotedNormalized, evalExprVal
     -- ** generator
-    , applyGenerator
+    , applyGenerator, resolveResult, withoutIntegrate
     -- ** transformer
     , evalTransformers, evalTransformExpr
     , applyTransformer, applyTransformers
@@ -36,9 +36,11 @@ import qualified Data.Text as Text
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Deriver.Internal as Internal
+import qualified Derive.EnvKey as EnvKey
 import qualified Derive.Expr as Expr
 import qualified Derive.PSignal as PSignal
 import qualified Derive.Parse as Parse
+import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Stream as Stream
 import qualified Derive.Typecheck as Typecheck
@@ -60,8 +62,12 @@ import           Types
 {-# SCC evalToplevel #-}
 evalToplevel :: Derive.CallableExpr d => Derive.Context d
     -> DeriveT.Expr -> Derive.Deriver (Stream.Stream d)
-evalToplevel ctx expr =
-    evalTransformers ctx transformCalls (evalGenerator ctx generatorCall)
+evalToplevel ctx expr = evalTransformers ctx transformCalls $
+    -- A 'Derive.Expr' under a transformer isn't recorded, since the
+    -- transformer applies to its derived events, and wouldn't apply to the
+    -- recorded expressions.
+    (if null transformCalls then id else withoutIntegrate)
+    (evalGenerator ctx generatorCall)
     where (transformCalls, generatorCall) = Expr.split expr
 
 evalQuoted :: Derive.CallableExpr d => Derive.Context d -> DeriveT.Quoted
@@ -100,7 +106,7 @@ convertMinival = fmap $ fmap $ \case
 -- ** generator
 
 {-# SCC evalGenerator #-}
-evalGenerator :: (Derive.Callable (Derive.Generator d), Derive.Taggable d)
+evalGenerator :: Derive.CallableExpr d
     => Derive.Context d -> DeriveT.Call -> Derive.Deriver (Stream.Stream d)
 evalGenerator ctx (Expr.Call sym args) = do
     vals <- mapM (eval ctx) args
@@ -110,8 +116,8 @@ evalGenerator ctx (Expr.Call sym args) = do
 -- | Like 'evalGenerator', but for when the args are already parsed and
 -- evaluated.  This is useful when one generator wants to dispatch to another.
 {-# SCC applyGenerator #-}
-applyGenerator :: Derive.Context d -> Derive.Generator d -> [DeriveT.Val]
-    -> Derive.Deriver (Stream.Stream d)
+applyGenerator :: Derive.CallableExpr d => Derive.Context d
+    -> Derive.Generator d -> [DeriveT.Val] -> Derive.Deriver (Stream.Stream d)
 applyGenerator ctx call args = do
     let passed = Derive.PassedArgs
             { Derive.passedVals = args
@@ -134,7 +140,59 @@ applyGenerator ctx call args = do
             serial <- Derive.gets $
                 Derive.stateEventSerial . Derive.stateThreaded
             Internal.withStackSerial serial $
-                Derive.gfuncF (Derive.callFunc call) passed
+                resolveResult ctx
+                    =<< Derive.gfuncF (Derive.callFunc call) passed
+
+-- | Evaluate the expressions of a 'Derive.Expr' result, as if they were
+-- called from the same event as the generator that returned them.  They are
+-- evaluated recursively, until they return 'Derive.Events', or hit the stack
+-- depth limit.  Only the first level is recorded in
+-- 'Derive.collectParsedEvents'.
+--
+-- The expressions don't get the event's sub-tracks.  They may be at
+-- different times, and the generator may have already used the sub-tracks to
+-- make them, as @make-cengkok@ does.
+resolveResult :: Derive.CallableExpr d => Derive.Context d
+    -> Derive.GeneratorResult d -> Derive.Deriver (Stream.Stream d)
+resolveResult _ (Derive.Events events) = pure events
+resolveResult ctx (Derive.Expr stream) = do
+    let (events, logs) = Stream.partition stream
+    depth <- Internal.getDynamic Derive.stateExprDepth
+    when (depth == 0) $ recordParsedEvents ctx events
+    Stream.mergeLogs logs . mconcat <$> withoutIntegrate (mapM eval1 events)
+    where
+    eval1 (Derive.ParsedEvent start dur expr) = evalExpr True placed expr
+        where
+        placed = ctx
+            { Derive.ctxEvent = Event.place start dur event
+            , Derive.ctxEventEnd = if start + dur >= Event.end event
+                then Derive.ctxEventEnd ctx else start + dur
+            , Derive.ctxSubTracks = []
+            , Derive.ctxSubEvents = Nothing
+            }
+        event = Derive.ctxEvent ctx
+
+recordParsedEvents :: Derive.Context d -> [Derive.ParsedEvent]
+    -> Derive.Deriver ()
+recordParsedEvents ctx events = do
+    stack <- Internal.getStack
+    inst <- Derive.lookupVal EnvKey.instrument
+    Internal.mergeCollect $ mempty
+        { Derive.collectParsedEvents =
+            map (Derive.CollectedEvent stack (inst :: Maybe ScoreT.Instrument)
+                . toTrackTime) events
+        }
+    where
+    toTrackTime event = event
+        { Derive.eventStart =
+            Derive.eventStart event + Derive.ctxTrackShifted ctx
+        }
+
+-- | Don't record 'Derive.ParsedEvent's, because the expressions wouldn't
+-- reproduce the derived events.
+withoutIntegrate :: Derive.Deriver a -> Derive.Deriver a
+withoutIntegrate = Internal.local $ \dyn ->
+    dyn { Derive.stateExprDepth = Derive.stateExprDepth dyn + 1 }
 
 -- | See 'Derive.CallDuration' for details.
 setScoreDuration :: Derive.CallDuration ScoreTime -> Derive.Deriver ()
@@ -348,7 +406,7 @@ evalEvent event = case Parse.parseExpr (Event.text event) of
 
 -- | Evaluate a generator, reusing the passed args but replacing the Symbol.
 -- Generators can use this to delegate to other generators.
-delegateGenerator :: Derive.Callable (Derive.Generator d)
+delegateGenerator :: Derive.CallableExpr d
     => Derive.PassedArgs d -> Expr.Symbol -> Derive.Deriver (Stream.Stream d)
 delegateGenerator args sym = do
     let ctx = Derive.passedCtx args
@@ -358,7 +416,7 @@ delegateGenerator args sym = do
 -- | Like 'delegateGenerator', but the note is given normalized time, 0--1,
 -- instead of inheriting the start and duration from the args.  This is
 -- essential if you want to shift or stretch the note.
-delegateGeneratorNormalized :: Derive.Callable (Derive.Generator d)
+delegateGeneratorNormalized :: Derive.CallableExpr d
     => Derive.PassedArgs d -> Expr.Symbol -> Derive.Deriver (Stream.Stream d)
 delegateGeneratorNormalized args = delegateGenerator $ args
     { Derive.passedCtx = ctx

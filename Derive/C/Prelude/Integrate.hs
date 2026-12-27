@@ -16,6 +16,7 @@ import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Deriver.Internal as Internal
 import qualified Derive.Env as Env
+import qualified Derive.LEvent as LEvent
 import qualified Derive.Library as Library
 import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
@@ -62,8 +63,8 @@ blockIntegrate keepControls events = do
             Derive.throw $ "block integrate seems to be in a track title: "
                 <> pretty trackId
         let keep = keepControls <> Controls.integrateKeep
-        let integrated = Derive.Integrated (Left blockId) $
-                fmap (stripControls keep) events
+        let integrated = Derive.Integrated (Left blockId)
+                (fmap (stripControls keep) events) []
         Internal.mergeCollect $ mempty
             { Derive.collectIntegrated = [integrated] }
 
@@ -97,7 +98,19 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 -- lead to it hanging on to lots of garbage, especially since
                 -- it would never drop track dynamics entries for deleted
                 -- tracks.
-                events <- unwarpEvents =<< integrateDerive deriver
+                (events, collect) <- Internal.localCollect $
+                    integrateDerive deriver
+                Internal.mergeCollect collect
+                let parsed = filter (onTrack trackId . Derive.collectedStack) $
+                        Derive.collectParsedEvents collect
+                    expanded = Set.fromList $
+                        mapMaybe (sourceEvent trackId . Derive.collectedStack)
+                            parsed
+                    fromExpanded = maybe False (`Set.member` expanded)
+                        . sourceEvent trackId . Score.eventStack
+                events <- unwarpEvents $ Stream.fromSortedList $
+                    filter (keepEvent (not . fromExpanded)) $
+                    Stream.toList events
                 -- Always include transposers because they affect the pitches.
                 -- TODO: technically they should be from pscaleTransposers,
                 -- but that's so much work to collect, let's just assume the
@@ -107,7 +120,8 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                 -- track integrates if only the destinations had received
                 -- damage.  But the track cache now serves this purpose, since
                 -- it intentionally doesn't retain 'Derive.collectIntegrated'.
-                trackIntegrate trackId $ fmap (stripControls keep) events
+                trackIntegrate trackId (fmap (stripControls keep) events)
+                    parsed
             Nothing -> pure ()
         pure Stream.empty
 
@@ -148,11 +162,32 @@ stripControls keep event = event
     wanted _ = True
 
 trackIntegrate :: TrackId -> Stream.Stream Score.Event
-    -> Derive.Deriver ()
-trackIntegrate trackId events =
+    -> [Derive.CollectedEvent] -> Derive.Deriver ()
+trackIntegrate trackId events parsed =
     Internal.mergeCollect $ mempty
         { Derive.collectIntegrated = [integrated] }
-    where integrated = Derive.Integrated (Right trackId) events
+    where integrated = Derive.Integrated (Right trackId) events parsed
+
+keepEvent :: (a -> Bool) -> LEvent.LEvent a -> Bool
+keepEvent f = \case
+    LEvent.Event e -> f e
+    LEvent.Log _ -> True
+
+-- | True if the stack is from the given track in the toplevel block, as
+-- opposed to a block called from it.
+onTrack :: TrackId -> Stack.Stack -> Bool
+onTrack trackId stack = case Stack.blockTracksOf stack of
+    [(_, trackIds)] -> trackId `elem` trackIds
+    _ -> False
+
+-- | The range of the event on the given track which this stack came from.
+sourceEvent :: TrackId -> Stack.Stack -> Maybe (ScoreTime, ScoreTime)
+sourceEvent trackId =
+    Lists.head . mapMaybe region . drop 1
+    . dropWhile (/= Stack.Track trackId) . Stack.outermost
+    where
+    region (Stack.Region s e) = Just (s, e)
+    region _ = Nothing
 
 toplevel :: Stack.Stack -> Maybe (BlockId, Maybe TrackId)
 toplevel stack = case Stack.blockTracksOf stack of

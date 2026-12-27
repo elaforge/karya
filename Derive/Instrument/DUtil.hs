@@ -108,15 +108,18 @@ postprocNote name doc f = postprocGenerator name doc Note.cNote apply
 -- | Transform an existing call by applying a function to it.  It gets a new
 -- name and the documentation is prepended to the documentation of the original
 -- call.
-postprocGenerator :: Derive.CallName -> Doc.Doc -> Derive.Generator d
+postprocGenerator :: Derive.CallableExpr d => Derive.CallName -> Doc.Doc
+    -> Derive.Generator d
     -> (Derive.Deriver (Stream.Stream d) -> Derive.Deriver (Stream.Stream d))
     -> Derive.Generator d
 postprocGenerator name newDoc (Derive.Call _ oldDoc func) f = Derive.Call
     { callName = name
     , callDoc = appendDoc newDoc oldDoc
-    , callFunc = func { Derive.gfuncF = f . Derive.gfuncF func }
+    , callFunc = func { Derive.gfuncF = postproc }
     }
     where
+    postproc args = fmap Derive.Events $ f $ Eval.withoutIntegrate $
+        Eval.resolveResult (Derive.passedCtx args) =<< Derive.gfuncF func args
     appendDoc text (Derive.CallDoc tags module_ doc args) =
         Derive.CallDoc tags module_ (doc <> "\n" <> text) args
 

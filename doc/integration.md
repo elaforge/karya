@@ -57,6 +57,32 @@ automatically creates new tracks if there were none, and
 
 The integrated tracks are linked back to their source with red arrows.
 
+### integrating expressions
+
+A generator can return expressions instead of events, using
+'Derive.Deriver.Monad.generatorExpr'.  These are 'Derive.ParsedEvent's, with
+a start, duration, and expression, in the same time as the calling event.
+When played normally, they are evaluated as if they had been written in place
+of the call, recursively until they return events.
+
+Track integration will use the expressions instead of the events they derive
+to.  So a call that returns expressions can integrate back to the calls that it
+would have used, rather than to the low level notes.  For example, `cengkok`
+chooses a cengkok block and integrates to a call to that block.
+
+Only the expressions from the first level are integrated, so if they in turn
+return expressions, those are not integrated.  If the generator is called with
+transformers, e.g. `x | cengkok 1`, then its expressions are not integrated,
+since they wouldn't include the transformer, and the derived events are
+integrated as usual.  The expressions also don't get the calling event's
+sub-tracks.
+
+An integrated expression is written back with 'Derive.ShowVal.showVal', so a
+value that doesn't have a parseable form won't survive integration.  Also,
+expressions don't record their pitch or controls, so they are best for calls
+that need nothing else, like block calls.  For things with pitches, use
+ordinary track integration.
+
 ### block and track score integration
 
 This is a different variant of integration, that copies the UI events directly,

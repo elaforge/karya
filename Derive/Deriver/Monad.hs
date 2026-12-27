@@ -82,7 +82,7 @@ module Derive.Deriver.Monad (
 
     -- ** collect
     , Collect(..), CacheStats(..), SignalFragments
-    , ControlMod(..), Integrated(..)
+    , ControlMod(..), Integrated(..), CollectedEvent(..)
     , TrackDynamic, CallDuration(..)
 
     -- * calls
@@ -97,7 +97,9 @@ module Derive.Deriver.Monad (
 
     -- ** generator
     , Generator, GeneratorFunc(..), GeneratorF, generatorFunc
-    , generator, generatorEvents, generator1
+    , generatorResultFunc
+    , GeneratorResult(..), ParsedEvent(..)
+    , generator, generatorEvents, generator1, generatorExpr
     , withScoreDuration, withRealDuration
 
     -- ** transformer
@@ -336,7 +338,7 @@ requireRight fmtErr = either (throw . fmtErr) pure
 -- because top-level expression calls have this context.
 type CallableExpr d =
     ( Callable (Generator d), Callable (Transformer d), Callable (TrackCall d)
-    , Taggable d
+    , Taggable d, Monoid (Stream.Stream d)
     )
 
 {- | Each kind of deriver looks a different scope for its calls.  By making
@@ -565,6 +567,10 @@ data Dynamic = Dynamic
     -- during performance).
     , stateStack :: Stack.Stack
     , stateMode :: Mode
+    -- | How many 'Expr' results are being evaluated.  'ParsedEvent's are
+    -- only recorded in 'collectParsedEvents' at 0, so only the first
+    -- level is recorded.
+    , stateExprDepth :: Int
     }
 
 -- | Instrument aliases as (alias, destination) pairs.  Map through this before
@@ -611,6 +617,7 @@ initialDynamic environ = Dynamic
     , stateNoteTrack = Nothing
     , stateStack = Stack.empty
     , stateMode = Normal
+    , stateExprDepth = 0
     }
 
 -- | Strip out fields that I don't need to remember in a TrackDynamic.
@@ -654,26 +661,27 @@ defaultDynamic = 1
 instance Pretty Dynamic where
     format (Dynamic cmerge pitch environ warp scopes
             aliases controlDamage _underInvert inversion pitchMap
-            noteTrack stack mode) =
+            noteTrack stack mode exprDepth) =
         Pretty.record "Dynamic"
-            [ ("control_merge_defaults", Pretty.format cmerge)
+            [ ("controlMergeDefaults", Pretty.format cmerge)
             , ("pitch", Pretty.format pitch)
             , ("environ", Pretty.format environ)
             , ("warp", Pretty.format warp)
             , ("scopes", Pretty.format scopes)
-            , ("instrument_aliases", Pretty.format aliases)
-            , ("control_damage", Pretty.format controlDamage)
+            , ("instrumentAliases", Pretty.format aliases)
+            , ("controlDamage", Pretty.format controlDamage)
             , ("inversion", Pretty.format inversion)
-            , ("pitch_map", Pretty.format pitchMap)
-            , ("note_track", Pretty.format noteTrack)
+            , ("pitchMap", Pretty.format pitchMap)
+            , ("noteTrack", Pretty.format noteTrack)
             , ("stack", Pretty.format stack)
             , ("mode", Pretty.format mode)
+            , ("exprDepth", Pretty.format exprDepth)
             ]
 
 instance DeepSeq.NFData Dynamic where
     rnf (Dynamic cmerge pitch environ warp _scopes
             aliases controlDamage _underInvert _inversion pitchMap
-            noteTrack stack _mode) =
+            noteTrack stack _mode _exprDepth) =
         rnf cmerge `seq` rnf pitch `seq` rnf environ `seq` rnf warp
         `seq` rnf aliases `seq` rnf controlDamage `seq` rnf pitchMap
         `seq` rnf noteTrack `seq` rnf stack
@@ -1126,6 +1134,10 @@ data Collect = Collect
     , collectControlMods :: [ControlMod]
     , collectScoreDuration :: CallDuration ScoreTime
     , collectRealDuration :: CallDuration RealTime
+    -- | Generators that returned 'Expr' record their 'ParsedEvent's here.
+    -- Unlike 'collectIntegrated', this is cached, since it's the cached
+    -- derivation that a track integrate uses.
+    , collectParsedEvents :: [CollectedEvent]
     }
 
 newtype CacheStats = CacheStats {
@@ -1136,8 +1148,7 @@ newtype CacheStats = CacheStats {
 
 instance Pretty CacheStats where
     format (CacheStats hits) = Pretty.record "CacheStats"
-        [ ("hits", Pretty.format hits)
-        ]
+        [("hits", Pretty.format hits)]
 
 instance Semigroup CacheStats where
     CacheStats hits1 <> CacheStats hits2 = CacheStats (hits1 <> hits2)
@@ -1159,7 +1170,7 @@ type SignalFragments = Map (BlockId, TrackId) (Map TrackTime Signal.Control)
 
 instance Pretty Collect where
     format (Collect warpMap tsigs frags trackdyn trackdynInv deps
-            cache cacheStats integrated cmods callDur callEnd) =
+            cache cacheStats integrated cmods callDur callEnd parsed) =
         Pretty.record "Collect"
             [ ("warp_map", Pretty.format warpMap)
             , ("track_signals", Pretty.format tsigs)
@@ -1173,29 +1184,30 @@ instance Pretty Collect where
             , ("control_mods", Pretty.format cmods)
             , ("call duration", Pretty.format callDur)
             , ("call end", Pretty.format callEnd)
+            , ("parsed events", Pretty.format parsed)
             ]
 
 instance Semigroup Collect where
     (<>)    (Collect warps1 tsigs1 frags1 trackdyn1 trackdynInv1 deps1
-                cache1 cstats1 integrated1 cmods1 cdur1 cend1)
+                cache1 cstats1 integrated1 cmods1 cdur1 cend1 parsed1)
             (Collect warps2 tsigs2 frags2 trackdyn2 trackdynInv2 deps2
-                cache2 cstats2 integrated2 cmods2 cdur2 cend2) =
+                cache2 cstats2 integrated2 cmods2 cdur2 cend2 parsed2) =
         Collect (warps1 <> warps2)
             (tsigs1 <> tsigs2) (Map.unionWith (<>) frags1 frags2)
             (trackdyn1 <> trackdyn2) (trackdynInv1 <> trackdynInv2)
             (deps1 <> deps2) (cache1 <> cache2) (cstats1 <> cstats2)
             (integrated1 <> integrated2) (cmods1 <> cmods2) (cdur1 <> cdur2)
-            (cend1 <> cend2)
+            (cend1 <> cend2) (parsed1 <> parsed2)
 instance Monoid Collect where
     mempty = Collect mempty mempty mempty mempty mempty mempty mempty mempty
-        mempty mempty mempty mempty
+        mempty mempty mempty mempty mempty
 
 instance DeepSeq.NFData Collect where
     rnf (Collect warpMap frags tsigs trackDyn trackDynInv localDep
-            cache _cstats integrated _cmods _cdur _cend) =
+            cache _cstats integrated _cmods _cdur _cend parsed) =
         rnf warpMap `seq` rnf frags `seq` rnf tsigs `seq` rnf trackDyn
         `seq` rnf trackDynInv `seq` rnf localDep `seq` rnf cache
-        `seq` rnf integrated
+        `seq` rnf integrated `seq` rnf parsed
 
 -- | This is a hack so a call on a control track can modify other controls.
 -- The motivating case is pitch ornaments that also want to affect the
@@ -1214,16 +1226,43 @@ data Integrated = Integrated
     -- BlockId for a block integration, TrackId for a track integration.
     { integratedSource :: Either BlockId TrackId
     , integratedEvents :: Stream.Stream Score.Event
+    -- | Expressions returned by generators, for track integration.
+    -- Events derived from them are not in 'integratedEvents'.
+    , integratedParsed :: [CollectedEvent]
     } deriving (Show)
 
 instance Pretty Integrated where
-    format (Integrated source events) = Pretty.record "Integrated"
+    format (Integrated source events parsed) = Pretty.record "Integrated"
         [ ("source", Pretty.format source)
         , ("events", Pretty.format events)
+        , ("parsed", Pretty.format parsed)
         ]
 
 instance DeepSeq.NFData Integrated where
-    rnf (Integrated source events) = rnf source `seq` rnf events
+    rnf (Integrated source events parsed) =
+        rnf source `seq` rnf events `seq` rnf parsed
+
+-- | A 'ParsedEvent' as recorded by 'collectParsedEvents'.
+data CollectedEvent = CollectedEvent
+    -- | The stack of the call that returned it, which includes the event it
+    -- was called from.
+    { collectedStack :: Stack.Stack
+    , collectedInstrument :: Maybe ScoreT.Instrument
+    -- | The event, with its time in TrackTime.
+    , collectedEvent :: ParsedEvent
+    } deriving (Show)
+
+instance Pretty CollectedEvent where
+    format (CollectedEvent stack inst event) =
+        Pretty.record "CollectedEvent"
+            [ ("stack", Pretty.format stack)
+            , ("instrument", Pretty.format inst)
+            , ("event", Pretty.format event)
+            ]
+
+instance DeepSeq.NFData CollectedEvent where
+    rnf (CollectedEvent stack inst event) =
+        rnf stack `seq` rnf inst `seq` rnf event
 
 {- | Snapshots of the environ at each track.  This is used by the Cmd layer to
     figure out what the scale and instrument are for a given track.
@@ -1520,17 +1559,43 @@ type WithArgDoc f = (f, [ArgDoc])
 -- ** make calls
 
 data GeneratorFunc d = GeneratorFunc
-    { gfuncF :: GeneratorF d
+    { gfuncF :: PassedArgs d -> Deriver (GeneratorResult d)
     -- | This gets the logical duration of this call.  'CallDuration' has
     -- details.
     , gfuncScoreDuration :: PassedArgs d -> Deriver (CallDuration ScoreTime)
     , gfuncRealDuration :: PassedArgs d -> Deriver (CallDuration RealTime)
     }
 
-type GeneratorF d = PassedArgs d -> Deriver (Stream.Stream d)
+{- | A generator can return events directly, or return expressions to be
+    evaluated in its place.  The expressions are evaluated as if they were
+    called by the same event, until they return 'Events'.  They are also
+    recorded in 'collectParsedEvents', so a track integrate can turn them back
+    into score.
+-}
+data GeneratorResult d =
+    Expr (Stream.Stream ParsedEvent) | Events (Stream.Stream d)
+
+-- | An expression to evaluate at a certain time.  The time is the same as the
+-- calling event's, e.g. "Derive.Args.start".
+data ParsedEvent = ParsedEvent
+    { eventStart :: ScoreTime
+    , eventDuration :: ScoreTime
+    , eventExpr :: DeriveT.Expr
+    } deriving (Show)
+
+instance Pretty ParsedEvent where
+    format (ParsedEvent start dur expr) = Pretty.constructor "ParsedEvent"
+        [Pretty.format start, Pretty.format dur, Pretty.format expr]
+
+instance DeepSeq.NFData ParsedEvent where
+    rnf (ParsedEvent start dur _expr) = rnf start `seq` rnf dur
 
 generatorFunc :: (PassedArgs d -> Deriver (Stream.Stream d)) -> GeneratorFunc d
-generatorFunc f = GeneratorFunc
+generatorFunc f = generatorResultFunc (fmap Events . f)
+
+generatorResultFunc :: (PassedArgs d -> Deriver (GeneratorResult d))
+    -> GeneratorFunc d
+generatorResultFunc f = GeneratorFunc
     { gfuncF = f
     , gfuncScoreDuration = defaultScoreDuration
     , gfuncRealDuration = defaultRealDuration
@@ -1562,6 +1627,8 @@ makeCall module_ name tags doc (func, argDocs) = Call
     , callFunc = func
     }
 
+type GeneratorF d = PassedArgs d -> Deriver (Stream.Stream d)
+
 -- | Create a generator that expects a list of derived values (e.g. Score.Event
 -- or Signal.Control), with no logs mixed in.  The result is wrapped in
 -- LEvent.Event.
@@ -1569,6 +1636,14 @@ generator :: Module.Module -> CallName -> Tags.Tags -> Doc.Doc
     -> WithArgDoc (GeneratorF d) -> Generator d
 generator module_ name tags doc (func, argDocs) =
     makeCall module_ name tags doc (generatorFunc func, argDocs)
+
+-- | Create a generator that returns expressions, see 'GeneratorResult'.
+generatorExpr :: Module.Module -> CallName -> Tags.Tags -> Doc.Doc
+    -> WithArgDoc (PassedArgs d -> Deriver (Stream.Stream ParsedEvent))
+    -> Generator d
+generatorExpr module_ name tags doc (func, argDocs) =
+    makeCall module_ name tags doc
+        (generatorResultFunc (fmap Expr . func), argDocs)
 
 -- | Make a generator from a function which returns events in sorted order.
 -- TODO this just trusts that the events will be sorted.  Is there a safer way?

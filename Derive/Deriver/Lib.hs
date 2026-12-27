@@ -501,7 +501,7 @@ valToPitch :: ValCall -> Generator Pitch
 valToPitch (Call name doc vcall) = Call
     { callName = name
     , callDoc = doc
-    , callFunc = generatorFunc pitchCall
+    , callFunc = generatorResultFunc pitchCall
     }
     where
     convertArgs args = args { passedCtx = tagContext (passedCtx args) }
@@ -509,7 +509,7 @@ valToPitch (Call name doc vcall) = Call
         val <- vcall (convertArgs args)
         case PSignal.pitchVal val of
             Just pitch -> lookupCall Symbols.defaultPitch >>= \case
-                Nothing -> defaultPitchCall args pitch
+                Nothing -> Events <$> defaultPitchCall args pitch
                 Just pcall -> gfuncF (callFunc pcall) $ PassedArgs
                     { passedVals = [DeriveT.VPSignal (PSignal.constant pitch)]
                     , passedCallName = callName pcall

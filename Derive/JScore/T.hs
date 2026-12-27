@@ -213,8 +213,7 @@ parseIrama :: Text -> Either Text Irama
 parseIrama = parseEnum iramaEnum
 
 parseEnum :: (Bounded a, Enum a) => (a -> Text) -> Text -> Either Text a
-parseEnum unparse val =
-    maybe (Left unknown) Right $ Map.lookup val m
+parseEnum unparse val = maybe (Left unknown) Right $ Map.lookup val m
     where
     unknown = "unknown " <> val <> ", expected: "
         <> Text.intercalate ", " (Map.keys m)
