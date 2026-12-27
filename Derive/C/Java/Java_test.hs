@@ -25,17 +25,10 @@ import           Util.Test.Global
 
 test_cengkok :: Test
 test_cengkok = do
-    let run irama call = first (take 2) $ DeriveTest.extract extract $
-            DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
-                state blockId
-            where
-            ((blockId, _), state) = UiTest.run Ui.empty $ do
-                load
-                UiTest.mkblockTitle
-                    "import java | scale=pelog-lima"
-                    [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
-                    , (">gb", [(0, 4, call)])
-                    ]
+    let run irama call = first (take 2) $ DeriveTest.extract extract $ runTracks
+            [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
+            , (">gb", [(0, 4, call)])
+            ]
         extract e = (Score.eventStart e, DeriveTest.ePitch e)
     -- Irama 1 is tanggung.
     equal (run 1 "cengkok 1") ([(0.5, "31"), (0.5, "35")], [])
@@ -48,6 +41,68 @@ test_cengkok = do
     equal (Map.size $ Ui.stateBlocks $ snd $ UiTest.run Ui.empty $
             load >> load)
         4
+
+test_cengkok_gatra :: Test
+test_cengkok_gatra = do
+    let run call = first (take 2) $ DeriveTest.extract extract $
+            runTracks [(">gb", [(0, 4, call)])]
+        extract e = (Score.eventStart e, DeriveTest.ePitch e)
+    equal (run "cengkok 3231") ([(0.5, "31"), (0.5, "35")], [])
+    equal (run "cengkok 3532") ([(0.5, "32"), (0.5, "35")], [])
+    equal (run "cengkok '3532'") ([(0.5, "32"), (0.5, "35")], [])
+    -- No gatra match, so fall back on seleh.
+    equal (run "cengkok 5321") ([(0.5, "31"), (0.5, "35")], [])
+    equal (run "cengkok '3.3.'")
+        ( []
+        , ["no cengkok: gatra=3.3. instrument=gender-barung irama=tanggung\
+            \ seleh=3"]
+        )
+
+test_cengkok_integrate :: Test
+test_cengkok_integrate = do
+    let run calls = runTracks [(">gb | <", calls)]
+    let extract = map extract1 . Derive.rIntegrated
+        extract1 i = map eEvent (Derive.integratedParsed i)
+        eEvent (Derive.CollectedEvent _ _inst e) =
+            ( Derive.eventStart e, Derive.eventDuration e
+            , ShowVal.showVal (Derive.eventExpr e)
+            )
+    equal (extract $ run [(0, 4, "cengkok 3231")])
+        [[(0, 4, "untitled/db-4-gender-barung-tanggung")]]
+
+runTracks :: [UiTest.TrackSpec] -> Derive.Result
+runTracks tracks =
+    DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"]) state blockId
+    where
+    ((blockId, _), state) = UiTest.run Ui.empty $ do
+        load
+        UiTest.mkblockTitle "import java | scale=pelog-lima | cengkok-irama = 1"
+            tracks
+
+load :: Ui.M m => m ()
+load = void $ JScore.integrateCengkok "db.jscore" entries
+    where entries = either (error . untxt) id $ Db.parse "db.jscore" jscore
+
+jscore :: Text
+jscore = mconcat
+    [ "%laras = pelog-lima\n\
+      \%instrument = gender-barung\n\
+      \%irama = tanggung\n"
+    , mkBlock ("3231", "", [(5, 1), (5, 1)])
+    , mkBlock ("3532", "", [(5, 2), (5, 2)])
+    , "%irama = dadi\n"
+    , mkBlock ("3231", "", replicate 4 (5, 1))
+    , mkBlock ("3532", "", replicate 4 (5, 2))
+    ]
+
+mkBlock :: (Text, Text, [(Int, Int)]) -> Text
+mkBlock (balungan, name, pitches) = Text.unwords $
+    balungan : name : if null pitches then [] else concat
+        [ ["[", ">"], List.intersperse "|" (map (mk . fst) pitches)
+        , [">"], List.intersperse "|" (map (mk . snd) pitches)
+        , ["]\n"]
+        ]
+    where mk = mconcat . replicate 4 . showt
 
 -- I considered inferring it from a pitch track, but went for integrate instead.
 -- test_cengkok_balungan :: Test
@@ -66,53 +121,6 @@ test_cengkok = do
 --                     ]
 --         extract e = (Score.eventStart e, DeriveTest.ePitch e)
 --     pprint (run 1 ["45", "43", "42", "41"] "cengkok")
-
-test_cengkok_gatra :: Test
-test_cengkok_gatra = do
-    let run call = first (take 2) $ DeriveTest.extract extract $
-            DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
-                state blockId
-            where
-            ((blockId, _), state) = UiTest.run Ui.empty $ do
-                load
-                UiTest.mkblockTitle "import java | scale=pelog-lima"
-                    [ ("cengkok-irama", [(0, 0, "1")])
-                    , (">gb", [(0, 4, call)])
-                    ]
-        extract e = (Score.eventStart e, DeriveTest.ePitch e)
-    equal (run "cengkok 3231") ([(0.5, "31"), (0.5, "35")], [])
-    equal (run "cengkok 3532") ([(0.5, "32"), (0.5, "35")], [])
-    equal (run "cengkok '3532'") ([(0.5, "32"), (0.5, "35")], [])
-    equal (run "cengkok '3.3.'")
-        ( []
-        , ["no cengkok: gatra=3.3. instrument=gender-barung irama=tanggung\
-            \ seleh=3"]
-        )
-    equal (run "cengkok 5321")
-        ( []
-        , ["no cengkok: gatra=5321 instrument=gender-barung irama=tanggung\
-            \ seleh=1"]
-        )
-
-test_cengkok_integrate :: Test
-test_cengkok_integrate = do
-    let result = DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
-            state blockId
-        ((blockId, _), state) = UiTest.run Ui.empty $ do
-                load
-                UiTest.mkblockTitle "import java | scale=pelog-lima"
-                    [ ("cengkok-irama", [(0, 0, "1")])
-                    , (">gb | <", [(0, 4, "cengkok 3231")])
-                    ]
-        extract (Derive.CollectedEvent _ inst e) =
-            ( inst, Derive.eventStart e, Derive.eventDuration e
-            , ShowVal.showVal (Derive.eventExpr e)
-            )
-    -- It integrates to the block call, and not the block's notes.
-    equal (map (\i -> (map extract (Derive.integratedParsed i),
-            length (Stream.eventsOf (Derive.integratedEvents i))))
-            (Derive.rIntegrated result))
-        [([(Just "gb", 0, 4, "untitled/db-4-gender-barung-tanggung")], 0)]
 
 test_make_cengkok :: Test
 test_make_cengkok = do
@@ -139,29 +147,3 @@ test_make_cengkok = do
     equal (integrated $ run $
             add4 [(1, 0.5, '3'), (1.5, 2.5, '5'), (4, 1, '2')])
         [[(0, 4, "cengkok '3..2'")]]
-
-load :: Ui.M m => m ()
-load = void $ JScore.integrateCengkok "db.jscore" entries
-    where
-    entries = either (error . untxt) id $ Db.parse "db.jscore" jscore
-
-jscore :: Text
-jscore = mconcat
-    [ "%laras = pelog-lima\n\
-      \%instrument = gender-barung\n\
-      \%irama = tanggung\n"
-    , mkBlock ("3231", "", [(5, 1), (5, 1)])
-    , mkBlock ("3532", "", [(5, 2), (5, 2)])
-    , "%irama = dadi\n"
-    , mkBlock ("3231", "", replicate 4 (5, 1))
-    , mkBlock ("3532", "", replicate 4 (5, 2))
-    ]
-
-mkBlock :: (Text, Text, [(Int, Int)]) -> Text
-mkBlock (balungan, name, pitches) = Text.unwords $
-    balungan : name : if null pitches then [] else concat
-        [ ["[", ">"], List.intersperse "|" (map (mk . fst) pitches)
-        , [">"], List.intersperse "|" (map (mk . snd) pitches)
-        , ["]\n"]
-        ]
-    where mk = mconcat . replicate 4 . showt

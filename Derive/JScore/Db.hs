@@ -110,6 +110,25 @@ formatTags = Text.unwords . map format . Map.toList
 search :: Tags -> [Entry] -> [Entry]
 search wanted = filter (matchTags wanted . eTags)
 
+-- | Search from more to less specific tags.  The instrument, irama, name, and
+-- seleh tags must match, if given.  Then the rest narrow the matches, unless
+-- that would leave none.  Gatra is first, so if there is no exact gatra match,
+-- any with the same seleh will do.
+searchTags :: Tags -> [(Tags, a)] -> [a]
+searchTags wanted candidates = map snd $ List.foldl' narrow required narrowing
+    where
+    required =
+        filter (matchTags (Map.restrictKeys wanted requiredKeys) . fst)
+            candidates
+    narrowing = [Map.singleton k v | k <- keys, Just v <- [Map.lookup k wanted]]
+    keys = order ++ filter (`notElem` order)
+        (Map.keys (Map.withoutKeys wanted requiredKeys))
+    narrow xs tag = case filter (matchTags tag . fst) xs of
+        [] -> xs
+        ys -> ys
+    requiredKeys = Set.fromList ["instrument", "irama", "name", "seleh"]
+    order = ["gatra", "final", "chord"]
+
 matchTags :: Tags -> Tags -> Bool
 matchTags wanted tags = all match (Map.toList wanted)
     where

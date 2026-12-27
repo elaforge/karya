@@ -51,14 +51,15 @@ library = mconcat
 
 {- | Find a suitable cengkok for one gatra.
 
-    This collects a group of tags, and uses them to search:
-    - instrument, irama, seleh: must match exactly
+    This collects a group of tags, and uses them to search, as documented in
+    'Db.searchTags':
+    - instrument, irama, seleh, name: must match exactly
+
+    - gatra and cengkokTags: narrow the search if given
 
     - laras: transforms cengkok, filters out ones that can't be.
     I think this has to be done when inserting the cengkok blocks,
     which means we make the laras decision then, not now.
-
-    - cengkokTags: optional, narrow the search if given
 
     It will search blocks, where the tags are in Block.blockMeta.
     Assuming there are >=1 matches, the call will dispatch to a
@@ -71,13 +72,15 @@ cCengkok :: Derive.Generator Derive.Note
 cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
     "Emit cengkok."
     $ Sig.call ((,,,)
-    <$> Sig.required "seleh"
+    <$> Sig.required "gatra"
         "Destination pitch as a number, or a whole gatra, e.g. 5321 or\
         \ '53.1'."
+    -- TODO as a control only?
     <*> Sig.required "irama" "irama as number"
     <*> Sig.requiredEnvironKey EnvKey.instrument "instrument"
     <*> cengkokTags
-    ) $ \(seleh :: Either Text Int, irama, inst, tags) args -> do
+    ) $ \(gatra :: Either Text Int, irama, inst, tags) args -> do
+        gatra <- pure $ either id showt gatra
         -- Parse the short T.instrumentName, which is what is actually used in
         -- tracklang.
         inst <- Derive.require ("no jscore instrument: " <> pretty inst) $
@@ -86,7 +89,6 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
         irama <- pure $ round @Double @Int irama
         irama <- Derive.require ("irama should be 0 to 4: " <> showt irama) $
             Lists.at [minBound ..] irama
-        let gatra = either id showt seleh
         let seleh = Text.takeEnd 1 (Text.filter (/= '.') gatra)
         when (Text.null seleh) $ Derive.throw $ "no seleh in " <> gatra
         let wanted = Map.fromList $
@@ -95,9 +97,9 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
                 , ("seleh", seleh)
                 ] ++ [("gatra", gatra) | Text.length gatra > 1] ++ tags
         blocks <- Derive.getUiState Ui.stateBlocks
-        let matches =
-                [ blockId | (blockId, block) <- Map.toList blocks
-                , Db.matchTags wanted (Block.blockMeta block)
+        let matches = Db.searchTags wanted
+                [ (Block.blockMeta block, blockId)
+                | (blockId, block) <- Map.toList blocks
                 ]
         blockId <- case NonEmpty.nonEmpty matches of
             Nothing -> Derive.throw $ "no cengkok: " <> Db.formatTags wanted
@@ -108,6 +110,21 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
             , eventExpr = Expr.generator0 $
                 Expr.Symbol $ Id.showId $ Id.unpackId blockId
             }
+
+-- chord=gembyang file=pangkur.jscore:234 final=1 form=ladrang
+-- instrument=gender-barung irama=rangkep name=kuning
+-- orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1
+-- source=joko-purwanto
+cengkokTags :: Sig.Parser [(Text, Text)]
+cengkokTags =
+    fmap concat $ sequenceA $ map arg
+        ["chord", "file", "final", "form", "orig-laras", "piece", "section"
+        -- , "source"
+        ]
+    where
+    arg name = fmap (make name) $
+        Sig.environ name Sig.Prefixed (Nothing :: Maybe Text) "tag"
+    make (Derive.ArgName name) mbVal = maybe [] ((:[]) . (name,)) mbVal
 
 -- | Turn a balungan track into a 'cCengkok' call for each gatra.  The events
 -- are placeholders that only make sense to a track integrate, which turns them
@@ -161,19 +178,3 @@ cMakeCengkok = Derive.transformer module_ "make-cengkok" mempty
             }
     pcOf = fmap fst . Text.uncons . Text.takeEnd 1 . Pitch.noteText
         >=> \c -> if Char.isDigit c then Just c else Nothing
-
--- chord=gembyang file=pangkur.jscore:234 final=1 form=ladrang
--- instrument=gender-barung irama=rangkep name=kuning
--- orig-laras=slendro-manyura piece=pangkur section=wiled seleh=1
--- source=joko-purwanto
-cengkokTags :: Sig.Parser [(Text, Text)]
-cengkokTags =
-    fmap concat $ sequenceA $ map arg
-        ["chord", "file", "final", "form", "name", "orig-laras", "piece"
-        , "section"
-        -- , "source"
-        ]
-    where
-    arg name = fmap (make name) $
-        Sig.environ name Sig.Prefixed (Nothing :: Maybe Text) "tag"
-    make (Derive.ArgName name) mbVal = maybe [] ((:[]) . (name,)) mbVal
