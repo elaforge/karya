@@ -18,6 +18,7 @@ import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Sig as Sig
 import qualified Derive.Stream as Stream
 
+import qualified Ui.Id as Id
 import qualified Ui.UiTest as UiTest
 
 import           Util.Test
@@ -100,8 +101,13 @@ test_reapply_generator = do
 
 test_block_id_to_call :: Test
 test_block_id_to_call = do
-    let f parent child = Eval.blockIdToCall True
-            (UiTest.bid parent) (UiTest.bid child)
-    equal (f "foo" "bar") "bar"
-    equal (f "foo" "foo-bar") "-bar"
-    equal (f "foo-bar" "foo-bar-baz") "-baz"
+    let f ns parent child = Eval.blockIdToCall (Id.namespace ns)
+            (Just (UiTest.bid parent)) (UiTest.bid child)
+    equal (f "test" "foo" "bar") "bar"
+    equal (f "test" "foo" "foo-bar") "-bar"
+    equal (f "test" "foo-bar" "foo-bar-baz") "-baz"
+    equal (f "test" "foo" "other/bar") "other/bar"
+    -- A bare name is in the default namespace, not the parent's.
+    equal (f "untitled" "foo" "bar") "test/bar"
+    -- But a relative call is relative to the parent.
+    equal (f "untitled" "foo" "foo-bar") "-bar"

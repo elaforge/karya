@@ -67,12 +67,12 @@ test_cengkok_integrate = do
             ( Derive.eventStart e, Derive.eventDuration e
             , ShowVal.showVal (Derive.eventExpr e)
             )
-    equal (extract $ run "cengkok 3231")
-        [[(0, 4, "untitled/db-4-gender-barung-tanggung")]]
-    equal (extract $ run "cengkok 3532")
-        [[(0, 4, "untitled/db-5-gender-barung-tanggung")]]
-    equal (extract $ run "cengkok 3532 dualolo")
-        [[(0, 4, "untitled/db-6-gender-barung-tanggung-dualolo")]]
+    equal (extract $ run "cengkok 3231") [[(0, 4, "untitled/db-4-gb-t")]]
+    equal (extract $ run "cengkok 3532") [[(0, 4, "untitled/db-5-gb-t")]]
+    equal (extract $ run "cengkok 3532 jarik-kawung")
+        [[(0, 4, "untitled/db-6-gb-t-jk-cilik")]]
+    equal (extract $ run "cengkok 3532 jk")
+        [[(0, 4, "untitled/db-6-gb-t-jk-cilik")]]
 
 runTracks :: [UiTest.TrackSpec] -> Derive.Result
 runTracks tracks =
@@ -80,8 +80,7 @@ runTracks tracks =
     where
     ((blockId, _), state) = UiTest.run Ui.empty $ do
         load
-        UiTest.mkblockTitle "import java | scale=pelog-lima | irama = 1"
-            tracks
+        UiTest.mkblockTitle "import java | scale=pelog-lima | irama = 1" tracks
 
 load :: Ui.M m => m ()
 load = void $ JScore.integrateCengkok "db.jscore" entries
@@ -94,7 +93,7 @@ jscore = mconcat
       \%irama = tanggung\n"
     , mkBlock ("3231", "", [(5, 1), (5, 1)])
     , mkBlock ("3532", "", [(5, 2), (5, 2)])
-    , mkBlock ("3532", "dualolo", [(5, 2), (5, 2)])
+    , mkBlock ("3532", "jarik-kawung cilik", [(5, 2), (5, 2)])
     , "%irama = dadi\n"
     , mkBlock ("3231", "", replicate 4 (5, 1))
     , mkBlock ("3532", "", replicate 4 (5, 2))

@@ -129,22 +129,13 @@ integrateCengkok fname entries = do
             Map.lookup "file" block.blockMeta
         ]
     convert entry = converted
-        { Toplevel.cblockName = Text.intercalate "-" $ filter (/="")
-            [ txt (FilePath.takeBaseName fname)
-            , line
-            , fromMaybe "" $ get "instrument"
-            , fromMaybe "" $ get "irama"
-            , converted.cblockName
-            ]
-        }
+        { Toplevel.cblockName = encodeBlockName fname entry }
         where
-        get = (`Map.lookup` entry.eTags)
         converted = convertBlock cengkokSourceKey
             (meta, block { T.blockTracks = resolved })
         resolved = Check.resolveTokens meta block.blockTracks
         meta = Db.eMeta entry
         block = Db.eBlock entry
-        line = maybe "" (Text.drop 1 . snd . Text.breakOn ":") $ get "file"
 
 -- * implementation
 
@@ -494,7 +485,7 @@ encodeName (Check.Meta { mIrama, mInstrument }) block
     | otherwise = prefix ++ case names of
         [] | Just c <- seleh -> ["seleh", c]
         ["gantung"] | Just c <- seleh -> ["gantung", c]
-        _ -> map abbreviate names ++ suffix
+        _ -> map abbreviateName names ++ suffix
     where
     names = block.blockNames
     prefix = [T.instrumentName mInstrument, iramaPrefix mIrama]
@@ -504,9 +495,25 @@ encodeName (Check.Meta { mIrama, mInstrument }) block
         ]
     seleh = Text.singleton . T.pcChar <$> T.seleh block.blockGatra
 
-abbreviate :: T.Name -> T.Name
-abbreviate name = fromMaybe name $ fromMaybe Nothing $
+abbreviateName :: T.Name -> T.Name
+abbreviateName name = fromMaybe name $ fromMaybe Nothing $
     Map.lookup name Check.standardNames
+
+-- | Like 'encodeName', but for the cengkok call.
+--
+-- All it needs to be is unique, which fname:line gives.  The rest is just
+-- descriptive.
+encodeBlockName :: FilePath -> Db.Entry -> Text
+encodeBlockName fname entry = Text.intercalate "-" $ filter (/="") $
+    [ txt (FilePath.takeBaseName fname)
+    , line
+    , maybe "" (abbrWith T.instrumentName T.instrumentEnum) $ get "instrument"
+    , maybe "" (abbrWith iramaPrefix T.iramaEnum) $ get "irama"
+    ] ++ map abbreviateName entry.eBlock.blockNames
+    where
+    abbrWith fmt enum s = either (const s) fmt $ T.parseEnum enum s
+    get = (`Map.lookup` entry.eTags)
+    line = maybe "" (Text.drop 1 . snd . Text.breakOn ":") $ get "file"
 
 encodeChord :: T.Chord -> Text
 encodeChord = \case

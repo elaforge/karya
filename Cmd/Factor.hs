@@ -155,8 +155,10 @@ selectionAlts relative alts name
                 altName blockId (Id.modifyName (<> showt n) name)
         let alts = alt1 : altn
         mapM_ Create.view alts
-        let call = Text.unwords $
-                "alt" : map (Eval.blockIdToCall relative blockId) alts
+        ns <- Ui.getNamespace
+        let toCall = Eval.blockIdToCall ns
+                (if relative then Just blockId else Nothing)
+        let call = Text.unwords $ "alt" : map toCall alts
         let (start, end) = Events.rangeTimes range
         whenJust (Lists.head trackIds) $ \trackId ->
             Ui.insertEvent trackId $ Event.event start (end-start) call
@@ -213,10 +215,13 @@ replaceWithCall :: Ui.M m => BlockId -> [TrackId] -> Events.Range -> BlockId
     -> Bool -> m ()
 replaceWithCall blockId trackIds range toBlockId relative = do
     Edit.clearRange trackIds range
+    ns <- Ui.getNamespace
     let (start, end) = Events.rangeTimes range
+    let toCall = Eval.blockIdToCall ns
+            (if relative then Just blockId else Nothing)
     whenJust (Lists.head trackIds) $ \trackId ->
         Ui.insertEvent trackId $ Event.event start (end-start)
-            (Eval.blockIdToCall relative blockId toBlockId)
+            (toCall toBlockId)
 
 -- ** relative calls
 

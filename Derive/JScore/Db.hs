@@ -115,8 +115,10 @@ search wanted = filter (matchTags wanted . eTags)
 -- that would leave none.  Gatra is first, so if there is no exact gatra match,
 -- any with the same seleh will do.
 searchTags :: Tags -> [(Tags, a)] -> [a]
-searchTags wanted candidates = map snd $ List.foldl' narrow required narrowing
+searchTags wanted_ candidates = map snd $ List.foldl' narrow required narrowing
     where
+    wanted = Map.adjust (Text.unwords . map unabbr . Text.words) "name" wanted_
+    unabbr n = Map.findWithDefault n n unabbreviateName
     required =
         filter (matchTags (Map.restrictKeys wanted requiredKeys) . fst)
             candidates
@@ -129,13 +131,18 @@ searchTags wanted candidates = map snd $ List.foldl' narrow required narrowing
     requiredKeys = Set.fromList ["instrument", "irama", "name", "seleh"]
     order = ["gatra", "final", "chord"]
 
+-- | Tags have the full names, so expand abbreviations before matching.
+unabbreviateName :: Map T.Name T.Name
+unabbreviateName = Map.fromList
+    [(abbr, name) | (name, Just abbr) <- Map.toList Check.standardNames]
+
 matchTags :: Tags -> Tags -> Bool
 matchTags wanted tags = all match (Map.toList wanted)
     where
     match (k, v) = case Map.lookup k tags of
         Nothing -> False
-        -- "name" will be space-separated.
-        Just v2 -> v `elem` Text.words v2
+        -- "name" may be space-separated.
+        Just v2 -> all (`elem` Text.words v2) (Text.words v)
 
 load :: FilePath -> IO (Either Error [Entry])
 load fname = parse fname <$> Text.IO.readFile fname

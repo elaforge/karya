@@ -61,7 +61,7 @@ library = mconcat
 {-# SCC evalRootBlock #-}
 evalRootBlock :: BlockId -> Derive.NoteDeriver
 evalRootBlock blockId =
-    globalTransform $ Eval.evalOneCall True $ callFromBlockId blockId
+    globalTransform $ Eval.evalOneCall True $ blockIdToCall blockId
 
 {-# SCC globalTransform #-}
 globalTransform :: Derive.NoteDeriver -> Derive.NoteDeriver
@@ -168,11 +168,6 @@ dBlock blockId = do
                 Eval.evalTransformers ctx (NonEmpty.toList expr) deriver
                 where ctx = Derive.dummyContext 0 1 "block title"
 
--- | Given a block id, produce a call expression that will call that block.
-callFromBlockId :: BlockId -> DeriveT.Call
-callFromBlockId blockId =
-    Expr.call0 (Expr.Symbol $ Id.showId $ Id.unpackId blockId)
-
 -- | Like 'Eval.callToBlockId' but make sure the block exists.
 callToBlockId :: Expr.Symbol -> Derive.Deriver (Maybe BlockId)
 callToBlockId sym = do
@@ -184,6 +179,11 @@ callToBlockId sym = do
             blocks <- Derive.getUiState Ui.stateBlocks
             pure $ if Map.member blockId blocks then Just blockId
                 else Nothing
+
+-- | Given a block id, produce a call expression that will call that block.
+blockIdToCall :: BlockId -> DeriveT.Call
+blockIdToCall blockId =
+    Expr.call0 (Expr.Symbol $ Id.showId $ Id.unpackId blockId)
 
 -- * control calls
 

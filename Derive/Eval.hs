@@ -338,18 +338,21 @@ callToBlockId ns maybeCaller sym
             Id.identText caller <> Expr.unsym sym
         | otherwise = Expr.unsym sym
 
--- | Create the symbol to call a given block.
-blockIdToCall :: Bool -> BlockId -> BlockId -> Text
-blockIdToCall relative parent child
-    | Id.identNamespace parent /= Id.identNamespace child =
-        Id.showId (Id.unpackId child)
-    | relative, Just suffix <- Text.stripPrefix
-            (parentName <> relativeSeparator) childName =
+-- | Create the symbol to call a given block.  This is the inverse of
+-- 'callToBlockId', so the namespace is omitted if it's the default one.
+--
+-- Technically it should return Expr.Symbol or even Expr.Expr, but in
+-- practice most callers just want Text.
+blockIdToCall :: Id.Namespace -> Maybe BlockId -> BlockId -> Text
+blockIdToCall ns mbParent child
+    | Just parent <- mbParent
+    , Id.identNamespace parent == Id.identNamespace child
+    , let prefix = Id.identName parent <> relativeSeparator
+    , Just suffix <- Text.stripPrefix prefix childName =
         relativeSeparator <> suffix
-    | otherwise = childName
+    | otherwise = Id.showShort ns (Id.unpackId child)
     where
     childName = Id.identName child
-    parentName = Id.identName parent
 
 -- | True if this is a relative block call.
 isRelative :: Expr.Symbol -> Bool

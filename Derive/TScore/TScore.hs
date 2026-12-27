@@ -757,7 +757,10 @@ resolveSubTracksToCalls parentBlockId tracknum callnum subs =
             , blockTitle = ""
             , blockTracks = tracks
             }
-        pure $ Eval.blockIdToCall True parentBlockId blockId
+        -- The namespace is the parent's, since 'setNamespace' later moves
+        -- them all to the score's namespace.
+        pure $ Eval.blockIdToCall (Id.identNamespace parentBlockId)
+            (Just parentBlockId) blockId
     where
     subCallnums
         | len == 1 = [Nothing]

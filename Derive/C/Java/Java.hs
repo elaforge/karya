@@ -17,6 +17,7 @@ import qualified Derive.Call.Module as Module
 import qualified Derive.Call.Tags as Tags
 import qualified Derive.Derive as Derive
 import qualified Derive.EnvKey as EnvKey
+import qualified Derive.Eval as Eval
 import qualified Derive.Expr as Expr
 import qualified Derive.JScore.Db as Db
 import qualified Derive.JScore.T as T
@@ -30,9 +31,9 @@ import qualified Derive.Stream as Stream
 
 import qualified Perform.Pitch as Pitch
 import qualified Ui.Block as Block
-import qualified Ui.Id as Id
 import qualified Ui.ScoreTime as ScoreTime
 import qualified Ui.Ui as Ui
+import qualified Ui.UiConfig as UiConfig
 
 import           Global
 
@@ -75,7 +76,8 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
     <$> Sig.required "gatra"
         "Destination pitch as a number, or a whole gatra, e.g. 5321 or\
         \ '53.1'."
-    <*> Sig.defaulted "name" (Nothing :: Maybe Text) "Cengkok name."
+    <*> Sig.defaulted "name" (Nothing :: Maybe Text)
+        "Cengkok names, space-separated."
     <*> Sig.requiredEnviron "irama" Sig.Unprefixed "irama as number"
     <*> Sig.requiredEnvironKey EnvKey.instrument "instrument"
     <*> cengkokTags
@@ -105,11 +107,12 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
         blockId <- case NonEmpty.nonEmpty matches of
             Nothing -> Derive.throw $ "no cengkok: " <> Db.formatTags wanted
             Just blockIds -> Call.pick blockIds <$> Call.random
+        ns <- Derive.getUiState $ UiConfig.configNamespace . Ui.stateConfig
         pure $ Stream.fromEvent $ Derive.ParsedEvent
             { eventStart = Args.start args
             , eventDuration = Args.duration args
             , eventExpr = Expr.generator0 $
-                Expr.Symbol $ Id.showId $ Id.unpackId blockId
+                Expr.Symbol $ Eval.blockIdToCall ns Nothing blockId
             }
 
 -- chord=gembyang file=pangkur.jscore:234 final=1 form=ladrang
