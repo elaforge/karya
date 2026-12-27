@@ -7,6 +7,7 @@ import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 
+import qualified Util.Lists as Lists
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.JScore.Db as Db
@@ -66,6 +67,33 @@ test_cengkok = do
 --         extract e = (Score.eventStart e, DeriveTest.ePitch e)
 --     pprint (run 1 ["45", "43", "42", "41"] "cengkok")
 
+test_cengkok_gatra :: Test
+test_cengkok_gatra = do
+    let run call = first (take 2) $ DeriveTest.extract extract $
+            DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
+                state blockId
+            where
+            ((blockId, _), state) = UiTest.run Ui.empty $ do
+                load
+                UiTest.mkblockTitle "import java | scale=pelog-lima"
+                    [ ("cengkok-irama", [(0, 0, "1")])
+                    , (">gb", [(0, 4, call)])
+                    ]
+        extract e = (Score.eventStart e, DeriveTest.ePitch e)
+    equal (run "cengkok 3231") ([(0.5, "31"), (0.5, "35")], [])
+    equal (run "cengkok 3532") ([(0.5, "32"), (0.5, "35")], [])
+    equal (run "cengkok '3532'") ([(0.5, "32"), (0.5, "35")], [])
+    equal (run "cengkok '3.3.'")
+        ( []
+        , ["no cengkok: gatra=3.3. instrument=gender-barung irama=tanggung\
+            \ seleh=3"]
+        )
+    equal (run "cengkok 5321")
+        ( []
+        , ["no cengkok: gatra=5321 instrument=gender-barung irama=tanggung\
+            \ seleh=1"]
+        )
+
 test_cengkok_integrate :: Test
 test_cengkok_integrate = do
     let result = DeriveTest.deriveBlockSetup (DeriveTest.withPatches ["gb"])
@@ -74,7 +102,7 @@ test_cengkok_integrate = do
                 load
                 UiTest.mkblockTitle "import java | scale=pelog-lima"
                     [ ("cengkok-irama", [(0, 0, "1")])
-                    , (">gb | <", [(0, 4, "cengkok 1")])
+                    , (">gb | <", [(0, 4, "cengkok 3231")])
                     ]
         extract (Derive.CollectedEvent _ inst e) =
             ( inst, Derive.eventStart e, Derive.eventDuration e
@@ -85,6 +113,32 @@ test_cengkok_integrate = do
             length (Stream.eventsOf (Derive.integratedEvents i))))
             (Derive.rIntegrated result))
         [([(Just "gb", 0, 4, "untitled/db-4-gender-barung-tanggung")], 0)]
+
+test_make_cengkok :: Test
+test_make_cengkok = do
+    let run notes = DeriveTest.deriveTracksSetup
+            (DeriveTest.withPatches ["balungan"])
+            "import java | scale=pelog-lima" $
+            UiTest.instNoteTrack "balungan | < | make-cengkok gb" notes
+        extract e =
+            ( Score.eventStart e, Score.eventDuration e
+            , Score.eventIntegrate e
+            )
+        integrated = map (map extract . fst . Stream.partition
+                . Derive.integratedEvents)
+            . Derive.rIntegrated
+    let add4 notes = [(s, d, "4" <> Text.singleton p) | (s, d, p) <- notes]
+    let notes = add4 [(s, 1, p) | (s, p) <- zip (Lists.range_ 0 1) "132313532"]
+    equal (integrated (run notes))
+        [[(0, 4, "cengkok 3231"), (4, 4, "cengkok 3532")]]
+    equal (integrated (run $ add4 [(1, 1, '3'), (2, 3, '3')]))
+        [[(0, 4, "cengkok '33..'")]]
+    equal (integrated (run $ add4 [(2, 2, '3'), (4, 2, '2')]))
+        [[(0, 4, "cengkok '.3.2'")]]
+    -- Notes not on a step are ignored.
+    equal (integrated $ run $
+            add4 [(1, 0.5, '3'), (1.5, 2.5, '5'), (4, 1, '2')])
+        [[(0, 4, "cengkok '3..2'")]]
 
 load :: Ui.M m => m ()
 load = void $ JScore.integrateCengkok "db.jscore" entries

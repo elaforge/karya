@@ -83,6 +83,18 @@ expressions don't record their pitch or controls, so they are best for calls
 that need nothing else, like block calls.  For things with pitches, use
 ordinary track integration.
 
+### creating tracks with 'Derive.Score.eventIntegrate'
+
+Derive integration will use 'Derive.Score.eventIntegrate' as the text of an
+integrated event, if it's set.  So a transformer under `<` can replace a
+track's events with placeholder events that only exist to be integrated,
+which creates a new track from an old one.  For example, in
+`>balungan | < | make-cengkok gb`, `make-cengkok` turns each gatra of
+balungan into a `cengkok` call on a `>gb` track.  Since the placeholders
+shouldn't be played, `make-cengkok` throws if it's not under a track
+integrate, which it detects with
+'Derive.C.Prelude.Integrate.isTrackIntegrating'.
+
 ### block and track score integration
 
 This is a different variant of integration, that copies the UI events directly,

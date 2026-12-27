@@ -4,6 +4,7 @@
 
 module Derive.C.Prelude.Integrate (
     library
+    , requireTrackIntegrate
 ) where
 import qualified Data.Map as Map
 import qualified Data.Set as Set
@@ -124,6 +125,17 @@ cTrackIntegrate = Derive.transformer Module.prelude "track-integrate" mempty
                     parsed
             Nothing -> pure ()
         pure Stream.empty
+
+requireTrackIntegrate :: Derive.Deriver ()
+requireTrackIntegrate = unlessM isTrackIntegrating $
+    Derive.throw "only under track integrate: <"
+
+-- | True if this is being derived for a track integrate.  Calls that only
+-- emit placeholder events for integration can use this to make sure they
+-- aren't played.
+isTrackIntegrating :: Derive.Deriver Bool
+isTrackIntegrating = Env.isSet (ScoreT.controlName Controls.dynamicIntegrate)
+    <$> Internal.getEnviron
 
 integrateDerive :: Derive.Deriver a -> Derive.Deriver a
 integrateDerive deriver = do
