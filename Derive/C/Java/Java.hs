@@ -71,15 +71,15 @@ library = mconcat
 cCengkok :: Derive.Generator Derive.Note
 cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
     "Emit cengkok."
-    $ Sig.call ((,,,)
+    $ Sig.call ((,,,,)
     <$> Sig.required "gatra"
         "Destination pitch as a number, or a whole gatra, e.g. 5321 or\
         \ '53.1'."
-    -- TODO as a control only?
-    <*> Sig.required "irama" "irama as number"
+    <*> Sig.defaulted "name" (Nothing :: Maybe Text) "Cengkok name."
+    <*> Sig.requiredEnviron "irama" Sig.Unprefixed "irama as number"
     <*> Sig.requiredEnvironKey EnvKey.instrument "instrument"
     <*> cengkokTags
-    ) $ \(gatra :: Either Text Int, irama, inst, tags) args -> do
+    ) $ \(gatra :: Either Text Int, mbName, irama, inst, tags) args -> do
         gatra <- pure $ either id showt gatra
         -- Parse the short T.instrumentName, which is what is actually used in
         -- tracklang.
@@ -95,7 +95,8 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
                 [ ("instrument", T.instrumentEnum inst)
                 , ("irama", T.iramaEnum irama)
                 , ("seleh", seleh)
-                ] ++ [("gatra", gatra) | Text.length gatra > 1] ++ tags
+                ] ++ [("name", name) | Just name <- [mbName]]
+                ++ [("gatra", gatra) | Text.length gatra > 1] ++ tags
         blocks <- Derive.getUiState Ui.stateBlocks
         let matches = Db.searchTags wanted
                 [ (Block.blockMeta block, blockId)

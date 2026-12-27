@@ -26,7 +26,7 @@ import           Util.Test.Global
 test_cengkok :: Test
 test_cengkok = do
     let run irama call = first (take 2) $ DeriveTest.extract extract $ runTracks
-            [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
+            [ ("irama", [(0, 0, showt (irama :: Int))])
             , (">gb", [(0, 4, call)])
             ]
         extract e = (Score.eventStart e, DeriveTest.ePitch e)
@@ -40,7 +40,7 @@ test_cengkok = do
     -- Loading again replaces the blocks.
     equal (Map.size $ Ui.stateBlocks $ snd $ UiTest.run Ui.empty $
             load >> load)
-        4
+        5
 
 test_cengkok_gatra :: Test
 test_cengkok_gatra = do
@@ -60,15 +60,19 @@ test_cengkok_gatra = do
 
 test_cengkok_integrate :: Test
 test_cengkok_integrate = do
-    let run calls = runTracks [(">gb | <", calls)]
+    let run call = runTracks [(">gb | <", [(0, 4, call)])]
     let extract = map extract1 . Derive.rIntegrated
         extract1 i = map eEvent (Derive.integratedParsed i)
         eEvent (Derive.CollectedEvent _ _inst e) =
             ( Derive.eventStart e, Derive.eventDuration e
             , ShowVal.showVal (Derive.eventExpr e)
             )
-    equal (extract $ run [(0, 4, "cengkok 3231")])
+    equal (extract $ run "cengkok 3231")
         [[(0, 4, "untitled/db-4-gender-barung-tanggung")]]
+    equal (extract $ run "cengkok 3532")
+        [[(0, 4, "untitled/db-5-gender-barung-tanggung")]]
+    equal (extract $ run "cengkok 3532 dualolo")
+        [[(0, 4, "untitled/db-6-gender-barung-tanggung-dualolo")]]
 
 runTracks :: [UiTest.TrackSpec] -> Derive.Result
 runTracks tracks =
@@ -76,7 +80,7 @@ runTracks tracks =
     where
     ((blockId, _), state) = UiTest.run Ui.empty $ do
         load
-        UiTest.mkblockTitle "import java | scale=pelog-lima | cengkok-irama = 1"
+        UiTest.mkblockTitle "import java | scale=pelog-lima | irama = 1"
             tracks
 
 load :: Ui.M m => m ()
@@ -90,6 +94,7 @@ jscore = mconcat
       \%irama = tanggung\n"
     , mkBlock ("3231", "", [(5, 1), (5, 1)])
     , mkBlock ("3532", "", [(5, 2), (5, 2)])
+    , mkBlock ("3532", "dualolo", [(5, 2), (5, 2)])
     , "%irama = dadi\n"
     , mkBlock ("3231", "", replicate 4 (5, 1))
     , mkBlock ("3532", "", replicate 4 (5, 2))
@@ -116,7 +121,7 @@ mkBlock (balungan, name, pitches) = Text.unwords $
 --                 load
 --                 UiTest.mkblockTitle "import java | scale=pelog-lima" $
 --                     UiTest.instNoteTrack1 "balungan" balungan ++
---                     [ ("cengkok-irama", [(0, 0, showt (irama :: Int))])
+--                     [ ("irama", [(0, 0, showt (irama :: Int))])
 --                     , (">gb", [(0, 4, call)])
 --                     ]
 --         extract e = (Score.eventStart e, DeriveTest.ePitch e)
