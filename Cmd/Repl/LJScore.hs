@@ -47,5 +47,5 @@ barang = defaultConfig
     { configLaras = Just T.PelogBarang
     -- , configToplevelInstruments =
     --     [Toplevel.Balungan, Toplevel.Gong, Toplevel.Peking Toplevel.Solo]
-    , configInstruments = [T.GenderBarung, T.GenderPanerus]
+    , configInstruments = [T.GenderBarung, T.GenderPanerus, T.Gambang, T.Siter]
     }

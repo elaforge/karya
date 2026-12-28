@@ -95,7 +95,7 @@ apply lastIntegrate integrated events = map extractEvent $ Events.ascending $
 
 test_derive_integrate :: Test
 test_derive_integrate = do
-    let f state integrated = pure $ deriveIntegrate state integrated
+    let f state integrated = pure $ deriveIntegrate Nothing state integrated
     let events cs =
             [(n, 1, Text.singleton c) | (n, c) <- zip (Lists.range_ 0 2) cs]
         extract = UiTest.extractTracks
@@ -137,18 +137,32 @@ test_derive_integrate = do
     -- Interacts properly with aded events.
     -- state <- f (mkblock []) [((">a", events "ab"), [])]
 
+test_derive_integrate_insert :: Test
+test_derive_integrate_insert = do
+    let f = deriveIntegrate Nothing
+        extract = UiTest.extractTracks
+    let state = f (mkblock []) [((">a", []), []), ((">b", []), [])]
+    equal (extract state) [(">source", []), (">a", []), (">b", [])]
+    -- Adding ca shifts >b, but cb should still go after it.
+    let state2 = f state
+            [((">a", []), [("ca", [])]), ((">b", []), [("cb", [])])]
+    equal (extract state2)
+        [(">source", []), (">a", []), ("ca", []), (">b", []), ("cb", [])]
+    equal (UiTest.extractSkeleton state2) [(2, 3), (4, 5)]
+
 mkblock :: [UiTest.TrackSpec] -> Ui.State
 mkblock = snd . UiTest.runMkblock . ((">source", []):)
     -- Add a track that 'deriveIntegrate' can set as the source since the
     -- integrated track source is required to exist.
 
-deriveIntegrate :: Ui.State -> [(UiTest.TrackSpec, [UiTest.TrackSpec])]
-    -> Ui.State
-deriveIntegrate state integrated = UiTest.exec state $ do
+-- | Integrate as if from the given source tracknum.
+deriveIntegrate :: Maybe TrackNum -> Ui.State
+    -> [(UiTest.TrackSpec, [UiTest.TrackSpec])] -> Ui.State
+deriveIntegrate source state integrated = UiTest.exec state $ do
     itracks <- Block.blockIntegratedTracks <$> Ui.getBlock blockId
     let deriveItracks =
             [dests | (_, Block.DeriveDestinations dests) <- itracks]
-    dests <- Merge.mergeTracks Merge.KeepTitles blockId
+    dests <- Merge.mergeTracks Merge.KeepTitles blockId source
         (makeConvertTracks integrated)
         (fromMaybe [] $ Lists.head deriveItracks)
     Ui.modifyIntegratedTracks blockId $

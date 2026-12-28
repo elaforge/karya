@@ -78,7 +78,8 @@ block sourceKey blockId rulerId blockTitle tracks = do
                 Just dests -> do
                     Ui.setBlockTitle blockId blockTitle
                     pure (dests, False)
-    newDests <- Merge.mergeTracks Merge.ReplaceTitles blockId tracks dests
+    newDests <- Merge.mergeTracks Merge.ReplaceTitles blockId Nothing tracks
+        dests
     Ui.setIntegratedManual blockId sourceKey (Just newDests)
     when created $ do
         BlockConfig.toggleMergeAll blockId

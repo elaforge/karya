@@ -78,7 +78,7 @@ createBlock sourceId tracks = do
 
 mergeBlock :: Ui.M m => BlockId -> Convert.Tracks
     -> [Block.NoteDestination] -> m [Block.NoteDestination]
-mergeBlock = mergeTracks KeepTitles
+mergeBlock blockId = mergeTracks KeepTitles blockId Nothing
 
 scoreMergeBlock :: Ui.M m => BlockId -> BlockId -> Block.ScoreDestinations
     -> m Block.ScoreDestinations
@@ -98,12 +98,17 @@ data MergeTitles
 -- A single integrating source track can create multiple Convert.Tracks, and
 -- an integrating track can have >=1 destinations, so this is called once per
 -- (source, destination) pair.
-mergeTracks :: Ui.M m => MergeTitles -> BlockId -> Convert.Tracks
-    -> [Block.NoteDestination] -> m [Block.NoteDestination]
-mergeTracks mergeTitles blockId tracks dests = do
+--
+-- New note tracks go to the right of the given source track and its children,
+-- or at the end of the block.
+mergeTracks :: Ui.M m => MergeTitles -> BlockId -> Maybe TrackNum
+    -> Convert.Tracks -> [Block.NoteDestination] -> m [Block.NoteDestination]
+mergeTracks mergeTitles blockId source tracks dests = do
     trackIds <- allBlockTracks blockId
-    newDests <- mapMaybeM (mergePairs mergeTitles blockId) $
-        pairTracks trackIds tracks dests
+    newDests <- fmap (Maybe.catMaybes . snd) $
+        Lists.mapAccumLM (mergePairs mergeTitles blockId)
+            (fromMaybe Create.lastTracknum source)
+            (pairTracks trackIds tracks dests)
     -- TODO doesn't this combine with the old skeleton?  Why isn't that
     -- a problem?
     addDeriveSkeleton blockId newDests
@@ -208,49 +213,80 @@ addSkeleton blockId tree = do
 --
 -- Control and pitch tracks are matched or created by title, but the note track
 -- title is ignored.
-mergePairs :: Ui.M m => MergeTitles -> BlockId -> [TrackPair]
-    -> m (Maybe Block.NoteDestination)
-mergePairs mergeTitles blockId pairs = do
-    triples <- mapMaybeM (mergePair blockId) pairs
+--
+-- If none of the tracks exist, they are created together to the right of the
+-- given track, which is updated to the new note track, so the next new note
+-- track goes after this one.  Otherwise, a new track goes just after the
+-- previous track in the group, or just before the next existing one if it's
+-- first.  This is worked out as each track is created, so earlier insertions
+-- are accounted for.
+mergePairs :: Ui.M m => MergeTitles -> BlockId -> TrackNum -> [TrackPair]
+    -> m (TrackNum, Maybe Block.NoteDestination)
+mergePairs mergeTitles blockId after pairs = do
+    triples <- case traverse newTrack pairs of
+        Just new@(_ : _) -> do
+            trackIds <- Create.noteTrack blockId after
+                [ (title, Events.fromList (map Event.unmodified events))
+                | Convert.Track title events <- new
+                ]
+            pure
+                [ (title, trackId, makeIndex events)
+                | (Convert.Track title events, trackId) <- zip new trackIds
+                ]
+        _ -> Maybe.catMaybes . snd <$> Lists.mapAccumLM (mergePair blockId)
+            Nothing (zip pairs (drop 1 (List.tails pairs)))
     case triples of
-        [] -> pure Nothing
+        [] -> pure (after, Nothing)
         (sourceTitle, noteId, noteIndex) : controls -> do
+            noteTracknum <- destTracknum blockId noteId
             -- TODO I could merge them, but I need the previous integrated
             -- title
             -- What about the control track titles?  I use those as keys, so I
             -- can't change them without breaking the link.
             when (mergeTitles == ReplaceTitles) $ do
                 Ui.setTrackTitle noteId sourceTitle
-            pure $ Just $ Block.NoteDestination key (noteId, noteIndex) $
+            pure $ (noteTracknum,) $ Just $
+                Block.NoteDestination key (noteId, noteIndex) $
                 Map.fromList
                     [ (title, (trackId, index))
                     | (title, trackId, index) <- controls
                     ]
     where
+    newTrack (Just track, Nothing) = Just track
+    newTrack _ = Nothing
     -- TODO once I use track keys I have to propagate this from the pairing.
     key = ""
 
-mergePair :: Ui.M m => BlockId -> TrackPair
-    -> m (Maybe (Text, TrackId, Block.EventIndex))
-mergePair blockId pair = case pair of
-    (Nothing, Left _) -> pure Nothing -- not reached
-    (Just (Convert.Track title events), Left tracknum) -> do
+-- | Merge one track of a group.  The state is the TrackNum of the previous
+-- track in the group, and the pairs after this one are used to place a new
+-- track that comes first.
+mergePair :: Ui.M m => BlockId -> Maybe TrackNum -> (TrackPair, [TrackPair])
+    -> m (Maybe TrackNum, Maybe (Text, TrackId, Block.EventIndex))
+mergePair blockId prev (pair, next) = case pair of
+    (Nothing, Nothing) -> pure (prev, Nothing) -- not reached
+    (Just (Convert.Track title events), Nothing) -> do
         -- Track was deleted or it doesn't exist yet, so create it.
+        tracknum <- case prev of
+            Just tracknum -> pure (tracknum + 1)
+            Nothing -> maybe (pure Create.lastTracknum)
+                (destTracknum blockId . fst)
+                (Lists.head [dest | (_, Just dest) <- next])
         trackId <- Create.track blockId tracknum title
             (Events.fromList (map Event.unmodified events))
-        pure $ Just (title, trackId, makeIndex events)
-    (Nothing, Right (trackId, _)) -> do
+        (, Just (title, trackId, makeIndex events)) <$> tracknumOf trackId
+    (Nothing, Just (trackId, _)) -> do
         -- Integrate no longer wants the track.  Don't delete the track in case
         -- there are manually created events on it.
         clearGeneratedEvents trackId
-        pure Nothing
-    (Just (Convert.Track title events), Right dest) -> do
+        (, Nothing) <$> tracknumOf trackId
+    (Just (Convert.Track title events), Just dest) -> do
         mergeTrack events dest
-        pure $ Just (title, fst dest, makeIndex events)
+        (, Just (title, fst dest, makeIndex events)) <$> tracknumOf (fst dest)
+    where tracknumOf = fmap Just . destTracknum blockId
 
 scoreMergePair :: Ui.M m => BlockId -> ScoreTrackPair
     -> m (Maybe (TrackId, (TrackId, Block.EventIndex)))
-scoreMergePair blockId pair = case pair of
+scoreMergePair blockId = \case
     (Nothing, Left _) -> pure Nothing -- not reached
     (Just (sourceId, events), Left tracknum) -> do
         -- Track was deleted or never existed.
@@ -307,14 +343,11 @@ addEventStacks blockId trackId = map addStack . Events.ascending
 
 {- | If the Convert.Track is present, then that is the track being integrated
     in from the source.  If it's not present, then this track is no longer
-    present in the integration source.  If there is a TrackNum, then this track
+    present in the integration source.  If there is no Dest, then this track
     isn't present in the destination, and should be created.  Otherwise, it
     should be merged with the given Dest.
-
-    (Nothing, Left 0) means the track is gone from both source and destination,
-    so this TrackPair can be ignored.
 -}
-type TrackPair = (Maybe Convert.Track, Either TrackNum Dest)
+type TrackPair = (Maybe Convert.Track, Maybe Dest)
 -- | Score integrate copies tracks 1:1, so the destination tracks always have
 -- a TrackId, and I can match them up by TrackId.
 type ScoreTrackPair = (Maybe (TrackId, Events.Events), Either TrackNum Dest)
@@ -328,22 +361,16 @@ type Dest = (TrackId, Block.EventIndex)
     correctly.  But control tracks are matched based on name, so they should be
     robust against controls appearing or disappearing.
 
-    Also figure out TrackNums for index tracks that don't exist.  An index
-    track can not exist because it was never there, or because it was index but
-    is no longer in the block (presumably manually deleted).
-
-    TrackNums are assigned increasing from the previous track that was present,
-    or at the end of the block if no tracks are present.  This way new control
-    tracks should be added adjacent to their sisters, and the first integrate
-    will append the generated tracks to the end of the block.
+    A Dest whose track is no longer in the block (presumably manually deleted)
+    is treated as if it was never there, so it will be created again.  Where
+    new tracks go is up to 'mergePairs'.
 -}
 pairTracks :: [Maybe TrackId] -- ^ Tracks in the block, in tracknum order.
     -- Nothing for non-event tracks like rulers.
     -> Convert.Tracks -> [Block.NoteDestination] -> [[TrackPair]]
     -- ^ Each [TrackPair] is (note : controls).
-pairTracks trackIds tracks dests = map (filter isValid) $
-    snd $ List.mapAccumL resolve1 (length trackIds) $ map pairsOf $
-        Lists.zipPadded tracks dests
+pairTracks trackIds tracks dests =
+    map (filter isValid . map resolve . pairsOf) $ Lists.zipPadded tracks dests
     where
     -- Pair up the tracks.
     pairsOf (Lists.First (note, controls)) = map Lists.First (note : controls)
@@ -351,20 +378,15 @@ pairTracks trackIds tracks dests = map (filter isValid) $
         map Lists.Second (note : Map.elems controls)
     pairsOf (Lists.Both track dest) = pairDestination track dest
 
-    resolve1 nextTracknum pairs = List.mapAccumL resolve nextTracknum pairs
-    -- Figure out tracknums.
-    resolve nextTracknum (Lists.First track) =
-        (nextTracknum + 1, (Just track, Left nextTracknum))
-    resolve nextTracknum (Lists.Second dest) = case tracknumOf (fst dest) of
-        -- Track deleted and the integrate no longer wants it.
-        -- Ugly, but (Nothing, Left) can be code for "ignore me".
-        Nothing -> (nextTracknum, (Nothing, Left 0))
-        Just tracknum -> (tracknum + 1, (Nothing, Right dest))
-    resolve nextTracknum (Lists.Both track dest) = case tracknumOf (fst dest) of
-        Nothing -> (nextTracknum + 1, (Just track, Left nextTracknum))
-        Just tracknum -> (tracknum + 1, (Just track, Right dest))
-    tracknumOf trackId = List.elemIndex (Just trackId) trackIds
-    isValid (Nothing, Left _) = False
+    resolve = \case
+        Lists.First track -> (Just track, Nothing)
+        Lists.Second dest -> (Nothing, inBlock dest)
+        Lists.Both track dest -> (Just track, inBlock dest)
+    inBlock dest
+        | Just (fst dest) `elem` trackIds = Just dest
+        | otherwise = Nothing
+    -- Gone from both source and destination.
+    isValid (Nothing, Nothing) = False
     isValid _ = True
 
 -- | Pair up the controls based on the track title, which should be the control

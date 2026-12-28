@@ -43,7 +43,9 @@ module Cmd.Create (
     , insertTrackRight
     , trackFocus
     , track
+    , noteTrack
     , emptyTrack
+    , lastTracknum
     , trackEvents
     , destroySelectedTracks
     -- * ruler
@@ -69,6 +71,7 @@ import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.Selection as Selection
 import qualified Cmd.Views as Views
+import qualified Derive.ParseTitle as ParseTitle
 
 import qualified Ui.Block as Block
 import qualified Ui.Events as Events
@@ -402,7 +405,7 @@ insertTrackRight = Selection.lookupAnyInsert >>= \case
         focusedTrack (trackAfter block tracknum)
 
 appendTrack :: Cmd.M m => m TrackId
-appendTrack = focusedTrack 99999
+appendTrack = focusedTrack lastTracknum
 
 focusedTrack :: Cmd.M m => TrackNum -> m TrackId
 focusedTrack tracknum = do
@@ -439,6 +442,24 @@ track blockId tracknum title events = do
         | tracknum < 0 = pure Ui.noRuler
         | otherwise = maybe (findRuler (tracknum-1)) pure
             =<< Ui.rulerTrackAt blockId tracknum
+
+-- | Create multiple tracks just to the right of the given track and its
+-- children, where each is the child of the one before it.  If the second is a
+-- pitch track, it will be created merged in.
+noteTrack :: Ui.M m => BlockId -> TrackNum -> [(Text, Events.Events)]
+    -> m [TrackId]
+noteTrack blockId tracknum tracks = do
+    start <- afterChildren blockId tracknum
+    let tracknums = take (length tracks) [start..]
+    trackIds <- zipWithM (\n (title, events) -> track blockId n title events)
+        tracknums tracks
+    whenM (Ui.hasExplicitSkeleton blockId) $
+        Ui.addEdges blockId (zip tracknums (drop 1 tracknums))
+    case tracks of
+        _ : (title, _) : _ | ParseTitle.isPitchTrack title ->
+            Ui.mergeTrack blockId start (start+1)
+        _ -> pure ()
+    pure trackIds
 
 emptyTrack :: Ui.M m => BlockId -> TrackNum -> m TrackId
 emptyTrack blockId tracknum = track blockId tracknum "" Events.empty
@@ -487,6 +508,20 @@ trackAfter block tracknum
     | tracknum == nextTracknum = length (Block.blockTracks block)
     | otherwise = nextTracknum
     where nextTracknum = Ui.skipUnselectableTracks block tracknum 1
+
+-- | The TrackNum just to the right of the given tracknum and its children, so
+-- tracks inserted there go next to it without becoming its children.  If it's
+-- not an event track, this is just the next tracknum.
+afterChildren :: Ui.M m => BlockId -> TrackNum -> m TrackNum
+afterChildren blockId tracknum = do
+    tree <- TrackTree.trackTreeOf blockId
+    clipTracknum blockId $ (+1) $
+        maybe tracknum (maximum . fmap Ui.trackTracknum) $
+        Trees.find ((==tracknum) . Ui.trackTracknum) tree
+
+-- | Append track to the end.  Any unreasonably large number would do.
+lastTracknum :: TrackNum
+lastTracknum = 99999
 
 -- * ruler
 

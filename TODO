@@ -81,9 +81,10 @@ UNSORTED
   ? Is eventIntegrate give me a general purpose staged eval?  What if I want
     pitches and controls?
   ? Do I really need Expr return vals?
-  + integrate should put the new track next to its progenitor
+  * integrate should put the new track next to its progenitor
     Should also create pitch merged, and width minimized.
     . Use a Create function that does all this stuff.
+    . mergePair creates with Create.track
   - Sig.optional is a bad name
     . Only used for (signal <type> bp bp bp bp)
     . In any other place I could just take either, but then manyPairs wouldn't

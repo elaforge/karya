@@ -121,9 +121,11 @@ integrateTracks blockId trackId tracks = do
             | (sourceId, Block.DeriveDestinations dests) <- itracks
             , sourceId == trackId
             ]
+    source <- Ui.tracknumOf blockId trackId
+    let merge = Merge.mergeTracks Merge.KeepTitles blockId source tracks
     newDests <- if null dests
-        then (:[]) <$> Merge.mergeTracks Merge.KeepTitles blockId tracks []
-        else mapM (Merge.mergeTracks Merge.KeepTitles blockId tracks) dests
+        then (:[]) <$> merge []
+        else mapM merge dests
     unless (null newDests) $
         Log.notice $ "derive track integrate " <> pretty blockId <> " "
             <> pretty trackId <> " to "
@@ -270,7 +272,7 @@ manualIntegrate key note controls = do
         Ui.gets Ui.stateBlocks
     forM_ blockDests $ \(blockId, dests) -> do
         newDests <- forM dests $ \dest ->
-            Merge.mergeTracks Merge.KeepTitles blockId
+            Merge.mergeTracks Merge.KeepTitles blockId Nothing
                 (Manual.addStacks key [(note, controls)]) [dest]
         Ui.setIntegratedManual blockId key (Just (concat newDests))
 

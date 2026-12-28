@@ -5,6 +5,7 @@
 module Cmd.Integrate_test where
 import qualified Data.List as List
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 
 import qualified Util.Log as Log
 import qualified Util.Thread as Thread
@@ -287,6 +288,24 @@ test_derive_integrate_twice = do
          , (Config.integrateSkeleton, [(1, 3)])
         ]]
 
+test_derive_integrate_position :: Test
+test_derive_integrate_position = do
+    -- New tracks go just after the source and its children.
+    let states = mkstatesTracks ""
+            [ (">i1", [(0, 1, "")]), ("*", [(0, 0, "4c")])
+            , (">i2", [(0, 1, "")])
+            ]
+    res <- start states $ Ui.setTrackTitle (UiTest.mkTid 1) ">i1 | <"
+    equal (eTracks res)
+        [ (UiTest.defaultBlockName,
+            [ (">i1 | <", [(0, 1, "")]), ("*", [(0, 0, "4c")])
+            , (">i1", [(0, 1, "")]), ("*", [(0, 0, "4c")])
+            , (">i2", [(0, 1, "")])
+            ])
+        ]
+    -- The new note track has the new pitch track merged in.
+    equal (eMerged res) [[], [], [], [4], [], []]
+
 test_score_and_derive_integrate :: Test
 test_score_and_derive_integrate = do
     let states = mkstatesTracks ""
@@ -298,13 +317,13 @@ test_score_and_derive_integrate = do
         [ (UiTest.defaultBlockName,
             [ (">i1", [(0, 1, "")])
             , (">i2 | <", [(0, 1, "")])
-            , (">i1", [(0, 1, "")])
             , (">i2", [(0, 1, "")])
+            , (">i1", [(0, 1, "")])
             ])
         ]
     equal (map List.sort (eIntegrateSkeleton res))
-        [[ (Config.scoreIntegrateSkeleton, [(1, 3)])
-         , (Config.integrateSkeleton, [(2, 4)])
+        [[ (Config.scoreIntegrateSkeleton, [(1, 4)])
+         , (Config.integrateSkeleton, [(2, 3)])
         ]]
 
 test_double_integrate :: Test
@@ -426,6 +445,15 @@ eTracks = UiTest.extractBlocks . ResponderTest.resultUiState
 
 eBlockTracks :: ResponderTest.Result -> Maybe [UiTest.TrackSpec]
 eBlockTracks = lookup UiTest.defaultBlockName . eTracks
+
+-- | The tracknums merged into each track.
+eMerged :: ResponderTest.Result -> [[TrackNum]]
+eMerged res =
+    map (mapMaybe tracknumOf . Set.toList . Block.trackMerged) tracks
+    where
+    tracknumOf tid = List.findIndex ((== Just tid) . Block.trackId) tracks
+    tracks = maybe [] Block.blockTracks $ Map.lookup UiTest.defaultBlockId $
+        Ui.stateBlocks $ ResponderTest.resultUiState res
 
 eTrackIds :: ResponderTest.Result -> [(BlockId, [TrackId])]
 eTrackIds = UiTest.extractTrackIds . ResponderTest.resultUiState
