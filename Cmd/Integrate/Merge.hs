@@ -110,13 +110,12 @@ mergeTracks mergeTitles blockId tracks dests = do
     pure newDests
 
 addDeriveSkeleton :: Ui.M m => BlockId -> [Block.NoteDestination] -> m ()
-addDeriveSkeleton blockId dests =
-    whenM (Ui.hasExplicitSkeleton blockId) $ do
-        trackIds <- allBlockTracks blockId
-        skel <- Ui.require "integrate somehow created a cyclic skeleton"
-            =<< Skeleton.addEdges (trackEdges trackIds dests) <$>
-                Ui.getSkeleton blockId
-        Ui.setSkeleton blockId skel
+addDeriveSkeleton blockId dests = whenM (Ui.hasExplicitSkeleton blockId) $ do
+    trackIds <- allBlockTracks blockId
+    skel <- Ui.require "integrate somehow created a cyclic skeleton"
+        =<< Skeleton.addEdges (trackEdges trackIds dests) <$>
+            Ui.getSkeleton blockId
+    Ui.setSkeleton blockId skel
 
 trackEdges :: [Maybe TrackId] -> [Block.NoteDestination]
     -> [(TrackNum, TrackNum)]

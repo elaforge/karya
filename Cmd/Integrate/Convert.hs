@@ -73,21 +73,15 @@ instance Pretty Track where
 
 -- | (note track, control tracks)
 type Tracks = [(Track, [Track])]
-type Config = (GetCallMap, Pitch.ScaleId)
-type GetCallMap = ScoreT.Instrument -> Common.CallMap
 
 -- | Convert 'Score.Event's to 'Tracks'.  This involves splitting overlapping
 -- events into tracks, and trying to map low level notation back to high level.
 convert :: Cmd.M m => BlockId -> Stream.Stream Score.Event -> m Tracks
 convert sourceBlock stream = do
-    lookupInst <- Cmd.getLookupInstrument
-    let getCallMap = maybe mempty (Common.commonCallMap . Cmd.instCommon)
-            . lookupInst
     defaultScaleId <- Perf.defaultScaleId
     tracknums <- Map.fromList <$> Ui.tracknumsOf sourceBlock
     let (events, logs) = Stream.partition stream
-        (errs, tracks) = integrate (getCallMap, defaultScaleId)
-            tracknums events
+        (errs, tracks) = integrate defaultScaleId tracknums events
     mapM_ (Log.write . Log.addPrefix "integrate") logs
     -- If something failed to derive I shouldn't integrate that into the block.
     when (any ((>=Log.Warn) . Log.msgPriority) logs) $
@@ -97,10 +91,10 @@ convert sourceBlock stream = do
     pure tracks
 
 -- | Convert derived score events back into UI events.
-integrate :: Config -> Map TrackId TrackNum -> [Score.Event]
+integrate :: Pitch.ScaleId -> Map TrackId TrackNum -> [Score.Event]
     -> ([Error], Tracks)
-integrate config tracknums =
-    Either.partitionEithers . map (integrateTrack config)
+integrate defaultScaleId tracknums =
+    Either.partitionEithers . map (integrateTrack defaultScaleId)
     . allocateTracks tracknums
 
 -- | Allocate the events to separate tracks.
@@ -155,17 +149,16 @@ type TrackKey =
     )
 type Voice = Int
 
-integrateTrack :: Config -> (TrackKey, [Score.Event])
+integrateTrack :: Pitch.ScaleId -> (TrackKey, [Score.Event])
     -> Either Error (Track, [Track])
-integrateTrack (getCallMap, defaultScaleId)
-        ((_, inst, scaleId, voice, hand), events) = do
+integrateTrack defaultScaleId ((_, inst, scaleId, voice, hand), events) = do
     pitchTrack <- if noPitchSignals events || noScale
         then pure []
         else case pitchEvents sid $ events of
             (track, []) -> pure [track]
             (_, errs) -> Left $ Text.intercalate "; " errs
     pure
-        ( noteEvents inst (voice, hand) (getCallMap inst) events
+        ( noteEvents inst (voice, hand) events
         , pitchTrack ++ controlEvents events
         )
     where
@@ -197,9 +190,9 @@ convertParsed =
 -- ** note
 
 noteEvents :: ScoreT.Instrument -> (Maybe Voice, Maybe Call.Hand)
-    -> Common.CallMap -> [Score.Event] -> Track
-noteEvents inst (voice, hand) callMap events =
-    makeTrack noteTitle (map (noteEvent callMap) events)
+    -> [Score.Event] -> Track
+noteEvents inst (voice, hand) events =
+    makeTrack noteTitle (map noteEvent events)
     where
     noteTitle = Text.intercalate " | " $ filter (/="")
         [ ParseTitle.instrumentToTitle inst
@@ -208,19 +201,18 @@ noteEvents inst (voice, hand) callMap events =
         ]
     addEnv key = maybe "" (((key <> "=")<>) . ShowVal.showVal)
 
-noteEvent :: Common.CallMap -> Score.Event -> Event.Event
-noteEvent callMap event =
+noteEvent :: Score.Event -> Event.Event
+noteEvent event =
     uiEvent (Score.eventStack event)
         (RealTime.toScore (Score.eventStart event))
         (RealTime.toScore (Score.eventDuration event))
-        (noteCall callMap event)
+        (noteCall event)
 
-noteCall :: Common.CallMap -> Score.Event -> Text
-noteCall callMap event = Texts.join2 " -- " text comment
+noteCall :: Score.Event -> Text
+noteCall event = Texts.join2 " -- " text comment
     where
     text
         | Score.eventIntegrate event /= "" = Score.eventIntegrate event
-        | Just sym <- Map.lookup attrs callMap = Expr.unsym sym
         | attrs /= mempty = ShowVal.showVal attrs
         | otherwise = ""
         where attrs = Score.eventAttributes event

@@ -70,13 +70,11 @@ import qualified Cmd.TimeStep as TimeStep
 
 import qualified Derive.Attrs as Attrs
 import qualified Derive.Derive as Derive
-import qualified Derive.Expr as Expr
 import qualified Derive.ParseTitle as ParseTitle
 import qualified Derive.REnv as REnv
 import qualified Derive.Scale.All as Scale.All
 import qualified Derive.Score as Score
 import qualified Derive.ScoreT as ScoreT
-import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Stack as Stack
 import qualified Derive.TrackWarp as TrackWarp
 
@@ -1623,7 +1621,7 @@ resolveInstrument db alloc = do
         (instBackend, allocBackend) -> Left $
             "inconsistent backends: " <> pretty (instBackend, allocBackend)
     pure $ ResolvedInstrument
-        { instInstrument = inst -- mergeAttrCalls backend inst
+        { instInstrument = inst
         , instQualified = qualified
         , instCommonConfig =
             mergeEnviron (Inst.instCommon inst) (UiConfig.allocConfig alloc)
@@ -1637,27 +1635,6 @@ resolveInstrument db alloc = do
         -> Common.Config
     mergeEnviron common =
         Common.cenviron %= (`REnv.unionWithDelete` Common.commonEnviron common)
-
-    -- TODO: I'm not sure if I want this or not... now Convert converts all
-    -- attrs, while this had the effect of only converting supported ones.
-    -- Which seems generally nice, so I'll leave the code here.
-    -- Put the attrs the instrument understands in the CallMap as +attr calls.
-    -- If there isn't already a higher level call in there, then at least we
-    -- don't lose the attrs entirely.
-    mergeAttrCalls backend =
-        Inst.common#Common.callMap %= (<> attrCalls (instAttrs backend))
-        where
-        attrCalls attrs = Map.fromList
-            [ (attr, Expr.Symbol $ ShowVal.showVal attr)
-            | attr <- attrs, attr /= mempty
-            ]
-        instAttrs = \case
-            Midi patch _ ->
-                Common.mappedAttributes $ Midi.Patch.patchAttributeMap patch
-            Im patch ->
-                Common.mappedAttributes $ Im.Patch.patchAttributeMap patch
-            Sc _patch -> mempty -- TODO attrs for sc?
-            Dummy {} -> mempty
 
 -- ** lookup qualified name
 

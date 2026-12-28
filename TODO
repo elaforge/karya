@@ -67,6 +67,28 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  staged eval:
+    . Each call returns Either:
+    . data ParsedEvent
+      `Expr [(TrackTime, TrackTime, Derive.Expr)] | Events [Score.Event]`
+  - decide if I want TrackCall
+    . I do want a general way to generate tracks
+    . But it's more like a custom interpreter, I thought I might use it for
+      gamakam.  But tracklang syntax is already pretty flexible.
+  * replace Common.CallMap with Score.eventIntegrate?
+    . make mridangam calls emit strokes in integrate
+    . Because CUtil.drumCall uses Note.defaultNoteIntegrate
+  ? Is eventIntegrate give me a general purpose staged eval?  What if I want
+    pitches and controls?
+  ? Do I really need Expr return vals?
+  + integrate should put the new track next to its progenitor
+    Should also create pitch merged, and width minimized.
+    . Use a Create function that does all this stuff.
+  - Sig.optional is a bad name
+    . Only used for (signal <type> bp bp bp bp)
+    . In any other place I could just take either, but then manyPairs wouldn't
+      work.
+    . Maybe Sig.try.
   - im: make a newtype or at least type alias for Dyn values
   - what if tempo was in bpm instead of t/s units?
   * MIDI / im desync bug when tempo decreases
@@ -7320,39 +7342,55 @@ tscore:
       Also irama dados -> dadi
     - allow errors for integrate for jscore play
     cengkok call:
-      . I should emit block calls that choose cengkok depending on irama.
-      . Then I emit blocks for each section, just at one irama, but
-        they are configured with realizations for each irama.
-      . The realizations go via db matching, must load it and then match on
-        (irama, piece, section, seleh, name, gatra, index).
-        Index is gatra index in the score to assure an exact match for
-        unnamed cengkok mati.
-      . DB must be loaded in same place that has IO, or reflect into
-        haskell, or send it over as score, I guess we can simply make blocks
-        with the naming scheme, and then the call searches by block name?
-      . Ugh on the last one, would have a zillion unused ones and linear
-        search based on name seems not great... but at least they are
-        shipped with the score.
-      . And I could include structured tags in block metadata, and put them
-        in their own namespace.
-      . Also don't have to replace them all on each score edit, just load
-        individual scores and replace by filename.
-      . Then have a irama control from 0-4.  Cengkok will change irama when
-        control crosses a threshold.  Gender panerus can even switch in the
-        middle of a block.
-      ? How to communicate balungan?
-        . Could extract from another track, but would need some kind of
-          staged eval?  E.g. the ability to look up eval results of another
-          track in the same way as prev/next events.
-        . Otherwise, put it in env as a list for the whole block?  Clunky.
-      . For this I should emit section blocks, so I can repeat them.
-      . But then also have to solve the to-ngelik transitions?
-      - Get seleh from another track.
-      - It's awkward how wiled doesn't actually change tempo!?
-        I think I'd have to instead halve balungan?
+      - Get balungan from another track.
+        . Collect 4 notes from the given balung track.
+        . Would need some kind of staged eval?  E.g. the ability to look up
+          eval results of another track in the same way as prev/next events.
+      - It would be nice to see what cengkok was chosen, and be able to click
+        to jump to it.
+        . This is general to "dispatch" calls, which just eval some other
+          call, it would be good to see what is the call, like unwrapping
+          a macro.
+        . To expose it generally though, I think I'd need to return another
+          expression, to either evaluate or to show.
+        . The clicky stuff only works for blocks though, and it's specific to
+          this implementation which choose from many pre-written blocks.
+      tags:
+        * irama - from irama signal
+        * instrument - from env
+        - gatra and seleh - from balungan track
+        - name - from call args
+        - transition - set manually in env, e.g. cengkok-tags = '->ngelik'
       - gender-panerus can switch in the middle of a block?
         . Barung can also switch but it's still play a complete cengkok.
-      - search by balungan, or at least balungan shape?
+        . The half/half is already built-in to barung cengkok, but I could
+          try it automatically for panerus, siter.
+        . Call would notice where irama changes, and search for all iramas,
+          cutting between them on 1/2, 1/4, 1/8 for dadi, wiled, rangkep.
+      notes:
+        . I should emit block calls that choose cengkok depending on irama.
+        . Then I emit blocks for each section, just at one irama, but
+          they are configured with realizations for each irama.
+        . The realizations go via db matching, must load it and then match on
+          (irama, piece, section, seleh, name, gatra, index).
+          Index is gatra index in the score to assure an exact match for
+          unnamed cengkok mati.
+        . DB must be loaded in same place that has IO, or reflect into
+          haskell, or send it over as score, I guess we can simply make blocks
+          with the naming scheme, and then the call searches by block name?
+        . Ugh on the last one, would have a zillion unused ones and linear
+          search based on name seems not great... but at least they are
+          shipped with the score.
+        . And I could include structured tags in block metadata, and put them
+          in their own namespace.
+        . Also don't have to replace them all on each score edit, just load
+          individual scores and replace by filename.
+        . Then have a irama control from 0-4.  Cengkok will change irama when
+          control crosses a threshold.  Gender panerus can even switch in the
+          middle of a block.
+        . But then also have to solve the to-ngelik transitions?
+        . It's awkward how wiled doesn't actually change tempo!?
+          I think I'd have to instead halve balungan?
     * gender-barung emits zero dur notes, e.g.
       . pangkur.jscore "dualolo kecil"
     create score:

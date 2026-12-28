@@ -67,7 +67,6 @@ commonFields :: [Tag.Tag] -> Common.Common Cmd.InstrumentCode -> [(Text, Text)]
 commonFields tags common =
     [ ("Environ", if env == mempty then "" else pretty env)
     , ("Flags", Text.intercalate ", " $ map showt $ Set.toList flags)
-    , ("Call map", if Map.null callMap then "" else pretty callMap)
     -- code
     , ("Cmds", showCmds code)
     , ("Note generators", showCalls CallDoc.GeneratorCall gen)
@@ -88,7 +87,6 @@ commonFields tags common =
         , commonEnviron = env
         , commonDoc = Doc.Doc doc
         , commonFlags = flags
-        , commonCallMap = callMap
         } = common
 
 showCmds :: Cmd.InstrumentCode -> Text

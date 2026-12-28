@@ -78,7 +78,7 @@ karyaPatch :: FilePath -> StrokeMap art -> ConvertMap art
     -> [(Maybe Char, Expr.Symbol, Derive.Generator Derive.Note)]
     -> ImInst.Patch
 karyaPatch dir smap cmap configOf extraCalls =
-    CUtil.imDrumPatch (map fst smap.strokes) $
+    ImInst.triggered $
     ImInst.code #= code $
     makePatch smap.attributeMap (Maybe.isJust cmap.naturalNn)
     where

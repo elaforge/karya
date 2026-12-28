@@ -96,38 +96,6 @@ test_block_integrate2 = do
         , (1, 0, "4g")
         ]
 
-test_block_integrate_call_map :: Test
-test_block_integrate_call_map = do
-    let cmdState = CmdTest.mkCmdState $ UiTest.makeDb1 $
-            MidiInst.attributeMap #= Patch.singleKeyswitches
-                [(Attrs.attr "attr2", 42)] $
-            MidiInst.common#Common.callMap #= Map.fromList
-                [ (Attrs.attr "attr1", "one")
-                ] $
-            MidiInst.makePatch $ Patch.patch (-2, 2) "1"
-    let uiState = UiTest.setInstruments ">i1 s/1 [ms] dev 1" $
-            fst $ mkstates "<<"
-                ( "i1"
-                , [ (0, 1, "+attr1 -- 4c"), (1, 1, "+attr2 -- 4d")
-                  , (2, 1, "+attr3 -- 4e")
-                  ]
-                , []
-                )
-    res <- start (uiState, cmdState) $ pure ()
-    -- prettyp (eIntegrated res)
-    equal (eTracks res)
-        [ ( "b1 -- <<"
-          , UiTest.instNoteTrack1 "i1"
-            ["+attr1 -- 4c", "+attr2 -- 4d", "+attr3 -- 4e"]
-          )
-        , ( "b2"
-          , UiTest.instNoteTrack1 "i1"
-            -- If I put the call map stuff back in Cmd.resolveInstrument,
-            -- these +attr2 etc. will go back.
-            ["one -- 4c", "+attr2 -- 4d", "+attr3 -- 4e"]
-          )
-        ]
-
 test_track_integrate :: Test
 test_track_integrate = do
     let states = ResponderTest.mkstates $ UiTest.noteSpec

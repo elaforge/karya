@@ -23,7 +23,6 @@ module Cmd.Instrument.CUtil (
     , drumCmd
     -- ** patch
     , drumPatch
-    , imDrumPatch
     , PitchedStrokes
     , KeyswitchRange
     , makeKeymap
@@ -258,18 +257,10 @@ drumCmd extras = insertCall . (extras++) . strokesToCalls
 drumPatch :: [(Drums.Stroke, Midi.Key)] -> MidiInst.Patch -> MidiInst.Patch
 drumPatch strokeKeys =
     MidiInst.triggered
-    . (MidiInst.common#Common.callMap #= makeCallMap (map fst strokeKeys))
     . (MidiInst.patch#Patch.attributeMap #= keymap)
     where
     keymap = Patch.unpitchedKeymap
         [(Drums._attributes stroke, key) | (stroke, key) <- strokeKeys]
-
--- | im is much simpler than MIDI and doesn't need all the keymap garbage.
--- However, like 'drumPatch', this just sets patch config, the cmd and deriver
--- code has to be added separately, see 'drumCode' or 'drumCalls' for that.
-imDrumPatch :: [Drums.Stroke] -> ImInst.Patch -> ImInst.Patch
-imDrumPatch strokes =
-    ImInst.triggered . (ImInst.common#Common.callMap #= makeCallMap strokes)
 
 -- | Used with 'pitchedAttributeMap' for MIDI instruments that do the
 -- strategy of assigning pitch ranges to each drum stroke.
@@ -329,11 +320,7 @@ regularRanges pitched =
 pitchedDrumPatch :: PitchedStrokes -> MidiInst.Patch -> MidiInst.Patch
 pitchedDrumPatch strokes =
     MidiInst.triggered
-    . (MidiInst.common#Common.callMap #= makeCallMap (map fst strokes))
     . (MidiInst.patch#Patch.attributeMap #= pitchedAttributeMap strokes)
-
-makeCallMap :: [Drums.Stroke] -> Common.CallMap
-makeCallMap = Map.fromList . map (\n -> (Drums._attributes n, Drums._name n))
 
 pitchedAttributeMap :: PitchedStrokes -> Patch.AttributeMap
 pitchedAttributeMap strokes = Common.attributeMap $ Lists.unique

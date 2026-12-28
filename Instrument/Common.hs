@@ -16,7 +16,6 @@ import qualified Util.Serialize as Serialize
 
 import qualified Derive.Attrs as Attrs
 import qualified Derive.EnvKey as EnvKey
-import qualified Derive.Expr as Expr
 import qualified Derive.REnv as REnv
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
@@ -51,7 +50,6 @@ data Common code = Common
     -- have a Settings which is copied as the default.  But it's a hassle and
     -- I don't need it right now.
     , commonFlags :: Set Flag
-    , commonCallMap :: CallMap
     } deriving (Show, Functor)
 
 code = Lens.lens commonCode (\r a -> r { commonCode = a })
@@ -59,13 +57,6 @@ environ = Lens.lens commonEnviron (\r a -> r { commonEnviron = a })
 tags = Lens.lens commonTags (\r a -> r { commonTags = a })
 doc = Lens.lens commonDoc (\r a -> r { commonDoc = a })
 flags = Lens.lens commonFlags (\r a -> r { commonFlags = a })
-callMap = Lens.lens commonCallMap (\r a -> r { commonCallMap = a })
-
--- | Map attributes to the names of the calls they should map to.  This
--- is used by the integrator to turn score events into UI events.
--- This is a specific hack that's pretty much just for drums, which
--- use attributes to address the specific stroke.
-type CallMap = Map Attrs.Attributes Expr.Symbol
 
 common :: code -> Common code
 common code = Common
@@ -74,18 +65,16 @@ common code = Common
     , commonTags = []
     , commonDoc = ""
     , commonFlags = mempty
-    , commonCallMap = mempty
     }
 
 instance Pretty code => Pretty (Common code) where
-    format (Common code env tags doc flags callMap) =
+    format (Common code env tags doc flags) =
         Pretty.record "Instrument"
             [ ("code", Pretty.format code)
             , ("environ", Pretty.format env)
             , ("tags", Pretty.format tags)
             , ("doc", Pretty.format doc)
             , ("flags", Pretty.format flags)
-            , ("callMap", Pretty.format callMap)
             ]
 
 data Flag =

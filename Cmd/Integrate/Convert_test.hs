@@ -149,9 +149,8 @@ withSynth allocs =
     DeriveTest.withSynths (DeriveTest.simpleAllocs allocs) [Kontakt.synth]
 
 integrate :: [Score.Event] -> ([Convert.Error], Convert.Tracks)
-integrate = Convert.integrate (lookupAttrs, Pitch.twelve) tracknums
+integrate = Convert.integrate Pitch.twelve tracknums
     where
-    lookupAttrs = const mempty
     tracknums = Map.fromList [(UiTest.mkTid n, n) | n <- [1..10]]
 
 test_integrate :: Test

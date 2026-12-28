@@ -24,7 +24,7 @@ patches = (:[]) $ (Patch.patch patchName)
     , Patch._convert = convert
     , Patch._preprocess = Drum.inferDuration strokeMap
     , Patch._karyaPatch =
-        CUtil.imDrumPatch (map fst strokeMap.strokes) $
+        ImInst.triggered $
         ImInst.code #= code $ Drum.makePatch attributeMap True
     , Patch._allFilenames = convertMap.allFilenames
     }

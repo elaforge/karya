@@ -44,9 +44,9 @@ instance Serialize InstrumentDb where
     get = InstrumentDb <$> get <*> get
 
 instance Serialize (Common.Common ()) where
-    put (Common.Common a b c d e f) =
-        put a >> put b >> put c >> put d >> put e >> put f
-    get = Common.Common <$> get <*> get <*> get <*> get <*> get <*> get
+    put (Common.Common a b c d e) =
+        put a >> put b >> put c >> put d >> put e
+    get = Common.Common <$> get <*> get <*> get <*> get <*> get
 
 instance Serialize Patch.Patch where
     put (Patch.Patch a b c d e f) = put a >> put b >> put c
