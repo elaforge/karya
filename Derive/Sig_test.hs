@@ -110,10 +110,10 @@ generator = Derive.generator "test" "ngen" mempty "doc" $
         <*> Sig.defaulted "deriver" (Nothing :: Maybe Sig.Dummy) "doc"
     ) $ \(deriver1, deriver2) _args -> deriver1 <> fromMaybe mempty deriver2
 
-test_optional :: Test
-test_optional = do
+test_try :: Test
+test_try = do
     let int :: Sig.Parser (Maybe Int)
-        int = Sig.optional "int" Nothing ""
+        int = Sig.try "int" Nothing ""
         ints :: Sig.Parser [Int]
         ints = Sig.many "ints" ""
     let num = DeriveT.num
@@ -126,7 +126,7 @@ test_optional = do
     equal (call ((,) <$> int <*> ints) [DeriveT.VNotGiven, num 52])
         (Right (Nothing, [52]))
     let text :: Sig.Parser Text
-        text = Sig.optional "text" "x" ""
+        text = Sig.try "text" "x" ""
     let t = Typecheck.toVal @Text
     equal (call ((,) <$> text <*> ints) [t "hi", num 42, num 52])
         (Right ("hi", [42, 52]))

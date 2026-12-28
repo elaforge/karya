@@ -98,7 +98,7 @@ module Derive.Sig (
     , defaulted, defaultedEnv, defaultedEnvQuoted, maybeDefaulted
     , environ, environKey, environQuoted
     , requiredEnviron, requiredEnvironKey
-    , optional, optionalEnv, many, manyVals, many1, manyPairs, many1Pairs
+    , try, tryEnv, many, manyVals, many1, manyPairs, many1Pairs
     , requiredVals
     -- ** defaults
     , EnvironDefault(..)
@@ -422,13 +422,15 @@ requiredEnvironKey key = requiredEnviron (Derive.ArgName key) Unprefixed
 -- | This is like 'defaulted', but if the argument is the wrong type return
 -- the default instead of failing.  It's mostly useful with 'many' or 'many1',
 -- where you can distinguish the arguments by type.
-optional :: forall a. (Typecheck.Typecheck a, ShowVal.ShowVal a) => ArgName -> a
+--
+-- TODO this is only used in one place so far, maybe I can get rid of it?
+try :: forall a. (Typecheck.Typecheck a, ShowVal.ShowVal a) => ArgName -> a
     -> Doc.Doc -> Parser a
-optional name = optionalEnv name Derive.Prefixed
+try name = tryEnv name Derive.Prefixed
 
-optionalEnv :: forall a. (Typecheck.Typecheck a, ShowVal.ShowVal a) =>
+tryEnv :: forall a. (Typecheck.Typecheck a, ShowVal.ShowVal a) =>
     ArgName -> Derive.EnvironDefault -> a -> Doc.Doc -> Parser a
-optionalEnv name envDefault deflt doc = parser argDoc $ \state1 ->
+tryEnv name envDefault deflt doc = parser argDoc $ \state1 ->
     case takeArg envDefault state1 name of
         Nothing -> Right (state1, deflt)
         Just (state, LiteralArg DeriveT.VNotGiven) -> Right (state, deflt)

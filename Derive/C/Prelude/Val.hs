@@ -302,7 +302,7 @@ cSignal :: Derive.ValCall
 cSignal = valCall "signal" mempty
     "Create a signal. This is the control signal literal."
     $ Sig.call ((,)
-        <$> Sig.optionalEnv "type" Derive.None "" "Type code."
+        <$> Sig.tryEnv "type" Derive.None "" "Type code."
         <*> Sig.manyPairs "breakpoints" "Breakpoints."
     ) $ \(typeCode, bps) _ -> do
         typ <- Derive.require ("unknown type code: " <> typeCode)
