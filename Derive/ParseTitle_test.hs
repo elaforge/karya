@@ -25,24 +25,19 @@ test_p_tempo = do
 test_p_pitch :: Test
 test_p_pitch = do
     let f = ParseA.parse1 ParseTitle.pControlType
-    equal (f "*") $ Right (Pitch "" (Right ""))
-    equal (f "*hi") $ Right (Pitch "hi" (Right ""))
-    equal (f "*hi #pc") $ Right (Pitch "hi" (Right "pc"))
-    equal (f "*hi !tc") $ Right (Pitch "hi" (Left "tc"))
+    equal (f "*") $ Right (Pitch "" "")
+    equal (f "*hi") $ Right (Pitch "hi" "")
+    equal (f "*hi #pc") $ Right (Pitch "hi" "pc")
 
 test_p_control :: Test
 test_p_control = do
     let f = ParseA.parse1 ParseTitle.pControlType
-    equal (f "c") $ Right $ Control (Right (ScoreT.untyped "c")) Nothing
-    equal (f "c:nn") $ Right $
-        Control (Right (ScoreT.Typed ScoreT.Nn "c")) Nothing
-    equal (f "%") $ Right $ Control (Right (ScoreT.untyped "")) Nothing
-    equal (f "!tc") $ Right $ Control (Left "tc") Nothing
-    equal (f "!tc add") $ Right $ Control (Left "tc") (Just "add")
-    equal (f "c add") $ Right $ Control (Right (ScoreT.untyped "c"))
-        (Just "add")
+    equal (f "c") $ Right $ Control (ScoreT.untyped "c") Nothing
+    equal (f "c:nn") $ Right $ Control (ScoreT.Typed ScoreT.Nn "c") Nothing
+    equal (f "%") $ Right $ Control (ScoreT.untyped "") Nothing
+    equal (f "c add") $ Right $ Control (ScoreT.untyped "c") (Just "add")
     equal (f "c:nn add") $ Right $
-        Control (Right (ScoreT.Typed ScoreT.Nn "c")) (Just "add")
+        Control (ScoreT.Typed ScoreT.Nn "c") (Just "add")
     leftLike (f "c:z add") "parse error"
 
 test_parse_unparse_control :: Test
@@ -60,7 +55,6 @@ test_parse_unparse_control = do
     uncurry equal (roundTrip "c")
     uncurry equal (roundTrip "c:d")
     uncurry equal (roundTrip "c:d add")
-    uncurry equal (roundTrip "!tc add")
     leftLike (f "c:q") "parse error"
     uncurry equal (roundTrip "%")
     uncurry equal (roundTrip "% add")

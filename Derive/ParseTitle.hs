@@ -51,20 +51,6 @@ trackType title
     | isTempoTrack title = TempoTrack
     | otherwise = ControlTrack
 
--- ** note track
-
--- TODO this is actually unused, and I think track-call is unimplemented?
-{-# SCC parseNoteTrack #-}
-parseNoteTrack :: Text -> Either Text (ScoreT.Instrument, Maybe TrackCall)
-parseNoteTrack = ParseA.parse1 pNoteTrack
-
--- > >inst !track-call
-pNoteTrack :: A.Parser (ScoreT.Instrument, Maybe TrackCall)
-pNoteTrack = (,)
-    <$> lexeme (A.char '>'
-        *> (ScoreT.Instrument <$> Parse.pIdentifier True ""))
-    <*> ParseA.optional pTrackCall
-
 -- ** control track
 
 -- | Parse the first part of the control track title.  This is special syntax,
@@ -81,13 +67,12 @@ data ControlType
     = Tempo (Maybe Expr.Symbol)
     -- | Pitch track that sets a ScaleId (unless it's 'Pitch.emptyScale'),
     -- and sets the given pitch signal.
-    | Pitch Pitch.ScaleId (Either TrackCall ScoreT.PControl)
+    | Pitch Pitch.ScaleId ScoreT.PControl
     -- | Control track with an optional combining operator.
-    | Control (Either TrackCall (ScoreT.Typed ScoreT.Control)) (Maybe Merge)
+    | Control (ScoreT.Typed ScoreT.Control) (Maybe Merge)
     deriving (Eq, Show)
 
 type Merge = Expr.Symbol
-type TrackCall = Expr.Symbol
 
 instance ShowVal.ShowVal ControlType where
     showVal = controlTypeToTitle
@@ -105,22 +90,18 @@ pTempo :: A.Parser ControlType
 pTempo = Tempo <$>
     (lexeme (A.string "tempo") *> ParseA.optional (lexeme pMerge))
 
--- | *twelve (#name | !track-call) merge
+-- | *twelve #name
 pPitch :: A.Parser ControlType
 pPitch = Pitch
     <$> lexeme pScaleId
-    <*> (lexeme $ (Left <$> pTrackCall)
-        <|> (Right <$> A.option ScoreT.defaultPitch (lexeme pcontrol)))
+    <*> lexeme (A.option ScoreT.defaultPitch pcontrol)
     where
     pcontrol = (\(DeriveT.Ref c _) -> c) <$> Parse.pPcontrolRef
 
--- | (!track-call | % | control:typ) merge
+-- | (% | control:typ) merge
 pControl :: A.Parser ControlType
 pControl = Control
-    <$> (lexeme $ A.choice
-        [ Left <$> pTrackCall
-        , Right <$> (A.char '%' *> pure empty <|> pTypedControl)
-        ])
+    <$> lexeme (A.char '%' *> pure empty <|> pTypedControl)
     <*> ParseA.optional (lexeme pMerge)
     where
     empty = ScoreT.untyped $ ScoreT.Control ""
@@ -145,13 +126,11 @@ controlTypeToTitle :: ControlType -> Text
 controlTypeToTitle ctype = Text.unwords $ case ctype of
     Tempo sym -> "tempo" : maybeSym sym
     Pitch (Pitch.ScaleId scaleId) pcontrol ->
-        "*" <> scaleId
-        : either ((:[]) . showTcall) showPcontrol pcontrol
-    Control c merge -> either showTcall controlToTitle c : showMerge merge
+        "*" <> scaleId : showPcontrol pcontrol
+    Control c merge -> controlToTitle c : showMerge merge
     where
     maybeSym = maybe [] ((:[]) . Expr.unsym)
     showMerge = maybe [] ((:[]) . ShowVal.showVal)
-    showTcall = ("!"<>) . ShowVal.showVal
     showPcontrol pcontrol = [showRef pcontrol | pcontrol /= ""]
     -- I use the # ref prefix in the pitch track title as special syntax.
     -- I guess it's a mnemonic for the ref that will resolve this signal.
@@ -172,9 +151,6 @@ controlToTitle (ScoreT.Typed typ c)
 pMerge :: A.Parser Merge
 pMerge = Expr.Symbol <$> Parse.pIdentifier False ""
 
-pTrackCall :: A.Parser Expr.Symbol
-pTrackCall = A.char '!' *> Parse.pSymbol True
-
 -- | This is special syntax that's only allowed in control track titles.
 pScaleId :: A.Parser Pitch.ScaleId
 pScaleId = do
@@ -187,7 +163,7 @@ pScaleId = do
 -- | Convert a track title to its control.
 titleToControl :: Text -> Maybe ScoreT.Control
 titleToControl title = case parseControlType title of
-    Right (Control (Right control) _) -> Just (ScoreT.valOf control)
+    Right (Control control _) -> Just (ScoreT.valOf control)
     _ -> Nothing
 
 -- | A pitch track is also considered a control track.
@@ -226,9 +202,12 @@ unparseNote = strip . ShowVal.showVal
 -- | Convert a track title into its instrument.
 {-# SCC titleToInstrument #-}
 titleToInstrument :: Text -> Maybe ScoreT.Instrument
-titleToInstrument title = case parseNoteTrack title of
-    Right (inst, _) -> Just inst
-    _ -> Nothing
+titleToInstrument = ParseA.maybeParse pNoteTrack
+
+-- | >inst
+pNoteTrack :: A.Parser ScoreT.Instrument
+pNoteTrack = lexeme (A.char '>' *>
+    (ScoreT.Instrument <$> Parse.pIdentifier True ""))
 
 -- | Convert from an instrument to the title of its instrument track.
 instrumentToTitle :: ScoreT.Instrument -> Text
@@ -252,7 +231,7 @@ titleToScale title = case parseControlType title of
 
 scaleToTitle :: Pitch.ScaleId -> Text
 scaleToTitle scaleId =
-    ShowVal.showVal (Pitch scaleId (Right ScoreT.defaultPitch))
+    ShowVal.showVal (Pitch scaleId ScoreT.defaultPitch)
 
 isPitchTrack :: Text -> Bool
 isPitchTrack = ("*" `Text.isPrefixOf`)

@@ -17,7 +17,7 @@ module Derive.Eval (
     , getValCall
 
     -- * lookup call
-    , getGenerator, getTransformer, getTrackCall
+    , getGenerator, getTransformer
     , unknownSymbol, callToBlockId, blockIdToCall
     -- ** relative calls
     , isRelative, makeRelative, parseRelativeId
@@ -301,12 +301,6 @@ getTransformer :: forall d. Derive.Callable (Derive.Transformer d) =>
 getTransformer sym =
     requireCall False sym name =<< Derive.lookupCall sym
     where name = Derive.callableName (Proxy :: Proxy (Derive.Transformer d))
-
-getTrackCall :: forall d. Derive.Callable (Derive.TrackCall d) =>
-    Expr.Symbol -> Derive.Deriver (Derive.TrackCall d)
-getTrackCall sym =
-    requireCall False sym name =<< Derive.lookupCall sym
-    where name = Derive.callableName (Proxy :: Proxy (Derive.TrackCall d))
 
 requireCall :: Bool -> Expr.Symbol -> Text -> Maybe a -> Derive.Deriver a
 requireCall _ _ _ (Just a) = pure a

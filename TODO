@@ -71,10 +71,17 @@ UNSORTED
     . Each call returns Either:
     . data ParsedEvent
       `Expr [(TrackTime, TrackTime, Derive.Expr)] | Events [Score.Event]`
-  - decide if I want TrackCall
+  * decide if I want TrackCall
     . I do want a general way to generate tracks
     . But it's more like a custom interpreter, I thought I might use it for
       gamakam.  But tracklang syntax is already pretty flexible.
+    . Plain tracklang can't represent some global interpretation, but say
+      I had one, I think I could still implement as NOTE=thing, and then each
+      `thing` emits an event to integrate, which generates whatever.  And this
+      may be better because then the generated track is editable.
+    . I think I wanted it for gamakam, to avoid the leading ! or whatever on
+      every event?  I could do that simpler with some sort of preprocess UI
+      events?
   * replace Common.CallMap with Score.eventIntegrate?
     . make mridangam calls emit strokes in integrate
     . Because CUtil.drumCall uses Note.defaultNoteIntegrate

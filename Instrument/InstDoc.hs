@@ -71,7 +71,6 @@ commonFields tags common =
     , ("Cmds", showCmds code)
     , ("Note generators", showCalls CallDoc.GeneratorCall gen)
     , ("Note transformers", showCalls CallDoc.TransformerCall trans)
-    , ("Track calls", showCalls CallDoc.TrackCall track)
     , ("Val calls", showCalls CallDoc.ValCall val)
     -- info
     , ("Doc", doc)
@@ -79,7 +78,7 @@ commonFields tags common =
     -- TODO lost the patchFile field
     ]
     where
-    Derive.Scopes gen trans track val = Cmd.instCalls code
+    Derive.Scopes gen trans val = Cmd.instCalls code
     showCalls ctype = showCallBindings . CallDoc.entries ctype
         . CallDoc.callMapToEntries . CallDoc.callMapDoc
     Common.Common

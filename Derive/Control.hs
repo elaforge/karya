@@ -94,21 +94,14 @@ evalTrack config track expr ctype deriver = case ctype of
                     Controls.tempo (Derive.Merger "compose" (const id) 0)
                     (inNormalMode $ deriveControl True track transform)
         tempoCall config maybeSym track sigDeriver deriver
-    ParseTitle.Control (Right typedControl) maybeMerge -> do
+    ParseTitle.Control typedControl maybeMerge -> do
         let control = ScoreT.valOf typedControl
         merger <- getMerger control maybeMerge
         (signal, logs) <- withControlEnv control merger
             (deriveControl False track transform)
         controlCall track typedControl merger (signal, logs) deriver
-    ParseTitle.Control (Left tcall) maybeMerge -> do
-        (typedControl, sig) <- trackCall tcall track
-        merger <- getMerger (ScoreT.valOf typedControl) maybeMerge
-        controlCall track typedControl merger (sig, []) deriver
-    ParseTitle.Pitch scaleId pcontrolTcall -> case pcontrolTcall of
-        Right pcontrol -> pitchCall config track pcontrol scaleId
-            transform deriver
-        -- TODO have to refactor pitchCall
-        Left _tcall -> Derive.throw "unimplemented"
+    ParseTitle.Pitch scaleId pcontrol ->
+        pitchCall config track pcontrol scaleId transform deriver
     where
     transform :: Derive.CallableExpr d => Derive.Deriver (Stream.Stream d)
         -> Derive.Deriver (Stream.Stream d)
@@ -118,12 +111,6 @@ evalTrack config track expr ctype deriver = case ctype of
         ParseTitle.Tempo {} -> "tempo track"
         ParseTitle.Control {} -> "control track"
         ParseTitle.Pitch {} -> "pitch track"
-
-trackCall :: Derive.CallableExpr d => Expr.Symbol -> TrackTree.Track
-    -> Derive.Deriver (ScoreT.Typed ScoreT.Control, d)
-trackCall sym track = do
-    call <- Eval.getTrackCall sym
-    Derive.callFunc call track
 
 -- | Switch 'Derive.RealDurationQuery' to 'Derive.Normal'.  A RealDurationQuery
 -- needs to evaluate until the tempo track of the callee block.  But if I leave

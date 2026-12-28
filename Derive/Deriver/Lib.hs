@@ -264,9 +264,9 @@ withImported :: Bool -> Module.Module -> Deriver a -> Deriver a
 withImported emptyOk module_ deriver = do
     builtins <- Internal.getConstant stateBuiltins
     scopes <- case extractModule module_ builtins of
-        Scopes gen trans track val
+        Scopes gen trans val
             | not emptyOk && scopeEmpty gen && scopeEmpty trans
-                    && scopeEmpty track && empty val ->
+                    && empty val ->
                 throw $ "no calls in the imported module: " <> pretty module_
         extracted -> pure extracted
     withScopes (scopes<>) deriver
@@ -293,10 +293,9 @@ withScopes modify = Internal.local $ \state ->
 
 -- | Filter out any calls that aren't in the given module.
 extractModule :: Module.Module -> Builtins -> Scopes
-extractModule module_ (Scopes gen trans track val) = Scopes
+extractModule module_ (Scopes gen trans val) = Scopes
     { scopesGenerator = extractScope gen
     , scopesTransformer = extractScope trans
-    , scopesTrack = extractScope track
     , scopesVal = extract val
     }
     where
@@ -324,10 +323,9 @@ extractModule module_ (Scopes gen trans track val) = Scopes
 -- filtered out.  This might be confusing since you might not even know a
 -- call comes from a LookupPattern, but then you can't import it by name.
 extractSymbols :: (Expr.Symbol -> Bool) -> Scopes -> Scopes
-extractSymbols wanted (Scopes gen trans track val) = Scopes
+extractSymbols wanted (Scopes gen trans val) = Scopes
     { scopesGenerator = extractScope gen
     , scopesTransformer = extractScope trans
-    , scopesTrack = extractScope track
     , scopesVal = extract val
     }
     where
@@ -341,8 +339,8 @@ extractSymbols wanted (Scopes gen trans track val) = Scopes
     mapCmap f (ScopePriority m) = ScopePriority $ f <$> m
 
 scopeSymbols :: Scopes -> [Expr.Symbol]
-scopeSymbols (Scopes gen trans track val) = mconcat
-    [extractScope gen, extractScope trans, extractScope track, extract val]
+scopeSymbols (Scopes gen trans val) = mconcat
+    [extractScope gen, extractScope trans, extract val]
     where
     extractScope (Scope note control pitch) =
         extract note <> extract control <> extract pitch
@@ -545,12 +543,10 @@ withInstrument inst deriver = do
         withScale $ withEnviron (instEnviron deriveInst) deriver
     where
     -- Replace the calls in the instrument scope type.
-    setScopes (Scopes instGen instTrans instTrack instVal)
-            (Scopes gen trans track val) =
+    setScopes (Scopes instGen instTrans instVal) (Scopes gen trans val) =
         Scopes
             { scopesGenerator = (sNote %= replace instGen) gen
             , scopesTransformer = (sNote %= replace instTrans) trans
-            , scopesTrack = (sNote %= replace instTrack) track
             , scopesVal = replace instVal val
             }
     replace = replacePriority PrioInstrument

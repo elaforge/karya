@@ -59,15 +59,13 @@ module Derive.Deriver.Monad (
     , Builtins
     , CallMap(..), singleCall
     , Scopes, ScopesT(..)
-    , sGenerator, sTransformer, sTrack, sVal
+    , sGenerator, sTransformer, sVal
     , Scope(..), sNote, sControl, sPitch
     , ScopePriority(..), CallPriority(..)
     , scopePriority, lookupPriority, addPriority, replacePriority
     , DocumentedCall(..)
     , PatternCall(..), patCallDoc
     , extractDoc
-    -- ** TrackCall
-    , TrackCall, trackCall
 
     -- ** constant
     , Constant(..), initialConstant
@@ -337,7 +335,7 @@ requireRight fmtErr = either (throw . fmtErr) pure
 -- | Context for Callable on both Generator and Transformer.  It has this name
 -- because top-level expression calls have this context.
 type CallableExpr d =
-    ( Callable (Generator d), Callable (Transformer d), Callable (TrackCall d)
+    ( Callable (Generator d), Callable (Transformer d)
     , Taggable d, Monoid (Stream.Stream d)
     )
 
@@ -382,19 +380,6 @@ instance Callable (Transformer Pitch) where
     getBuiltinsScope = scopePitch . scopesTransformer
     getScopesScope = scopePitch . scopesTransformer
     callableName _ = "pitch transformer"
-
-instance Callable (TrackCall Note) where
-    getBuiltinsScope = scopeNote . scopesTrack
-    getScopesScope = scopeNote . scopesTrack
-    callableName _ = "note track call"
-instance Callable (TrackCall Control) where
-    getBuiltinsScope = scopeControl . scopesTrack
-    getScopesScope = scopeControl . scopesTrack
-    callableName _ = "control track call"
-instance Callable (TrackCall Pitch) where
-    getBuiltinsScope = scopePitch . scopesTrack
-    getScopesScope = scopePitch . scopesTrack
-    callableName _ = "pitch track call"
 
 instance Callable ValCall where
     getBuiltinsScope = scopesVal
@@ -694,7 +679,6 @@ type Builtins = ScopesT
     (MkScopeCallMaps (Generator Note) (Generator Control) (Generator Pitch))
     (MkScopeCallMaps (Transformer Note) (Transformer Control)
         (Transformer Pitch))
-    (MkScopeCallMaps (TrackCall Note) (TrackCall Control) (TrackCall Pitch))
     (ModuleMap ValCall)
 
 type MkScopeCallMaps note control pitch = Scope
@@ -740,31 +724,26 @@ type Scopes = ScopesT
         (ScopePriority (Transformer Note))
         (ScopePriority (Transformer Control))
         (ScopePriority (Transformer Pitch)))
-    (Scope
-        (ScopePriority (TrackCall Note))
-        (ScopePriority (TrackCall Control))
-        (ScopePriority (TrackCall Pitch)))
     (ScopePriority ValCall)
 
 -- | TODO this could probably now do with a more general name
 -- maybe CallType for this, and CallKind for 'Scope'?
 -- This is arg type, 'Scope' is return type, or maybe TrackType.
 --
--- Calls are in scope by expression position (generator, transformer, track,
--- val) and then by track type (note, control, pitch).  Expression position
--- also determines the the argument type (generator: nothing, transformer:
--- deriver, track: 'TrackTree.EventsTree'), while track type determines the
--- return type (Deriver 'Note', Deriver 'Control', Deriver 'Pitch').
+-- Calls are in scope by expression position (generator, transformer, val) and
+-- then by track type (note, control, pitch).  Expression position also
+-- determines the the argument type (generator: nothing, transformer:
+-- deriver), while track type determines the return type (Deriver 'Note',
+-- Deriver 'Control', Deriver 'Pitch').
 --
 -- Val calls are special in that they always have the same type (Args -> Val),
 -- and are in scope in val call exrpession position for all track types.
 --
 -- names: EScope, TScope for ExpressionScope and TrackScope?
 -- ExprScope, TrackScope?  I'd want to update the names in CallDoc too.
-data ScopesT gen trans track val = Scopes
+data ScopesT gen trans val = Scopes
     { scopesGenerator :: gen
     , scopesTransformer :: trans
-    , scopesTrack :: track
     , scopesVal :: val
     }
     -- Previously, a single Call contained both generator and transformer.
@@ -777,25 +756,22 @@ data ScopesT gen trans track val = Scopes
 sGenerator = Lens.lens scopesGenerator (\r a -> r { scopesGenerator = a })
 sTransformer = Lens.lens scopesTransformer
     (\r a -> r { scopesTransformer = a })
-sTrack = Lens.lens scopesTrack (\r a -> r { scopesTrack = a })
 sVal = Lens.lens scopesVal (\r a -> r { scopesVal = a })
 
-instance (Pretty gen, Pretty trans, Pretty track, Pretty val) =>
-        Pretty (ScopesT gen trans track val) where
-    format (Scopes gen trans track val) = Pretty.record "Scopes"
+instance (Pretty gen, Pretty trans, Pretty val) =>
+        Pretty (ScopesT gen trans val) where
+    format (Scopes gen trans val) = Pretty.record "Scopes"
         [ ("generator", Pretty.format gen)
         , ("transformer", Pretty.format trans)
-        , ("track", Pretty.format track)
         , ("val", Pretty.format val)
         ]
 
-instance (Semigroup gen, Semigroup trans, Semigroup track, Semigroup val) =>
-        Semigroup (ScopesT gen trans track val) where
-    Scopes a1 a2 a3 a4 <> Scopes b1 b2 b3 b4 =
-        Scopes (a1<>b1) (a2<>b2) (a3<>b3) (a4<>b4)
-instance (Monoid gen, Monoid trans, Monoid track, Monoid val) =>
-        Monoid (ScopesT gen trans track val) where
-    mempty = Scopes mempty mempty mempty mempty
+instance (Semigroup gen, Semigroup trans, Semigroup val) =>
+        Semigroup (ScopesT gen trans val) where
+    Scopes a1 a2 a3 <> Scopes b1 b2 b3 = Scopes (a1<>b1) (a2<>b2) (a3<>b3)
+instance (Monoid gen, Monoid trans, Monoid val) =>
+        Monoid (ScopesT gen trans val) where
+    mempty = Scopes mempty mempty mempty
 
 data Scope note control pitch = Scope
     { scopeNote :: note
@@ -894,25 +870,6 @@ data DocumentedCall = DocumentedCall CallName CallDoc
 
 extractDoc :: Call d -> DocumentedCall
 extractDoc call = DocumentedCall (callName call) (callDoc call)
-
--- ** TrackCall
-
-type TrackCall d = Call (TrackCallFunc d)
-type TrackCallFunc d =
-    TrackTree.Track -> Deriver (ScoreT.Typed ScoreT.Control, d)
-
-trackCall :: Module.Module -> CallName -> Tags.Tags -> Doc.Doc
-    -> TrackCallFunc d -> TrackCall d
-trackCall module_ name tags doc call = Call
-    { callName = name
-    , callDoc = CallDoc
-        { cdocModule = module_
-        , cdocTags = tags
-        , cdocDoc = doc
-        , cdocArgs = mempty
-        }
-    , callFunc = call
-    }
 
 -- ** lookup
 
@@ -1042,15 +999,13 @@ data Instrument = Instrument
 type InstrumentCalls = ScopesT
     (CallMap (Generator Note))
     (CallMap (Transformer Note))
-    (CallMap (TrackCall Note))
     (CallMap ValCall)
 
 instance Show InstrumentCalls where
     -- TODO this is probably pretty unreadable, but instrument calls are short.
-    show (Scopes gen trans tracks val) =
+    show (Scopes gen trans val) =
         "((InstrumentCalls "
-        <> unwords [prettys gen, prettys trans, prettys tracks, prettys val]
-        <> "))"
+        <> unwords [prettys gen, prettys trans, prettys val] <> "))"
 
 -- ** control
 

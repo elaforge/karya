@@ -39,10 +39,6 @@ type Library = Derive.ScopesT
         [Entry (Derive.Transformer Derive.Note)]
         [Entry (Derive.Transformer Derive.Control)]
         [Entry (Derive.Transformer Derive.Pitch)])
-    (Derive.Scope
-        [Entry (Derive.TrackCall Derive.Note)]
-        [Entry (Derive.TrackCall Derive.Control)]
-        [Entry (Derive.TrackCall Derive.Pitch)])
     [Entry Derive.ValCall]
 
 data Entry call
@@ -133,13 +129,6 @@ instance ToLibrary (Derive.Transformer Derive.Control) where
 instance ToLibrary (Derive.Transformer Derive.Pitch) where
     toLibrary = (Derive.sTransformer#Derive.sPitch #=)
 
-instance ToLibrary (Derive.TrackCall Derive.Note) where
-    toLibrary = (Derive.sTrack#Derive.sNote #=)
-instance ToLibrary (Derive.TrackCall Derive.Control) where
-    toLibrary = (Derive.sTrack#Derive.sControl #=)
-instance ToLibrary (Derive.TrackCall Derive.Pitch) where
-    toLibrary = (Derive.sTrack#Derive.sPitch #=)
-
 instance ToLibrary Derive.ValCall where
     toLibrary = (Derive.sVal #=)
 
@@ -162,10 +151,9 @@ showShadowed ((name, Module.Module module_), calls) =
 -- | Convert Library to Builtins.  This indexes by module and also gives me
 -- a place to emit warnings about duplicate symbol names.
 compile :: Library -> (Derive.Builtins, [Shadowed])
-compile (Derive.Scopes lgen ltrans ltrack lval) = Logger.runId $ Derive.Scopes
+compile (Derive.Scopes lgen ltrans lval) = Logger.runId $ Derive.Scopes
     <$> compileScope lgen
     <*> compileScope ltrans
-    <*> compileScope ltrack
     <*> compileEntries "val" lval
     where
     compileScope (Derive.Scope note control pitch) = Derive.Scope

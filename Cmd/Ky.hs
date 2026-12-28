@@ -188,7 +188,6 @@ compileDefinitions (Ky.Definitions (gnote, tnote) (gcontrol, tcontrol)
             , scopeControl = map (compile1 makeTransformer) tcontrol
             , scopePitch = map (compile1 makeTransformer) tpitch
             }
-        , scopesTrack = mempty
         , scopesVal = map (compile1 makeValCall) val
         }
     where

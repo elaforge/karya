@@ -432,7 +432,7 @@ type Binding = (SymbolName, Derive.CallName)
 -- | This is the name the call is bound to.
 type SymbolName = Text
 
-data CallType = ValCall | GeneratorCall | TransformerCall | TrackCall
+data CallType = ValCall | GeneratorCall | TransformerCall
     deriving (Eq, Ord, Show)
 
 instance Pretty CallType where
@@ -440,7 +440,6 @@ instance Pretty CallType where
         ValCall -> "val"
         GeneratorCall -> "generator"
         TransformerCall -> "transformer"
-        TrackCall -> "track"
 
 
 -- ** implementation
@@ -476,11 +475,10 @@ builtins :: Derive.Builtins -> [Section]
 builtins (Derive.Scopes
         (Derive.Scope ngen cgen pgen)
         (Derive.Scope ntrans ctrans ptrans)
-        (Derive.Scope ntrack ctrack ptrack)
         val) =
-    [ ("note", scope ngen ntrans ntrack)
-    , ("control", scope cgen ctrans ctrack)
-    , ("pitch", scope pgen ptrans ptrack)
+    [ ("note", scope ngen ntrans)
+    , ("control", scope cgen ctrans)
+    , ("pitch", scope pgen ptrans)
     , ("val", convertModules ValCall val)
     ]
 
@@ -490,16 +488,13 @@ convertModules ctype = importedScopeDoc ctype
     . concatMap (callMapToEntries . callMapDoc)
     . Map.elems
 
--- | Create docs for generator, transformer, and track calls, and merge and
--- sort them.
+-- | Create docs for generator and transformer calls, and merge and sort them.
 scope :: Map Module.Module (Derive.CallMap (Derive.Call gen))
     -> Map Module.Module (Derive.CallMap (Derive.Call trans))
-    -> Map Module.Module (Derive.CallMap (Derive.TrackCall track))
     -> [ScopeDoc]
-scope gen trans track = mergeScopeDocs $ concat
+scope gen trans = mergeScopeDocs $ concat
     [ convertModules GeneratorCall gen
     , convertModules TransformerCall trans
-    , convertModules TrackCall track
     ]
 
 -- | A 'Library.Entry' with the call stripped out and replaced with
@@ -527,11 +522,10 @@ callMapDoc (Derive.CallMap calls patterns) = Derive.CallMap
 
 -- | Get docs for the calls introduced by an instrument.
 instrumentCalls :: Derive.InstrumentCalls -> Document
-instrumentCalls (Derive.Scopes gen trans track vals) =
+instrumentCalls (Derive.Scopes gen trans vals) =
     [ ("note", [(Just Derive.PrioInstrument, concat
         [ callMapEntries GeneratorCall gen
         , callMapEntries TransformerCall trans
-        , callMapEntries TrackCall track
         ])])
     , ("val", [(Just Derive.PrioInstrument, callMapEntries ValCall vals)])
     ]
@@ -554,18 +548,16 @@ trackSections :: ParseTitle.Type -> Derive.Scopes -> [Section]
 trackSections ttype (Derive.Scopes
         (Derive.Scope genN genC genP)
         (Derive.Scope transN transC transP)
-        (Derive.Scope trackN trackC trackP)
         val) =
     (\d -> [d, ("val", valDoc)]) $ case ttype of
-        ParseTitle.NoteTrack -> ("note", merge3 genN transN trackN)
-        ParseTitle.ControlTrack -> ("control", merge3 genC transC trackC)
-        ParseTitle.TempoTrack -> ("tempo", merge3 genC transC trackC)
-        ParseTitle.PitchTrack -> ("pitch", merge3 genP transP trackP)
+        ParseTitle.NoteTrack -> ("note", merge2 genN transN)
+        ParseTitle.ControlTrack -> ("control", merge2 genC transC)
+        ParseTitle.TempoTrack -> ("tempo", merge2 genC transC)
+        ParseTitle.PitchTrack -> ("pitch", merge2 genP transP)
     where
-    merge3 gen trans track = mergedScopeDocs
+    merge2 gen trans = mergedScopeDocs
         [ (GeneratorCall, convertScope gen)
         , (TransformerCall, convertScope trans)
-        , (TrackCall, convertScope track)
         ]
     valDoc = scopeType ValCall $ convertScope val
 

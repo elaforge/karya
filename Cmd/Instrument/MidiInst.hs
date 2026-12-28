@@ -117,10 +117,9 @@ compileLibrary :: Library.Library
     -> (Derive.InstrumentCalls, [Library.Shadowed])
 compileLibrary = first convert . Library.compile
     where
-    convert (Derive.Scopes gen trans track val) = Derive.Scopes
+    convert (Derive.Scopes gen trans val) = Derive.Scopes
         { scopesGenerator = extract $ Derive.scopeNote gen
         , scopesTransformer = extract $ Derive.scopeNote trans
-        , scopesTrack = extract $ Derive.scopeNote track
         , scopesVal = extract val
         }
     -- TODO this doesn't warn about shadowed entries, but I'd have to extend

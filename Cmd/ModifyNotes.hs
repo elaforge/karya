@@ -148,9 +148,9 @@ type Error = Text
 
 titleToControl :: Text -> Either Error Control
 titleToControl title = ParseTitle.parseControlType title >>= \case
-    ParseTitle.Control (Right (ScoreT.Typed ScoreT.Untyped c)) Nothing ->
+    ParseTitle.Control (ScoreT.Typed ScoreT.Untyped c) Nothing ->
         pure $ Control c
-    ParseTitle.Pitch scaleId (Right pcontrol)
+    ParseTitle.Pitch scaleId pcontrol
         | pcontrol == ScoreT.defaultPitch -> pure $ Pitch scaleId
     _ -> Left $ "complicated controls unsupported: " <> title
 
