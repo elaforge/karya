@@ -84,17 +84,20 @@ groupEntries :: [Entry] -> [[Entry]]
 groupEntries =
     Lists.sortOn (sortKey . eTags . head)
     . Lists.groupSort (T.blockTracks . eBlock)
-
--- sort by: instrument, irama, seleh, name
-sortKey :: Tags -> (Maybe Text, Maybe T.Irama, Maybe Text, Maybe Text)
-sortKey tags =
-    ( get "instrument"
-    , either (const Nothing) Just . T.parseIrama =<< get "irama"
-    , get "seleh"
-    , get "name"
-    )
     where
-    get = (`Map.lookup` tags)
+    sortKey tags =
+        ( get "instrument"
+        , either (const Nothing) Just . T.parseIrama =<< get "irama"
+        , get "seleh"
+        , get "gatra"
+        , get "name"
+        )
+        where
+        get = (`Map.lookup` tags)
+
+-- | Approximate order of interest, same as groupEntries.
+tagOrder :: [Tag]
+tagOrder = ["instrument", "irama", "seleh", "gatra", "name"]
 
 -- | Format a group of entries which have the same notes.
 formatGroup :: [Entry] -> Text
@@ -116,8 +119,10 @@ formatBlock fmtPos meta =
     Format.formatBlock fmtPos (Just meta.mIrama) (Just meta.mInstrument)
 
 formatTags :: Tags -> Text
-formatTags = Text.unwords . map format . Map.toList
-    where format (k, v) = k <> "=" <> v
+formatTags = Text.unwords . map format . Lists.sortOn (key . fst) . Map.toList
+    where
+    format (k, v) = k <> "=" <> v
+    key tag = (fromMaybe 9999 $ List.elemIndex tag tagOrder, tag)
 
 -- | Search from more to less specific tags.  The instrument, irama, name, and
 -- seleh tags must match, if given.  Then the rest narrow the matches, unless

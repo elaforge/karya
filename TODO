@@ -7552,13 +7552,13 @@ tscore:
         . But I'd need a chord notation, e.g. 1/5.
         . And a heuristic to create hand division.
     db:
-      - collapse identical cengkok, to avoid weighting them
+      * collapse identical cengkok, to avoid weighting them
       * what happens with multiple names?
         . They are used for qualified, e.g. dualolo cilik, or for hybrid,
           gantung-6 seleh-2
         . Maybe just search for any names.
-      - query for unqual to tag value, e.g. omit a source or laras-orig
-      - diff all with the same seleh
+      / query for unequal to tag value, e.g. omit a source or laras-orig
+      * diff all with the same seleh
         . To find interchangeable patterns.
         . Also with the same name.
       - make pattern histogram and which bar has them for gender-panerus
@@ -7592,8 +7592,9 @@ tscore:
         . E.g. the "to ngelik" section will replace the last N gatras, both
           cengkok and balungan.
       * put gong and kenong track
-      + peking
-        - do something cool for rangkep
+      * peking
+        / do something cool for rangkep
+          But I don't know what.
         . Depends on irama, and wiled and rangkep have some neighbor tone
           improv.
         * Don't put it for buko.

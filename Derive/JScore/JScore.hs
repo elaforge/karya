@@ -36,7 +36,7 @@ module Derive.JScore.JScore (
     Config(..)
     , defaultConfig
     , integrateFile
-    , integrateCengkok
+    , loadCengkok
     -- * jscore
     , integrateScore
     , convertScore
@@ -109,17 +109,31 @@ integrateFile :: (MonadIO m, Ui.M m) => Config -> FilePath
 integrateFile config fname =
     integrate config fname =<< liftIO (Text.IO.readFile fname)
 
-integrateCengkok :: Ui.M m => FilePath -> [Db.Entry] -> m Int
+-- | Load a jscore file's blocks for the cengkok call in "Derive.C.Java.Java".
+-- They are converted to the laras, and the ones that can't be are skipped.
+-- Each block's 'Db.Tags' go in its 'Block.blockMeta', so the call can find
+-- it.  Blocks previously loaded from the same file are replaced.  Block names
+-- start with the file and line, so they are unique.
+loadCengkok :: (MonadIO m, Ui.M m) => T.Laras -> FilePath
+    -> m (Either Error Int)
+loadCengkok laras fname = rightm (liftIO (Db.load fname)) $ \entries -> do
+    entries <- pure $ mapMaybe (Db.convertLaras laras) entries
+    integrateCengkok fname entries
+    pure $ Right (length entries)
+
+integrateCengkok :: Ui.M m => FilePath -> [Db.Entry] -> m ()
 integrateCengkok fname entries = do
     old <- Ui.gets (blocksFromFile . Ui.stateBlocks)
     mapM_ Ui.destroyBlock old
     ns <- Ui.getNamespace
-    forM_ entries $ \entry -> do
+    -- Drop duplicate cengkok to avoid weighting it.  Alternately, I could take
+    -- its duplication as a signal to weight, but seems like I should do that
+    -- in some other way.
+    forM_ (Lists.uniqueOn (\e -> e.eBlock.blockTracks) entries) $ \entry -> do
         let block = convert entry
         rulerId <- gatraRuler ns block.cblockDuration
         whenJustM (integrateBlock "" rulerId block) $ \blockId ->
-            Ui.modifyBlockMeta blockId (const (Db.eTags entry))
-    pure $ length old
+            Ui.modifyBlockMeta blockId (const entry.eTags)
     where
     file = txt (FilePath.takeFileName fname)
     blocksFromFile blocks =
@@ -129,7 +143,7 @@ integrateCengkok fname entries = do
             Map.lookup "file" block.blockMeta
         ]
     convert entry = converted
-        { Toplevel.cblockName = encodeBlockName fname entry }
+        { Toplevel.cblockName = encodeCengkokName fname entry }
         where
         converted = convertBlock cengkokSourceKey
             (meta, block { T.blockTracks = resolved })
@@ -503,8 +517,8 @@ abbreviateName name = fromMaybe name $ fromMaybe Nothing $
 --
 -- All it needs to be is unique, which fname:line gives.  The rest is just
 -- descriptive.
-encodeBlockName :: FilePath -> Db.Entry -> Text
-encodeBlockName fname entry = Text.intercalate "-" $ filter (/="") $
+encodeCengkokName :: FilePath -> Db.Entry -> Text
+encodeCengkokName fname entry = Text.intercalate "-" $ filter (/="") $
     [ txt (FilePath.takeBaseName fname)
     , line
     , maybe "" (abbrWith T.instrumentName T.instrumentEnum) $ get "instrument"

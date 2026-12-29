@@ -340,8 +340,11 @@ searchDb mode config tags fnames = do
         DbSearch -> Db.printEntries matches
         DbDump -> mapM_ Text.IO.putStr $ List.intersperse "\n" $
             map Db.dumpEntry entries
+        -- TODO unclear how to do this, if I want to find closest, then search
+        -- entries, even if different instrument etc.  If I want diffs between
+        -- e.g. same name, then this would do it.
         DbDiff -> case matches of
-            entry : _ -> Db.printDiffs entry entries
+            entry : _ -> Db.printDiffs entry matches
             _ -> pure ()
     when (not (null errors)) $ do
         putErrLn ""

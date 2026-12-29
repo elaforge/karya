@@ -32,7 +32,7 @@ test_cengkok = do
         extract e = (Score.eventStart e, DeriveTest.ePitch e)
     -- Irama 1 is tanggung.
     equal (run 1 "cengkok 1") ([(0.5, "31"), (0.5, "35")], [])
-    equal (run 1 "cengkok 2") ([(0.5, "32"), (0.5, "35")], [])
+    equal (run 1 "cengkok 2") ([(0.5, "33"), (0.5, "35")], [])
     equal (run 2 "cengkok 2") ([(0.25, "32"), (0.25, "35")], [])
     equal (run 2 "cengkok 3")
         ([], ["no cengkok: instrument=gender-barung irama=dadi seleh=3"])
@@ -54,8 +54,8 @@ test_cengkok_gatra = do
     equal (run "cengkok 5321") ([(0.5, "31"), (0.5, "35")], [])
     equal (run "cengkok '3.3.'")
         ( []
-        , ["no cengkok: gatra=3.3. instrument=gender-barung irama=tanggung\
-            \ seleh=3"]
+        , ["no cengkok: instrument=gender-barung irama=tanggung\
+            \ seleh=3 gatra=3.3."]
         )
 
 test_cengkok_integrate :: Test
@@ -93,7 +93,7 @@ jscore = mconcat
       \%irama = tanggung\n"
     , mkBlock ("3231", "", [(5, 1), (5, 1)])
     , mkBlock ("3532", "", [(5, 2), (5, 2)])
-    , mkBlock ("3532", "jarik-kawung cilik", [(5, 2), (5, 2)])
+    , mkBlock ("3532", "jarik-kawung cilik", [(5, 3), (5, 2)])
     , "%irama = dadi\n"
     , mkBlock ("3231", "", replicate 4 (5, 1))
     , mkBlock ("3532", "", replicate 4 (5, 2))
