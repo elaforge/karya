@@ -127,10 +127,8 @@ basicPackages = concat
 -- | These get emitted in the generated karya.cabal as optional sections.
 optionalPackages :: Map String [(Package, String)]
 optionalPackages = Map.fromList
-    -- criterion has many deps, and only needed by criterion benchmarks
-    [ ("criterion", [("criterion", "")])
-    -- ekg also has many deps
-    , ("ekg", ekgPackages)
+    -- ekg has many deps
+    [ ("ekg", ekgPackages)
     -- These are used in the Ness.* hierarchy, which probably only I use, and
     -- only from ghci, so I can omit the deps from common use.
     , ("ness", w "conduit-audio conduit-audio-sndfile conduit-audio-samplerate")
@@ -146,12 +144,7 @@ enabledPackages = map fst $ concat
 -- | Packages supplied by tools/nix-enter.  These are also used by the CI
 -- build.
 nixPackages :: [Package]
-nixPackages = map fst $ concat
-    [ basicPackages
-    -- , get "criterion"
-    ]
-    -- where
-    -- get p = Map.findWithDefault [] p optionalPackages
+nixPackages = map fst basicPackages
 
 ekgPackages :: [(Package, String)]
 ekgPackages = [("ekg", "")]
@@ -271,8 +264,7 @@ data Flags = Flags
     , hcFlags :: [Flag]
     -- | Flags needed when linking haskell.  Doesn't include the -packages.
     , hLinkFlags :: [Flag]
-    -- | Flags to select package dbs and make packages visible.  Use
-    -- 'packageFlags' to get the complete list.
+    -- | Flags to select package dbs and make packages visible.
     , globalPackageFlags :: [Flag]
     } deriving (Show)
 
@@ -476,9 +468,6 @@ hsToCc = Map.fromList $
         [ "Ui/BlockC.hsc", "Ui/KeycapsC.hsc", "Ui/RulerC.hsc", "Ui/StyleC.hsc"
         , "Ui/SymbolC.hsc", "Ui/TrackC.hsc", "Ui/UiMsgC.hsc"
         ]
-
-criterionHsSuffix :: FilePath
-criterionHsSuffix = "_criterion.hs"
 
 -- ** cc
 
@@ -930,14 +919,6 @@ ghcLanguageFlags = map ("-X"++)
 platformDefines :: [Flag]
 platformDefines = ["-D__APPLE__", "-D__linux__"]
 
-packageFlags :: Flags -> Maybe FilePath -> [Flag]
-packageFlags flags mbHs = globalPackageFlags flags ++ extra
-    where
-    extra
-        -- .ghc.environment should already have all the packages.
-        | Config.useCabalV2 localConfig = []
-        | otherwise = map ("-package="<>) $ maybe [] extraPackagesFor mbHs
-
 -- | Use exactly the packages from .ghc.environment.
 cabalV2PackageFlags :: ([FilePath], [Util.PackageId]) -> [Flag]
 cabalV2PackageFlags (packageDbs, packageIds) =
@@ -966,13 +947,6 @@ enabledPackageFlags = do
         (name, [pkgId]) : parse rest
     parse [] = []
     parse ws = error $ "can't parse ghc-pkg output: " <> unwords (take 4 ws)
-
--- | This is a hack so I can add packages that aren't in 'enabledPackages'.
--- This is for packages with tons of dependencies that I usually don't need.
-extraPackagesFor :: FilePath -> [Package]
-extraPackagesFor hs
-    | criterionHsSuffix `List.isSuffixOf` hs = ["criterion"]
-    | otherwise = []
 
 -- | Parse the GHC version out of the @ghc --print-libdir@ path.  Technically
 -- I should probably use ghc --numeric-version, but I already have libdir so
@@ -1046,11 +1020,6 @@ main = Concurrent.withConcurrentOutput $ Regions.displayConsoleRegions $ do
         testRules (modeConfig Test)
         profileRules (modeConfig Profile)
         benchRules (modeConfig Opt)
-        -- Opt in case profiling flags make a difference, but they can't
-        -- use UiTest.
-        criterionRules (modeConfig Opt)
-        criterionRules (modeConfig Profile)
-        criterionRules (modeConfig Test) -- for typecheck-ci
         markdownRule (buildDir (modeConfig Opt) </> "linkify")
         hsc2hsRule (modeConfig Debug) -- hsc2hs only uses mode-independent flags
         chsRule (modeConfig Debug)
@@ -1226,17 +1195,13 @@ dispatch modeConfig targets
         ]
     action act = Shake.action act >> pure True
     runTestsTarget tests = runTests ++ maybe "" ('-':) tests
-    needEverything more = do
-        criterion <- getCriterionTargets (modeConfig Profile)
+    needEverything more =
         need $ map (modeToDir Debug </>) allBinaries
-            ++ criterion ++ [runTests, runProfile] ++ more
+            ++ [runTests, runProfile, runBench] ++ more
     -- See typecheck-ci
-    needEverythingCI = do
-        -- TODO: include criterion in the deps to re-enable this.
-        -- criterion <- getCriterionTargets (modeConfig Test)
+    needEverythingCI =
         need $ map (modeToDir Test </>)
                 (filter (`notElem` cantBuild) allBinaries)
-            -- ++ criterion
             ++ [runTests]
             -- This is missing runProfile, but at the moment I can't be
             -- bothered to get that to compile in build/test.
@@ -1297,7 +1262,7 @@ makeHaddock modeConfig = do
     hs <- filter (wantsHaddock config) <$> liftIO (getAllHs config)
     need $ hsconfigPath config : hs
     let flags = configFlags config
-    interfaces <- liftIO $ getHaddockInterfaces (packageFlags flags Nothing)
+    interfaces <- liftIO $ getHaddockInterfaces (globalPackageFlags flags)
     entry <- liftIO $ either Util.errorIO pure =<< SourceControl.current "."
     let title = mconcat
             [ "Karya, built on "
@@ -1310,7 +1275,7 @@ makeHaddock modeConfig = do
             [ ghcGlobalFlags
             , define flags
             , includeFlags
-            , packageFlags flags Nothing
+            , globalPackageFlags flags
             , ["-i" <> List.intercalate ":" [hscDir config, chsDir config]]
             ]
     Util.system "haddock" $
@@ -1472,7 +1437,7 @@ buildHs config rtsFlags libs hs fn = do
             ++ concat [Map.findWithDefault [] src hsToCc | src <- srcs]
         objs = List.nub (map (srcToObj config) (ccs ++ srcs)) ++ libs
     logDeps config "build" fn objs
-    Util.cmdline $ linkHs config rtsFlags fn hs objs
+    Util.cmdline $ linkHs config rtsFlags fn objs
 
 data BundleType = APPL | BNDL
     deriving (Show)
@@ -1550,34 +1515,6 @@ generateTestHs runner suffix fn = do
 
 wantsTest :: FilePath -> Bool
 wantsTest _hs = True
-
--- | Build build/(mode)/RunCriterion-A.B.C from A/B/C_criterion.hs
-criterionRules :: Config -> Shake.Rules ()
-criterionRules config = buildDir config </> "RunCriterion-*" %> \fn -> do
-    let hs = runCriterionToSrc config fn
-    need [hs]
-    buildHs config defaultRtsFlags [] hs fn
-
--- | build/(mode)/RunCriterion-Derive.Derive -> Derive/Derive_criterion.hs
-runCriterionToSrc :: Config -> FilePath -> FilePath
-runCriterionToSrc config bin = moduleToPath name ++ criterionHsSuffix
-    where
-    -- build/(mode)/RunCriterion-Derive.Derive -> Derive.Derive
-    name = drop 1 $ dropWhile (/='-') $ dropDir (buildDir config) bin
-
--- | Derive/Derive_criterion.hs -> build/(mode)/RunCriterion-Derive.Derive
-srcToRunCriterion :: Config -> FilePath -> FilePath
-srcToRunCriterion config src =
-    case dropSuffix (pathToModule src) suffix of
-        Just m -> buildDir config </> "RunCriterion-" <> m
-        Nothing -> error $
-            "srcToRunCriterion: expected " <> suffix <> " suffix: " <> show src
-    where suffix = dropExtension criterionHsSuffix
-
--- | Find targets for all criterion benchmarks.
-getCriterionTargets :: Config -> Shake.Action [FilePath]
-getCriterionTargets config =
-    map (srcToRunCriterion config) <$> Util.findHs ('*' : criterionHsSuffix) "."
 
 -- * generated haskell
 
@@ -1807,7 +1744,6 @@ matchHsObjHi fn
     isMain = Map.member hs nameToMain
         || runProfile `List.isPrefixOf` hs || runTests `List.isPrefixOf` hs
         || runBench `List.isPrefixOf` hs
-        || criterionHsSuffix `List.isSuffixOf` hs
 
 compileHs :: Config -> FilePath -> Util.Cmdline
 compileHs config hs =
@@ -1816,21 +1752,18 @@ compileHs config hs =
     -- color=always since I'll be reading the output via pipe.
     , ghcBinary : "-c" : "-fdiagnostics-color=always" : concat
         [ ghcFlags config, hcFlags (configFlags config)
-        , packageFlags (configFlags config) (Just hs)
+        , globalPackageFlags (configFlags config)
         , mainIs
         , [hs, "-o", srcToObj config hs]
         ]
     )
     where
     mainIs
-        | hs `elem` Map.elems nameToMain
-                || criterionHsSuffix `List.isSuffixOf` hs =
-            ["-main-is", pathToModule hs]
+        | hs `elem` Map.elems nameToMain = ["-main-is", pathToModule hs]
         | otherwise = []
 
-linkHs :: Config -> [Flag] -> FilePath -> FilePath -> [FilePath]
-    -> Util.Cmdline
-linkHs config rtsFlags output hs objs =
+linkHs :: Config -> [Flag] -> FilePath -> [FilePath] -> Util.Cmdline
+linkHs config rtsFlags output objs =
     ( "LD-HS"
     , output
     , ghcBinary : concat
@@ -1838,7 +1771,7 @@ linkHs config rtsFlags output hs objs =
         , hLinkFlags flags
         , ["-with-rtsopts=" <> unwords rtsFlags | not (null rtsFlags)]
         , ["-lstdc++"]
-        , packageFlags flags (Just hs)
+        , globalPackageFlags flags
         , objs
         -- Libs have to go last, or traditional unix ld can't see them.
         -- TODO: this means all binaries link fltk, not just who use it.
@@ -1911,7 +1844,7 @@ ghciFlags config = concat
             "ghc 8.2 doesn't support the flags needed to make the REPL work,\
             \ use 8.0 or 8.4, see doc/INSTALL.md for details"
          | otherwise -> ["-fignore-optim-changes", "-fignore-hpc-changes"]
-    , packageFlags (configFlags config) Nothing
+    , globalPackageFlags (configFlags config)
     ]
     where
     version = ghcVersion config

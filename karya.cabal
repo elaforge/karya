@@ -27,8 +27,6 @@ source-repository head
     location: https://github.com/elaforge/karya.git
 
 -- library section is appended by the shake rule.
-flag criterion
-    default: False
 flag ekg
     default: False
 flag ness
@@ -105,9 +103,6 @@ library
         wcwidth,
         zlib,
         zmidi-core >=0.6
-    if flag(criterion)
-        build-depends:
-            criterion
     if flag(ekg)
         build-depends:
             ekg

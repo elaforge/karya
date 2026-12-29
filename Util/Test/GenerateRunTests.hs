@@ -3,11 +3,11 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 {- | Collect tests from the given modules and generate a haskell module that
-    calls the tests.  Test functions are any function starting with @test_@,
-    @profile_@, or @bench_@ and immediately followed by @=@ (implying the
-    function has no arguments).  This module doesn't distinguish between
-    tests, profiles, and benchmarks, but they should presumably be compiled
-    separately since they require different flags.
+    calls the tests.  Test functions are any function starting with @test_@, or
+    @bench_@ and immediately followed by @=@ (implying the function has no
+    arguments).  This module doesn't distinguish between tests and benchmarks,
+    but they should presumably be compiled separately since they require
+    different flags.
 
     If a module has a function called @initialize@, it will be called as
     @IO ()@ prior to the tests.
@@ -46,8 +46,7 @@ generate fnameTests = (,) warnings $
     --
     -- Most likely ghc will already warn with -Wunused-imports but let's warn
     -- here too.
-    warnings =
-        map (("Warning: no (test|profile|bench)_* defs in " <>) . txt) noTests
+    warnings = map (("Warning: no (test|bench)_* defs in " <>) . txt) noTests
 
 testTemplate :: Text -> Text -> Text
 testTemplate imports allTests =
@@ -130,7 +129,7 @@ hasTestFunction line
     | Regex.matches reg line = Just $ head (Text.words line)
     | otherwise = Nothing
     where
-    reg = Regex.compileUnsafe "^(?:test|profile|bench)_[a-zA-Z0-9_]+ \\="
+    reg = Regex.compileUnsafe "^(?:test_|bench_)[a-zA-Z0-9_]+ \\="
 
 -- * make
 
