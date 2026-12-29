@@ -104,8 +104,12 @@ test_parseKy = do
         [Ky.Import "fname.ky" "x", Ky.Import "fname.ky" "y"]
     rightEqual (f Ky.kyImports "import\n\t'x'\n")
         [Ky.Import "fname.ky" "x"]
+    rightEqual (f Ky.kyImports "import 'x'\n\n-- hi\nimport 'y'\n\nval:\n")
+        [Ky.Import "fname.ky" "x", Ky.Import "fname.ky" "y"]
     leftLike (f Ky.kyImports "blort x\nimport y\n")
         "fname.ky:1:1: unexpected 'b'"
+    -- Leading blank lines don't throw off the line number.
+    leftLike (f Ky.kyImports "\n\nimport x\n") "fname.ky:3:8: unexpected 'x'"
 
     let aliases = Ky.defAliases . Ky.kyDefinitions
     rightEqual (f aliases "alias:\na = b\n") $
@@ -144,6 +148,16 @@ test_p_definition = do
     equal (f "a = n +z\n") (Right ("a", [("n", ["+z"])]))
     equal (f "a = b $c") (Right ("a", [("b", ["$c"])]))
     equal (f "a = b = $c") (Right ("a", [("=", ["b", "$c"])]))
+    -- Terms need a space or newline between them.
+    equal (f "a = b $c 1\n $d -- hi\n")
+        (Right ("a", [("b", ["$c", "1", "$d"])]))
+    equal (f "a = b ($c) | d $e|f")
+        (Right ("a", [("b", ["($c)"]), ("d", ["$e"]), ("f", [])]))
+    leftLike (f "a = b $c1") "unexpected '1'"
+    leftLike (f "a = b $c_d") "unexpected '_'"
+    leftLike (f "a = b $c$d") "unexpected '$'"
+    leftLike (f "a = b = $c1") "unexpected '='"
+    leftLike (f "a = b 5foo") "unexpected 'f'"
 
 test_checkedSections :: Test
 test_checkedSections = do

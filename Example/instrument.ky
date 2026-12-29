@@ -25,7 +25,7 @@ instrument:
 -- im and supercollider patches are much simpler than MIDI ones, they just
 -- have the Common fields.
 >inst2 im-synth/patch [ms] im { env: {}, controls: {} }
->inst2 supercollider-synth/patch [ms] sc
+>inst3 supercollider-synth/patch [ms] sc
 
 -- Tuning map for MIDI patches.  Generated from scales via LTuning.
 scale-name =

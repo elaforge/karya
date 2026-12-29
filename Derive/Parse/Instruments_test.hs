@@ -113,6 +113,14 @@ test_p_alloc_line = do
         I.Allocation "i" syn I.emptyConfig (I.Midi loop1 [0, 1])
     rightEqual (f ">i syn/ [ms] loop1 1..3 5") $
         I.Allocation "i" syn I.emptyConfig (I.Midi loop1 [0, 1, 2, 4])
+    rightEqual (f ">i syn/ [ms] loop1 3..3") $
+        I.Allocation "i" syn I.emptyConfig (I.Midi loop1 [2])
+    leftLike (f ">i syn/ [ms] loop1 1 5..3") "backwards: 5..3"
+    -- Devices that start with a backend name.
+    forM_ ["impulse", "scarlett", "dummy2"] $ \name ->
+        rightEqual (f $ ">i syn/ [ms] " <> name <> " 1") $
+            I.Allocation "i" syn I.emptyConfig
+                (I.Midi (Midi.writeDevice name) [0])
     leftLike (f ">i syn/ [ms] loop1 0") "should be in range"
     leftLike (f ">i syn/ [ms] loop1") "expecting * nat"
     leftLike (f ">i syn/ [ms] loop1 x") "expecting * nat"

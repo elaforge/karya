@@ -7,7 +7,9 @@ import qualified Data.Char as Char
 import qualified Data.Text as Text
 
 import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Derive.DeriveT as DeriveT
+import qualified Derive.Expr as Expr
 import qualified Derive.Parse as Parse
 import qualified Derive.ShowVal as ShowVal
 
@@ -38,8 +40,18 @@ unRval :: RVal -> [Text]
 unRval = \case
     Record rec -> unRecord rec
     Val (DeriveT.VList vals) ->
-        ["[" <> Text.intercalate ", " (map ShowVal.showVal vals) <> "]"]
-    Val a -> [ShowVal.showVal a]
+        ["[" <> Text.intercalate ", " (map unVal vals) <> "]"]
+    Val a -> [unVal a]
+
+-- | Like 'ShowVal.showVal', but that leaves strings unquoted if 'Parse.pVal'
+-- can parse them with 'Parse.UnquotedLoose', while 'pVal' is more strict.
+unVal :: DeriveT.Val -> Text
+unVal = \case
+    DeriveT.VStr (Expr.Str str)
+        | Right (DeriveT.VStr (Expr.Str parsed)) <- ParseM.parse pVal str
+        , parsed == str -> str
+        | otherwise -> unSingleQuoteString str
+    val -> ShowVal.showVal val
 
 unRecord :: Record -> [Text]
 unRecord = \case
@@ -59,7 +71,6 @@ unRecord = \case
         where key = [delim, " ", k, ":"]
     indent = "    "
 
--- TODO use above if ShowVal is inconsistent?
 unSingleQuoteString :: Text -> Text
 unSingleQuoteString t = "'" <> Text.replace "'" "''" t <> "'"
 
@@ -83,12 +94,10 @@ pList = between '[' ']' $ P.sepBy (lexeme pVal) (lexeme (P.char ','))
 between :: Char -> Char -> Parser a -> Parser a
 between pre post = P.between (lexeme (P.char pre)) (lexeme (P.char post))
 
--- * from Derive.Parse
-
 lexeme :: Parser a -> Parser a
 lexeme = (<* spaces)
 
+-- | Unlike 'Parse.spaces', this skips any newline, even if the next line isn't
+-- indented.
 spaces :: Parser ()
-spaces = P.skipMany $
-    ("--" *> P.skipWhile (/='\n') *> P.skipWhile (=='\n'))
-    <|> P.skipSome (P.satisfy $ \c -> c == ' ' || c == '\n')
+spaces = Parse.emptyLines *> Parse.spacesToEol

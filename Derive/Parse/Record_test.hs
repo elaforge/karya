@@ -89,6 +89,10 @@ test_roundtrip = do
     uncurry rightEqual (roundtrip $ v $ str "hi ' there")
     uncurry rightEqual (roundtrip $ v $ num 4)
     uncurry rightEqual (roundtrip $ list [str "a b", num 0])
+    -- These are ok unquoted in an event, but not in a record.
+    uncurry rightEqual $ roundtrip $
+        list $ map str ["a,b", "a]", "a_b", "a/b", "-1", ""]
+    uncurry rightEqual (roundtrip $ record [("a", v $ str "b}")])
     uncurry rightEqual (roundtrip $ record [("a", list []), ("b", record [])])
 
 test_roundtrip_text :: Test

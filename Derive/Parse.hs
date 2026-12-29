@@ -23,7 +23,7 @@ module Derive.Parse (
     , pVal
     , pUnparsedExpr, pNullCall, pSingleQuoteString
     , pEqualGeneric
-    , emptyLines, spaces
+    , emptyLines, spaces, spacesToEol, isWhitespace, isWordChar
 #ifdef TESTING
     , module Derive.Parse
 #endif

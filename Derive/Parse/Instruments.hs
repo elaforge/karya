@@ -28,7 +28,6 @@ module Derive.Parse.Instruments (
     , unScale
     , pAllocLine
     , unAllocLine
-    , spaces
 ) where
 import qualified Data.Char as Char
 import qualified Data.Either as Either
@@ -47,6 +46,7 @@ import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
 import qualified Derive.Parse.AllocRecord as AllocRecord
 import qualified Derive.Parse.Record as Record
+import           Derive.Parse.Record (lexeme, spaces)
 import qualified Derive.REnv as REnv
 import qualified Derive.ScoreT as ScoreT
 
@@ -283,12 +283,16 @@ unConfig (Config mute solo) =
     "[" <> (if mute then "M" else "m") <> (if solo then "S" else "s") <> "]"
 
 pBackend :: Parser Backend
-pBackend =
-    lexeme (Dummy <$ "dummy" <|> Im <$ "im" <|> Sc <$ "sc") <|> pMidi
+pBackend = do
+    -- Get the whole word, since a midi device could start with e.g. "im".
+    word <- lexeme (pWord "") P.<?> "dummy, im, sc, or midi_dev chan.."
+    case word of
+        "dummy" -> pure Dummy
+        "im" -> pure Im
+        "sc" -> pure Sc
+        _ -> Midi (Midi.writeDevice word) . Lists.uniqueSort . concat <$>
+            P.some (lexeme pChan)
     where
-    pMidi = Midi <$> lexeme (Midi.writeDevice <$> pWord "")
-        <*> (Lists.uniqueSort . concat <$> P.some (lexeme pChan))
-                P.<?> "midi_dev chan.."
     pChan = do
         chans <- pRange
         forM_ chans $ \chan -> unless (Num.inRange 1 17 chan) $
@@ -298,12 +302,12 @@ pBackend =
 pRange :: Parser [Int]
 pRange = do
     (low, mbHigh) <- (,) <$> ParseM.pNat <*> P.optional (".." *> ParseM.pNat)
-    pure $ case mbHigh of
-        Nothing -> [low]
+    case mbHigh of
+        Nothing -> pure [low]
         Just high
-            | low >= high ->
+            | low > high ->
                 fail $ "backwards: " <> show low <> ".." <> show high
-            | otherwise -> [low .. high]
+            | otherwise -> pure [low .. high]
 
 unBackend :: Backend -> Text
 unBackend = \case
@@ -346,14 +350,6 @@ pWord extra = P.takeWhile1 $ \c -> any ($c)
 
 pSymbol :: Parser Symbol
 pSymbol = P.takeWhile $ \c -> Char.isAsciiLower c || c == '-'
-
-spaces :: Parser ()
-spaces = P.skipMany $
-    ("--" *> P.skipWhile (/='\n') *> P.skipWhile (=='\n'))
-    <|> P.skipSome (P.satisfy $ \c -> c == ' ' || c == '\n')
-
-lexeme :: Parser a -> Parser a
-lexeme = (<* spaces)
 
 firstM :: Applicative f => (a -> f c) -> (a, b) -> f (c, b)
 firstM f (a, b) = (,) <$> f a <*> pure b

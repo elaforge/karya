@@ -318,7 +318,9 @@ checkedSections = traverse check . extract . parseSections
 parseSections :: Code -> [Section]
 parseSections = merge . Lists.splitWith parseHeader . zip [0..] . Text.lines
     where
-    merge (pre, sections) = map (fmap strip) $ ("", pre) : sections
+    -- Don't strip the implicit section, because it has no line numbers to
+    -- correct the error position with.
+    merge (pre, sections) = ("", pre) : map (fmap strip) sections
     parseHeader (_, line)
         | Just (title, ':') <- Text.unsnoc line
         , Text.all (\c -> Char.isAsciiLower c || c == ' ') title =
@@ -341,7 +343,7 @@ replaceSection title modify =
 -- * parse inside sections
 
 pImports :: ParseM.Parser [FilePath]
-pImports = Parse.emptyLines *> P.many pImport <* Parse.emptyLines
+pImports = Parse.emptyLines *> P.many (pImport <* Parse.emptyLines)
     where
     pImport = P.string "import" *> Parse.spaces
         *> (untxt <$> Parse.pSingleQuoteString)
@@ -417,7 +419,7 @@ callToKy (Expr.Call sym args) = Call sym (map convert args)
 
 pEqualKy :: ParseM.Parser Call
 pEqualKy = do
-    (lhs, sym, rhs) <- Parse.pEqualGeneric pTermKy
+    (lhs, sym, rhs) <- Parse.pEqualGeneric (Parse.lexeme pTermKy)
     pure $ Call Symbols.equal $
         literal lhs : rhs ++ maybe [] (:[]) (literal <$> sym)
     where literal = Literal . DeriveT.VStr
@@ -426,16 +428,26 @@ pSubCallKy :: ParseM.Parser Call
 pSubCallKy = P.between (P.char '(') (P.char ')') pCallKy
 
 pCallKy :: ParseM.Parser Call
-pCallKy = Call <$> Parse.lexeme (Parse.pSymbol False) <*> P.many pTermKy
+pCallKy = Call
+    <$> Parse.lexeme (Parse.pSymbol False)
+    <*> Parse.lexeme (P.option [] ((:) <$> pTermKy <*> P.many term))
+    where
+    -- The try is because the space may be trailing space or a comment.
+    term = P.try (spaces1 *> pTermKy)
+    -- Unlike events, a ky call can continue on the next line.
+    spaces1 = P.lookAhead (P.satisfy (\c -> Parse.isWhitespace c || c == '\n'))
+        *> Parse.spaces
 
 pTermKy :: ParseM.Parser Term
 pTermKy =
-    Parse.lexeme $ VarTerm <$> pVar
+    VarTerm <$> pVar
     <|> Literal <$> Parse.pVal Parse.UnquotedLoose
     <|> ValCall <$> pSubCallKy
 
 pVar :: ParseM.Parser Var
 pVar = P.char '$' *> (Var <$> P.takeWhile1 isVarChar)
+    -- Otherwise $a1 is $a followed by 1.
+    <* P.notFollowedBy (P.satisfy (\c -> Parse.isWordChar c && c /= '|'))
 
 isVarChar :: Char -> Bool
 isVarChar c = 'a' <= c && c <= 'z' || c == '-'

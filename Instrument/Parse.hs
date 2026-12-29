@@ -48,8 +48,7 @@ pAnnotationFile = concat <$> P.many line <* P.eof
     where line = ((:[]) <$> P.try pAnnotationLine) <|> (pEol >> pure [])
 
 pAnnotationLine :: Parser st (InstT.Qualified, [Annotation])
-pAnnotationLine =
-    ((,) <$> lexeme pQualified <*> P.many (lexeme pTag)) <* pEol
+pAnnotationLine = ((,) <$> lexeme pQualified <*> P.many (lexeme pTag)) <* pEol
 
 pQualified :: Parser st InstT.Qualified
 pQualified =
