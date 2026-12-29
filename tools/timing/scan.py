@@ -28,6 +28,9 @@ def main():
     parser.add_argument('--date')
     parser.add_argument('--run-date')
     parser.add_argument('--scores', action='store_true')
+    parser.add_argument(
+        '--per-sec', action='store_true',
+        help='Also show events per second for each phase.')
     parser.add_argument('score', nargs='?', default=None)
     args = parser.parse_args()
 
@@ -55,7 +58,7 @@ def main():
         for score in scores:
             if len(scores) > 1:
                 print(f'\n{score}:')
-            print(format([
+            print(format(args.per_sec, [
                 t for t in timings
                 if t['system'] == system and t['score'] == score
             ]))
@@ -90,14 +93,24 @@ COLUMNS = [
     ('derive', lambda t: t['cpu'].get('derive')),
     ('lilypond', lambda t: t['cpu'].get('lilypond')),
     ('perform', lambda t: t['cpu'].get('perform')),
-    ('ghc', lambda t: t['ghc']),
 ]
 
-def format(timings):
+PER_SEC_COLUMNS = [
+    (phase + '/s', lambda t, phase=phase:
+        t.get('events_per_sec', {}).get(phase))
+    for phase in ['derive', 'lilypond', 'perform']
+]
+
+GHC_COLUMN = ('ghc', lambda t: t['ghc'])
+
+def format(per_sec, timings):
     columns = [
         c for c in COLUMNS
         if c[0] != 'patch' or patch_name_column
     ]
+    if per_sec:
+        columns += PER_SEC_COLUMNS
+    columns.append(GHC_COLUMN)
     timings = sorted(timings, key=lambda t: (t['patch']['date'], t['run_date']))
     rows = []
     for t in timings:
@@ -126,7 +139,13 @@ def format_field(f):
 def format_range(r):
     if not r:
         return ''
-    return '%.2f~%.2f' % (min(r), max(r))
+    low, high = min(r), max(r)
+    if low > 1000 or high > 1000:
+        return '%.1f~%.1fk' % (low / 1000, high / 1000)
+    elif isinstance(low, float):
+        return '%.2f~%.2f' % (low, high)
+    else:
+        return '%d~%d' % (low, high)
 
 def format_columns(rows):
     widths = [list(map(len, r)) for r in rows]

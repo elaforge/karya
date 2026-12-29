@@ -81,16 +81,37 @@ def metadata_json():
 def verify(fail_ok, score):
     gc, cmd = cmdline(score)
     cpus = []
+    per_secs = []
     for _ in range(run_times):
-        failed = run(cmd, check=not fail_ok) != 0
+        returncode, output = run_output(cmd)
+        failed = returncode != 0
+        if failed and not fail_ok:
+            raise subprocess.CalledProcessError(returncode, cmd)
         timing_fn = os.path.join(scratch_dir, os.path.basename(score) + '.json')
         cpus.append(parse_json(open(timing_fn).read()))
+        per_secs.append(parse_events_per_sec(output))
     return {
         'score': score,
         'cpu': merge_dicts(cpus),
+        'events_per_sec': merge_dicts(per_secs),
         'gc': parse_gc(open(gc).readlines()),
         'failed': failed,
     }
+
+def parse_events_per_sec(lines):
+    """Get events per wall-clock second for each phase, from lines like
+    "derive save/x - events: 2098 (13895 / cpu, 18579 / sec)".
+
+    If a phase appears more than once, the last one wins, as it does for
+    the cpu times.
+    """
+    per_sec = {}
+    for line in lines:
+        m = re.match(
+            r'(\w+) .* - events: \d+ \(\d+ / cpu, (\d+) / sec\)', line)
+        if m:
+            per_sec[m.group(1)] = int(m.group(2))
+    return per_sec
 
 def cmdline(score):
     gc = os.path.join(scratch_dir, os.path.basename(score)) + '.gc'
@@ -138,6 +159,17 @@ def merge_dicts(dicts):
 def run(cmd, check=True):
     print('## ' + ' '.join(cmd))
     return subprocess.run(cmd, check=check).returncode
+
+def run_output(cmd):
+    """Like 'run', but also return the stdout lines.  They are still printed
+    as they arrive."""
+    print('## ' + ' '.join(cmd))
+    lines = []
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as proc:
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            lines.append(line)
+    return proc.returncode, lines
 
 def capture(cmd):
     return subprocess.check_output(cmd, text=True).strip()
