@@ -7,7 +7,6 @@ import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Text as Text
 import qualified GHC.Stack as Stack
 
-import qualified Util.ParseA as ParseA
 import qualified Derive.Attrs as Attrs
 import qualified Derive.DeriveT as DeriveT
 import           Derive.DeriveT (Ref(..), Val(..))
@@ -199,7 +198,7 @@ test_p_equal :: Test
 test_p_equal = do
     let eq a b = Right (Call "=" [Literal (VStr a), b])
         num = Literal . DeriveT.num
-    let f = ParseA.parse1 Parse.pEqual
+    let f = Parse.parse Parse.pEqual
     equal (f "a = b") (eq "a" (Literal (VStr "b")))
     equal (f "a=b") (eq "a" (Literal (VStr "b")))
     equal (f "a = 10") (eq "a" (num 10))
@@ -217,7 +216,7 @@ test_p_equal = do
     equal (f "i =@ a b") $ Right (eqSyms ["i", "a", "b", "@"])
 
     leftLike (f "a = ()") "parse error"
-    leftLike (f "a=") "not enough input"
+    leftLike (f "a=") "unexpected end of input"
 
 test_lex1 :: Test
 test_lex1 = do

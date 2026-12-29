@@ -30,7 +30,8 @@ type Parser a = A.Parser a
 parse1 :: Parser a -> Text -> Either Text a
 parse1 p text = first fmt $ parseAll p text
     where
-    fmt (rest, msg) = "parse error: " <> shortContext col text <> ": " <> msg
+    fmt (rest, msg) =
+        "parse error: " <> ParseM.shortContext col text <> ": " <> msg
         where col = inferColumn text rest
 
 -- | Parse all of the text, and annotate the error with line number and column.
@@ -47,16 +48,6 @@ parse p text = case parseAll p text of
 
 type Row = Int
 type Column = Int
-
--- ** shortContext
-
-shortContext :: Maybe Int -> Text -> Text
-shortContext Nothing expr = "\"" <> expr <> "\""
-shortContext (Just i) expr = "\"" <> pre <> char <> post <> "\""
-    where
-    (pre, post) = (Text.take i expr, Text.drop i expr)
-    -- This just has to look distinctively not like ascii and stick out a bit.
-    char = "⎣"
 
 parseAll :: A.Parser a -> Text -> Either (Text, Text) a
 parseAll p text = go (A.parse p text)

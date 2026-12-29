@@ -6,7 +6,8 @@
 module Util.ParseM (
     -- * parse
     Parser, ParserT, ParserS
-    , parse
+    , parse, parse1
+    , shortContext
     , parseMaybe
     , parseM, parseS, parseE
     , file
@@ -58,6 +59,28 @@ type ParserS s a = ParserT (State.StateT s Identity.Identity) a
 
 parse :: Parser a -> Text -> Either Text a
 parse p = Identity.runIdentity . parseM "" p
+
+-- | Parse all the text, and annotate the error with the char number.  For
+-- single-line input.  This has the same format as 'Util.ParseA.parse1'.
+parse1 :: Parser a -> Text -> Either Text a
+parse1 p text = first fmt $ P.runParser (p <* P.eof) "" text
+    where
+    fmt bundle = "parse error: " <> shortContext (Just offset) text <> ": "
+        <> msg
+        where
+        err = NonEmpty.head (P.bundleErrors bundle)
+        offset = P.errorOffset err
+        msg = Text.intercalate "; " $ Text.lines $ Text.strip $ txt $
+            P.parseErrorTextPretty err
+
+-- | Show the text with a marker at the given char position.
+shortContext :: Maybe Int -> Text -> Text
+shortContext Nothing expr = "\"" <> expr <> "\""
+shortContext (Just i) expr = "\"" <> pre <> char <> post <> "\""
+    where
+    (pre, post) = (Text.take i expr, Text.drop i expr)
+    -- This just has to look distinctively not like ascii and stick out a bit.
+    char = "⎣"
 
 parseMaybe :: Parser a -> Text -> Maybe a
 parseMaybe p = either (const Nothing) Just . parse p

@@ -43,7 +43,7 @@ import qualified Util.ParseM as ParseM
 
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
-import qualified Derive.Parse as Parse
+import qualified Derive.ParseAtto as Parse
 import qualified Derive.Parse.Instruments as Instruments
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal

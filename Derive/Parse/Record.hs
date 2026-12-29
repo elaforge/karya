@@ -7,9 +7,8 @@ import qualified Data.Char as Char
 import qualified Data.Text as Text
 
 import qualified Util.P as P
-import qualified Util.ParseM as ParseM
 import qualified Derive.DeriveT as DeriveT
-import qualified Derive.Parse as Parse
+import qualified Derive.ParseMega as ParseMega
 import qualified Derive.ShowVal as ShowVal
 
 import           Global
@@ -31,7 +30,7 @@ pRval = Record <$> pRecord
     <|> Val <$> pVal
 
 pVal :: Parser DeriveT.Val
-pVal = ParseM.attoparse "val" (Parse.pVal Parse.UnquotedStrict)
+pVal = ParseMega.pVal ParseMega.UnquotedStrict
 
 type Indent = Int
 

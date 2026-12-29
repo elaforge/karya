@@ -20,8 +20,8 @@ import qualified Data.Text as Text
 import qualified Util.ParseA as ParseA
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
-import qualified Derive.Parse as Parse
-import           Derive.Parse (lexeme)
+import qualified Derive.ParseAtto as Parse
+import           Derive.ParseAtto (lexeme)
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Symbols as Symbols
