@@ -9,7 +9,6 @@
 -- pitu or pelog scale requires a key or pathet, which winds up being similar
 -- to a simplified chromatic scale.
 module Derive.Scale.BaliScales where
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
@@ -18,6 +17,7 @@ import           Data.Vector ((!?))
 import qualified Util.Doc as Doc
 import qualified Util.Lists as Lists
 import qualified Util.Num as Num
+import qualified Util.P as P
 import qualified Util.Texts as Texts
 
 import qualified Derive.DeriveT as DeriveT
@@ -239,7 +239,7 @@ setRelativeOctaves (high, middle, low) center =
         | otherwise = (<> maybe "" t middle)
     parseOctave pDegree = do
         (pc, acc) <- pDegree
-        octStr <- A.many' $ A.satisfy $ \c ->
+        octStr <- P.many $ P.satisfy $ \c ->
             c == high || c == low || maybe True (==c) middle
         let octValue c
                 | c == high = 1
@@ -270,8 +270,8 @@ cipherAbsoluteDotted center layout = TheoryFormat.Format
         | otherwise = cipherDigits perOctave
     perOctave = Theory.layoutSemisPerOctave layout
     pattern = TheoryFormat.makePattern digits
-    pDigit = A.choice
-        [ (pc, Just acc) <$ A.string digit
+    pDigit = P.choice
+        [ (pc, Just acc) <$ P.string digit
         | (digit, Pitch.Degree pc acc) <- zip (Vector.toList digits) $
             map (Pitch.pitchDegree . Theory.semisToPitchSharps layout)
                 [0 ..]
@@ -302,10 +302,10 @@ dottedOctaves center = TheoryFormat.setOctave showOctave parseOctave
         uncurry (TheoryFormat.RelativePitch center) <$> pDegree
             <|> withOctave pDegree
     withOctave pDegree = do
-        A.char '`'
+        P.char '`'
         (pc, acc) <- pDegree
-        octs <- A.many' $ A.satisfy $ \c -> c == '.' || c == '^'
-        A.char '`'
+        octs <- P.many $ P.satisfy $ \c -> c == '.' || c == '^'
+        P.char '`'
         let oct = Lists.count (=='^') octs - Lists.count (=='.') octs
         pure $ TheoryFormat.RelativePitch (center + oct) pc acc
 

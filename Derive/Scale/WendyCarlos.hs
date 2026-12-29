@@ -5,13 +5,13 @@
 -- | Scales invented by Wendy Carlos.  Derived from
 -- <http://www.wendycarlos.com/resources/pitch.html>
 module Derive.Scale.WendyCarlos (scales) where
-import qualified Data.Attoparsec.Text as Attoparsec.Text
 import qualified Data.Char as Char
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
 
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Util.Lists as Lists
 import qualified Derive.Controls as Controls
 import qualified Derive.Derive as Derive
@@ -82,11 +82,11 @@ makeScale scaleId degrees = Scale.Scale
 readPitch :: Pitch.PitchClass -> Pitch.Note
     -> Either DeriveT.PitchError Pitch.Pitch
 readPitch perOctave note = justErr (DeriveT.UnparseableNote note) $
-    ParseA.maybeParse (Pitch.pitch <$> ParseA.pInt <*> pDegree)
+    ParseM.parseMaybe (Pitch.pitch <$> ParseM.pInt <*> pDegree)
         (Pitch.noteText note)
     where
     pDegree = do
-        c <- Attoparsec.Text.anyChar
+        c <- P.anySingle
         let pc = Char.ord c - Char.ord 'a'
         guard (pc < perOctave)
         pure pc

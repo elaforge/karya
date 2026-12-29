@@ -20,11 +20,9 @@ module Derive.Parse.Ky (
     , module Derive.Parse.Ky
 #endif
 ) where
-import           Control.Applicative (many)
 import qualified Control.Exception as Exception
 import qualified Control.Monad.Except as Except
 
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Char as Char
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
@@ -38,12 +36,12 @@ import qualified System.IO.Error as IO.Error
 
 import qualified Util.Lists as Lists
 import qualified Util.Maps as Maps
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
 import qualified Util.ParseM as ParseM
 
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
-import qualified Derive.ParseAtto as Parse
+import qualified Derive.Parse as Parse
 import qualified Derive.Parse.Instruments as Instruments
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
@@ -210,7 +208,7 @@ parseKy fname text = first (ParseM.setFilename fname) $ do
     unless (Map.null sections) $
         Left $ ParseM.message $
             "unknown sections: " <> Text.intercalate ", " (Map.keys sections)
-    imports <- ParseA.parse pImports imports
+    imports <- parse pImports imports
     parsed <- traverse parseSection definitionSections
     let get header = Map.findWithDefault [] header parsed
         get2 kind =
@@ -256,8 +254,9 @@ parseKy fname text = first (ParseM.setFilename fname) $ do
         ]
     parseSection [] = pure []
     parseSection ((lineno, line0) : lines) =
-        first (ParseM.addRow lineno) $ ParseA.parse pSection $
+        first (ParseM.addRow lineno) $ parse pSection $
             Text.unlines (line0 : map snd lines)
+    parse p = first ParseM.fromMegaparsec . ParseM.parseE fname p
 
 -- | The alias section allows only @alias = inst@ definitions.
 parseAlias :: (Expr.Symbol, Expr)
@@ -341,26 +340,24 @@ replaceSection title modify =
 
 -- * parse inside sections
 
-pImports :: A.Parser [FilePath]
-pImports =
-    A.skipMany Parse.emptyLine *> many pImport <* A.skipMany Parse.emptyLine
+pImports :: ParseM.Parser [FilePath]
+pImports = Parse.emptyLines *> P.many pImport <* Parse.emptyLines
     where
-    pImport = A.string "import" *> Parse.spaces
+    pImport = P.string "import" *> Parse.spaces
         *> (untxt <$> Parse.pSingleQuoteString)
-        <* Parse.spaces <* A.char '\n'
+        <* Parse.spaces <* P.char '\n'
 
-pSection :: A.Parser [(Expr.Symbol, Expr)]
-pSection = A.skipMany Parse.emptyLine *> many pDefinition
-    <* A.skipMany Parse.emptyLine
+pSection :: ParseM.Parser [(Expr.Symbol, Expr)]
+pSection = Parse.emptyLines *> P.many pDefinition
 
-pDefinition :: A.Parser (Expr.Symbol, Expr)
+pDefinition :: ParseM.Parser (Expr.Symbol, Expr)
 pDefinition = do
     assignee <- Parse.pSymbol True
     Parse.spaces
-    A.skip (=='=')
+    P.char '='
     Parse.spaces
     expr <- pExprKy
-    A.skipMany Parse.emptyLine
+    Parse.emptyLines
     pure (assignee, expr)
 
 -- * types
@@ -398,16 +395,17 @@ instance ShowVal.ShowVal Var where
 
 -- | As 'Expr' parallels 'Expr.Expr', these parsers parallel 'pExpr' and so
 -- on.
-pExprKy :: A.Parser Expr
+pExprKy :: ParseM.Parser Expr
 pExprKy = do
     -- It definitely matches at least one, because pNullCall always matches.
-    c : cs <- A.sepBy1 pToplevelCallKy Parse.pPipe
+    c : cs <- P.sepBy1 pToplevelCallKy Parse.pPipe
     pure $ Expr (c :| cs)
 
-pToplevelCallKy :: A.Parser Call
+pToplevelCallKy :: ParseM.Parser Call
 pToplevelCallKy =
     callToKy <$> Parse.pUnparsedExpr
-    <|> pEqualKy
+    -- The try is because a call and an equal both start with a symbol.
+    <|> P.try pEqualKy
     <|> pCallKy
     <|> callToKy <$> Parse.pNullCall
 
@@ -417,27 +415,27 @@ callToKy (Expr.Call sym args) = Call sym (map convert args)
     convert (Expr.Literal val) = Literal val
     convert (Expr.ValCall call) = ValCall (callToKy call)
 
-pEqualKy :: A.Parser Call
+pEqualKy :: ParseM.Parser Call
 pEqualKy = do
     (lhs, sym, rhs) <- Parse.pEqualGeneric pTermKy
     pure $ Call Symbols.equal $
         literal lhs : rhs ++ maybe [] (:[]) (literal <$> sym)
     where literal = Literal . DeriveT.VStr
 
-pSubCallKy :: A.Parser Call
-pSubCallKy = ParseA.between (A.char '(') (A.char ')') pCallKy
+pSubCallKy :: ParseM.Parser Call
+pSubCallKy = P.between (P.char '(') (P.char ')') pCallKy
 
-pCallKy :: A.Parser Call
-pCallKy = Call <$> Parse.lexeme (Parse.pSymbol False) <*> many pTermKy
+pCallKy :: ParseM.Parser Call
+pCallKy = Call <$> Parse.lexeme (Parse.pSymbol False) <*> P.many pTermKy
 
-pTermKy :: A.Parser Term
+pTermKy :: ParseM.Parser Term
 pTermKy =
     Parse.lexeme $ VarTerm <$> pVar
     <|> Literal <$> Parse.pVal Parse.UnquotedLoose
     <|> ValCall <$> pSubCallKy
 
-pVar :: A.Parser Var
-pVar = A.char '$' *> (Var <$> A.takeWhile1 isVarChar)
+pVar :: ParseM.Parser Var
+pVar = P.char '$' *> (Var <$> P.takeWhile1 isVarChar)
 
 isVarChar :: Char -> Bool
 isVarChar c = 'a' <= c || 'z' <= c || c == '-'

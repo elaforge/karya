@@ -41,7 +41,6 @@ library
         ansi-terminal,
         array,
         async,
-        attoparsec,
         base >=4.6,
         base64-bytestring,
         binary,

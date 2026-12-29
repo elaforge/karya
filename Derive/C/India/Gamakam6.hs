@@ -5,14 +5,14 @@
 module Derive.C.India.Gamakam6 where
 import qualified Control.Applicative as Applicative
 import qualified Control.Monad.State as State
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Doc as Doc
 import qualified Util.Lists as Lists
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Util.Segment as Segment
 
 import qualified Derive.Args as Args
@@ -293,7 +293,7 @@ aliases = Map.fromList
 
 -- * call types
 
-type Parser a = A.Parser a
+type Parser a = ParseM.Parser a
 
 data Call = SetFrom Pitch | Move Movement
     deriving (Eq, Show)
@@ -331,7 +331,7 @@ callDuration (Move (Movement _ dur)) = case dur of
 -- * parse
 
 parse :: Code -> Either Text [Either Alias Call]
-parse = ParseA.parse1 pCalls
+parse = ParseM.parse1 pCalls
 
 pCalls :: Parser [Either Alias Call]
 pCalls = Applicative.many $
@@ -339,10 +339,10 @@ pCalls = Applicative.many $
     <|> Right <$> (pSetFrom <|> Move <$> pMovement)
 
 pSetFrom :: Parser Call
-pSetFrom = SetFrom <$> (A.char ']' *> pPitch)
+pSetFrom = SetFrom <$> (P.char ']' *> pPitch)
 
 pAlias :: Parser Alias
-pAlias = Alias <$> A.satisfy isAlias
+pAlias = Alias <$> P.satisfy isAlias
     where
     isAlias c = lastLetterNegative < c && c <= 'z'
         || 'A' <= c && c <= 'Z'
@@ -356,16 +356,16 @@ pDuration = pLonger <|> pShorter
     <|> pure (Relative 1)
     where
     pLonger = do
-        n <- A.takeWhile1 (=='_')
+        n <- P.takeWhile1 (=='_')
         pure $ Relative $ fromIntegral $ Text.length n + 1
     pShorter = do
-        n <- A.takeWhile1 (=='.')
+        n <- P.takeWhile1 (=='.')
         pure $ Relative $ 1 / 2^(fromIntegral (Text.length n))
 
 -- | [=<>] [+\^v]? | #?[0-9a-d]? [+\^v]?
 pPitch :: Parser Pitch
 pPitch = do
-    (matched, pitch) <- A.match $ pPitchFrom
+    (matched, pitch) <- P.match $ pPitchFrom
         <|> (Pitch <$> pFrom <*> (pSteps <|> pure 0) <*> pNn)
     when (Text.null matched) $ fail "empty pitch"
     pure pitch
@@ -400,24 +400,24 @@ pNn = chooseChar
 --     ] <|> pure 0
 
 pFrom :: Parser From
-pFrom = A.option Current (A.char '#' *> pure From)
+pFrom = P.option Current (P.char '#' *> pure From)
 
 pNumber :: Parser Int
 pNumber = do
-    sign <- A.option 1 (A.char '-' >> pure (-1))
-    digit <- A.satisfy $ \c -> '0' <= c && c <= '9'
+    sign <- P.option 1 (P.char '-' >> pure (-1))
+    digit <- P.satisfy $ \c -> '0' <= c && c <= '9'
     pure $ sign * (fromEnum digit - fromEnum '0')
 
 pLetterNegative :: Parser Int
 pLetterNegative = do
-    digit <- A.satisfy $ \c -> 'a' <= c && c <= lastLetterNegative
+    digit <- P.satisfy $ \c -> 'a' <= c && c <= lastLetterNegative
     pure $ fromEnum 'a' - fromEnum digit - 1
 
 lastLetterNegative :: Char
 lastLetterNegative = 'd'
 
 chooseChar :: [(Char, a)] -> Parser a
-chooseChar = A.choice . map (\(c, a) -> A.char c *> pure a)
+chooseChar = P.choice . map (\(c, a) -> P.char c *> pure a)
 
 
 -- * misc

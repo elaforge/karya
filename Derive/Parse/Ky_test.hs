@@ -10,7 +10,6 @@ import qualified Data.Text.IO as Text.IO
 import qualified System.Directory as Directory
 import           System.FilePath ((</>))
 
-import qualified Util.ParseA as ParseA
 import qualified Util.ParseM as ParseM
 import qualified Util.Test.Testing as Testing
 
@@ -93,7 +92,7 @@ test_parseKy = do
         [("a", ("b", ["c"])), ("d", ("e", []))]
     rightEqual (note "a = b\n c\n --comment\n\nd = e\n")
         [("a", ("b", ["c"])), ("d", ("e", []))]
-    leftLike (note "a = b\nc\n") "fname.ky:3:1: expected eof"
+    leftLike (note "a = b\nc\n") "fname.ky:3:2: unexpected newline"
     rightEqual (note "a = b $c") [("a", ("b", ["$c"]))]
     rightEqual (f eNote "-- hi") []
     rightEqual (f eNote "-- note_generator:") []
@@ -106,7 +105,7 @@ test_parseKy = do
     rightEqual (f Ky.kyImports "import\n\t'x'\n")
         [Ky.Import "fname.ky" "x"]
     leftLike (f Ky.kyImports "blort x\nimport y\n")
-        "fname.ky:1:1: expected eof"
+        "fname.ky:1:1: unexpected 'b'"
 
     let aliases = Ky.defAliases . Ky.kyDefinitions
     rightEqual (f aliases "alias:\na = b\n") $
@@ -138,10 +137,10 @@ test_tscore = do
 
 test_p_definition :: Test
 test_p_definition = do
-    let f = bimap ParseM.showError (second eExpr)
-            . ParseA.parse Ky.pDefinition
+    let f = bimap (ParseM.showError . ParseM.fromMegaparsec) (second eExpr)
+            . ParseM.parseE "" Ky.pDefinition
     equal (f "a =\n b\n c\n") (Right ("a", [("b", ["c"])]))
-    leftLike (f "a =\n b\nc = d\n") "3:1: expected eof"
+    leftLike (f "a =\n b\nc = d\n") "3:1: unexpected 'c'"
     equal (f "a = n +z\n") (Right ("a", [("n", ["+z"])]))
     equal (f "a = b $c") (Right ("a", [("b", ["$c"])]))
     equal (f "a = b = $c") (Right ("a", [("=", ["b", "$c"])]))

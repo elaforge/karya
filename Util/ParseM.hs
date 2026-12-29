@@ -11,14 +11,14 @@ module Util.ParseM (
     , parseMaybe
     , parseM, parseS, parseE
     , file
+    -- * casual parsing
+    , float, int, nat
     -- * basic parsing
     , Offset
     , failAt
     , getOffset
     , offsetToSourcePos
     , pInt, pNat, pPositive, pFloat, pUnsignedFloat
-    -- * attoparse
-    , attoparse
     -- * errors
     , Error(..)
     , Diagnostic(..)
@@ -32,7 +32,6 @@ module Util.ParseM (
 ) where
 import qualified Control.Monad.Identity as Identity
 import qualified Control.Monad.State.Strict as State
-import qualified Data.Attoparsec.Text as A
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Set as Set
@@ -69,7 +68,7 @@ parse :: Parser a -> Text -> Either Text a
 parse p = Identity.runIdentity . parseM "" p
 
 -- | Parse all the text, and annotate the error with the char number.  For
--- single-line input.  This has the same format as 'Util.ParseA.parse1'.
+-- single-line input.
 parse1 :: Parser a -> Text -> Either Text a
 parse1 p text = first fmt $ P.runParser (p <* P.eof) "" text
     where
@@ -109,6 +108,18 @@ file :: a -> ParserS st a -> st -> FilePath -> IO (Either Text a)
 file deflt parser state fname = do
     mbText <- Exceptions.ignoreEnoent (Text.IO.readFile fname)
     pure $ maybe (Right deflt) (parseS state fname parser) mbText
+
+-- * casual parsing
+
+float :: Text -> Maybe Double
+float = parseMaybe pFloat
+
+int :: Text -> Maybe Int
+int = parseMaybe pInt
+
+-- | Natural number including 0.
+nat :: Text -> Maybe Int
+nat = parseMaybe pNat
 
 -- * basic parsing
 
@@ -177,27 +188,6 @@ pUnsignedFloat = do
 
 isDigit :: Char -> Bool
 isDigit c = '0' <= c && c <= '9'
-
-
--- * attoparse
-
--- | Convert an attoparsec parser to a megaparsec one.
-attoparse :: forall a. String -> A.Parser a -> Parser a
-attoparse msg p = do
-    input <- P.getInput
-    go (Text.length input) $ A.parse p input
-    where
-    go pre = \case
-        A.Done rest val -> do
-            P.setInput rest
-            offset <- P.getOffset
-            P.setOffset (offset + (pre - Text.length rest))
-            pure val
-        A.Fail _rest _contexts _msg ->
-            -- The attoparsec msg is so useless I just ignore it and use my
-            -- own.  E.g. it may be "Failed reading: takeWhile1".
-            fail $ "expected " <> msg
-        A.Partial cont -> go pre (cont "")
 
 -- * errors
 

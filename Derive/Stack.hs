@@ -26,7 +26,6 @@ import qualified Prelude
 import           Prelude hiding (length)
 import qualified Control.DeepSeq as DeepSeq
 import qualified Data.Aeson as Aeson
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
@@ -35,7 +34,8 @@ import qualified Text.Read as Read
 
 import qualified Util.Lists as Lists
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Util.Pretty as Pretty
 import qualified Util.Ranges as Ranges
 import qualified Util.Seed as Seed
@@ -369,13 +369,16 @@ unparseUiFrame_ (maybeBid, maybeTid, maybeRange) =
     float = Num.showFloat 2 . ScoreTime.toDouble
 
 parseUiFrame :: String -> Maybe UiFrame
-parseUiFrame = ParseA.maybeParseString $ do
-    bid <- optional $ ParseA.lexeme ParseA.pWord
-    tid <- optional $ ParseA.lexeme ParseA.pWord
+parseUiFrame = ParseM.parseMaybe pUiFrame . txt
+
+pUiFrame :: ParseM.Parser UiFrame
+pUiFrame = do
+    bid <- optional $ pWord <* P.space
+    tid <- optional $ pWord <* P.space
     range <- optional $ do
-        from <- ParseA.pFloat
-        A.char '-'
-        to <- ParseA.pFloat
+        from <- ParseM.pFloat
+        P.char '-'
+        to <- ParseM.pFloat
         pure (ScoreTime.fromDouble from, ScoreTime.fromDouble to)
     pure
         ( Id.BlockId . Id.readId <$> bid
@@ -383,5 +386,6 @@ parseUiFrame = ParseA.maybeParseString $ do
         , range
         )
     where
-    optional p = (A.char '*' >> A.skipSpace >> pure Nothing)
+    optional p = (P.char '*' >> P.space >> pure Nothing)
         <|> fmap Just p
+    pWord = P.takeWhile1 (/=' ')

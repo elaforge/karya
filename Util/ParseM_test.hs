@@ -6,28 +6,11 @@ module Util.ParseM_test where
 import qualified Data.Set as Set
 import qualified Text.Megaparsec as P
 
-import qualified Util.ParseA as ParseA
 import qualified Util.ParseM as ParseM
 
 import           Global
 import           Util.Test
 
-
-test_attoparse :: Test
-test_attoparse = do
-    let nat = ParseM.pNat
-    let anat = ParseM.attoparse "anat" ParseA.pNat
-    let parse = ParseM.parse
-    let comma p1 p2 = parse ((,) <$> p1 <*> ("," *> p2))
-    rightEqual (parse nat "42") 42
-    rightEqual (parse anat "42") 42
-    rightEqual (comma nat nat "1,2") (1, 2)
-    rightEqual (comma anat nat "1,2") (1, 2)
-    rightEqual (comma nat anat "1,2") (1, 2)
-    rightEqual (comma anat anat "1,2") (1, 2)
-    leftLike (comma nat nat "a,2") "expecting nat"
-    leftLike (comma anat nat "a,2") "expected anat"
-    leftLike (comma nat anat "1,a") "expected anat"
 
 test_errorBundle :: Test
 test_errorBundle = do

@@ -12,16 +12,16 @@
 -- needed.  Control tracks titles are just a hardcoded list of special cases,
 -- though they are parsed as tracklang Vals.
 module Derive.ParseTitle where
-import qualified Data.Attoparsec.Text as A
-import           Data.Attoparsec.Text ((<?>))
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Text as Text
 
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import           Util.P ((<?>))
+import qualified Util.ParseM as ParseM
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Expr as Expr
-import qualified Derive.ParseAtto as Parse
-import           Derive.ParseAtto (lexeme)
+import qualified Derive.Parse as Parse
+import           Derive.Parse (lexeme)
 import qualified Derive.ScoreT as ScoreT
 import qualified Derive.ShowVal as ShowVal
 import qualified Derive.Symbols as Symbols
@@ -60,7 +60,7 @@ parseControlType :: Text -> Either Text ControlType
 parseControlType = fmap fst . parseControlTitle
 
 parseControlTitle :: Text -> Either Text (ControlType, [DeriveT.Call])
-parseControlTitle = ParseA.parse1 pControlTitle
+parseControlTitle = ParseM.parse1 pControlTitle
 
 data ControlType
     -- | Tempo track with an optional modifying symbol.
@@ -77,43 +77,43 @@ type Merge = Expr.Symbol
 instance ShowVal.ShowVal ControlType where
     showVal = controlTypeToTitle
 
-pControlTitle :: A.Parser (ControlType, [DeriveT.Call])
+pControlTitle :: ParseM.Parser (ControlType, [DeriveT.Call])
 pControlTitle = do
     ctype <- pControlType
-    expr <- A.option [] (Parse.pPipe >> NonEmpty.toList <$> Parse.pExpr True)
+    expr <- P.option [] (Parse.pPipe >> NonEmpty.toList <$> Parse.pExpr True)
     pure (ctype, expr)
 
-pControlType :: A.Parser ControlType
+pControlType :: ParseM.Parser ControlType
 pControlType = pTempo <|> pPitch <|> pControl
 
-pTempo :: A.Parser ControlType
+pTempo :: ParseM.Parser ControlType
 pTempo = Tempo <$>
-    (lexeme (A.string "tempo") *> ParseA.optional (lexeme pMerge))
+    (lexeme (P.string "tempo") *> P.optional (lexeme pMerge))
 
 -- | *twelve #name
-pPitch :: A.Parser ControlType
+pPitch :: ParseM.Parser ControlType
 pPitch = Pitch
     <$> lexeme pScaleId
-    <*> lexeme (A.option ScoreT.defaultPitch pcontrol)
+    <*> lexeme (P.option ScoreT.defaultPitch pcontrol)
     where
     pcontrol = (\(DeriveT.Ref c _) -> c) <$> Parse.pPcontrolRef
 
 -- | (% | control:typ) merge
-pControl :: A.Parser ControlType
+pControl :: ParseM.Parser ControlType
 pControl = Control
-    <$> lexeme (A.char '%' *> pure empty <|> pTypedControl)
-    <*> ParseA.optional (lexeme pMerge)
+    <$> lexeme (P.char '%' *> pure empty <|> pTypedControl)
+    <*> P.optional (lexeme pMerge)
     where
     empty = ScoreT.untyped $ ScoreT.Control ""
 
-pTypedControl :: A.Parser (ScoreT.Typed ScoreT.Control)
+pTypedControl :: ParseM.Parser (ScoreT.Typed ScoreT.Control)
 pTypedControl = flip ScoreT.Typed
     <$> (ScoreT.Control <$> Parse.pIdentifier False ":")
-    <*> A.option ScoreT.Untyped pTypeAnnotation
+    <*> P.option ScoreT.Untyped pTypeAnnotation
 
-pTypeAnnotation :: A.Parser ScoreT.Type
+pTypeAnnotation :: ParseM.Parser ScoreT.Type
 pTypeAnnotation = do
-    A.char ':'
+    P.char ':'
     typ <- Parse.pIdentifier False ""
     case ScoreT.codeToType typ of
         Nothing -> fail $ "unknown type: " <> show typ
@@ -148,14 +148,16 @@ controlToTitle (ScoreT.Typed typ c)
 
 -- ** parse util
 
-pMerge :: A.Parser Merge
+pMerge :: ParseM.Parser Merge
 pMerge = Expr.Symbol <$> Parse.pIdentifier False ""
 
 -- | This is special syntax that's only allowed in control track titles.
-pScaleId :: A.Parser Pitch.ScaleId
+pScaleId :: ParseM.Parser Pitch.ScaleId
 pScaleId = do
-    A.char '*'
-    Pitch.ScaleId <$> A.option "" (Parse.pIdentifier True "")
+    P.char '*'
+    -- The notFollowedBy is so *#name is an empty scale id with a pcontrol.
+    Pitch.ScaleId <$>
+        P.option "" (P.notFollowedBy (P.char '#') *> Parse.pIdentifier True "")
     <?> "scale id"
 
 -- * util
@@ -202,11 +204,11 @@ unparseNote = strip . ShowVal.showVal
 -- | Convert a track title into its instrument.
 {-# SCC titleToInstrument #-}
 titleToInstrument :: Text -> Maybe ScoreT.Instrument
-titleToInstrument = ParseA.maybeParse pNoteTrack
+titleToInstrument = ParseM.parseMaybe pNoteTrack
 
 -- | >inst
-pNoteTrack :: A.Parser ScoreT.Instrument
-pNoteTrack = lexeme (A.char '>' *>
+pNoteTrack :: ParseM.Parser ScoreT.Instrument
+pNoteTrack = lexeme (P.char '>' *>
     (ScoreT.Instrument <$> Parse.pIdentifier True ""))
 
 -- | Convert from an instrument to the title of its instrument track.

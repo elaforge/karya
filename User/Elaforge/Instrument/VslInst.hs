@@ -13,7 +13,7 @@ import Prelude hiding (min, (.))
 import qualified Data.Text as Text
 
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.ParseM as ParseM
 import qualified Util.Lists as Lists
 
 import qualified Midi.Key as Key
@@ -1775,7 +1775,7 @@ parseSec attrs = case Lists.partitionOn hasSec (Attrs.toList attrs) of
     where
     (.) = (Prelude..)
     hasSec = parse . Text.replace "-" "." <=< Text.stripPrefix "sec"
-    parse t = case ParseA.parse1 ParseA.pUnsignedFloat t of
+    parse t = case ParseM.parse1 ParseM.pUnsignedFloat t of
         Left _ -> Nothing
         Right val -> Just $ RealTime.seconds val
 

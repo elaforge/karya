@@ -19,13 +19,13 @@
     increasingly varied scales, rather than according to an overarching design.
 -}
 module Derive.Scale.TheoryFormat where
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
 import           Data.Vector ((!))
 
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Derive.DeriveT as DeriveT
 import qualified Derive.Scale.Theory as Theory
 import qualified Perform.Pitch as Pitch
@@ -56,10 +56,10 @@ setOctave showOctave parseOctave config = config
     }
 
 type ShowOctave = Pitch.Octave -> Text -> Text
--- | This can't just be A.Parser Pitch.Octave because I don't know where the
--- octave is in the pitch text.
-type ParseOctave = A.Parser (Pitch.PitchClass, Maybe Pitch.Accidentals)
-    -> A.Parser RelativePitch
+-- | This can't just be ParseM.Parser Pitch.Octave because I don't know where
+-- the octave is in the pitch text.
+type ParseOctave = ParseM.Parser (Pitch.PitchClass, Maybe Pitch.Accidentals)
+    -> ParseM.Parser RelativePitch
 
 -- | Key config is only necessary for formatting that depends on the key, e.g.
 -- 'RelativeFormat'.
@@ -167,7 +167,7 @@ data Format = Format
     { fmtShow :: ShowPitch
     -- | This doesn't need the key because that work is split off to
     -- 'fmtToAbsolute'.
-    , fmtRead :: A.Parser RelativePitch
+    , fmtRead :: ParseM.Parser RelativePitch
     -- | I need the key to parse the pitch, but that can't happen unless I want
     -- to give all patternLookup calls access to the env in scope.  But
     -- I don't need the env to recognize if it's a valid call or not.
@@ -255,7 +255,7 @@ readRelativePitch :: Format -> Pitch.Note
     -> Either DeriveT.PitchError RelativePitch
 readRelativePitch fmt note = justErr (DeriveT.UnparseableNote note) $
     -- Debug.traceRet "readRel" note $
-    ParseA.maybeParse (fmtRead fmt) $
+    ParseM.parseMaybe (fmtRead fmt) $
     Pitch.noteText note
 
 -- ** make
@@ -420,13 +420,13 @@ showPitchKeyedAbsolute config keyConfig degrees maybeKey degreePitch =
 
 -- * parse
 
-pPitch :: Config -> Degrees -> A.Parser RelativePitch
+pPitch :: Config -> Degrees -> ParseM.Parser RelativePitch
 pPitch config degrees =
     configParseOctave config
         ((,) <$> pDegree <*> pAccidentals (configAccidental config))
     where
-    pDegree = A.choice
-        [ A.string text >> pure i
+    pDegree = P.choice
+        [ P.string text >> pure i
         | (i, text) <- zip [0..] (Vector.toList degrees)
         ]
 
@@ -438,14 +438,14 @@ showOctave oct = (showt oct <>)
 
 parseOctave :: ParseOctave
 parseOctave parse = do
-    oct <- ParseA.pInt
+    oct <- ParseM.pInt
     (pc, acc) <- parse
     pure $ RelativePitch oct pc acc
 
 -- | Require a single digit octave.
 parseOctave1 :: ParseOctave
 parseOctave1 parse = do
-    oct <- maybe mzero pure . Num.readDigit =<< A.satisfy ParseA.isDigit
+    oct <- maybe mzero pure . Num.readDigit =<< P.digitChar
     (pc, acc) <- parse
     pure $ RelativePitch oct pc acc
 
@@ -461,16 +461,16 @@ asciiAccidentals = AccidentalFormat "n" "#" "x" "b" "bb"
 symbolAccidentals :: AccidentalFormat
 symbolAccidentals = AccidentalFormat "`n`" "`#`" "`##`" "`b`" "`bb`"
 
-pAccidentals :: AccidentalFormat -> A.Parser (Maybe Pitch.Accidentals)
+pAccidentals :: AccidentalFormat -> ParseM.Parser (Maybe Pitch.Accidentals)
 pAccidentals (AccidentalFormat natural sharp1 sharp2 flat1 flat2) =
-    pNatural <|> Just . Num.sum <$> A.many1 pAcc <|> pure Nothing
+    pNatural <|> Just . Num.sum <$> P.some pAcc <|> pure Nothing
     where
-    pNatural = A.string natural *> pure (Just 0)
-    pAcc = A.choice
-        [ A.string sharp1 *> pure 1
-        , A.string sharp2 *> pure 2
-        , A.string flat1 *> pure (-1)
-        , A.string flat2 *> pure (-2)
+    pNatural = P.string natural *> pure (Just 0)
+    pAcc = P.choice
+        [ P.string sharp1 *> pure 1
+        , P.string sharp2 *> pure 2
+        , P.string flat1 *> pure (-1)
+        , P.string flat2 *> pure (-2)
         ]
 
 -- | Show accidentals relative to the key signature.

@@ -13,9 +13,9 @@
 -- relative pitch, so if the source is moving the relative one won't move with
 -- it.
 module Derive.Scale.Ratio where
-import qualified Data.Attoparsec.Text as A
 
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Derive.Args as Args
 import qualified Derive.Call.Module as Module
 import qualified Derive.Derive as Derive
@@ -57,7 +57,7 @@ scale = Scale.Scale
 
 noteToCall :: Pitch.Note -> Maybe Derive.ValCall
 noteToCall note = noteCall note <$>
-    ParseA.maybeParse pNote (Pitch.noteText note)
+    ParseM.parseMaybe pNote (Pitch.noteText note)
 
 noteCall :: Pitch.Note -> (Double -> Double) -> Derive.ValCall
 noteCall note ratio = Derive.valCall Module.scale "ratio" mempty
@@ -84,10 +84,10 @@ noteCall note ratio = Derive.valCall Module.scale "ratio" mempty
 
 -- | Ratios look like @2/5@, @-4/3@.  A negative ratio divides, a positive one
 -- multiplies.
-pNote :: ParseA.Parser (Double -> Double)
+pNote :: ParseM.Parser (Double -> Double)
 pNote = do
-    num <- ParseA.pInt
-    A.char '/'
-    denom <- ParseA.pNat
+    num <- ParseM.pInt
+    P.char '/'
+    denom <- ParseM.pNat
     let ratio = fromIntegral (abs num) / fromIntegral denom
     pure $ if num < 0 then (/ ratio) else (* ratio)

@@ -4,7 +4,6 @@ aeson
 ansi-terminal
 array
 async
-attoparsec
 base
 base64-bytestring
 binary

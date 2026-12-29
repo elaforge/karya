@@ -11,7 +11,6 @@ module Derive.C.India.Gamakam5 (
 #endif
 ) where
 import qualified Control.Monad.State as State
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Char as Char
 import qualified Data.DList as DList
 import qualified Data.Map as Map
@@ -22,7 +21,8 @@ import qualified Util.Doc as Doc
 import qualified Util.Lists as Lists
 import qualified Util.Maps as Maps
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Util.Pretty as Pretty
 import qualified Util.Segment as Segment
 
@@ -351,15 +351,15 @@ evalDyn ((start, end), (Call (DynCall _ sig func, name) arg)) = do
 -- ** parse
 
 parseDynSequence :: Text -> Either Text [Call Char]
-parseDynSequence = ParseA.parse1 pDynCalls
+parseDynSequence = ParseM.parse1 pDynCalls
 
 pDynCalls :: Parser [Call Char]
-pDynCalls = A.skipSpace *> A.many1 (pDynCall <* A.skipSpace)
+pDynCalls = P.space *> P.some (pDynCall <* P.space)
 
 pDynCall :: Parser (Call Char)
 pDynCall = do
-    c <- A.anyChar
-    arg <- A.option "" (Text.singleton <$> A.digit)
+    c <- P.anySingle
+    arg <- P.option "" (Text.singleton <$> P.digitChar)
     pure $ Call c arg
 
 resolveDynCalls :: [Call Char] -> Either Text [Call (DynCall, Char)]
@@ -459,7 +459,7 @@ zipCalls :: [a] -> [Call b] -> [Call (a, b)]
 zipCalls xs calls = [Call (x, c) arg | (x, Call c arg) <- zip xs calls]
 
 parsePitchSequence :: Text -> Either Text [ParsedPitch]
-parsePitchSequence = ParseA.parse1 pExprs
+parsePitchSequence = ParseM.parse1 pExprs
 
 resolvePitchCalls :: [ParsedPitch] -> Either Text [Call (PitchCall, Char)]
 resolvePitchCalls = concatMapM resolve
@@ -736,28 +736,28 @@ movePitch start from end to = do
 data ParsedPitch = CallArg Char Text | PitchGroup [ParsedPitch]
     deriving (Show, Eq)
 
-type Parser a = A.Parser a
+type Parser a = ParseM.Parser a
 
 pExprs :: Parser [ParsedPitch]
-pExprs = A.skipSpace *> A.many1 (pExpr <* A.skipSpace)
+pExprs = P.space *> P.some (pExpr <* P.space)
 
 pExpr :: Parser ParsedPitch
 pExpr = pGroup <|> pPitchExpr
 
 pPitchExpr :: Parser ParsedPitch
 pPitchExpr = do
-    c <- A.satisfy $ \c -> c /=' ' && c /= '[' && c /= ']'
+    c <- P.satisfy $ \c -> c /=' ' && c /= '[' && c /= ']'
     if pitchHasArgument c
         then CallArg c <$> pPitchExprArg
         else pure $ CallArg c ""
 
 pGroup :: Parser ParsedPitch
-pGroup = PitchGroup <$> (A.char '[' *> pExprs <* A.char ']')
+pGroup = PitchGroup <$> (P.char '[' *> pExprs <* P.char ']')
 
 pPitchExprArg :: Parser Text
 pPitchExprArg = do
-    minus <- A.option False (A.char '-' >> pure True)
-    c <- A.satisfy (/=' ')
+    minus <- P.option False (P.char '-' >> pure True)
+    c <- P.satisfy (/=' ')
     pure $ (if minus then ("-"<>) else id) (Text.singleton c)
 
 pitchHasArgument :: Char -> Bool

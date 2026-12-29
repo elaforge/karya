@@ -20,7 +20,6 @@ module Derive.Scale.JavaScales (
     , module Derive.Scale.JavaScales
 #endif
 ) where
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 import qualified Data.Vector as Vector
@@ -28,7 +27,8 @@ import qualified Data.Vector as Vector
 import qualified Util.Doc as Doc
 import qualified Util.Lists as Lists
 import qualified Util.Num as Num
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 
 import qualified Derive.Call.ScaleDegree as ScaleDegree
 import qualified Derive.Controls as Controls
@@ -356,10 +356,10 @@ readDottedCipher layout center =
     parse $ (mkpitch 0 =<< parsePc) <|> pWithOctave
     where
     pWithOctave = do
-        A.char '`'
+        P.char '`'
         pc <- parsePc
-        octs <- A.many' $ A.satisfy $ \c -> c == '.' || c == '^'
-        A.char '`'
+        octs <- P.many $ P.satisfy $ \c -> c == '.' || c == '^'
+        P.char '`'
         let oct = Lists.count (=='^') octs - Lists.count (=='.') octs
         mkpitch oct pc
     mkpitch oct pc = pure $ fromAbsolute layout (Absolute (oct+center) pc)
@@ -395,18 +395,18 @@ toAbsolute layout (Pitch.Pitch oct degree) =
             (oct2, pc2) = (pc + layout.start)
                 `divMod` cPerOct layout.intervals
 
-parse :: A.Parser a -> Pitch.Note -> Either DeriveT.PitchError a
+parse :: ParseM.Parser a -> Pitch.Note -> Either DeriveT.PitchError a
 parse p note = maybe (Left $ DeriveT.UnparseableNote note) Right $
-    ParseA.maybeParse p (Pitch.noteText note)
+    ParseM.parseMaybe p (Pitch.noteText note)
 
-pPc :: Pitch.PitchClass -> A.Parser Pitch.PitchClass
+pPc :: Pitch.PitchClass -> ParseM.Parser Pitch.PitchClass
 pPc pcPerOct = pDigit 1 (pcPerOct+1)
 
-pOctave :: A.Parser Pitch.Octave
+pOctave :: ParseM.Parser Pitch.Octave
 pOctave = pDigit 0 10
 
-pDigit :: Int -> Int -> A.Parser Int
+pDigit :: Int -> Int -> ParseM.Parser Int
 pDigit low high = do
-    n <- maybe mzero pure . Num.readDigit =<< A.satisfy ParseA.isDigit
+    n <- maybe mzero pure . Num.readDigit =<< P.digitChar
     guard $ Num.inRange low high n
     pure n

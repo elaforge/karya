@@ -14,11 +14,11 @@
 -}
 module Ui.Dump where
 import qualified Control.Applicative as Applicative
-import qualified Data.Attoparsec.Text as A
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 
 import           Global
 
@@ -29,7 +29,7 @@ newtype Tree = Tree [(String, Val)] deriving (Show)
 data Val = Val String | Sub Tree deriving (Show)
 
 parse :: String -> Either Text Dump
-parse = fmap flatten . ParseA.parse1 pTree . Text.pack
+parse = fmap flatten . ParseM.parse1 pTree . Text.pack
 
 flatten :: Tree -> Dump
 flatten (Tree pairs) = concatMap (go []) pairs
@@ -38,27 +38,28 @@ flatten (Tree pairs) = concatMap (go []) pairs
     go prefix (key, Sub (Tree subs)) = concatMap (go (key:prefix)) subs
     flattenKey = Lists.join "." . reverse
 
-pTree :: A.Parser Tree
+pTree :: ParseM.Parser Tree
 pTree = Tree <$> Applicative.many pPair
 
-pPair :: A.Parser (String, Val)
-pPair = (,) <$> ParseA.lexeme pWord <*> ParseA.lexeme (pSub <|> pVal)
+pPair :: ParseM.Parser (String, Val)
+pPair = (,) <$> lexeme pWord <*> lexeme (pSub <|> pVal)
+    where lexeme p = p <* P.space
 
-pSub :: A.Parser Val
-pSub = Sub <$> ParseA.between (A.char '(') (A.char ')') pTree
+pSub :: ParseM.Parser Val
+pSub = Sub <$> P.between (P.char '(') (P.char ')') pTree
 
-pVal :: A.Parser Val
+pVal :: ParseM.Parser Val
 pVal = Val <$> pWord
 
-pWord :: A.Parser String
-pWord = Text.unpack <$> (pStr <|> A.takeWhile1 (`notElem` (" ()" :: [Char])))
+pWord :: ParseM.Parser String
+pWord = Text.unpack <$> (pStr <|> P.takeWhile1 (`notElem` (" ()" :: [Char])))
 
-pStr :: A.Parser Text
-pStr = ParseA.between (A.char '"') (A.char '"')
+pStr :: ParseM.Parser Text
+pStr = P.between (P.char '"') (P.char '"')
         (mconcat <$> Applicative.many str)
     where
     str = do
-        chunk <- A.takeWhile (\c -> c /= '"' && c /= '\\')
-        quoted <- A.option "" (A.string "\\\"" <|> A.string "\\\\")
+        chunk <- P.takeWhile (\c -> c /= '"' && c /= '\\')
+        quoted <- P.option "" (P.string "\\\"" <|> P.string "\\\\")
         let res = chunk <> Text.drop 1 quoted
         if Text.null res then Applicative.empty else pure res

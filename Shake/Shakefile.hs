@@ -99,7 +99,6 @@ basicPackages = concat
     , w "wcwidth" -- Util.Format
     , w "zlib" -- Util.Files
     -- karya
-    , w "attoparsec" -- Derive: tracklang parsing
     , w "fsnotify" -- REPL .ky file change detection
     , w "hlibgit2"
     , w "old-locale" -- ?
@@ -107,8 +106,6 @@ basicPackages = concat
     , w "ghc ghc-paths haskeline terminfo" -- REPL
     -- Derive: score randomization
     , w "mersenne-random-pure64 random-shuffle"
-    -- Has better errors that attoparsec.  TODO: try replacing attoparsec with
-    -- this, see if it's fast enough.
     , w "megaparsec parser-combinators"
     , [("zmidi-core", ">=0.6")] -- for Cmd.Load.Midi
     , [("aeson", ">=1.1.0.0")] -- serialize and unserialize log msgs

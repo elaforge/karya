@@ -4,13 +4,13 @@
 
 -- | Harmonic series.
 module Derive.Scale.Harmonic where
-import qualified Data.Attoparsec.Text as A
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Text as Text
 
 import qualified Util.Lists as Lists
-import qualified Util.ParseA as ParseA
+import qualified Util.P as P
+import qualified Util.ParseM as ParseM
 import qualified Derive.Controls as Controls
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveT as DeriveT
@@ -66,11 +66,11 @@ unityControl = "unity"
 
 readPitch :: Pitch.Note -> Either DeriveT.PitchError Pitch.Pitch
 readPitch note = justErr (DeriveT.UnparseableNote note) $
-    ParseA.maybeParse (Pitch.pitch <$> pOctave <*> ParseA.pInt)
+    ParseM.parseMaybe (Pitch.pitch <$> pOctave <*> ParseM.pInt)
         (Pitch.noteText note)
     where
     pOctave = do
-        c <- A.anyChar
+        c <- P.anySingle
         maybe mzero (pure . (+1)) $ List.elemIndex c octaves
 
 octaves :: [Char]
