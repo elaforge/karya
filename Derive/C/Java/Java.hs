@@ -53,7 +53,7 @@ library = mconcat
 {- | Find a suitable cengkok for one gatra.
 
     This collects a group of tags, and uses them to search, as documented in
-    'Db.searchTags':
+    'Db.find':
     - instrument, irama, seleh, name: must match exactly
 
     - gatra and cengkokTags: narrow the search if given
@@ -100,7 +100,7 @@ cCengkok = Derive.generatorExpr module_ "cengkok" Tags.inst
                 ] ++ [("name", name) | Just name <- [mbName]]
                 ++ [("gatra", gatra) | Text.length gatra > 1] ++ tags
         blocks <- Derive.getUiState Ui.stateBlocks
-        let matches = Db.searchTags wanted
+        let matches = Db.find wanted
                 [ (Block.blockMeta block, blockId)
                 | (blockId, block) <- Map.toList blocks
                 ]

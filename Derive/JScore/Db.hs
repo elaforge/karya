@@ -3,7 +3,19 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 -- | Treat jscores as a DB of patterns.
-module Derive.JScore.Db where
+module Derive.JScore.Db (
+    Entry(..)
+    , Tags
+    , printEntries
+    , dumpEntry
+    , printDiffs
+    , formatTags
+    , find
+    , exactMatches
+    , load
+    , parse
+    , convertLaras
+) where
 import qualified Data.List as List
 import qualified Data.Map as Map
 import qualified Data.Maybe as Maybe
@@ -107,15 +119,12 @@ formatTags :: Tags -> Text
 formatTags = Text.unwords . map format . Map.toList
     where format (k, v) = k <> "=" <> v
 
-search :: Tags -> [Entry] -> [Entry]
-search wanted = filter (matchTags wanted . eTags)
-
 -- | Search from more to less specific tags.  The instrument, irama, name, and
 -- seleh tags must match, if given.  Then the rest narrow the matches, unless
 -- that would leave none.  Gatra is first, so if there is no exact gatra match,
 -- any with the same seleh will do.
-searchTags :: Tags -> [(Tags, a)] -> [a]
-searchTags wanted_ candidates = map snd $ List.foldl' narrow required narrowing
+find :: Tags -> [(Tags, a)] -> [a]
+find wanted_ candidates = map snd $ List.foldl' narrow required narrowing
     where
     wanted = Map.adjust (Text.unwords . map unabbr . Text.words) "name" wanted_
     unabbr n = Map.findWithDefault n n unabbreviateName
@@ -135,6 +144,9 @@ searchTags wanted_ candidates = map snd $ List.foldl' narrow required narrowing
 unabbreviateName :: Map T.Name T.Name
 unabbreviateName = Map.fromList
     [(abbr, name) | (name, Just abbr) <- Map.toList Check.standardNames]
+
+exactMatches :: Tags -> [Entry] -> [Entry]
+exactMatches wanted = filter (matchTags wanted . eTags)
 
 matchTags :: Tags -> Tags -> Bool
 matchTags wanted tags = all match (Map.toList wanted)

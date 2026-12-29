@@ -335,7 +335,7 @@ searchDb :: DbMode -> Config -> Db.Tags -> [FilePath] -> IO Bool
 searchDb mode config tags fnames = do
     (errors, entries) <- fmap concat . Either.partitionEithers <$>
         mapM Db.load fnames
-    let matches = Db.search tags $ convertLaras entries
+    let matches = Db.exactMatches tags $ convertLaras entries
     case mode of
         DbSearch -> Db.printEntries matches
         DbDump -> mapM_ Text.IO.putStr $ List.intersperse "\n" $

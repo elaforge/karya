@@ -13,6 +13,22 @@ in progress:
     . Also make it less hacky to parameterize scales, e.g. interpolate.
       I think all this came up with tuning?
     . Also decide if I want to use Util.Affine as in JavaScales.
+  - local scale alterations:
+    . define a new diatonic, either absolute in terms of chromatic, or
+      relative in terms of the existing diatonic
+    . If it's absolute, then this is like a parameterized scale, where I can
+      provide the layout dynamically.
+    . If relative, I'm not sure how to do it.
+    . Retune scale degrees.
+      I think can already do it with default args, e.g. `4d-frac = .1`
+      But maybe better to parameterize the scale?
+    . What about full on dynamically defined scale:
+      steps = 12 -- steps per octave
+      key = (list 2 1 2 2 1 2 2) -- define diatonic
+      tonic = 440hz
+      It would be relative s r g and assume octaves are 2x.
+    . For semar pegulingan, I just want to set the key so kotekan calls work,
+      can't I just use the existing key?
   * fltk drawing on zoom in: branch fltk-tile-zoom: fltk-cached-text:
     It's still slow to zoom into big scores.  Do some kind of tiling?
   - Biggest problem is input lag when editing, or when rerendering.
@@ -20,7 +36,6 @@ in progress:
       I do that, I have to characterize it so it can be reproduced, and
       then figure out how to fix.
   - raga-janaka stalled
-  . infer gender damping:
   * make kendang sampler instrument
     . Make thru work for it, and refactor thru in general.
     . refactor thru:
@@ -28,8 +43,9 @@ in progress:
     - I still have a add-time or subtract-time problem, heavily nested
       structure is quite awkward.  Especially figuring out how to propagate
       ruler.
-      . tscore appears to offer a higher level way to express this.
-      . Can I make tscore more ergonomic for just block list?
+      . Expressing it tscore helps.
+      . Simplifying ruler would also probably help, but basically the same
+        propagate upwards thing.
 
 usability:
   - Is there a better way to write alternate-endings:
@@ -54,6 +70,11 @@ usability:
     - Template copy should copy score integrates.
   - Undo not recording during insert causes me to lose stuff.
     . Record in edit mode?  Why not?
+    . Why not record every key?  I'd want a faster way to rewind though.
+    . I could keep a little undo buffer in edit, and drop it when leaving
+      edit.
+    . Or just go every stroke, and have some way to show the history list
+      with compact diffs, and exit edit as markers.
 
 external:
   vim:
@@ -67,6 +88,7 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  - consolidate and fix gamakam
   staged eval:
     . Each call returns Either:
     . data ParsedEvent
@@ -99,6 +121,7 @@ UNSORTED
     . Maybe Sig.try.
   - im: make a newtype or at least type alias for Dyn values
   - what if tempo was in bpm instead of t/s units?
+    . Every score breaks.  But maybe `tempo bpm`.
   * MIDI / im desync bug when tempo decreases
     . save/java/wilujeng-jscore shows it
     . Can't reproduce now.
@@ -7332,6 +7355,8 @@ Derive:
 tscore:
   . doc/dev_notes/text-score.md
   java: jscore:
+    - merge resolveEmptyBlocks with Db.find
+      . This makes both cengkok and the explicit score use the same mechanism.
     * resolveEmptyBlocks missing ones with explicit kempyung
       . JScore.normalizeNames goes to instrument prefix and abbreviations,
         because it is making block names.
@@ -7350,11 +7375,11 @@ tscore:
       Also irama dados -> dadi
     - allow errors for integrate for jscore play
     cengkok call:
-      - Get balungan from another track.
+      * Get balungan from another track.
         . Collect 4 notes from the given balung track.
         . Would need some kind of staged eval?  E.g. the ability to look up
           eval results of another track in the same way as prev/next events.
-      - It would be nice to see what cengkok was chosen, and be able to click
+      * It would be nice to see what cengkok was chosen, and be able to click
         to jump to it.
         . This is general to "dispatch" calls, which just eval some other
           call, it would be good to see what is the call, like unwrapping
@@ -7363,11 +7388,14 @@ tscore:
           expression, to either evaluate or to show.
         . The clicky stuff only works for blocks though, and it's specific to
           this implementation which choose from many pre-written blocks.
+        . Can now do this via track integrate.
+      - I want to see what it could have chosen, but maybe it's extract the
+        env and run Db.searchTags myself from REPL?
       tags:
         * irama - from irama signal
         * instrument - from env
-        - gatra and seleh - from balungan track
-        - name - from call args
+        * gatra and seleh - from balungan track
+        * name - from call args
         - transition - set manually in env, e.g. cengkok-tags = '->ngelik'
       - gender-panerus can switch in the middle of a block?
         . Barung can also switch but it's still play a complete cengkok.
@@ -7399,6 +7427,8 @@ tscore:
         . But then also have to solve the to-ngelik transitions?
         . It's awkward how wiled doesn't actually change tempo!?
           I think I'd have to instead halve balungan?
+    - gontrol call for gambang
+      . I think it can just be a grace call
     * gender-barung emits zero dur notes, e.g.
       . pangkur.jscore "dualolo kecil"
     create score:
@@ -7463,6 +7493,8 @@ tscore:
         - try randomly omitting 1st and 2nd notes after beat
           . Do it by putting `? = omit` call
           . Will that extend the previous note?
+          . Sounded dumb when I tried it, but maybe because the previous note
+            wasn't lengthened.
         * gender-panerus has half dur notes in wiled and rangkep
           . sounds kind of cool sometimes though
           ? Looks like panerus is the same density in wiled as dadi?
@@ -7512,18 +7544,20 @@ tscore:
           But I need resolvePitch, then infer at the tracks level.
         . But would also like to make it not care about duration, so
           normalizeBarlines should accept a single " of any duration.
-      - gambang infer hand almost works, except sometimes rh is not gembyang
+      * gambang infer hand almost works, except sometimes rh is not gembyang
         . I could add per-measure " and write it by hand.
+        . I think the ^ annotation pretty much covers non-gembyang exceptions.
       - Write panerus as one part and infer lh/rh?
         . This sort of captures that in pipilan, hand division is flexible.
         . But I'd need a chord notation, e.g. 1/5.
         . And a heuristic to create hand division.
     db:
+      - collapse identical cengkok, to avoid weighting them
       * what happens with multiple names?
         . They are used for qualified, e.g. dualolo cilik, or for hybrid,
           gantung-6 seleh-2
         . Maybe just search for any names.
-      - query for without tag value, e.g. omit a source or laras-orig
+      - query for unqual to tag value, e.g. omit a source or laras-orig
       - diff all with the same seleh
         . To find interchangeable patterns.
         . Also with the same name.
@@ -7533,14 +7567,14 @@ tscore:
       * db adapt to desired laras, can use --laras
       * tags should get chord and note seleh
       * group identical entries
-      - diff matching names
-      - diff close entries
+      * diff matching names
+      * diff close entries
         . Maybe do as a search for one, and then show close ones?
-      - allow format and integrate to search by tags
-      - make a cengkok call that does the search by tags
+      * make a cengkok call that does the search by tags
     - sampler/kenong exists but doesn't work: no samples
       . Because I only ever edited one sample :/
       . I also didn't record all pitches.
+      . But maybe she didn't actually have all of them?
     balungan:
       / I now check balungan for in-laras, but it doesn't have to be!
         . I got this because gatra mismatch after changing
@@ -7570,7 +7604,7 @@ tscore:
         / Also what about wiled?  It should expect nampani?
           . Unclear, but it sounds good as is.
         * This seems to be Jogja style, do Solo style too?
-        - peking samples are way loud
+        * peking samples are way loud
       * split these into a separate module
       * jscore format should show balungan
       * jscore --instrument=balungan to just print it
@@ -7589,7 +7623,7 @@ tscore:
           . Change of irama could reset section.
           . Then I would have to explicitly missing-out bits I don't have.
         - do I have gender-panerus rangkep for wiled?
-        - probably goes back to wiled:
+        * probably goes back to wiled:
           . buko
           . ompak tanggung, ompak dadi
           . wiled wiled, ngelik wiled
@@ -7603,13 +7637,13 @@ tscore:
       wilujeng-book.jscore:
         . General issue with irama changes.
         . Score should be written with the rest of ompak tanggung missing.
-        - A "rest of section missing" annotation would help.
+        / A "rest of section missing" annotation would help.
         . Then allow multiple irama of a section.
       wilujeng.jscore:
         - reconcile with wilujeng-book
     integrate:
       * buka timing messed up, panerus notes too short, barung notes overlap
-      - zero-dur emits a / call, should be zero-dur
+      * zero-dur emits a / call, should be zero-dur
         . But also every end note is zero dur, this is ambiguous.
         . I'd want to infer durations but it doesn't work across block
           boundaries.
@@ -7617,21 +7651,21 @@ tscore:
           just at the beginning, and I'd need a post-proc, but it could
           be a simple global one.
         . Well not quite so simple because I'd have to line up traccks.
-      + gambang / should be a gontrol, could use a / call
+      / gambang / should be a gontrol, could use a / call
         Also all gambang can be zero dur.
       * infer damping for gender panerus
         . Assume pipilan, every note is one unit.
-      - infer damping for gender barung
+      * infer damping for gender barung
         . Could I put it in the notation with _ rests?
         . If there is a note of same pitch separated by rest:
           5.5, then damp first 5.
           . Tricky because it could be 2x speed, e.g. 5 . 5, or 65.56
         . What if I damp on off-beat rests?
-      - emit balungan notes
+      * emit balungan notes
       - mbalung can simply copy the balungan
-      - I could infer positive durations, or use negative?
+      / I could infer positive durations, or use negative?
         . Still need infer for end of blocks.
-      - generate toplevel doesn't enforce consistent irama
+      / generate toplevel doesn't enforce consistent irama
       * kutuk-kuning on 2123 doesn't find an earlier exact match
         . Problem is withIndex which wants to unique based on notes inside.
         . Seems I should resolve lookups first, for each one with no notes,
@@ -7646,9 +7680,7 @@ tscore:
       - if a note falls after the gatra, it could use Ruler.setBounds
     * allow an initial balungan score, to check against
       syntax:
-      balungan [
-        >section 1234 1234 ...
-      ]
+      balungan [ >section 1234 1234 ...  ]
       . Ignore >buko
       * parse
       * concatenate and compare
@@ -7670,9 +7702,10 @@ tscore:
     * document?
       . but slop, need to clean up
     - check expected bars and density by irama + instrument
-    - what to do about context dependent cengkok?
+    / what to do about context dependent cengkok?
       . eg 2126) is tumurun when repeating, duduk when going to ngelik.
       . This affects matching balungan, and generating score, but not db load.
+      . See alternate endings.
     * infer damping for gender?  I recall the main problem is inferring
       pipilan vs normal?  Though it's clear to a human.
     - merge into jscore: section, like with tscore:
@@ -7719,8 +7752,6 @@ tscore:
       . Are there any other clever ways?  Any hidden caveats with the vertical
         line up idea?
     scores:
-      book:
-        + wilujeng
       ? Where are my old scores?  Also many in Purwanto's book
       - bondhet has: out of range for GenderPanerus: 15
         . I think this is just my bondhet transcription is wrong.
