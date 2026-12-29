@@ -102,7 +102,7 @@ makePatternAttr call = Derive.PatternCall
     }
     where
     parseSymbol sym = case Text.uncons sym of
-        Just (c, _) | c == '+' || c == '=' -> case Parse.parseVal sym of
+        Just (c, _) | c == '+' -> case Parse.parseVal sym of
             Right (DeriveT.VAttributes attrs) -> pure $ Just (call attrs)
             _ -> pure Nothing
         _ -> pure Nothing
