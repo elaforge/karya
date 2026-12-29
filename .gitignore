@@ -13,6 +13,7 @@
 /.cabal-sandbox/
 /.stack-work/
 /cabal.sandbox.config
+__pycache__
 
 # Generated files:
 /build/
