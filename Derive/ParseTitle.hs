@@ -55,6 +55,10 @@ trackType title
 
 -- | Parse the first part of the control track title.  This is special syntax,
 -- and is not the usual call plus list of argument values.
+--
+-- NOTE due to inversion this actually happens once per note, not once per
+-- track!  I could cache it by putting a lazy parsed field in TrackTree.Track,
+-- but they seem to parse pretty quickly so I won't bother yet.
 {-# SCC parseControlType #-}
 parseControlType :: Text -> Either Text ControlType
 parseControlType = fmap fst . parseControlTitle

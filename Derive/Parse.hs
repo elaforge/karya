@@ -85,17 +85,21 @@ parseExpr :: Text -> Either Text DeriveT.Expr
 parseExpr str
     -- micro-optimize, but probably irrelevant
     | Text.null str = Right $ Expr.call0 "" :| []
-    | otherwise = case HashMap.lookup str table of
-        Just expr -> expr
-        Nothing -> write (HashMap.insert str expr) `seq` expr
-            where expr = parseExprRaw str
-    where
-    -- With concurrent access this can duplicate work, but since it's a cache
-    -- that should be fine.  Also I don't do a strict modify, it probably makes
-    -- no difference but the theory is to spend minimal time adding the entry,
-    -- and the next call will force the thunk.
-    table = Unsafe.unsafePerformIO $ IORef.readIORef memoTable
-    write = Unsafe.unsafePerformIO . IORef.modifyIORef memoTable
+    | otherwise = Unsafe.unsafePerformIO $ do
+        -- readIORef must be in the same unsafePerformIO as lookup, so it
+        -- depends on str, so ghc can't float it out.
+        table <- IORef.readIORef memoTable
+        case HashMap.lookup str table of
+            Just expr -> pure expr
+            Nothing -> do
+                let expr = parseExprRaw str
+                -- With concurrent access this can duplicate work, but since
+                -- it's a cache that should be fine.  Also I don't do a strict
+                -- modify, it probably makes no difference but the theory is to
+                -- spend minimal time adding the entry, and the next call will
+                -- force the thunk.
+                IORef.modifyIORef memoTable (HashMap.insert str expr)
+                pure expr
 
 {-# SCC parseExprRaw #-}
 parseExprRaw :: Text -> Either Text DeriveT.Expr
