@@ -88,6 +88,9 @@ external:
       means.  Maybe that means integrate with fix-imports?
 
 UNSORTED
+  * loading vl1.db is broken
+    . Probably no round trip test for inst db.
+    . Can I move Patch and Instrument.Common to Instrument.Serialize?
   - consolidate and fix gamakam
   staged eval:
     . Each call returns Either:

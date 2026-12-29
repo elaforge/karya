@@ -13,18 +13,14 @@ import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.CmdTest as CmdTest
 import qualified Cmd.Create as Create
-import qualified Cmd.Instrument.MidiInst as MidiInst
 import qualified Cmd.Integrate as Integrate
 import qualified Cmd.Integrate.Convert as Convert
 import qualified Cmd.ResponderTest as ResponderTest
 
-import qualified Derive.Attrs as Attrs
 import qualified Derive.Derive as Derive
 import qualified Derive.DeriveTest as DeriveTest
 import qualified Derive.Stack as Stack
 
-import qualified Instrument.Common as Common
-import qualified Perform.Midi.Patch as Patch
 import qualified Ui.Block as Block
 import qualified Ui.Color as Color
 import qualified Ui.Event as Event

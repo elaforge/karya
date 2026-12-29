@@ -46,7 +46,6 @@ import qualified App.Config as Config
 import qualified Cmd.Cmd as Cmd
 import qualified Cmd.EditUtil as EditUtil
 import qualified Cmd.Instrument.Drums as Drums
-import qualified Cmd.Instrument.ImInst as ImInst
 import qualified Cmd.Instrument.MidiInst as MidiInst
 import qualified Cmd.MidiThru as MidiThru
 import qualified Cmd.Msg as Msg

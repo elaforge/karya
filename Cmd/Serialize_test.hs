@@ -4,6 +4,7 @@
 
 module Cmd.Serialize_test where
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import qualified Data.Time as Time
 import qualified Data.Vector as Vector
 
@@ -69,6 +70,20 @@ test_serialize = do
     let config = Patch.config []
     rightEqual (recode config) config
     rightEqual (recode Lilypond.emptyStaffConfig) Lilypond.emptyStaffConfig
+
+test_patch_settings :: Test
+test_patch_settings = do
+    let flags = [minBound .. maxBound] :: [Patch.Flag]
+    rightEqual (recode flags) flags
+    let settings = Patch.Settings
+            { configFlags = Just $ Set.fromList flags
+            , configScale = Just $ Patch.makeScale "scale" [(60, 60), (62, 61)]
+            , configDecay = Just 1.5
+            , configPitchBendRange = Just (-24, 24)
+            , configControlDefaults = Just $ Map.fromList [("breath", 0.5)]
+            }
+    rightEqual (recode settings) settings
+    rightEqual (recode (mempty :: Patch.Settings)) mempty
 
 test_negative_zero :: Test
 test_negative_zero = do

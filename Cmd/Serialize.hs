@@ -800,6 +800,10 @@ instance Serialize Track.RenderSource where
 
 -- ** Perform.Midi.Patch
 
+-- TODO now that allocations are in ky, these can move to Instrument.Serialize
+-- and lose the versioning.  Except old scores.  So do that after updating
+-- scores.
+
 instance Serialize Patch.Config where
     put (Patch.Config a b c) = putVersion 11 >> put a >> put b >> put c
     get = getVersion >>= \case
@@ -878,7 +882,7 @@ instance Serialize Patch.Initialization where
         v -> badVersion "Patch.Initialization" v
 
 instance Serialize Patch.Settings where
-    put (Patch.Settings a b c d e) = putVersion 2
+    put (Patch.Settings a b c d e) = putVersion 3
         >> put a >> put b >> put c >> put d >> put e
     get = getVersion >>= \case
         0 -> do
@@ -904,6 +908,14 @@ instance Serialize Patch.Settings where
             controlDefaults :: Maybe ScoreT.ControlValMap <- get
             pure $ Patch.Settings (upgrade <$> flags) scale decay
                 pitchBendRange controlDefaults
+        3 -> do
+            flags :: Maybe (Set Patch.Flag) <- get
+            scale :: Maybe Patch.Scale <- get
+            decay :: Maybe RealTime <- get
+            pitchBendRange :: Maybe Midi.Control.PbRange <- get
+            controlDefaults :: Maybe ScoreT.ControlValMap <- get
+            pure $ Patch.Settings flags scale decay pitchBendRange
+                controlDefaults
         v -> badVersion "Patch.Settings" v
         where
         upgrade = Set.fromList . mapMaybe (\(OldFlag a) -> a) . Set.toList
@@ -915,12 +927,12 @@ instance Serialize Patch.Flag where
         Patch.ResumePlay -> 2
         Patch.UseFinalNoteOff -> 3
     get = getVersion >>= \case
-        0 -> get >>= \n -> case n :: Int of
+        0 -> getEnum >>= \case
             0 -> pure Patch.Pressure
             1 -> pure Patch.HoldKeyswitch
             2 -> pure Patch.ResumePlay
             3 -> pure Patch.UseFinalNoteOff
-            n -> fail $ "unknown enum val for Patch.Flag " <> show n
+            n -> badEnum "Patch.Flag" n
         v -> badVersion "Patch.Flag" v
 
 newtype OldFlag = OldFlag (Maybe Patch.Flag)

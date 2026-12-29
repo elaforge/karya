@@ -3,10 +3,8 @@
 -- License 3.0, see COPYING or http://www.gnu.org/licenses/gpl-3.0.txt
 
 module Synth.Sampler.Patch.Mridangam (patches) where
-import qualified Cmd.Instrument.CUtil as CUtil
 import qualified Cmd.Instrument.ImInst as ImInst
 import qualified Cmd.Instrument.Mridangam as Mridangam
-
 import qualified Derive.Attrs as Attrs
 import qualified Instrument.Common as Common
 import qualified Perform.Pitch as Pitch
