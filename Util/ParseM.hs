@@ -36,6 +36,7 @@ import qualified Data.Attoparsec.Text as A
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Set as Set
+import qualified Data.String as String
 import qualified Data.Text as Text
 import qualified Data.Text.IO as Text.IO
 import qualified Data.Void as Void
@@ -53,9 +54,16 @@ import           Global
 
 -- * parse
 
+-- | Megaparsec 10 dropped its IsString instance.
+--
+-- TODO is it less efficient because it goes through String?
+-- Doesn't matter because constant lifting to CAF?
+instance (a ~ Text) => String.IsString (ParserT m a) where
+    fromString = P.string . txt
+
 type Parser a = ParserT Identity.Identity a
-type ParserT m a = P.ParsecT Void.Void Text m a
 type ParserS s a = ParserT (State.StateT s Identity.Identity) a
+type ParserT m a = P.ParsecT Void.Void Text m a
 
 parse :: Parser a -> Text -> Either Text a
 parse p = Identity.runIdentity . parseM "" p

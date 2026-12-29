@@ -123,7 +123,7 @@ constraints: any.Cabal ==3.14.2.0,
              any.lifted-base ==0.2.3.12,
              any.med-module ==0.1.3,
              med-module -buildexamples,
-             any.megaparsec ==9.8.0,
+             any.megaparsec ==10.0.0,
              megaparsec -dev,
              any.mersenne-random-pure64 ==0.2.2.0,
              mersenne-random-pure64 -small_base,
@@ -245,4 +245,4 @@ constraints: any.Cabal ==3.14.2.0,
              any.zlib ==0.7.1.1,
              zlib -bundled-c-zlib +non-blocking-ffi +pkg-config,
              any.zmidi-core ==0.9.0
-index-state: hackage.haskell.org 2026-06-21T22:13:08Z
+index-state: hackage.haskell.org 2026-12-29T00:09:55Z
