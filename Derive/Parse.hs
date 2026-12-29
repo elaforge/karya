@@ -8,6 +8,7 @@
 module Derive.Parse (
     commentRemove, comment
     , parseExpr
+    , parseExprRaw -- exported for benchmark
     , parseVal, parseAttrs, parseNum, parseCall
     , lex1, lex, splitPipeline, joinPipeline
     , unparsedCall

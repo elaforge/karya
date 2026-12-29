@@ -9,5 +9,9 @@ packages:
     --      fatal error: 'openssl/sha.h' file not found
     -- /usr/local/src/hs/gitlib/hlibgit2/*.cabal
 
+-- Util.Test.Bench only needs the measurement part, which doesn't use tasty.
+package tasty-bench
+    flags: -tasty
+
 -- Write a .ghc.environment.* file.  The shakefile will look for it.
 write-ghc-environment-files: always

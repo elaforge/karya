@@ -52,6 +52,7 @@ resourcet
 shake
 stm
 streaming
+tasty-bench
 terminfo
 text
 time

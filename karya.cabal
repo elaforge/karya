@@ -91,6 +91,7 @@ library
         shake >=0.16,
         stm,
         streaming,
+        tasty-bench,
         terminfo,
         text >=2,
         time,

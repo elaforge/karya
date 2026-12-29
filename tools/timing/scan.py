@@ -87,13 +87,22 @@ COLUMNS = [
     ('date', lambda t: t['patch']['date'].split('T')[0]),
     ('note', lambda t: t.get('note', '')),
     ('failed', lambda t: 'X' if t.get('failed') else ' '),
-    ('max mb', lambda t: t['gc']['max alloc']),
-    ('total mb', lambda t: t['gc']['total alloc']),
-    ('prod', lambda t: t['gc']['productivity']),
-    ('derive', lambda t: t['cpu'].get('derive')),
-    ('lilypond', lambda t: t['cpu'].get('lilypond')),
-    ('perform', lambda t: t['cpu'].get('perform')),
+    ('max mb', lambda t: t.get('gc', {}).get('max alloc')),
+    ('total mb', lambda t: t.get('gc', {}).get('total alloc')),
+    ('prod', lambda t: t.get('gc', {}).get('productivity')),
+    ('derive', lambda t: t.get('cpu', {}).get('derive')),
+    ('lilypond', lambda t: t.get('cpu', {}).get('lilypond')),
+    ('perform', lambda t: t.get('cpu', {}).get('perform')),
+    # From bench.py.
+    ('bench ms', lambda t: format_bench_cpu(t.get('bench'))),
+    ('bench mb', lambda t:
+        t['bench']['allocated'] / 1024 / 1024 if 'bench' in t else None),
 ]
+
+def format_bench_cpu(bench):
+    if bench is None:
+        return None
+    return '%.3f±%.3f' % (bench['cpu'] * 1000, bench['stdev'] * 1000)
 
 PER_SEC_COLUMNS = [
     (phase + '/s', lambda t, phase=phase:

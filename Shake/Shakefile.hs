@@ -93,6 +93,7 @@ basicPackages = concat
     , w "async" -- Util.Processes
     , w "dlist" -- Util.TimeVector
     , w "hedgehog" -- Util.Test
+    , w "tasty-bench" -- Util.Test.Bench
     , w "pretty haskell-src" -- Util.PPrint
     , w "streaming"
     , w "wcwidth" -- Util.Format
@@ -407,6 +408,10 @@ runProfileTest = modeToDir Profile </> "RunProfile-Cmd.MemoryLeak"
 
 runTests :: FilePath
 runTests = modeToDir Test </> "RunTests"
+
+-- | Benchmarks from *_bench.hs, see "Util.Test.Bench".
+runBench :: FilePath
+runBench = modeToDir Opt </> "RunBench"
 
 -- | Hardcoded list of files that should be processed with CPP when chasing
 -- deps.
@@ -1040,6 +1045,7 @@ main = Concurrent.withConcurrentOutput $ Regions.displayConsoleRegions $ do
             fn %> extractDoc (modeConfig Opt)
         testRules (modeConfig Test)
         profileRules (modeConfig Profile)
+        benchRules (modeConfig Opt)
         -- Opt in case profiling flags make a difference, but they can't
         -- use UiTest.
         criterionRules (modeConfig Opt)
@@ -1386,6 +1392,7 @@ wantsHaddock config hs = not $ or $
     , "Ness/" `List.isPrefixOf` hs -- ness stuff still uses conduit-audio
     , "_test.hs" `List.isSuffixOf` hs
     , "_profile.hs" `List.isSuffixOf` hs
+    , "_bench.hs" `List.isSuffixOf` hs
     , "_criterion.hs" `List.isSuffixOf` hs
     -- This will crash hsc2hs on OS X since jack.h is likely not present.
     -- TODO NOTE [no-package]
@@ -1507,6 +1514,14 @@ profileRules config = do
     runTestsBinary runProfile ?> \fn ->
         buildHs config defaultRtsFlags [oDir config </> "fltk/fltk.a"]
             (fn ++ ".hs") fn
+
+-- | Generate RunBench.hs and compile it.  This is in Opt mode, since
+-- benchmarks should measure optimized code.
+benchRules :: Config -> Shake.Rules ()
+benchRules config = do
+    runBench ++ "*.hs" %> generateTestHs runBench "_bench"
+    runTestsBinary runBench ?> \fn ->
+        buildHs config defaultRtsFlags [] (fn ++ ".hs") fn
 
 -- | Match Run(Tests|Profile)(-A.B)?.hs
 --
@@ -1791,6 +1806,7 @@ matchHsObjHi fn
     -- so I don't need to track the .hi.
     isMain = Map.member hs nameToMain
         || runProfile `List.isPrefixOf` hs || runTests `List.isPrefixOf` hs
+        || runBench `List.isPrefixOf` hs
         || criterionHsSuffix `List.isSuffixOf` hs
 
 compileHs :: Config -> FilePath -> Util.Cmdline
