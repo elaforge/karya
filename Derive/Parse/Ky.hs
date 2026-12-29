@@ -438,7 +438,7 @@ pVar :: ParseM.Parser Var
 pVar = P.char '$' *> (Var <$> P.takeWhile1 isVarChar)
 
 isVarChar :: Char -> Bool
-isVarChar c = 'a' <= c || 'z' <= c || c == '-'
+isVarChar c = 'a' <= c && c <= 'z' || c == '-'
 
 -- * util
 
