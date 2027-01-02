@@ -280,14 +280,7 @@ pEqualGeneric rhsTerm = do
 
 pEqualOperator :: Parser (Maybe Char)
 pEqualOperator =
-    P.char '=' *> P.optional (P.satisfy (`elem` mergeSymbols))
-
--- | Valid symbols after =.  This should correspond to the keys in
--- Equal.symbolToMerge.  It could have more symbols, but then that syntax
--- becomes unavailable.  E.g. previously % was in the list, but then
--- @x=%control@ has to be written @x = %control@.
-mergeSymbols :: [Char]
-mergeSymbols = "-+*@"
+    P.char '=' *> P.optional (P.satisfy (`elem` Expr.mergeSymbols))
 
 pCall :: Bool -> Parser (Expr.Call DeriveT.Val)
 pCall toplevel = Expr.Call

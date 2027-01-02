@@ -90,8 +90,11 @@ instance ShowVal Text where
         | otherwise = "'" <> Text.concatMap quote s <> "'"
         where
         bare = case Text.uncons s of
-            Just (c, cs) -> isUnquotedHead c && Text.all isUnquotedBody cs
+            -- A leading - could also be a number or a comment.
+            Just (c, cs) -> c /= '-' && isUnquotedHead c && Text.all isBody cs
             Nothing -> False
+        -- Parse.pUnquotedStr also forbids these.
+        isBody c = isUnquotedBody c && c `notElem` (";)'" :: [Char])
         quote '\'' = "''"
         quote c = Text.singleton c
 

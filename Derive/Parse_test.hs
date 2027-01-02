@@ -84,6 +84,10 @@ test_show_val = do
     roundtrip "a = b"
     roundtrip "a = 'hi there'"
     roundtrip "a =+ 4"
+    roundtrip "a =+ 4 5"
+    -- Only merge symbols go next to the =.
+    roundtrip "a = 4 add"
+    roundtrip "a = b c d"
 
 roundtrip :: Stack.HasCallStack => Text -> Test
 roundtrip t =
@@ -121,11 +125,16 @@ invertibleVals =
     , ("+a+b", attrs ["a", "b"])
 
     , ("sym", str "sym")
-    , ("-sym", str "-sym")
-    , ("-", str "-")
+    , ("'-sym'", str "-sym")
+    , ("'-'", str "-")
+    , ("'-1'", str "-1")
+    , ("'--x'", str "--x")
+    , ("'a;b'", str "a;b")
+    , ("'a)'", str "a)")
     , ("'space sym'", str "space sym")
     , ("'23'", str "23")
     , ("'quinn''s hat'", str "quinn's hat")
+    , ("'it''s'", str "it's")
     , ("s!$_", str "s!$_")
     , ("'bad string", Nothing)
     , ("a'b", Nothing)
@@ -166,6 +175,8 @@ noninvertibleVals =
     , ("0x00", num ScoreT.Untyped 0)
     , ("0xff", num ScoreT.Untyped 1)
     , ("-0xff", num ScoreT.Untyped (-1))
+    , ("-sym", Just (VStr "-sym"))
+    , ("-", Just (VStr "-"))
     ]
     where num typ = Just . DeriveT.constant typ
 

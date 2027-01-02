@@ -70,16 +70,23 @@ showValExpr = Text.strip . Text.intercalate " | " . map showVal
 
 showValCall :: ShowVal (Term val) => (val -> Maybe Text) -> Call val -> Text
 showValCall literalStrOf = \case
-    -- This inverts 'Derive.Parse.pEqual'.
-    Call (Symbol "=") [lhs, rhs] ->
-        Text.unwords [showVal lhs, "=", showVal rhs]
-    Call (Symbol "=") [lhs, rhs, Literal op]
-        | Just op <- literalStrOf op -> Text.unwords
-            [ showVal lhs
-            , "=" <> op
-            , showVal rhs
-            ]
+    -- This inverts 'Derive.Parse.pEqual', which puts the merge symbol last.
+    Call (Symbol "=") (lhs : rhs@(_ : _)) ->
+        Text.unwords $ showVal lhs : case Lists.unsnoc rhs of
+            Just (vals@(_ : _), Literal val)
+                | Just op <- literalStrOf val, isMergeSymbol op ->
+                    "=" <> op : map showVal vals
+            _ -> "=" : map showVal rhs
     Call (Symbol sym) terms -> Text.unwords $ sym : map showVal terms
+    where
+    isMergeSymbol = (`elem` map Text.singleton mergeSymbols)
+
+-- | Valid symbols after =.  This should correspond to the keys in
+-- Equal.symbolToMerge.  It could have more symbols, but then that syntax
+-- becomes unavailable.  E.g. previously % was in the list, but then
+-- @x=%control@ has to be written @x = %control@.
+mergeSymbols :: [Char]
+mergeSymbols = "-+*@"
 
 showValTerm :: (ShowVal val, ShowVal (Call val)) => Term val -> Text
 showValTerm = \case
